@@ -13,9 +13,15 @@ export interface TourManagerConfig {
   onBeforeTour?: () => void;
 }
 
-function sleep(ms: number) {
+function interruptibleSleep(ms: number, shouldContinue: () => boolean): Promise<void> {
   return new Promise<void>((resolve) => {
-    window.setTimeout(resolve, ms);
+    const startedAt = Date.now();
+    const timer = setInterval(() => {
+      if (!shouldContinue() || Date.now() - startedAt >= ms) {
+        clearInterval(timer);
+        resolve();
+      }
+    }, 150);
   });
 }
 
@@ -52,6 +58,8 @@ export class TourManager {
 
     this._isTouring = true;
     const generation = ++this.tourGeneration;
+    const isActive = () => this._isTouring && generation === this.tourGeneration;
+
     if (this.btnTour) {
       this.btnTour.classList.add("active");
       this.btnTour.textContent = "巡礼中…";
@@ -59,27 +67,34 @@ export class TourManager {
     this.onStatusChange("开始环球巡礼");
 
     const tourList = category === "all" ? WONDERS : WONDERS.filter((w) => w.category === category);
+    const isMobile = typeof window !== "undefined" && window.innerWidth <= 768;
+    const tileMaxWaitMs = isMobile ? 6_000 : 9_000;
 
-    for (const wonder of tourList) {
-      if (!this._isTouring || generation !== this.tourGeneration) break;
-      this.onWonderStep(wonder);
-      this.onStatusChange(`巡礼 ${wonder.index}/${WONDERS.length} · ${wonder.nameZh}`);
+    try {
+      for (const wonder of tourList) {
+        if (!isActive()) break;
+        try {
+          this.onWonderStep(wonder);
+          this.onStatusChange(`巡礼 ${wonder.index}/${WONDERS.length} · ${wonder.nameZh}`);
 
-      await this.flight.flyToWonder(wonder, true);
-      if (!this._isTouring || generation !== this.tourGeneration) break;
+          await this.flight.flyToWonder(wonder, true);
+          if (!isActive()) break;
 
-      this.onStatusChange(`等待地图加载 · ${wonder.nameZh}`);
-      await waitForMapTiles(this.viewer, () => this._isTouring && generation === this.tourGeneration);
-      if (!this._isTouring || generation !== this.tourGeneration) break;
+          this.onStatusChange(`等待地图加载 · ${wonder.nameZh}`);
+          await waitForMapTiles(this.viewer, isActive, tileMaxWaitMs, 800);
+          if (!isActive()) break;
 
-      this.onStatusChange(`巡礼 ${wonder.index}/${WONDERS.length} · ${wonder.nameZh}`);
-      await sleep(6500);
-    }
-
-    if (generation === this.tourGeneration) {
-      this.stopTour();
-      this.onStatusChange("巡礼结束 · 可继续点选遗址");
-      this.onTourEnded();
+          this.onStatusChange(`巡礼 ${wonder.index}/${WONDERS.length} · ${wonder.nameZh}`);
+          await interruptibleSleep(isMobile ? 4500 : 6000, isActive);
+        } catch (err) {
+          console.warn(`Tour step failed at ${wonder.id}, advancing to next wonder:`, err);
+        }
+      }
+    } finally {
+      if (generation === this.tourGeneration) {
+        this.stopTour();
+        this.onStatusChange("巡礼结束 · 可继续点选遗址");
+      }
     }
   }
 

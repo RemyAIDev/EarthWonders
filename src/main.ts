@@ -581,7 +581,8 @@ async function boot() {
     btnTour,
     btnSpace,
     viewerContainer: container,
-    onLandmarkArrived: (wonder) => {
+    onLandmarkArrived: (wonder, pivotPos) => {
+      landmarkManager?.updateProximityVisibility(pivotPos);
       hotspotManager?.setActiveWonder(wonder);
     },
   });
@@ -597,7 +598,9 @@ async function boot() {
       appState.syncTourStep(w);
       hotspotManager?.setActiveWonder(null);
       landmarkOrbitManager?.deactivate();
-      landmarkManager?.updateProximityVisibility(null);
+      if (landmarkManager) {
+        void landmarkManager.loadLandmark(w);
+      }
       detailPanel.showDetail(w, renderList);
       solarController?.setWonder(w);
     },
