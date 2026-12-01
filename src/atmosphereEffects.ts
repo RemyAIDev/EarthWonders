@@ -120,7 +120,7 @@ export class AtmosphereManager {
     const auroraMat = new THREE.MeshBasicMaterial({
       map: auroraTex,
       transparent: true,
-      opacity: this.isNightMode ? 0.92 : 0.5,
+      opacity: this.isNightMode ? 0.92 : 0.35,
       side: THREE.DoubleSide,
       blending: THREE.AdditiveBlending,
       depthWrite: false,

@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
-import { DroneOrbitController, SolarController, SOLAR_PRESET_HOURS } from "../src/solarAndOrbit";
+import {
+  DroneOrbitController,
+  formatSolarHour,
+  isNightHour,
+  SolarController,
+  SOLAR_PRESET_HOURS,
+  type SolarState,
+} from "../src/solarAndOrbit";
 import { WONDERS } from "../src/wonders";
 
 // Mock minimal tellux viewer
@@ -12,13 +19,24 @@ function createMockViewer() {
   camera.raw.lookAt(0, 0, 0);
 
   const clock = {
-    currentTime: new Date("2026-06-21T12:00:00Z"),
+    currentTime: new Date("2026-12-01T12:00:00Z"),
     multiplier: 1,
     shouldAnimate: false,
     handlers: new Map<string, Array<() => void>>(),
     on(event: string, fn: () => void) {
       if (!this.handlers.has(event)) this.handlers.set(event, []);
       this.handlers.get(event)!.push(fn);
+      return this;
+    },
+    off(event: string, fn: () => void) {
+      const list = this.handlers.get(event);
+      if (list) {
+        this.handlers.set(
+          event,
+          list.filter((item) => item !== fn),
+        );
+      }
+      return this;
     },
     emit(event: string) {
       this.handlers.get(event)?.forEach((fn) => fn());
@@ -75,13 +93,16 @@ function createMockViewer() {
 }
 
 describe("SolarController Unit Tests", () => {
-  it("should initialize with default noon preset", () => {
+  it("should initialize with default realtime mode", () => {
     const viewer = createMockViewer();
     const timeChanged = vi.fn();
-    const sc = new SolarController(viewer, timeChanged);
+    const states: SolarState[] = [];
+    const sc = new SolarController(viewer, timeChanged, (s) => states.push(s));
 
     expect(sc.isPlaying).toBe(false);
-    expect(sc.isLive).toBe(false);
+    expect(sc.isLive).toBe(true);
+    expect(viewer.clock.shouldAnimate).toBe(true);
+    expect(states.at(-1)?.activePreset).toBe("realtime");
   });
 
   it("should switch correctly between dawn, noon, golden, and night presets", () => {
@@ -208,5 +229,119 @@ describe("DroneOrbitController Unit Tests", () => {
     expect(tileset.errorTarget).toBe(1.0);
     expect(tileset.maxTilesProcessed).toBe(250);
     expect(tileset.downloadQueue.maxJobs).toBe(25);
+  });
+});
+
+describe("SolarController Deep Regression Tests", () => {
+  it("computes accurate UTC time across positive/negative longitudes without truncation drift", () => {
+    const viewer = createMockViewer();
+    const sc = new SolarController(viewer);
+
+    // 东经：悉尼歌剧院 (lon ~ 151.2153)
+    const sydney = WONDERS.find((w) => w.id === "sydney")!;
+    sc.setWonder(sydney);
+    sc.setPreset("dawn"); // 06:00
+    expect(sc.getLocalSolarHour()).toBeCloseTo(6.0, 1);
+    expect(formatSolarHour(sc.getLocalSolarHour())).toBe("06:00");
+
+    // 西经：金门大桥 (lon ~ -122.4783)
+    const gg = WONDERS.find((w) => w.id === "goldengate")!;
+    sc.setWonder(gg);
+    sc.setPreset("golden"); // 17:45
+    expect(sc.getLocalSolarHour()).toBeCloseTo(17.75, 1);
+    expect(formatSolarHour(sc.getLocalSolarHour())).toBe("17:45");
+  });
+
+  it("uses vernal equinox date in non-realtime modes so polar landmarks stay lit at noon", () => {
+    const viewer = createMockViewer();
+    const svalbard = WONDERS.find((w) => w.id === "svalbard")!;
+    const sc = new SolarController(viewer);
+    sc.setWonder(svalbard);
+    sc.setPreset("noon");
+
+    expect(viewer.clock.currentTime.getUTCMonth()).toBe(2); // March (0-indexed)
+    expect(viewer.clock.currentTime.getUTCDate()).toBe(21);
+    expect(sc.getLocalSolarHour()).toBeCloseTo(12.0, 1);
+  });
+
+  it("preserves realtime mode across wonder switches, syncs state transitions, and stops timelapse cleanly", () => {
+    const viewer = createMockViewer();
+    const states: SolarState[] = [];
+    const sc = new SolarController(viewer, undefined, (s) => states.push(s));
+
+    expect(sc.toggleTimelapse()).toBe(true);
+    expect(states.at(-1)?.isPlaying).toBe(true);
+
+    sc.setPreset("golden");
+    expect(sc.isPlaying).toBe(false);
+    expect(viewer.clock.shouldAnimate).toBe(false);
+    expect(viewer.clock.multiplier).toBe(1);
+    expect(states.at(-1)?.isPlaying).toBe(false);
+    expect(states.at(-1)?.activePreset).toBe("golden");
+
+    sc.setRealtime();
+    expect(sc.isLive).toBe(true);
+    expect(viewer.clock.shouldAnimate).toBe(true);
+    sc.setWonder(WONDERS[1]);
+    expect(sc.isLive).toBe(true);
+    expect(states.at(-1)?.activePreset).toBe("realtime");
+  });
+
+  it("triggers automatic night state transitions from slider and timelapse hours and disposes clock listener", () => {
+    const viewer = createMockViewer();
+    const states: SolarState[] = [];
+    const timeChanged = vi.fn();
+    const sc = new SolarController(viewer, timeChanged, (s) => states.push(s));
+
+    // 默认处于 realtime 模式，tick 应触发时间更新
+    timeChanged.mockClear();
+    viewer.clock.emit("tick");
+    expect(timeChanged).toHaveBeenCalledTimes(1);
+
+    // 切换到静止预设模式后，tick 不再触发
+    sc.setPreset("noon");
+    timeChanged.mockClear();
+    viewer.clock.emit("tick");
+    expect(timeChanged).not.toHaveBeenCalled();
+
+    sc.setLocalSolarHour(23.0);
+    expect(states.at(-1)?.isNight).toBe(true);
+    expect(states.at(-1)?.activePreset).toBeUndefined();
+
+    sc.setLocalSolarHour(11.0);
+    expect(states.at(-1)?.isNight).toBe(false);
+
+    sc.toggleTimelapse();
+    timeChanged.mockClear();
+    viewer.clock.emit("tick");
+    expect(timeChanged).toHaveBeenCalledTimes(1);
+
+    sc.dispose();
+    expect(sc.isPlaying).toBe(false);
+    viewer.clock.emit("tick");
+    expect(timeChanged).toHaveBeenCalledTimes(1);
+  });
+
+  it("guards against NaN, negative values, and wrap-around boundary formatting", () => {
+    const viewer = createMockViewer();
+    const sc = new SolarController(viewer);
+    const before = viewer.clock.currentTime.getTime();
+
+    sc.setLocalSolarHour(Number.NaN);
+    expect(Number.isNaN(viewer.clock.currentTime.getTime())).toBe(false);
+    expect(viewer.clock.currentTime.getTime()).toBe(before);
+
+    sc.setLocalSolarHour(-2);
+    expect(sc.getLocalSolarHour()).toBeGreaterThanOrEqual(0);
+    expect(sc.getLocalSolarHour()).toBeLessThan(24);
+
+    expect(formatSolarHour(-0.5)).toBe("23:30");
+    expect(formatSolarHour(Number.NaN)).toBe("12:00");
+    expect(formatSolarHour(5.998)).toBe("06:00");
+    expect(formatSolarHour(23.998)).toBe("00:00");
+    expect(isNightHour(22.5)).toBe(true);
+    expect(isNightHour(4.5)).toBe(true);
+    expect(isNightHour(12.0)).toBe(false);
+    expect(isNightHour(Number.NaN)).toBe(false);
   });
 });

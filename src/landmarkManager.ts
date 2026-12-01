@@ -11,6 +11,8 @@ export class LandmarkManager {
   public landmarkGroups: Map<string, THREE.Group> = new Map();
   private loadingLandmarks: Map<string, Promise<THREE.Group | undefined>> = new Map();
   private proximityRefPos: THREE.Vector3 | null = null;
+  private desiredNightMode = false;
+  private wireframeWonderIds: Set<string> = new Set();
   private _tempWorldPos = new THREE.Vector3();
 
   constructor(viewer: InstanceType<typeof tellux.Viewer>, surfaceKit: SurfaceKit) {
@@ -51,6 +53,12 @@ export class LandmarkManager {
         this.landmarksRoot.add(group);
         this.landmarkGroups.set(wonder.id, group);
         this.applyGroupProximity(group);
+        if (this.desiredNightMode) {
+          this.setNightMode(wonder.id, true);
+        }
+        if (this.wireframeWonderIds.has(wonder.id)) {
+          this.setWireframe(wonder.id, true);
+        }
         return group;
       } catch (err) {
         console.error(`加载地标 ${wonder.nameZh} 失败:`, err);
@@ -89,6 +97,11 @@ export class LandmarkManager {
   }
 
   public setWireframe(wonderId: string, enabled: boolean): void {
+    if (enabled) {
+      this.wireframeWonderIds.add(wonderId);
+    } else {
+      this.wireframeWonderIds.delete(wonderId);
+    }
     const grp = this.landmarkGroups.get(wonderId);
     if (!grp) return;
     grp.traverse((c) => {
@@ -107,8 +120,21 @@ export class LandmarkManager {
 
   public setNightMode(wonderId: string, enabled: boolean): void {
     const grp = this.landmarkGroups.get(wonderId);
-    if (grp && typeof grp.userData?.setNightMode === "function") {
+    if (!grp) return;
+    if (grp.userData?.__nightModeState === enabled) return;
+    if (typeof grp.userData?.setNightMode === "function") {
       grp.userData.setNightMode(enabled);
+      grp.userData.__nightModeState = enabled;
+    }
+  }
+
+  /**
+   * 同步全局昼夜状态到所有已加载（含同城邻近）及后续异步加载的地标模型
+   */
+  public setAllNightMode(enabled: boolean): void {
+    this.desiredNightMode = enabled;
+    for (const id of this.landmarkGroups.keys()) {
+      this.setNightMode(id, enabled);
     }
   }
 

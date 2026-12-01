@@ -150,13 +150,43 @@ export function createFastTelescope(_kit: SurfaceKit): THREE.Group {
 
   // 6. Six Steel Suspension Cables
   const cableMat = new THREE.LineBasicMaterial({ color: 0x829bb0 });
+  const beaconMat = new THREE.MeshStandardMaterial({
+    color: 0xff3344,
+    emissive: 0xff1e33,
+    emissiveIntensity: 0.25,
+    roughness: 0.2,
+  });
   for (const tTop of towerTops) {
     const cableGeo = new THREE.BufferGeometry().setFromPoints([
       tTop,
       new THREE.Vector3(cabinPos.x, cabinPos.y + 2, cabinPos.z),
     ]);
     group.add(new THREE.Line(cableGeo, cableMat));
+
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(2.1, 8, 8), beaconMat);
+    beacon.position.set(tTop.x, tTop.y + 2.2, tTop.z);
+    beacon.userData.skipLines = true;
+    group.add(beacon);
   }
+
+  // 夜间射电天文台星夜蓝调反射照明
+  const cabinNightLight = new THREE.PointLight(0x38bdf8, 0, 320, 1.3);
+  cabinNightLight.position.set(cabinPos.x, cabinPos.y - 6, cabinPos.z);
+  group.add(cabinNightLight);
+
+  group.userData.hasInspection = true;
+  group.userData.setNightMode = (night: boolean) => {
+    dishMat.emissive.setHex(night ? 0x0f2744 : 0x000000);
+    dishMat.emissiveIntensity = night ? 0.24 : 0;
+    beamMat.emissive.setHex(night ? 0x1e3a5f : 0x000000);
+    beamMat.emissiveIntensity = night ? 0.28 : 0;
+    towerMat.emissive.setHex(night ? 0x1e293b : 0x000000);
+    towerMat.emissiveIntensity = night ? 0.25 : 0;
+    cabinMat.emissive.setHex(night ? 0x38bdf8 : 0x000000);
+    cabinMat.emissiveIntensity = night ? 0.8 : 0;
+    beaconMat.emissiveIntensity = night ? 1.8 : 0.25;
+    cabinNightLight.intensity = night ? 2.6 : 0;
+  };
 
   return group;
 }

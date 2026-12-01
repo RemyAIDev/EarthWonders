@@ -23,6 +23,7 @@ export class ExplorationState {
     this.currentWonder = wonder;
     this.hasArrivedCurrentWonder = false;
     this.activePivotPos = null;
+    this.wireframeOn = false;
   }
 
   /**
@@ -50,5 +51,7 @@ export class ExplorationState {
     this.currentWonder = null;
     this.hasArrivedCurrentWonder = false;
     this.activePivotPos = null;
+    this.wireframeOn = false;
+    this.landmarkNightOn = false;
   }
 }

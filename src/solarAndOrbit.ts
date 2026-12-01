@@ -5,6 +5,14 @@ import { setTilesetOrbitMode } from "./tileOptimization";
 
 export type SolarPreset = "realtime" | "dawn" | "noon" | "golden" | "night";
 
+export interface SolarState {
+  hour: number;
+  isRealtime: boolean;
+  isPlaying: boolean;
+  activePreset: SolarPreset | undefined;
+  isNight: boolean;
+}
+
 export const SOLAR_PRESET_HOURS: Record<Exclude<SolarPreset, "realtime">, number> = {
   dawn: 6.0,      // 晨曦：清晨第一缕阳光横扫地平线
   noon: 12.0,     // 正午：阳光当空，建筑明暗分明
@@ -12,26 +20,78 @@ export const SOLAR_PRESET_HOURS: Record<Exclude<SolarPreset, "realtime">, number
   night: 22.5,    // 静谧夜景：深邃星空与宁静轮廓
 };
 
+/** 固定春分日作为非实时模式的太阳赤纬基准，保障南北高纬极地地标也能正常呈现昼夜光影 */
+const EQUINOX_UTC_MS = Date.UTC(2026, 2, 21, 0, 0, 0, 0);
+
+/** 判定当地太阳时是否进入夜间照明阈值 (19:30 ~ 次日 05:30) */
+export function isNightHour(hour: number): boolean {
+  if (!Number.isFinite(hour)) return false;
+  const wrapped = ((hour % 24) + 24) % 24;
+  return wrapped >= 19.5 || wrapped < 5.5;
+}
+
+/** 将太阳小时安全格式化为 HH:MM（自动规整越界、负数与 NaN，按分钟四舍五入避免 05:59 回跳） */
+export function formatSolarHour(hour: number): string {
+  if (!Number.isFinite(hour)) return "12:00";
+  const wrapped = ((hour % 24) + 24) % 24;
+  const totalMinutes = Math.round(wrapped * 60) % 1440;
+  const h = Math.floor(totalMinutes / 60);
+  const m = totalMinutes % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
 export class SolarController {
   private viewer: InstanceType<typeof tellux.Viewer>;
   private currentWonder: Wonder | null = null;
   private isTimelapseRunning = false;
-  private isRealtime = false;
+  private isRealtime = true;
+  private activePreset: SolarPreset | undefined = "realtime";
   private onTimeChanged?: (hour: number, isRealtime: boolean) => void;
+  private onStateChange?: (state: SolarState) => void;
+  private readonly handleClockTick: () => void;
 
-  constructor(viewer: InstanceType<typeof tellux.Viewer>, onTimeChanged?: (hour: number, isRealtime: boolean) => void) {
+  constructor(
+    viewer: InstanceType<typeof tellux.Viewer>,
+    onTimeChanged?: (hour: number, isRealtime: boolean) => void,
+    onStateChange?: (state: SolarState) => void,
+  ) {
     this.viewer = viewer;
     this.onTimeChanged = onTimeChanged;
+    this.onStateChange = onStateChange;
 
-    // 默认时间设为正午 12:00 确保初入时光照明亮
-    this.setPreset("noon");
+    // 默认开启现实实时光影，真实映射全球各地当前昼夜晨昏
+    this.setRealtime();
 
-    // 监听时钟 tick，若处于延时摄影或实时追踪状态，同步更新滑块位置与时间显示
-    this.viewer.clock.on("tick", () => {
-      if ((this.isTimelapseRunning || this.isRealtime) && this.onTimeChanged) {
-        this.onTimeChanged(this.getLocalSolarHour(), this.isRealtime);
+    // 监听时钟 tick，若处于延时摄影或实时追踪状态，同步更新滑块、预设、夜景状态与时间显示
+    this.handleClockTick = () => {
+      if (this.isTimelapseRunning || this.isRealtime) {
+        this.emitUpdate(this.getLocalSolarHour());
       }
+    };
+    this.viewer.clock.on("tick", this.handleClockTick);
+  }
+
+  private emitUpdate(hour = this.getLocalSolarHour()) {
+    const safeHour = Number.isFinite(hour) ? ((hour % 24) + 24) % 24 : 12;
+    this.onTimeChanged?.(safeHour, this.isRealtime);
+    this.onStateChange?.({
+      hour: safeHour,
+      isRealtime: this.isRealtime,
+      isPlaying: this.isTimelapseRunning,
+      activePreset: this.activePreset,
+      isNight: isNightHour(safeHour),
     });
+  }
+
+  public getState(): SolarState {
+    const hour = this.getLocalSolarHour();
+    return {
+      hour,
+      isRealtime: this.isRealtime,
+      isPlaying: this.isTimelapseRunning,
+      activePreset: this.activePreset,
+      isNight: isNightHour(hour),
+    };
   }
 
   public setWonder(wonder: Wonder | null) {
@@ -45,14 +105,13 @@ export class SolarController {
   }
 
   public setRealtime() {
-    this.stopTimelapse();
+    this.stopTimelapseInternal();
     this.isRealtime = true;
+    this.activePreset = "realtime";
     this.viewer.clock.currentTime = new Date();
     this.viewer.clock.multiplier = 1;
     this.viewer.clock.shouldAnimate = true;
-    if (this.onTimeChanged) {
-      this.onTimeChanged(this.getLocalSolarHour(), true);
-    }
+    this.emitUpdate(this.getLocalSolarHour());
   }
 
   public setPreset(preset: SolarPreset) {
@@ -61,29 +120,36 @@ export class SolarController {
       return;
     }
     const hour = SOLAR_PRESET_HOURS[preset];
-    this.setLocalSolarHour(hour);
+    this.setLocalSolarHourInternal(hour, preset);
   }
 
   public setLocalSolarHour(localHour: number) {
+    this.setLocalSolarHourInternal(localHour, undefined);
+  }
+
+  private setLocalSolarHourInternal(localHour: number, preset: SolarPreset | undefined) {
+    if (!Number.isFinite(localHour)) return;
+    const clampedLocal = ((localHour % 24) + 24) % 24;
     this.isRealtime = false;
-    this.stopTimelapse();
-    const date = new Date(this.viewer.clock.currentTime);
+    this.stopTimelapseInternal();
+    this.activePreset = preset;
+
+    const date = new Date(EQUINOX_UTC_MS);
     const lon = this.currentWonder?.longitude ?? 0;
     // 经度与时差：经度每 15° 为 1 小时
     const offsetHours = lon / 15.0;
-    const utcHour = (localHour - offsetHours + 48) % 24;
+    const utcHour = (clampedLocal - offsetHours + 48) % 24;
 
-    const hourPart = Math.floor(utcHour);
-    const minPart = Math.floor((utcHour - hourPart) * 60);
+    const totalUtcMinutes = Math.round(utcHour * 60) % 1440;
+    const hourPart = Math.floor(totalUtcMinutes / 60);
+    const minPart = totalUtcMinutes % 60;
     date.setUTCHours(hourPart, minPart, 0, 0);
 
     this.viewer.clock.currentTime = date;
     this.viewer.clock.multiplier = 1;
     this.viewer.clock.shouldAnimate = false;
 
-    if (this.onTimeChanged) {
-      this.onTimeChanged(localHour, false);
-    }
+    this.emitUpdate(clampedLocal);
   }
 
   public getLocalSolarHour(): number {
@@ -98,20 +164,30 @@ export class SolarController {
     this.isTimelapseRunning = !this.isTimelapseRunning;
     if (this.isTimelapseRunning) {
       this.isRealtime = false;
+      this.activePreset = undefined;
       this.viewer.clock.multiplier = 1800; // 1秒 = 30分钟，48秒完成一日
       this.viewer.clock.shouldAnimate = true;
     } else {
       this.viewer.clock.shouldAnimate = false;
       this.viewer.clock.multiplier = 1;
     }
+    this.emitUpdate(this.getLocalSolarHour());
     return this.isTimelapseRunning;
   }
 
-  public stopTimelapse() {
+  private stopTimelapseInternal(): boolean {
     if (this.isTimelapseRunning) {
       this.isTimelapseRunning = false;
       this.viewer.clock.shouldAnimate = this.isRealtime;
       this.viewer.clock.multiplier = 1;
+      return true;
+    }
+    return false;
+  }
+
+  public stopTimelapse() {
+    if (this.stopTimelapseInternal()) {
+      this.emitUpdate(this.getLocalSolarHour());
     }
   }
 
@@ -121,6 +197,14 @@ export class SolarController {
 
   public get isLive(): boolean {
     return this.isRealtime;
+  }
+
+  public dispose(): void {
+    const clk = this.viewer.clock as unknown as {
+      off?: (event: string, listener: () => void) => void;
+    };
+    clk.off?.("tick", this.handleClockTick);
+    this.stopTimelapseInternal();
   }
 }
 

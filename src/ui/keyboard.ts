@@ -7,6 +7,7 @@ export interface KeyboardActions {
   onToggleOrbit: () => void;
   onPostcard: () => void;
   onRealtimeSolar: () => void;
+  onToggleTimelapse?: () => void;
   onToggleZen?: () => void;
   onToggleMinimize?: () => void;
   onToggleList?: () => void;
@@ -34,9 +35,35 @@ const KEY_MAP: Record<string, number> = {
   L: 23,
 };
 
+const SLIDER_NAVIGATION_KEYS = new Set([
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowDown",
+  "Home",
+  "End",
+  "PageUp",
+  "PageDown",
+]);
+
 export function setupKeyboardShortcuts(actions: KeyboardActions): () => void {
   const handler = (event: KeyboardEvent) => {
-    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
+    const target = event.target;
+    if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) {
+      return;
+    }
+    if (target instanceof HTMLInputElement) {
+      // 滑块 input[type="range"] 仅保留方向/步进键调节刻度，全局快捷键如 R/O/Esc/Space 依然生效
+      if (target.type !== "range" || SLIDER_NAVIGATION_KEYS.has(event.key)) {
+        return;
+      }
+    }
+
+    if (event.code === "Space" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (!(target instanceof HTMLButtonElement) && !(target instanceof HTMLAnchorElement)) {
+        event.preventDefault();
+        actions.onToggleTimelapse?.();
+      }
       return;
     }
 

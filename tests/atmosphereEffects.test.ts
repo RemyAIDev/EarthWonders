@@ -51,6 +51,12 @@ describe("AtmosphereManager Lifecycle & Animation", () => {
 
       const auroraMesh = group.children.find((c) => typeof c.userData.baseY === "number") as THREE.Mesh;
       expect(auroraMesh).toBeDefined();
+      const mat = auroraMesh.material as THREE.MeshBasicMaterial;
+      expect(mat.opacity).toBe(0.35);
+      manager.setNightMode(true);
+      expect(mat.opacity).toBe(0.92);
+      manager.setNightMode(false);
+      expect(mat.opacity).toBe(0.35);
       const baseY = auroraMesh.userData.baseY as number;
 
       // Advance many frames — position must stay bounded around baseY (no drift)

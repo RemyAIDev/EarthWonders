@@ -1,0 +1,70 @@
+import { describe, expect, it, vi } from "vitest";
+import { setupKeyboardShortcuts } from "../src/ui/keyboard";
+
+class FakeInputElement {
+  type: string;
+  constructor(type: string) {
+    this.type = type;
+  }
+}
+
+class FakeButtonElement {}
+
+describe("Keyboard Shortcuts Boundary Handling", () => {
+  it("allows global shortcuts like R/O/Esc/Space while a range slider is focused, while preserving slider arrow keys", () => {
+    const listeners = new Map<string, (e: any) => void>();
+    (globalThis as any).window = {
+      addEventListener: (type: string, fn: (e: any) => void) => listeners.set(type, fn),
+      removeEventListener: (type: string) => listeners.delete(type),
+    };
+    (globalThis as any).HTMLInputElement = FakeInputElement;
+    (globalThis as any).HTMLTextAreaElement = class {};
+    (globalThis as any).HTMLSelectElement = class {};
+    (globalThis as any).HTMLButtonElement = FakeButtonElement;
+    (globalThis as any).HTMLAnchorElement = class {};
+
+    const onRealtimeSolar = vi.fn();
+    const onToggleOrbit = vi.fn();
+    const onEscape = vi.fn();
+    const onToggleTimelapse = vi.fn();
+
+    const cleanup = setupKeyboardShortcuts({
+      onVisitWonder: vi.fn(),
+      onEscape,
+      onToggleTour: vi.fn(),
+      onToggleOrbit,
+      onPostcard: vi.fn(),
+      onRealtimeSolar,
+      onToggleTimelapse,
+    });
+
+    const keydown = listeners.get("keydown")!;
+    const rangeTarget = new FakeInputElement("range");
+    const textTarget = new FakeInputElement("text");
+    const buttonTarget = new FakeButtonElement();
+
+    // 滑块聚焦时方向键不应触发全局快捷键
+    keydown({ target: rangeTarget, key: "ArrowRight", code: "ArrowRight", preventDefault: vi.fn() });
+
+    // 滑块聚焦时 R / O / Esc / Space 应正常触发
+    keydown({ target: rangeTarget, key: "r", code: "KeyR", preventDefault: vi.fn() });
+    keydown({ target: rangeTarget, key: "o", code: "KeyO", preventDefault: vi.fn() });
+    keydown({ target: rangeTarget, key: "Escape", code: "Escape", preventDefault: vi.fn() });
+    const spaceEvt = { target: rangeTarget, key: " ", code: "Space", preventDefault: vi.fn() };
+    keydown(spaceEvt);
+
+    expect(onRealtimeSolar).toHaveBeenCalledTimes(1);
+    expect(onToggleOrbit).toHaveBeenCalledTimes(1);
+    expect(onEscape).toHaveBeenCalledTimes(1);
+    expect(onToggleTimelapse).toHaveBeenCalledTimes(1);
+    expect(spaceEvt.preventDefault).toHaveBeenCalledTimes(1);
+
+    // 普通文本输入框与按钮上的 Space 不应被拦截抢占
+    keydown({ target: textTarget, key: "r", code: "KeyR", preventDefault: vi.fn() });
+    keydown({ target: buttonTarget, key: " ", code: "Space", preventDefault: vi.fn() });
+    expect(onRealtimeSolar).toHaveBeenCalledTimes(1);
+    expect(onToggleTimelapse).toHaveBeenCalledTimes(1);
+
+    cleanup();
+  });
+});

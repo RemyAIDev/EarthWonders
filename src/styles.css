@@ -906,6 +906,29 @@ body {
   box-shadow: 0 0 10px rgba(232, 195, 106, 0.4);
 }
 
+.solar-mobile-time-btn {
+  display: none;
+  appearance: none;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 4px 7px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.solar-mobile-time-btn.active,
+.solar-mobile-time-btn.playing {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(232, 195, 106, 0.2);
+}
+
 .solar-dock-divider {
   flex-shrink: 0;
   width: 1px;
@@ -1322,8 +1345,45 @@ body {
     display: none;
   }
 
+  .solar-mobile-time-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 5px;
+    font-size: 10px;
+  }
+
   .solar-slider-wrap {
     display: none;
+  }
+
+  .solar-dock.mobile-slider-open {
+    flex-wrap: wrap;
+    overflow: visible;
+    max-width: calc(100vw - 20px);
+    left: 10px;
+    right: 10px;
+    border-radius: 16px;
+    padding: 6px 8px;
+    row-gap: 6px;
+    z-index: 28;
+  }
+
+  .solar-dock.mobile-slider-open .solar-slider-wrap {
+    display: flex;
+    order: 99;
+    flex: 1 0 100%;
+    width: 100%;
+    justify-content: space-between;
+    padding: 4px 2px 2px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    gap: 8px;
+  }
+
+  .solar-dock.mobile-slider-open .solar-slider {
+    flex: 1;
+    width: auto;
+    min-width: 90px;
   }
 
   .solar-dock-divider {

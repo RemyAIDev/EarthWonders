@@ -1408,11 +1408,11 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     root.add(petal);
   }
 
-  // 永不熄灭的长明圣火 (外焰+内焰+暖橙点光源)
+  // 永不熄灭的长明圣火 (外焰+内焰+暖橙点光源，适配无色调映射防过曝裁切)
   const flameOuterMat = new THREE.MeshStandardMaterial({
     color: 0xffa030,
     emissive: 0xff6d00,
-    emissiveIntensity: 3.2,
+    emissiveIntensity: 1.8,
     roughness: 0.2,
     transparent: true,
     opacity: 0.86,
@@ -1420,7 +1420,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   const flameInnerMat = new THREE.MeshStandardMaterial({
     color: 0xfff3b0,
     emissive: 0xffcc40,
-    emissiveIntensity: 4.5,
+    emissiveIntensity: 2.4,
     roughness: 0.1,
   });
   const flameOuter = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.86, 10), flameOuterMat);
@@ -1460,8 +1460,8 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     for (let i = 0; i < nightLights.length; i++) {
       nightLights[i].intensity = night ? (i < 4 ? 3.2 : 2.5) : 0;
     }
-    flameLight.intensity = night ? 6.5 : 2.5;
-    flameOuterMat.emissiveIntensity = night ? 5.2 : 3.2;
+    flameLight.intensity = night ? 5.2 : 2.2;
+    flameOuterMat.emissiveIntensity = night ? 2.6 : 1.8;
   };
 
   return root;

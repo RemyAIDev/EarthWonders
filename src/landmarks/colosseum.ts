@@ -218,6 +218,28 @@ export function createColosseum(kit: SurfaceKit) {
     const a = (i / 24) * Math.PI * 2;
     cyl(root, trim, 0.32, 0.38, 6.0, Math.cos(a) * 94, 48.0, -Math.sin(a) * 78, 8);
   }
+  // 夜间古罗马遗址暖琥珀探照与地下角斗室地灯
+  const nightArenaLight = new THREE.PointLight(0xff9e3d, 0, 155, 1.45);
+  nightArenaLight.position.set(0, 14, 0);
+  root.add(nightArenaLight);
+  const nightNorthLight = new THREE.PointLight(0xffb45c, 0, 140, 1.4);
+  nightNorthLight.position.set(0, 26, -68);
+  root.add(nightNorthLight);
+
+  root.userData.hasInspection = true;
+  root.userData.setNightMode = (night: boolean) => {
+    const amber = night ? 0xa35e18 : 0x000000;
+    const brickGlow = night ? 0x8a3a18 : 0x000000;
+    for (const mat of [travertine, trim, seatMat, sand]) {
+      mat.emissive.setHex(amber);
+      mat.emissiveIntensity = night ? 0.24 : 0;
+    }
+    brickSpurMat.emissive.setHex(brickGlow);
+    brickSpurMat.emissiveIntensity = night ? 0.2 : 0;
+    nightArenaLight.intensity = night ? 3.2 : 0;
+    nightNorthLight.intensity = night ? 2.6 : 0;
+  };
+
   return root;
 }
 

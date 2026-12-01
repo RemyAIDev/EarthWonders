@@ -10,6 +10,7 @@ export interface TourManagerConfig {
   onWonderStep: (wonder: Wonder) => void;
   onStatusChange: (text: string) => void;
   onTourEnded: () => void;
+  onBeforeTour?: () => void;
 }
 
 function sleep(ms: number) {
@@ -25,6 +26,7 @@ export class TourManager {
   private onWonderStep: (wonder: Wonder) => void;
   private onStatusChange: (text: string) => void;
   private onTourEnded: () => void;
+  private onBeforeTour?: () => void;
 
   private _isTouring = false;
   private tourGeneration = 0;
@@ -36,6 +38,7 @@ export class TourManager {
     this.onWonderStep = config.onWonderStep;
     this.onStatusChange = config.onStatusChange;
     this.onTourEnded = config.onTourEnded;
+    this.onBeforeTour = config.onBeforeTour;
   }
 
   public get isTouring(): boolean {
@@ -45,6 +48,7 @@ export class TourManager {
   public async runTour(category = "all"): Promise<void> {
     if (this.flight.isFlying) return;
     this.stopTour();
+    this.onBeforeTour?.();
 
     this._isTouring = true;
     const generation = ++this.tourGeneration;

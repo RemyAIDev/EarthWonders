@@ -136,6 +136,43 @@ export function createGoldenGateBridge(_kit: SurfaceKit): THREE.Group {
   northAnchor.position.set(0, 18, 1280);
   group.add(southAnchor, northAnchor);
 
+  // 6. 塔顶航空警示信标与夜间装饰钠灯泛光
+  const towerBeaconMat = new THREE.MeshStandardMaterial({
+    color: 0xff3b30,
+    emissive: 0xff2211,
+    emissiveIntensity: 0.2,
+    roughness: 0.2,
+  });
+  const towerLights: THREE.PointLight[] = [];
+  for (const tz of towerZs) {
+    for (const side of [-1, 1]) {
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(1.6, 8, 8), towerBeaconMat);
+      beacon.position.set(side * 12.5, TOWER_TOP_Y + 7.2, tz);
+      beacon.userData.skipLines = true;
+      group.add(beacon);
+    }
+    const towerSpot = new THREE.PointLight(0xffb454, 0, 260, 1.35);
+    towerSpot.position.set(0, 138, tz);
+    group.add(towerSpot);
+    towerLights.push(towerSpot);
+  }
+
+  group.userData.hasInspection = true;
+  group.userData.setNightMode = (night: boolean) => {
+    towerMat.emissive.setHex(night ? 0x9a2c14 : 0x000000);
+    towerMat.emissiveIntensity = night ? 0.34 : 0;
+    deckMat.emissive.setHex(night ? 0x7c2410 : 0x000000);
+    deckMat.emissiveIntensity = night ? 0.25 : 0;
+    roadSurfaceMat.emissive.setHex(night ? 0xb87624 : 0x000000);
+    roadSurfaceMat.emissiveIntensity = night ? 0.32 : 0;
+    anchorMat.emissive.setHex(night ? 0x453a30 : 0x000000);
+    anchorMat.emissiveIntensity = night ? 0.16 : 0;
+    towerBeaconMat.emissiveIntensity = night ? 1.85 : 0.2;
+    for (const spot of towerLights) {
+      spot.intensity = night ? 3.2 : 0;
+    }
+  };
+
   return group;
 }
 

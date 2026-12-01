@@ -140,7 +140,7 @@
       <!-- 浮动光影与航拍控制台 (Solar & Orbit Dock) -->
       <nav id="solar-dock" class="solar-dock" aria-label="昼夜光影与航拍控制">
         <div class="solar-presets">
-          <button id="btn-solar-realtime" class="solar-preset-btn" type="button" data-preset="realtime" title="回到现实正常时间 (实时光影) [R]">
+          <button id="btn-solar-realtime" class="solar-preset-btn active" type="button" data-preset="realtime" title="回到现实正常时间 (实时光影) [R]">
             <span class="icon">⏱️</span>
             <span class="text">实时</span>
           </button>
@@ -148,7 +148,7 @@
             <span class="icon">🌅</span>
             <span class="text">晨曦</span>
           </button>
-          <button id="btn-solar-noon" class="solar-preset-btn active" type="button" data-preset="noon" title="正午 (12:00)">
+          <button id="btn-solar-noon" class="solar-preset-btn" type="button" data-preset="noon" title="正午 (12:00)">
             <span class="icon">☀️</span>
             <span class="text">正午</span>
           </button>
@@ -163,9 +163,10 @@
         </div>
         <div class="solar-slider-wrap">
           <span class="solar-time-label" id="solar-time-label">12:00</span>
-          <input id="solar-slider" type="range" min="0" max="23.9" step="0.1" value="12" class="solar-slider" title="拖动调节 24 小时太阳时刻" />
-          <button id="btn-timelapse" class="solar-timelapse-btn" type="button" title="播放/暂停昼夜延时摄影">▶ 延时</button>
+          <input id="solar-slider" type="range" min="0" max="23.95" step="0.05" value="12" class="solar-slider" title="拖动调节 24 小时太阳时刻" />
+          <button id="btn-timelapse" class="solar-timelapse-btn" type="button" title="播放/暂停昼夜延时摄影 [Space]">▶ 延时</button>
         </div>
+        <button id="btn-solar-mobile-time" class="solar-mobile-time-btn" type="button" title="展开 24 小时滑块与延时摄影" aria-expanded="false">12:00</button>
         <div class="solar-dock-divider"></div>
         <button id="btn-drone-orbit" class="drone-orbit-btn" type="button" title="开启/停止 360° 电影级无人机环绕航拍">
           <span class="orbit-icon">🛸</span>

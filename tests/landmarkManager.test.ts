@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
 import { LandmarkManager } from "../src/landmarkManager";
+import { WONDERS } from "../src/wonders";
 
-describe("LandmarkManager Proximity Visibility", () => {
+describe("LandmarkManager Proximity Visibility & Night Sync", () => {
   it("keeps active and neighboring landmarks (<50km) visible while hiding distant ones", () => {
     const scene = new THREE.Scene();
     const mockViewer = {
@@ -32,6 +33,51 @@ describe("LandmarkManager Proximity Visibility", () => {
     expect(eiffel.visible).toBe(true);
     expect(defense.visible).toBe(true);
     expect(giza.visible).toBe(true);
+
+    manager.destroy();
+  });
+
+  it("synchronizes night mode across all neighboring landmarks and deduplicates repeat calls", async () => {
+    const scene = new THREE.Scene();
+    const mockViewer = {
+      scene: { raw: scene },
+      cartographicToMatrix4: () => {},
+    } as any;
+    const tex = new THREE.Texture();
+    (tex as any).image = { width: 4, height: 4 };
+    const stubKit = new Proxy({}, { get: () => tex }) as any;
+    const manager = new LandmarkManager(mockViewer, stubKit);
+
+    const eiffel = new THREE.Group();
+    const eiffelSpy = vi.fn();
+    eiffel.userData.setNightMode = eiffelSpy;
+
+    const triomphe = new THREE.Group();
+    const triompheSpy = vi.fn();
+    triomphe.userData.setNightMode = triompheSpy;
+
+    manager.landmarkGroups.set("eiffel", eiffel);
+    manager.landmarkGroups.set("triomphe", triomphe);
+
+    // 全局开启夜景 -> 相邻地标同步点亮，重复调用去抖不重复遍历
+    manager.setAllNightMode(true);
+    manager.setAllNightMode(true);
+    expect(eiffelSpy).toHaveBeenCalledTimes(1);
+    expect(eiffelSpy).toHaveBeenCalledWith(true);
+    expect(triompheSpy).toHaveBeenCalledTimes(1);
+    expect(triompheSpy).toHaveBeenCalledWith(true);
+
+    // 若新地标尚未加载时处于夜景状态，异步加载完毕后自动同步夜景照明
+    const fastWonder = WONDERS.find((w) => w.id === "fast")!;
+    const loadedFast = await manager.loadLandmark(fastWonder);
+    expect(loadedFast).toBeDefined();
+    expect(loadedFast?.userData.__nightModeState).toBe(true);
+
+    // 全局切回白昼 -> 所有已加载地标（含同城相邻地标）恢复日间材质
+    manager.setAllNightMode(false);
+    expect(eiffelSpy).toHaveBeenLastCalledWith(false);
+    expect(triompheSpy).toHaveBeenLastCalledWith(false);
+    expect(loadedFast?.userData.__nightModeState).toBe(false);
 
     manager.destroy();
   });

@@ -8,7 +8,13 @@ import { LandmarkManager } from "./landmarkManager";
 import { LandmarkOrbitManager } from "./landmarkOrbit";
 import { initLandmarkMarkers, updateMarkerOcclusion, type LandmarkMarkerInfo } from "./markerOcclusion";
 import { generatePostcard, showPostcardModal } from "./postcard";
-import { DroneOrbitController, SolarController, type SolarPreset } from "./solarAndOrbit";
+import {
+  DroneOrbitController,
+  formatSolarHour,
+  SolarController,
+  type SolarPreset,
+  type SolarState,
+} from "./solarAndOrbit";
 import { ExplorationState } from "./state/explorationState";
 import { loadSurfaceKit } from "./surfaces";
 import { configureTilesetOptimization } from "./tileOptimization";
@@ -54,9 +60,11 @@ const btnSolarDawn = document.getElementById("btn-solar-dawn") as HTMLButtonElem
 const btnSolarNoon = document.getElementById("btn-solar-noon") as HTMLButtonElement | null;
 const btnSolarGolden = document.getElementById("btn-solar-golden") as HTMLButtonElement | null;
 const btnSolarNight = document.getElementById("btn-solar-night") as HTMLButtonElement | null;
+const solarDock = document.getElementById("solar-dock");
 const solarTimeLabel = document.getElementById("solar-time-label");
 const solarSlider = document.getElementById("solar-slider") as HTMLInputElement | null;
 const btnTimelapse = document.getElementById("btn-timelapse") as HTMLButtonElement | null;
+const btnSolarMobileTime = document.getElementById("btn-solar-mobile-time") as HTMLButtonElement | null;
 const btnDroneOrbit = document.getElementById("btn-drone-orbit") as HTMLButtonElement | null;
 const btnPostcard = document.getElementById("btn-postcard") as HTMLButtonElement | null;
 const hotspotLayer = document.getElementById("hotspot-layer") as HTMLElement | null;
@@ -91,12 +99,6 @@ function showError(err: unknown) {
 
 function setStatus(text: string) {
   if (statusEl) statusEl.textContent = text;
-}
-
-function formatHour(hour: number): string {
-  const h = Math.floor(hour) % 24;
-  const m = Math.floor((hour - Math.floor(hour)) * 60);
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
 // 核心应用状态
@@ -162,12 +164,16 @@ let atmosphereManager: AtmosphereManager | null = null;
 let landmarkOrbitManager: LandmarkOrbitManager | null = null;
 let landmarkMarkerList: LandmarkMarkerInfo[] = [];
 
+let lastSyncedSearch: string | null = null;
+let lastRenderedTimeLabel = "";
+let lastSliderMinute = -1;
+
 function updateUrl(wonderId?: string | null, preset?: string, wireframe?: boolean, orbit?: boolean) {
   try {
     const url = new URL(window.location.href);
     if (wonderId) {
       url.searchParams.set("id", wonderId);
-      if (preset && preset !== "noon" && preset !== "realtime") {
+      if (preset && preset !== "realtime") {
         url.searchParams.set("time", preset);
       } else {
         url.searchParams.delete("time");
@@ -188,13 +194,51 @@ function updateUrl(wonderId?: string | null, preset?: string, wireframe?: boolea
       url.searchParams.delete("wireframe");
       url.searchParams.delete("orbit");
     }
-    window.history.replaceState({}, "", url.toString());
+    if (url.search !== lastSyncedSearch) {
+      lastSyncedSearch = url.search;
+      window.history.replaceState({}, "", url.toString());
+    }
   } catch {
     // ignore
   }
 }
 
-function updatePresetButtons(activePreset?: SolarPreset) {
+function applyNightModeState(isNight: boolean, activePreset?: SolarPreset) {
+  appState.landmarkNightOn = isNight;
+  atmosphereManager?.setNightMode(isNight);
+  landmarkManager?.setAllNightMode(isNight);
+
+  const btnNightEl = document.getElementById("btn-nightmode");
+  if (btnNightEl) {
+    btnNightEl.classList.toggle("active", isNight);
+    btnNightEl.textContent = isNight ? "🌙 夜间窗光" : "🌓 窗光夜景";
+  }
+
+  if (appState.currentWonder) {
+    updateUrl(
+      appState.currentWonder.id,
+      activePreset,
+      appState.wireframeOn,
+      droneOrbitController?.isOrbiting,
+    );
+  }
+}
+
+function syncSolarUI(state: SolarState) {
+  const formatted = formatSolarHour(state.hour);
+  const labelText = state.isRealtime ? `${formatted} 实时` : formatted;
+  if (labelText !== lastRenderedTimeLabel) {
+    if (solarTimeLabel) solarTimeLabel.textContent = labelText;
+    if (btnSolarMobileTime) btnSolarMobileTime.textContent = formatted;
+    lastRenderedTimeLabel = labelText;
+  }
+
+  const curMin = Math.round(state.hour * 60) % 1440;
+  if (solarSlider && document.activeElement !== solarSlider && curMin !== lastSliderMinute) {
+    solarSlider.value = String(Number(state.hour.toFixed(2)));
+    lastSliderMinute = curMin;
+  }
+
   const buttons: Array<[HTMLButtonElement | null, SolarPreset]> = [
     [btnSolarRealtime, "realtime"],
     [btnSolarDawn, "dawn"],
@@ -204,26 +248,19 @@ function updatePresetButtons(activePreset?: SolarPreset) {
   ];
   for (const [btn, preset] of buttons) {
     if (btn) {
-      if (preset === activePreset) {
-        btn.classList.add("active");
-      } else {
-        btn.classList.remove("active");
-      }
+      btn.classList.toggle("active", preset === state.activePreset);
     }
   }
-  if (appState.currentWonder) {
-    updateUrl(appState.currentWonder.id, activePreset, appState.wireframeOn, droneOrbitController?.isOrbiting);
-    const isNight = activePreset === "night";
-    appState.landmarkNightOn = isNight;
-    atmosphereManager?.setNightMode(isNight);
-    landmarkManager?.setNightMode(appState.currentWonder.id, isNight);
 
-    const btnNightEl = document.getElementById("btn-nightmode");
-    if (btnNightEl) {
-      btnNightEl.classList.toggle("active", isNight);
-      btnNightEl.textContent = isNight ? "🌙 夜间窗光" : "🌓 窗光夜景";
-    }
+  if (btnTimelapse) {
+    btnTimelapse.classList.toggle("active", state.isPlaying);
+    btnTimelapse.textContent = state.isPlaying ? "⏸ 暂停" : "▶ 延时";
   }
+  if (btnSolarMobileTime) {
+    btnSolarMobileTime.classList.toggle("playing", state.isPlaying);
+  }
+
+  applyNightModeState(state.isNight, state.activePreset);
 }
 
 function updateDroneBtn() {
@@ -268,7 +305,7 @@ function renderList() {
   }
 }
 
-async function visit(wonder: Wonder) {
+async function visit(wonder: Wonder, initialPreset?: SolarPreset) {
   if (!viewer || !flightController) return;
   if (appState.selectedId === wonder.id && !tourManager?.isTouring) {
     if (flightController.isFlying) return;
@@ -280,14 +317,26 @@ async function visit(wonder: Wonder) {
     }
   }
 
+  const prevWonderId = appState.currentWonder?.id;
+  if (prevWonderId && appState.wireframeOn) {
+    landmarkManager?.setWireframe(prevWonderId, false);
+  }
+
   tourManager?.stopTour();
   appState.beginVisit(wonder);
   landmarkOrbitManager?.deactivate();
   droneOrbitController?.stop();
   updateDroneBtn();
-  solarController?.setWonder(wonder);
-  updatePresetButtons("noon");
   hotspotManager?.setActiveWonder(null);
+
+  if (btnTour) btnTour.classList.remove("active");
+  detailPanel.showDetail(wonder, renderList);
+
+  if (initialPreset) {
+    solarController?.setPreset(initialPreset);
+  } else {
+    solarController?.setWonder(wonder);
+  }
 
   // 飞行途中并行加载目标地标模型
   if (landmarkManager) {
@@ -295,10 +344,7 @@ async function visit(wonder: Wonder) {
   }
   atmosphereManager?.setWonder(wonder, landmarkManager?.getLandmarkGroup(wonder.id));
   atmosphereManager?.setNightMode(appState.landmarkNightOn);
-  updateUrl(wonder.id, undefined, appState.wireframeOn, false);
 
-  if (btnTour) btnTour.classList.remove("active");
-  detailPanel.showDetail(wonder, renderList);
   setStatus(`飞向 ${wonder.nameZh}`);
 
   const arrivedPivot = await flightController.flyToWonder(wonder);
@@ -319,14 +365,23 @@ async function visit(wonder: Wonder) {
   if (appState.selectedId === wonder.id && !tourManager?.isTouring) {
     atmosphereManager?.setWonder(wonder, loadedGroup);
     atmosphereManager?.setNightMode(appState.landmarkNightOn);
+    landmarkManager?.setAllNightMode(appState.landmarkNightOn);
+    if (appState.wireframeOn) {
+      landmarkManager?.setWireframe(wonder.id, true);
+    }
     setStatus(`${wonder.nameZh} · ${wonder.place}`);
   }
 }
 
 async function flyToSpace() {
   if (!flightController) return;
+  const prevWonderId = appState.currentWonder?.id;
+  if (prevWonderId && appState.wireframeOn) {
+    landmarkManager?.setWireframe(prevWonderId, false);
+  }
   appState.resetToSpace();
   landmarkManager?.updateProximityVisibility(null);
+  landmarkManager?.setAllNightMode(false);
   landmarkOrbitManager?.deactivate();
   tourManager?.stopTour();
   droneOrbitController?.stop();
@@ -339,6 +394,7 @@ async function flyToSpace() {
     btnSpace.disabled = false;
   }
   atmosphereManager?.setWonder(null);
+  atmosphereManager?.setNightMode(false);
   updateUrl(null);
   solarController?.setWonder(null);
   hotspotManager?.setActiveWonder(null);
@@ -532,12 +588,16 @@ async function boot() {
     viewer: current,
     flightController,
     btnTour,
+    onBeforeTour: () => {
+      solarController?.stopTimelapse();
+    },
     onWonderStep: (w) => {
       appState.syncTourStep(w);
       hotspotManager?.setActiveWonder(null);
       landmarkOrbitManager?.deactivate();
       landmarkManager?.updateProximityVisibility(null);
       detailPanel.showDetail(w, renderList);
+      solarController?.setWonder(w);
     },
     onStatusChange: setStatus,
     onTourEnded: () => {
@@ -592,6 +652,7 @@ async function boot() {
     onToggleOrbit: () => btnDroneOrbit?.click(),
     onPostcard: () => btnPostcard?.click(),
     onRealtimeSolar: () => btnSolarRealtime?.click(),
+    onToggleTimelapse: () => btnTimelapse?.click(),
     onToggleZen: () => toggleZenMode(),
     onToggleMinimize: () => detailPanel.toggleMinimize(),
     onToggleList: () => togglePanel(),
@@ -636,43 +697,32 @@ async function boot() {
     btnWireframe.classList.toggle("active", appState.wireframeOn);
     btnWireframe.textContent = appState.wireframeOn ? "📐 线框开启" : "📐 线框网格";
     if (appState.currentWonder) {
-      updateUrl(appState.currentWonder.id, undefined, appState.wireframeOn, droneOrbitController?.isOrbiting);
+      updateUrl(
+        appState.currentWonder.id,
+        solarController?.getState().activePreset,
+        appState.wireframeOn,
+        droneOrbitController?.isOrbiting,
+      );
       landmarkManager?.setWireframe(appState.currentWonder.id, appState.wireframeOn);
     }
   });
 
   btnNightmode?.addEventListener("click", () => {
-    appState.landmarkNightOn = !appState.landmarkNightOn;
-    btnNightmode.classList.toggle("active", appState.landmarkNightOn);
-    btnNightmode.textContent = appState.landmarkNightOn ? "🌙 夜间窗光" : "🌓 窗光夜景";
+    const nextNight = !appState.landmarkNightOn;
     if (appState.currentWonder) {
-      landmarkManager?.setNightMode(appState.currentWonder.id, appState.landmarkNightOn);
-      atmosphereManager?.setNightMode(appState.landmarkNightOn);
-      if (appState.landmarkNightOn) {
-        solarController?.setPreset("night");
-        updatePresetButtons("night");
-      } else {
-        solarController?.setPreset("noon");
-        updatePresetButtons("noon");
-      }
-      updateUrl(
-        appState.currentWonder.id,
-        appState.landmarkNightOn ? "night" : "noon",
-        appState.wireframeOn,
-        droneOrbitController?.isOrbiting,
-      );
+      solarController?.setPreset(nextNight ? "night" : "noon");
+    } else {
+      applyNightModeState(nextNight, nextNight ? "night" : "noon");
     }
   });
 
-  // 初始化昼夜光影控制器
-  solarController = new SolarController(current, (hour, isRealtime) => {
-    if (solarTimeLabel) {
-      solarTimeLabel.textContent = isRealtime ? `${formatHour(hour)} 实时` : formatHour(hour);
-    }
-    if (solarSlider && document.activeElement !== solarSlider) {
-      solarSlider.value = String(hour);
-    }
-  });
+  // 初始化昼夜光影控制器（由唯一状态源同步预设、时间标签、滑块、延时按钮与夜景联动）
+  solarController = new SolarController(
+    current,
+    undefined,
+    (state) => syncSolarUI(state),
+  );
+  syncSolarUI(solarController.getState());
 
   // 初始化地标微观检视控制器 (Landmark Orbit & Viewport Controls)
   landmarkOrbitManager = new LandmarkOrbitManager({
@@ -754,50 +804,46 @@ async function boot() {
     );
   }
 
-  // 绑定光影预设与滑块事件
+  // 绑定光影预设、滑块、延时与移动端折叠面板事件
   btnSolarRealtime?.addEventListener("click", () => {
     solarController?.setRealtime();
-    updatePresetButtons("realtime");
-    if (btnTimelapse) {
-      btnTimelapse.classList.remove("active");
-      btnTimelapse.textContent = "▶ 延时";
-    }
     setStatus("已恢复当前现实正常时间 (实时光影)");
   });
   btnSolarDawn?.addEventListener("click", () => {
     solarController?.setPreset("dawn");
-    updatePresetButtons("dawn");
   });
   btnSolarNoon?.addEventListener("click", () => {
     solarController?.setPreset("noon");
-    updatePresetButtons("noon");
   });
   btnSolarGolden?.addEventListener("click", () => {
     solarController?.setPreset("golden");
-    updatePresetButtons("golden");
   });
   btnSolarNight?.addEventListener("click", () => {
     solarController?.setPreset("night");
-    updatePresetButtons("night");
   });
 
   solarSlider?.addEventListener("input", () => {
     const hour = parseFloat(solarSlider.value);
     solarController?.setLocalSolarHour(hour);
-    updatePresetButtons(undefined);
   });
 
   btnTimelapse?.addEventListener("click", () => {
-    const playing = solarController?.toggleTimelapse();
-    if (btnTimelapse) {
-      if (playing) {
-        btnTimelapse.classList.add("active");
-        btnTimelapse.textContent = "⏸ 暂停";
-      } else {
-        btnTimelapse.classList.remove("active");
-        btnTimelapse.textContent = "▶ 延时";
-      }
-    }
+    solarController?.toggleTimelapse();
+  });
+
+  btnSolarMobileTime?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = solarDock?.classList.toggle("mobile-slider-open") ?? false;
+    btnSolarMobileTime.classList.toggle("active", isOpen);
+    btnSolarMobileTime.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!solarDock?.classList.contains("mobile-slider-open")) return;
+    if (solarDock.contains(e.target as Node)) return;
+    solarDock.classList.remove("mobile-slider-open");
+    btnSolarMobileTime?.classList.remove("active");
+    btnSolarMobileTime?.setAttribute("aria-expanded", "false");
   });
 
   btnDroneOrbit?.addEventListener("click", (e) => {
@@ -878,6 +924,7 @@ async function boot() {
   });
 
   window.addEventListener("pagehide", () => {
+    solarController?.dispose();
     atmosphereManager?.dispose();
     landmarkOrbitManager?.destroy();
     landmarkManager?.destroy();
@@ -890,22 +937,22 @@ async function boot() {
   // 检查 URL 深度链接参数
   const urlParams = new URLSearchParams(window.location.search);
   const targetId = urlParams.get("id");
-  const targetTime = urlParams.get("time") as SolarPreset | null;
+  const rawTime = urlParams.get("time");
+  const targetTime =
+    rawTime && ["realtime", "dawn", "noon", "golden", "night"].includes(rawTime)
+      ? (rawTime as SolarPreset)
+      : undefined;
   const targetWireframe = urlParams.get("wireframe") === "1";
   const targetOrbit = urlParams.get("orbit") === "1";
 
   if (targetId) {
     const targetWonder = WONDERS.find((w) => w.id === targetId);
     if (targetWonder) {
-      void visit(targetWonder).then(() => {
-        if (targetTime && ["dawn", "noon", "golden", "night"].includes(targetTime)) {
-          solarController?.setPreset(targetTime);
-          updatePresetButtons(targetTime);
-        }
-        if (targetWireframe && btnWireframe) {
+      void visit(targetWonder, targetTime).then(() => {
+        if (targetWireframe && btnWireframe && !appState.wireframeOn) {
           btnWireframe.click();
         }
-        if (targetOrbit && btnDroneOrbit) {
+        if (targetOrbit && btnDroneOrbit && !droneOrbitController?.isOrbiting) {
           btnDroneOrbit.click();
         }
       });
