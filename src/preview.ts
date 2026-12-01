@@ -63,6 +63,7 @@ const FRAMES: Record<string, { pos: [number, number, number]; look: [number, num
   parthenon: { pos: [68, 38, 85], look: [0, 12, 0] },
   futuremuseum: { pos: [128, 36, 52], look: [0, 36, 0] },
   sagrada: { pos: [150, 110, 170], look: [0, 85, 0] },
+  triomphe: { pos: [74, 34, 88], look: [0, 24, 0] },
 };
 
 void (async () => {

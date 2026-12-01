@@ -727,6 +727,36 @@ export const WONDERS: Wonder[] = [
     },
     hasInspection: true,
   },
+  {
+    id: "triomphe",
+    index: 25,
+    category: "ancient",
+    nameZh: "巴黎凯旋门",
+    nameEn: "Arc de Triomphe de l'Étoile",
+    place: "法国 · 巴黎戴高乐星形广场",
+    completed: "1836 年",
+    color: "#e6d2aa",
+    longitude: 2.295,
+    latitude: 48.8738,
+    flyDistance: 135,
+    flyHeading: 274,
+    flyPitch: -14,
+    flyDuration: 4.8,
+    labelHeight: 60,
+    lookHeight: 24,
+    modelHeading: 115.8,
+    blurb:
+      "矗立于巴黎戴高乐星形广场（十二条辐射大道枢纽）中心的新古典主义建筑巅峰之作。高 49.54 米、宽 44.82 米，沿巴黎历史中轴线望向香榭丽舍大街与拉德芳斯新凯旋门。四根雄浑巨柱外侧嵌有吕德《马赛曲》等四组纪念高浮雕，阁楼环嵌三十面战功圆盾，主拱正下方安息着长明圣火守护的法国无名烈士墓。",
+    specs: {
+      "建筑尺度": "高 49.54 米 × 宽 44.82 米 × 深 22.21 米 (罗马凯旋门范式巅峰)",
+      "拱门跨越": "主大拱高 29.19 米 × 宽 14.62 米 / 横向小拱高 18.68 米 × 宽 8.44 米",
+      "墙体石材": "巴黎盆地卢泰西亚暖乳白石灰岩 (Pierre de Lutèce)",
+      "标志雕刻": "吕德《1792年志愿军出征（马赛曲）》等四尊大型高浮雕与六幅浅浮雕",
+      "荣誉铭刻": "阁楼 30 面战功圆盾 + 拱洞内壁 660 名将领与 158 场战役名录",
+      "城市中轴": "严格对齐巴黎历史中轴线（卢浮宫—协和广场—凯旋门—拉德芳斯）",
+    },
+    hasInspection: true,
+  },
 ];
 
 export const SPACE_VIEW = {

@@ -152,6 +152,12 @@ const LANDMARK_LINE_PALETTES: Record<string, LandmarkLinePalette> = {
     thresholdAngle: 22,
     minDiagonal: 0.5,
   },
+  triomphe: {
+    color: 0x3b3126, // 巴黎凯旋门暖灰卢泰西亚石灰岩建筑线脚与檐口暗影刻线
+    opacity: 0.78,
+    thresholdAngle: 24,
+    minDiagonal: 0.65,
+  },
 };
 
 

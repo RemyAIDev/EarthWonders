@@ -184,6 +184,14 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
     credit: "照片：Bernard Gagnon / Wikimedia Commons · CC BY-SA 3.0",
     alt: "姬路城大天守、西小天守与扇之勾配石垣全景实景照片 (Château de Himeji)",
   },
+  triomphe: {
+    image: "/photos/triomphe.jpg",
+    fallbackImage:
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Arc_de_Triomphe%2C_Paris_21_October_2010.jpg/1280px-Arc_de_Triomphe%2C_Paris_21_October_2010.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Arc_de_Triomphe,_Paris_21_October_2010.jpg",
+    credit: "照片：Jiuguang Wang / Wikimedia Commons · CC BY-SA 2.0",
+    alt: "巴黎戴高乐星形广场凯旋门全景实景照片 (Arc de Triomphe de l'Étoile)",
+  },
 };
 
 export function getReferencePhoto(id: string): ReferencePhoto | undefined {

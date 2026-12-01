@@ -17,7 +17,7 @@ export function withMeterUvs(id: string, build: (kit: SurfaceKit) => THREE.Group
 }
 
 /**
- * 23 座地标的动态 import 加载器定义。
+ * 25 座地标的动态 import 加载器定义。
  * 每一个地标均为独立代码块（Chunk），按需下载并执行。
  */
 export const LANDMARK_LOADERS: Record<string, () => Promise<LandmarkBuilder>> = {
@@ -45,6 +45,7 @@ export const LANDMARK_LOADERS: Record<string, () => Promise<LandmarkBuilder>> = 
   futuremuseum: async () => withMeterUvs("futuremuseum", (await import("./futuremuseum")).createMuseumOfTheFuture),
   sagrada: async () => withMeterUvs("sagrada", (await import("./sagrada")).createSagradaFamilia),
   himeji: async () => withMeterUvs("himeji", (await import("./himeji")).createHimeji),
+  triomphe: async () => withMeterUvs("triomphe", (await import("./triomphe")).createArcDeTriomphe),
 };
 
 const _builderCache = new Map<string, LandmarkBuilder>();
