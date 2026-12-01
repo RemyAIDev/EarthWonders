@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { CATEGORIES, WONDERS } from "../src/wonders";
 
 describe("Wonders Metadata Verification", () => {
-  it("should have exactly 25 global landmarks", () => {
-    expect(WONDERS).toHaveLength(25);
+  it("should have exactly 26 global landmarks", () => {
+    expect(WONDERS).toHaveLength(26);
   });
 
   it("should have unique IDs and consecutive 1-based indices", () => {
@@ -18,8 +18,8 @@ describe("Wonders Metadata Verification", () => {
       indices.add(w.index);
     });
 
-    expect(ids.size).toBe(25);
-    expect(indices.size).toBe(25);
+    expect(ids.size).toBe(26);
+    expect(indices.size).toBe(26);
   });
 
   it("should have valid latitude [-90, 90] and longitude [-180, 180]", () => {
@@ -44,5 +44,12 @@ describe("Wonders Metadata Verification", () => {
   it("uses the standard Chinese translation for Sydney Opera House Bennelong Point", () => {
     const sydney = WONDERS.find((w) => w.id === "sydney");
     expect(sydney?.place).toBe("澳大利亚 · 悉尼贝尼朗角");
+  });
+
+  it("includes Princess Elisabeth Antarctica (#26) in Antarctica", () => {
+    const pea = WONDERS.find((w) => w.id === "elisabeth");
+    expect(pea?.index).toBe(26);
+    expect(pea?.latitude).toBeLessThan(-70);
+    expect(pea?.hasInspection).toBe(true);
   });
 });

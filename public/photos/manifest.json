@@ -159,5 +159,12 @@
     "page": "https://commons.wikimedia.org/wiki/File:Arc_de_Triomphe,_Paris_21_October_2010.jpg",
     "credit": "照片：Jiuguang Wang / Wikimedia Commons · CC BY-SA 2.0",
     "alt": "巴黎戴高乐星形广场凯旋门全景实景照片 (Arc de Triomphe de l'Étoile)"
+  },
+  "elisabeth": {
+    "image": "/photos/elisabeth.jpg",
+    "fallbackImage": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Antarctica.belgian_station1010034.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Antarctica.belgian_station1010034.jpg",
+    "credit": "照片：Guywets / Wikimedia Commons · CC BY-SA 3.0",
+    "alt": "比利时伊丽莎白公主南极站不锈钢空气动力学主体与建筑一体化光伏板实景照片 (Princess Elisabeth Antarctica)"
   }
 }

@@ -757,6 +757,36 @@ export const WONDERS: Wonder[] = [
     },
     hasInspection: true,
   },
+  {
+    id: "elisabeth",
+    index: 26,
+    category: "megastructure",
+    nameZh: "伊丽莎白公主南极站",
+    nameEn: "Princess Elisabeth Antarctica",
+    place: "南极洲 · 毛德皇后地乌茨泰宁",
+    completed: "2009 年",
+    color: "#38bdf8",
+    longitude: 23.3472,
+    latitude: -71.9499,
+    flyDistance: 108,
+    flyHeading: 212,
+    flyPitch: -20,
+    flyDuration: 5.0,
+    labelHeight: 22,
+    lookHeight: 7,
+    modelHeading: 18,
+    blurb:
+      "比利时国际极地基金会建于东南极毛德皇后地乌茨泰宁花岗岩冰原岛峰上的全球首座“零排放”南极科考站。主楼呈航天器般的不锈钢空气动力学多面体造型，由镀锌钢构支腿架空锚固于基岩之上以抵御极端下降风与积雪掩埋，完全依靠 9 座极地风力发电机与建筑一体化光伏/光热阵列智能微电网供能，与北极斯瓦尔巴种子库遥相呼应。",
+    specs: {
+      "地理坐标": "南纬 71°57′ · 东经 23°21′ (海拔约 1,382 米花岗岩山脊)",
+      "零碳能源": "9 座极地风力发电机 + 建筑一体化光伏与光热阵列 (100% 可再生能源)",
+      "结构外壳": "空气动力学八边形不锈钢拉丝外包层 + 九层被动式超级保温墙体",
+      "防雪基础": "镀锌钢构斜撑支腿直锚花岗岩基岩，架空引风吹散积雪",
+      "水电闭环": "智能微电网 SCADA 调度 + 100% 融雪取水与灰水循环净化系统",
+      "科研使命": "冰川学、大气气溶胶、极地陨石与南极冰盖气候变化长期观测",
+    },
+    hasInspection: true,
+  },
 ];
 
 export const SPACE_VIEW = {
