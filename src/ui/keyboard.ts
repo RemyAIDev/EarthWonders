@@ -31,8 +31,6 @@ const KEY_MAP: Record<string, number> = {
   J: 21,
   k: 22,
   K: 22,
-  l: 23,
-  L: 23,
 };
 
 const SLIDER_NAVIGATION_KEYS = new Set([

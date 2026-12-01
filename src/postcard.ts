@@ -220,7 +220,18 @@ export function generatePostcard(options: PostcardCaptureOptions): HTMLCanvasEle
   return canvas;
 }
 
-let modalKeydownBound = false;
+export function isPostcardModalOpen(): boolean {
+  return document.getElementById("postcard-modal")?.classList.contains("visible") ?? false;
+}
+
+export function closePostcardModal(): boolean {
+  const modal = document.getElementById("postcard-modal");
+  if (modal?.classList.contains("visible")) {
+    modal.classList.remove("visible");
+    return true;
+  }
+  return false;
+}
 
 /**
  * 弹出明信片预览与下载弹窗
@@ -257,20 +268,11 @@ export function showPostcardModal(canvas: HTMLCanvasElement, wonder: Wonder) {
     document.body.appendChild(modal);
 
     const closeHandler = () => {
-      modal?.classList.remove("visible");
+      closePostcardModal();
     };
     modal.querySelector(".postcard-backdrop")?.addEventListener("click", closeHandler);
     document.getElementById("btn-postcard-close")?.addEventListener("click", closeHandler);
     document.getElementById("btn-postcard-dismiss")?.addEventListener("click", closeHandler);
-
-    if (!modalKeydownBound) {
-      modalKeydownBound = true;
-      window.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && modal?.classList.contains("visible")) {
-          modal.classList.remove("visible");
-        }
-      });
-    }
   }
 
   const previewImg = document.getElementById("postcard-preview-img") as HTMLImageElement | null;

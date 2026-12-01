@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCoordinates } from "../src/postcard";
+import { closePostcardModal, formatCoordinates, isPostcardModalOpen } from "../src/postcard";
 
 describe("Postcard Formatter Utilities", () => {
   it("formats positive latitude and longitude to standard DMS strings", () => {
@@ -20,5 +20,30 @@ describe("Postcard Formatter Utilities", () => {
     const res = formatCoordinates(0, 0);
     expect(res).toContain("0°00'00\"N");
     expect(res).toContain("0°00'00\"E");
+  });
+
+  it("detects and closes an open postcard modal cleanly", () => {
+    const prevDoc = (globalThis as any).document;
+    const classes = new Set<string>(["postcard-modal", "visible"]);
+    (globalThis as any).document = {
+      getElementById: (id: string) =>
+        id === "postcard-modal"
+          ? {
+              classList: {
+                contains: (c: string) => classes.has(c),
+                remove: (c: string) => classes.delete(c),
+              },
+            }
+          : null,
+    };
+
+    try {
+      expect(isPostcardModalOpen()).toBe(true);
+      expect(closePostcardModal()).toBe(true);
+      expect(isPostcardModalOpen()).toBe(false);
+      expect(closePostcardModal()).toBe(false);
+    } finally {
+      (globalThis as any).document = prevDoc;
+    }
   });
 });

@@ -145,7 +145,9 @@ body {
   right: 20px;
   width: min(320px, calc(100vw - 32px));
   max-height: calc(100vh - 40px);
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   padding: 16px 16px 14px;
   background: var(--panel);
   border: 1px solid var(--line);
@@ -172,6 +174,7 @@ body {
 
 .panel-header {
   margin-bottom: 12px;
+  flex-shrink: 0;
 }
 
 .category-tabs {
@@ -214,6 +217,10 @@ body {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .wonder-btn {
@@ -749,7 +756,7 @@ body {
 .solar-dock {
   position: absolute;
   bottom: 24px;
-  left: 50%;
+  left: calc((100vw - 340px) / 2);
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -765,10 +772,16 @@ body {
   z-index: var(--z-dock);
   pointer-events: auto;
   user-select: none;
-  max-width: calc(100vw - 32px);
+  max-width: calc(100vw - 364px);
   overflow-x: auto;
   scrollbar-width: none;
   transition: all 0.25s ease;
+}
+
+body.panel-collapsed .solar-dock,
+body.zen-mode .solar-dock {
+  left: 50%;
+  max-width: calc(100vw - 32px);
 }
 
 .solar-dock::-webkit-scrollbar {
@@ -1224,11 +1237,58 @@ body {
   justify-content: flex-end;
 }
 
+@media (min-width: 769px) and (max-width: 1520px) {
+  .solar-dock {
+    gap: 6px;
+    padding: 5px 10px;
+  }
+  .solar-preset-btn {
+    padding: 5px 7px;
+    font-size: 11px;
+    gap: 3px;
+  }
+  .solar-slider {
+    width: 64px;
+  }
+  .solar-time-label {
+    min-width: 56px;
+    font-size: 11px;
+  }
+  .drone-orbit-btn,
+  .postcard-trigger-btn,
+  .btn-zen-toggle {
+    padding: 5px 8px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .dock-camera-presets .solar-preset-btn {
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+  .solar-dock-divider {
+    height: 18px;
+    margin: 0 1px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1360px) {
+  .solar-preset-btn .text,
+  .dock-camera-presets .solar-preset-btn .text {
+    display: none;
+  }
+  .solar-slider {
+    width: 56px;
+  }
+  .solar-dock {
+    gap: 4px;
+    padding: 4px 8px;
+  }
+}
+
 @media (min-width: 769px) and (max-width: 1120px) {
   .solar-dock {
     gap: 4px;
     padding: 4px 8px;
-    max-width: calc(100vw - 24px);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -1249,12 +1309,12 @@ body {
   }
   .drone-orbit-btn,
   .postcard-trigger-btn,
-  .btn-zen {
+  .btn-zen-toggle {
     padding: 4px 8px;
     font-size: 11px;
     gap: 4px;
   }
-  .camera-preset-btn {
+  .dock-camera-presets .solar-preset-btn {
     padding: 4px 6px;
     font-size: 11px;
   }
@@ -1265,10 +1325,8 @@ body {
 }
 
 @media (min-width: 769px) and (max-width: 960px) {
-  .solar-preset-btn .text {
-    display: none;
-  }
-  .camera-preset-btn .text {
+  .solar-preset-btn .text,
+  .dock-camera-presets .solar-preset-btn .text {
     display: none;
   }
   .solar-preset-btn {
@@ -1282,7 +1340,7 @@ body {
 @media (max-width: 768px) {
   .status {
     bottom: auto;
-    top: 52px;
+    top: 82px;
     font-size: 11px;
     padding: 3px 12px;
     max-width: 90vw;
@@ -1290,11 +1348,16 @@ body {
     text-overflow: ellipsis;
   }
 
-  /* 1. Compact HUD Pill */
+  body.has-selected .status {
+    top: 122px;
+  }
+
+  /* 1. Compact HUD Header Row (full width, no overlap with dock) */
   .hud {
     top: 10px;
-    left: 10px;
-    max-width: calc(100vw - 185px);
+    left: 12px;
+    right: 12px;
+    max-width: calc(100vw - 24px);
     pointer-events: none;
     z-index: 10;
   }
@@ -1302,6 +1365,7 @@ body {
   .hud h1 {
     font-size: 14px;
     font-weight: 600;
+    line-height: 20px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1313,14 +1377,18 @@ body {
     display: none;
   }
 
-  /* 2. Solar & Orbit Dock: Top-Right Compact Icon Pill */
-  .solar-dock {
-    top: 10px;
+  /* 2. Solar & Orbit Dock: Second Row Below HUD */
+  .solar-dock,
+  body.panel-collapsed .solar-dock,
+  body.zen-mode .solar-dock {
+    top: 38px;
     right: 10px;
     bottom: auto;
-    left: auto;
+    left: 10px;
     transform: none;
     width: auto;
+    max-width: calc(100vw - 20px);
+    justify-content: space-between;
     padding: 3px 6px;
     gap: 3px;
     background: rgba(14, 18, 28, 0.85);
@@ -1426,10 +1494,10 @@ body {
     white-space: nowrap;
   }
 
-  /* Landmark selected: list pill shrinks to top-left pill below HUD */
+  /* Landmark selected: list pill shrinks to top-left pill below dock */
   body.has-selected .mobile-floating-pill {
     bottom: auto;
-    top: 48px;
+    top: 82px;
     left: 10px;
     transform: none;
     padding: 5px 12px;
@@ -2031,7 +2099,7 @@ body.zen-mode .status {
 @media (max-width: 768px) {
   .viewport-controls,
   .panel.collapsed ~ .viewport-controls {
-    top: 56px;
+    top: 82px;
     right: 8px;
     gap: 6px;
   }

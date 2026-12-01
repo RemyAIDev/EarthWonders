@@ -40,4 +40,9 @@ describe("Wonders Metadata Verification", () => {
       expect(w.flyDistance).toBeGreaterThan(0);
     }
   });
+
+  it("uses the standard Chinese translation for Sydney Opera House Bennelong Point", () => {
+    const sydney = WONDERS.find((w) => w.id === "sydney");
+    expect(sydney?.place).toBe("澳大利亚 · 悉尼贝尼朗角");
+  });
 });

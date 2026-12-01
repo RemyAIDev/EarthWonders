@@ -472,7 +472,7 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
   });
 
   // ==========================================
-  // 1. 便利朗角雕塑感多层花岗岩纪念碑式台基 (Sculpted Multi-Tier Podium)
+  // 1. 贝尼朗角雕塑感多层花岗岩纪念碑式台基 (Sculpted Multi-Tier Podium)
   // ==========================================
   const PODIUM_H = 12.5;
   const lowPromShape = new THREE.Shape();

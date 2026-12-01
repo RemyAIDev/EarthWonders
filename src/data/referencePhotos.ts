@@ -105,7 +105,7 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
     fallbackImage: "https://upload.wikimedia.org/wikipedia/commons/e/e1/Sydney_Opera_House_2026.jpg",
     page: "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_2026.jpg",
     credit: "照片：BAVhah / Wikimedia Commons · CC BY-SA 4.0",
-    alt: "悉尼歌剧院便利朗角贝壳风帆全景实景照片",
+    alt: "悉尼歌剧院贝尼朗角贝壳风帆全景实景照片",
   },
   globalcenter: {
     image: "/photos/globalcenter.jpg",

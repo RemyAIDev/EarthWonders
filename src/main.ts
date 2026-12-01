@@ -7,7 +7,7 @@ import { HotspotManager } from "./hotspotManager";
 import { LandmarkManager } from "./landmarkManager";
 import { LandmarkOrbitManager } from "./landmarkOrbit";
 import { initLandmarkMarkers, updateMarkerOcclusion, type LandmarkMarkerInfo } from "./markerOcclusion";
-import { generatePostcard, showPostcardModal } from "./postcard";
+import { closePostcardModal, generatePostcard, showPostcardModal } from "./postcard";
 import {
   DroneOrbitController,
   formatSolarHour,
@@ -110,12 +110,14 @@ function collapsePanel() {
   panelEl?.classList.add("collapsed");
   panelEl?.classList.add("mobile-hidden");
   panelEl?.classList.remove("mobile-open");
+  document.body.classList.add("panel-collapsed");
 }
 
 function expandPanel() {
   panelEl?.classList.remove("collapsed");
   panelEl?.classList.remove("mobile-hidden");
   panelEl?.classList.add("mobile-open");
+  document.body.classList.remove("panel-collapsed");
 }
 
 function togglePanel() {
@@ -639,6 +641,9 @@ async function boot() {
   setupKeyboardShortcuts({
     onVisitWonder: (w) => void visit(w),
     onEscape: () => {
+      if (closePostcardModal()) {
+        return;
+      }
       if (appState.zenModeActive) {
         toggleZenMode(false);
         return;

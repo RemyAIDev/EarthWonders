@@ -377,7 +377,7 @@ export const WONDERS: Wonder[] = [
     category: "skyline",
     nameZh: "悉尼歌剧院",
     nameEn: "Sydney Opera House",
-    place: "澳大利亚 · 悉尼便利朗角",
+    place: "澳大利亚 · 悉尼贝尼朗角",
     completed: "1973 年",
     color: "#f59e0b",
     longitude: 151.2153,
