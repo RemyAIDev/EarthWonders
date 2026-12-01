@@ -839,6 +839,7 @@ async function boot() {
   btnSolarMobileTime?.addEventListener("click", (e) => {
     e.stopPropagation();
     const isOpen = solarDock?.classList.toggle("mobile-slider-open") ?? false;
+    document.body.classList.toggle("mobile-slider-open", isOpen);
     btnSolarMobileTime.classList.toggle("active", isOpen);
     btnSolarMobileTime.setAttribute("aria-expanded", String(isOpen));
   });
@@ -847,6 +848,7 @@ async function boot() {
     if (!solarDock?.classList.contains("mobile-slider-open")) return;
     if (solarDock.contains(e.target as Node)) return;
     solarDock.classList.remove("mobile-slider-open");
+    document.body.classList.remove("mobile-slider-open");
     btnSolarMobileTime?.classList.remove("active");
     btnSolarMobileTime?.setAttribute("aria-expanded", "false");
   });
