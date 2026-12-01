@@ -205,8 +205,8 @@ export class DetailPanelController {
 
   public hideDetail(): void {
     const { detailEl, panelEl } = this.els;
-    document.body.classList.remove("has-selected");
-    panelEl?.classList.remove("mobile-hidden", "mobile-open");
+    document.body.classList.remove("has-selected", "panel-collapsed");
+    panelEl?.classList.remove("mobile-hidden", "mobile-open", "collapsed");
     if (detailEl) {
       detailEl.classList.add("hidden");
       detailEl.classList.remove("mobile-peek", "mobile-expanded", "minimized");

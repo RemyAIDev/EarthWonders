@@ -158,10 +158,12 @@ body {
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
 }
 
-.panel.collapsed {
-  transform: translateX(calc(100% + 40px));
-  opacity: 0;
-  pointer-events: none;
+@media (min-width: 769px) {
+  .panel.collapsed {
+    transform: translateX(calc(100% + 40px));
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 .panel h2 {
@@ -1519,9 +1521,9 @@ body.zen-mode .solar-dock {
     top: 128px;
   }
 
-  /* Hide floating pill when panel drawer is open */
+  /* Hide floating pill only when panel drawer is genuinely visible */
   .panel.mobile-open ~ .mobile-floating-pill,
-  body:not(.has-selected) .panel:not(.mobile-hidden) ~ .mobile-floating-pill {
+  body:not(.has-selected) .panel:not(.mobile-hidden):not(.collapsed) ~ .mobile-floating-pill {
     opacity: 0;
     pointer-events: none;
   }
@@ -1589,16 +1591,20 @@ body.zen-mode .solar-dock {
     line-height: 1;
     cursor: pointer;
     z-index: 4;
+    transform: rotate(180deg);
   }
 
   /* Default when landmark selected: list panel slides down out of view */
   body.has-selected .panel {
     transform: translateY(105%);
+    opacity: 1;
     pointer-events: none;
   }
 
-  .panel.mobile-hidden {
+  .panel.mobile-hidden,
+  .panel.collapsed {
     transform: translateY(105%);
+    opacity: 1;
     pointer-events: none;
   }
 
@@ -1606,6 +1612,7 @@ body.zen-mode .solar-dock {
   body.has-selected .panel.mobile-open,
   .panel.mobile-open {
     transform: translateY(0);
+    opacity: 1;
     pointer-events: auto;
     z-index: var(--z-panel-mobile-open);
   }
