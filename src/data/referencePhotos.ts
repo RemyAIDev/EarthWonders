@@ -200,6 +200,14 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
     credit: "照片：Guywets / Wikimedia Commons · CC BY-SA 3.0",
     alt: "比利时伊丽莎白公主南极站不锈钢空气动力学主体与建筑一体化光伏板实景照片 (Princess Elisabeth Antarctica)",
   },
+  djenne: {
+    image: "/photos/djenne.jpg",
+    fallbackImage:
+      "https://upload.wikimedia.org/wikipedia/commons/7/75/Djenne_great_mud_mosque.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Djenne_great_mud_mosque.jpg",
+    credit: "照片：Ruud Zwart / Wikimedia Commons · CC BY-SA 3.0",
+    alt: "马里杰内大清真寺三座生土尖塔、棕榈木横梁与高台台阶实景照片 (Great Mosque of Djenné)",
+  },
 };
 
 export function getReferencePhoto(id: string): ReferencePhoto | undefined {

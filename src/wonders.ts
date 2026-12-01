@@ -787,6 +787,36 @@ export const WONDERS: Wonder[] = [
     },
     hasInspection: true,
   },
+  {
+    id: "djenne",
+    index: 27,
+    category: "ancient",
+    nameZh: "杰内大清真寺",
+    nameEn: "Great Mosque of Djenné",
+    place: "马里 · 尼日尔河内陆三角洲杰内",
+    completed: "1907 年（始建于 13 世纪）",
+    color: "#d99b52",
+    longitude: -4.5556,
+    latitude: 13.9053,
+    flyDistance: 138,
+    flyHeading: 208,
+    flyPitch: -22,
+    flyDuration: 5.0,
+    labelHeight: 28,
+    lookHeight: 11,
+    modelHeading: 0,
+    blurb:
+      "矗立于西非马里巴尼河畔 75×75 米高架泥砖台基上的世界最大生土建筑，苏丹-萨赫勒建筑风格的巅峰典范。整座清真寺完全由晒干泥砖与掺稻壳的 Banco 泥灰手工塑成，东立面矗立三座顶饰白色鸵鸟蛋的锥形朝向塔，外墙密布外挑的棕榈木横梁（Toron）作为永久性脚手架，每年雨季前全城居民共同举办盛大的“抹泥节”（Crépissage）为其重披新泥。",
+    specs: {
+      "建筑地位": "现存世界最大生土泥砖建筑 (1988 年列入 UNESCO 世界文化遗产)",
+      "台基尺度": "约 75 米 × 75 米防洪高台 (高出集市广场约 3 米)",
+      "立面奇观": "三座朝向麦加的锥形尖塔 (主塔高近 20 米，塔尖饰白色鸵鸟蛋)",
+      "生土工艺": "晒干泥砖 (Ferey) + 稻壳黏土泥灰 (Banco) 纯手工塑形",
+      "外墙木梁": "数百根扇棕榈木横梁 (Toron) 兼具拉结筋与年度抹泥节脚手架功能",
+      "气候智慧": "屋顶百余座可拆卸陶土通风帽，兼顾萨赫勒酷暑散热与雨季密闭防雨",
+    },
+    hasInspection: true,
+  },
 ];
 
 export const SPACE_VIEW = {

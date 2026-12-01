@@ -4,7 +4,7 @@ import { LANDMARK_LOADERS, loadLandmarkBuilder } from "../src/landmarks";
 import { WONDERS } from "../src/wonders";
 
 describe("Dynamic Landmark Loaders", () => {
-  it("should have a loader entry for all 26 wonders", () => {
+  it("should have a loader entry for all 27 wonders", () => {
     for (const w of WONDERS) {
       expect(LANDMARK_LOADERS[w.id], `Missing loader for wonder: ${w.id}`).toBeDefined();
     }
@@ -12,7 +12,7 @@ describe("Dynamic Landmark Loaders", () => {
 
   it("should dynamically import and return a builder function for sample landmarks", async () => {
     // 抽取几个代表性建筑进行动态加载验证
-    const testIds = ["giza", "hzmb", "eiffel", "sagrada", "defense", "futuremuseum", "himeji", "triomphe", "elisabeth"];
+    const testIds = ["giza", "hzmb", "eiffel", "sagrada", "defense", "futuremuseum", "himeji", "triomphe", "elisabeth", "djenne"];
 
     for (const id of testIds) {
       const builder = await loadLandmarkBuilder(id);
@@ -60,7 +60,7 @@ describe("Dynamic Landmark Loaders", () => {
       (tex as any).image = { width: 4, height: 4 };
       const stubKit = new Proxy({}, { get: () => tex }) as any;
 
-      for (const id of ["colosseum", "fast", "goldengate", "triomphe", "elisabeth"]) {
+      for (const id of ["colosseum", "fast", "goldengate", "triomphe", "elisabeth", "djenne"]) {
         const w = WONDERS.find((item) => item.id === id);
         expect(w?.hasInspection).toBe(true);
         const builder = await loadLandmarkBuilder(id);
