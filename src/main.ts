@@ -334,11 +334,7 @@ async function visit(wonder: Wonder, initialPreset?: SolarPreset) {
   if (btnTour) btnTour.classList.remove("active");
   detailPanel.showDetail(wonder, renderList);
 
-  if (initialPreset) {
-    solarController?.setPreset(initialPreset);
-  } else {
-    solarController?.setWonder(wonder);
-  }
+  solarController?.setWonder(wonder, initialPreset);
 
   // 飞行途中并行加载目标地标模型
   if (landmarkManager) {

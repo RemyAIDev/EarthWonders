@@ -344,4 +344,52 @@ describe("SolarController Deep Regression Tests", () => {
     expect(isNightHour(12.0)).toBe(false);
     expect(isNightHour(Number.NaN)).toBe(false);
   });
+
+  it("preserves user-selected night preset and custom hour across landmark switches (no forced reset to noon)", () => {
+    const viewer = createMockViewer();
+    const sc = new SolarController(viewer);
+    const giza = WONDERS[0];
+    const petra = WONDERS[2];
+
+    sc.setWonder(giza);
+    sc.setPreset("night");
+    expect(sc.getState().activePreset).toBe("night");
+    expect(sc.getState().isNight).toBe(true);
+
+    // Switching landmark must keep "night" instead of resetting to "noon"
+    sc.setWonder(petra);
+    expect(sc.getState().activePreset).toBe("night");
+    expect(sc.getState().isNight).toBe(true);
+    expect(Math.abs(sc.getState().hour - SOLAR_PRESET_HOURS.night)).toBeLessThan(0.05);
+
+    // Custom slider hour must also be preserved across landmark switches
+    sc.setLocalSolarHour(20.5);
+    sc.setWonder(giza);
+    expect(sc.getState().activePreset).toBeUndefined();
+    expect(Math.abs(sc.getState().hour - 20.5)).toBeLessThan(0.05);
+
+    // Deep-link overridePreset must apply with the target wonder longitude
+    sc.setWonder(petra, "dawn");
+    expect(sc.getState().activePreset).toBe("dawn");
+    expect(Math.abs(sc.getState().hour - SOLAR_PRESET_HOURS.dawn)).toBeLessThan(0.05);
+  });
+
+  it("DroneOrbitController lifts low-horizon camera elevation and disables native controls while orbiting", () => {
+    const viewer = createMockViewer();
+    const pivot = new THREE.Vector3(6378137, 0, 0);
+    // Simulate a dangerously low camera skimming the water/horizon (only 2 deg elevation)
+    viewer.camera.raw.position.set(6378137 + 5, 200, 0);
+    const drone = new DroneOrbitController(viewer);
+
+    drone.start(WONDERS[2], pivot);
+    expect(viewer.controls.enabled).toBe(false);
+
+    const up = pivot.clone().normalize();
+    const offset = viewer.camera.raw.position.clone().sub(pivot);
+    const elevDeg = THREE.MathUtils.radToDeg(Math.asin(offset.dot(up) / offset.length()));
+    expect(elevDeg).toBeGreaterThanOrEqual(15.5);
+
+    drone.stop();
+    expect(viewer.controls.enabled).toBe(true);
+  });
 });

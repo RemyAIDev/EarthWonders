@@ -143,9 +143,10 @@ export function updateMarkerOcclusion(options: MarkerOcclusionUpdateOptions): vo
     }
 
     // 地表法线与视线向量的点积
-    // 若点积 <= -0.04，说明该地标在地平线背面下方，地球自身阻挡完全不可视
+    // 太空概览下提高地平边缘留白阈值（0.18），避免斯瓦尔巴等极高纬标签贴坐在地球顶部轮廓线上
+    const horizonThreshold = isSpaceOrGlobalView ? 0.18 : -0.04;
     const cosAngle = marker.normal.dot(_tempDir);
-    if (cosAngle <= -0.04 && marker.id !== selectedId) {
+    if (cosAngle <= horizonThreshold && marker.id !== selectedId) {
       setEntityVisibility(marker.id, false);
       continue;
     }

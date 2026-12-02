@@ -46,6 +46,7 @@ export class SolarController {
   private isTimelapseRunning = false;
   private isRealtime = true;
   private activePreset: SolarPreset | undefined = "realtime";
+  private lockedLocalHour = 12.0;
   private onTimeChanged?: (hour: number, isRealtime: boolean) => void;
   private onStateChange?: (state: SolarState) => void;
   private readonly handleClockTick: () => void;
@@ -94,13 +95,19 @@ export class SolarController {
     };
   }
 
-  public setWonder(wonder: Wonder | null) {
+  public setWonder(wonder: Wonder | null, overridePreset?: SolarPreset) {
     this.currentWonder = wonder;
-    // 处于实时状态则保持现实时间，否则自动切到当地正午
+    if (overridePreset) {
+      this.setPreset(overridePreset);
+      return;
+    }
+    // 保持用户已选时间状态（实时 / 预设 / 自定义滑块小时），切地标不再强行重置回正午
     if (this.isRealtime) {
       this.setRealtime();
+    } else if (this.activePreset && this.activePreset !== "realtime") {
+      this.setPreset(this.activePreset);
     } else {
-      this.setPreset("noon");
+      this.setLocalSolarHourInternal(this.lockedLocalHour, undefined);
     }
   }
 
@@ -130,6 +137,7 @@ export class SolarController {
   private setLocalSolarHourInternal(localHour: number, preset: SolarPreset | undefined) {
     if (!Number.isFinite(localHour)) return;
     const clampedLocal = ((localHour % 24) + 24) % 24;
+    this.lockedLocalHour = clampedLocal;
     this.isRealtime = false;
     this.stopTimelapseInternal();
     this.activePreset = preset;
@@ -252,13 +260,67 @@ export class DroneOrbitController {
     this._smoothedDt = 0.016;
     setTilesetOrbitMode(this.viewer, true);
     this.syncPivot();
+    this.ensureSafeAerialElevation(wonder);
     this.onStateChange?.(true);
+    // 接管相机矩阵更新，避免 Tellux 原生控制器惯性把机位拉低贴近水面
+    if (this.viewer.controls) {
+      this.viewer.controls.enabled = false;
+    }
+  }
+
+  private ensureSafeAerialElevation(wonder: Wonder) {
+    const camera = this.viewer.camera?.raw;
+    if (!camera) return;
+    const rawControls = (this.viewer.controls as unknown as {
+      raw?: { getUpDirection?: (pt: THREE.Vector3, target: THREE.Vector3) => void };
+      getUpDirection?: (pt: THREE.Vector3, target: THREE.Vector3) => void;
+    });
+    const ctrl = rawControls?.raw ?? rawControls;
+    if (typeof ctrl?.getUpDirection === "function") {
+      ctrl.getUpDirection(this.pivotPos, this._up);
+    } else {
+      this._up.copy(this.pivotPos).normalize();
+    }
+
+    const offset = new THREE.Vector3().subVectors(camera.position, this.pivotPos);
+    const dist = offset.length();
+    if (dist < 1) return;
+
+    const currentElevRad = Math.asin(THREE.MathUtils.clamp(offset.dot(this._up) / dist, -1, 1));
+    const minElevDeg = Math.max(16, Math.min(28, Math.abs(wonder.flyPitch ?? 20)));
+    const minElevRad = THREE.MathUtils.degToRad(minElevDeg);
+
+    if (currentElevRad < minElevRad) {
+      const horiz = offset.clone().addScaledVector(this._up, -offset.dot(this._up));
+      if (horiz.lengthSq() > 1e-4) {
+        horiz.normalize();
+      } else {
+        horiz.set(1, 0, 0).addScaledVector(this._up, -this._up.x).normalize();
+      }
+      const safeDist = Math.max(dist, (wonder.flyDistance ?? 150) * 0.85);
+      camera.position
+        .copy(this.pivotPos)
+        .addScaledVector(horiz, Math.cos(minElevRad) * safeDist)
+        .addScaledVector(this._up, Math.sin(minElevRad) * safeDist);
+
+      const look = new THREE.Vector3().subVectors(this.pivotPos, camera.position).normalize();
+      const right = new THREE.Vector3().crossVectors(look, this._up).normalize();
+      const upCam = new THREE.Vector3().crossVectors(right, look).normalize();
+      const back = look.clone().negate();
+      camera.matrix.makeBasis(right, upCam, back);
+      camera.matrix.setPosition(camera.position);
+      camera.quaternion.setFromRotationMatrix(camera.matrix);
+      camera.updateMatrixWorld(true);
+    }
   }
 
   public stop() {
     if (this.isOrbitingState) {
       this.isOrbitingState = false;
       setTilesetOrbitMode(this.viewer, false);
+      if (this.viewer.controls) {
+        this.viewer.controls.enabled = true;
+      }
       this.onStateChange?.(false);
     }
   }
@@ -325,14 +387,7 @@ export class DroneOrbitController {
     });
     const ctrl = rawControls.raw ?? rawControls;
 
-    // 优先使用 GlobeControls 原生 _applyRotation（若存在则使用）
-    if (typeof ctrl?._applyRotation === "function") {
-      const rotSpeed = ctrl.rotationSpeed || 1;
-      ctrl._applyRotation(-deltaAngleRad / rotSpeed, 0, this.pivotPos);
-      return;
-    }
-
-    // 通过严格空间四元数沿当地椭球表面法线旋转相机世界矩阵，锁定地平姿态
+    // 始终通过严格空间四元数沿当地椭球表面法线旋转相机，彻底避免原生控制器压低机位贴水面
     if (typeof ctrl?.getUpDirection === "function") {
       ctrl.getUpDirection(this.pivotPos, this._up);
     } else {

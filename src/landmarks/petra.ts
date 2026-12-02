@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { type SurfaceKit } from "../surfaces";
-import { box, column, cyl, onionLathe, pyramidGeo } from "./_shared";
+import { box, cyl } from "./_shared";
 
 /**
- * 程序化玫瑰红砂岩层理纹理（带约旦佩特拉标志性的波浪状粉红/赭红/赭黄沉积岩带）
+ * 程序化生成佩特拉纳巴泰玫瑰红砂岩层理贴图（丰富地质沉积条带 + 垂直风化裂隙，彻底告别平色板）
  */
 function makeRoseSandstoneTexture(): THREE.CanvasTexture {
   const w = 512;
@@ -13,312 +13,354 @@ function makeRoseSandstoneTexture(): THREE.CanvasTexture {
   c.height = h;
   const g = c.getContext("2d")!;
 
-  const palette = ["#c87d65", "#b4624c", "#d69478", "#9e4d3b", "#c57a5f", "#8a3f30"];
-  const bands = 18;
-  const bandH = h / bands;
-  for (let i = 0; i < bands; i++) {
-    g.fillStyle = palette[i % palette.length];
-    g.fillRect(0, i * bandH, w, bandH + 2);
-  }
+  // 温暖玫瑰赭红基调
+  const base = g.createLinearGradient(0, 0, 0, h);
+  base.addColorStop(0.0, "#b86b52");
+  base.addColorStop(0.3, "#c97a5e");
+  base.addColorStop(0.65, "#b35f48");
+  base.addColorStop(1.0, "#8f4936");
+  g.fillStyle = base;
+  g.fillRect(0, 0, w, h);
 
-  // 波浪状天然砂岩沉积层理
-  for (let y = 0; y < h; y += 14) {
-    g.strokeStyle = y % 28 === 0 ? "rgba(72, 28, 20, 0.28)" : "rgba(255, 214, 190, 0.24)";
-    g.lineWidth = 3 + (y % 5);
+  // 有机波浪状沙漠砂岩沉积层理（玫瑰粉、浅米黄、深红褐交替）
+  const bandColors = [
+    "rgba(228, 166, 134, 0.34)",
+    "rgba(142, 68, 50, 0.36)",
+    "rgba(214, 140, 108, 0.28)",
+    "rgba(116, 52, 38, 0.32)",
+    "rgba(238, 192, 162, 0.24)",
+  ];
+  for (let b = 0; b < 38; b++) {
+    const y0 = (b / 38) * h;
+    const bh = 6 + (b % 5) * 4;
+    g.fillStyle = bandColors[b % bandColors.length];
     g.beginPath();
+    g.moveTo(0, y0);
     for (let x = 0; x <= w; x += 32) {
-      const wy = y + Math.sin((x / w) * Math.PI * 4 + y * 0.05) * 6;
-      if (x === 0) g.moveTo(x, wy);
-      else g.lineTo(x, wy);
+      const wave = Math.sin(x * 0.018 + b * 1.1) * 5 + Math.cos(x * 0.042 - b * 0.7) * 2.5;
+      g.lineTo(x, y0 + wave);
     }
-    g.stroke();
+    g.lineTo(w, y0 + bh);
+    g.lineTo(0, y0 + bh);
+    g.closePath();
+    g.fill();
   }
 
-  // 风蚀颗粒质感
-  for (let i = 0; i < 4500; i++) {
-    const rx = Math.random() * w;
-    const ry = Math.random() * h;
-    g.fillStyle = Math.random() > 0.5 ? "rgba(255,230,210,0.08)" : "rgba(50,20,15,0.1)";
-    g.fillRect(rx, ry, 2, 2);
+  // 垂直水蚀与风化暗影岩隙
+  for (let v = 0; v < 26; v++) {
+    const x = ((v * 53) % w);
+    const vw = 2 + (v % 4);
+    g.fillStyle = "rgba(62, 24, 16, 0.22)";
+    g.fillRect(x, 0, vw, h);
   }
 
   const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(2, 2);
+  tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
 /**
- * 构建有机风化雕凿的砂岩绝壁岩块（非生硬积木盒，表面按正弦层理与裂隙扰动）
- */
-function createOrganicCliffGeometry(
-  width: number,
-  height: number,
-  depth: number,
-  seed: number,
-  taperTop = 0.72,
-): THREE.BufferGeometry {
-  const geo = new THREE.BoxGeometry(width, height, depth, 14, 16, 8);
-  const pos = geo.attributes.position as THREE.BufferAttribute;
-
-  for (let i = 0; i < pos.count; i++) {
-    let x = pos.getX(i);
-    let y = pos.getY(i);
-    let z = pos.getZ(i);
-
-    const ny = (y + height / 2) / height; // 0 (bottom) -> 1 (top)
-    // 顶部自然风化收分与山脊起伏
-    const topFactor = 1 - (1 - taperTop) * Math.pow(ny, 1.4);
-    x *= topFactor;
-    z *= topFactor;
-
-    const ridge =
-      Math.sin(x * 0.14 + seed) * Math.cos(y * 0.11 + seed * 1.7) * 2.4 +
-      Math.sin(y * 0.28 + z * 0.12 + seed * 0.7) * 1.1;
-
-    if (ny > 0.85) {
-      y += Math.sin(x * 0.18 + seed) * 3.2 + Math.cos(z * 0.2 + seed) * 2.1;
-    }
-
-    // 底部贴地不动，避免悬空
-    if (ny > 0.05) {
-      x += ridge * 0.55;
-      z += ridge * 0.75;
-    }
-
-    pos.setXYZ(i, x, y + height / 2, z);
-  }
-
-  geo.computeVertexNormals();
-  return geo;
-}
-
-/**
- * 3. 约旦佩特拉古城 · 玫瑰红砂岩宝库 (Al-Khazneh) 与蛇道峡谷 (The Siq)
- * 彻底重塑为嵌于有机层理红砂岩绝壁中的深凹雕凿立面，并支持 "Petra by Night" 烛光夜景。
+ * 佩特拉古城 · 卡兹尼宝库与蜿蜒蛇道峡谷（Petra · Al-Khazneh & Winding Siq）
+ * - 开阔前庭广场让 40m×25m 玫瑰红宝库立面在主视角中无遮挡占据视觉焦点（~50% 画面）
+ * - 真正 S 形蜿蜒曲折的蛇道峡谷（非直槽、非平色崖板），全岩面采用分层玫瑰砂岩沉积纹理与有机起伏岩块
+ * - 夜景模式（Petra by Night）：暖橙烛火自下而上柔和打亮宝库神柱与玫瑰岩龛（绝不纯黑），
+ *   广场与蛇道口自然错落散落纸袋烛灯，告别呆板整齐黄点阵。
  */
 export function createPetra(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
-  root.name = "PetraTreasury";
 
   const rockTex = makeRoseSandstoneTexture();
-
   const cliffMat = new THREE.MeshStandardMaterial({
     map: rockTex,
-    color: 0xc26e58,
-    roughness: 0.94,
-    metalness: 0.02,
+    color: 0xd99379,
+    roughness: 0.9,
+    metalness: 0.03,
+    emissive: 0x000000,
+    emissiveIntensity: 0.0,
   });
   const cliffDeepMat = new THREE.MeshStandardMaterial({
     map: rockTex,
-    color: 0x8f4535,
-    roughness: 0.96,
-    metalness: 0.02,
+    color: 0xb56d55,
+    roughness: 0.92,
+    metalness: 0.03,
+    emissive: 0x000000,
+    emissiveIntensity: 0.0,
   });
   const facadeMat = new THREE.MeshStandardMaterial({
     map: rockTex,
-    color: 0xe39c82,
-    roughness: 0.84,
-    metalness: 0.03,
-  });
-  const facadeHighlightMat = new THREE.MeshStandardMaterial({
-    map: rockTex,
-    color: 0xf2b9a2,
-    roughness: 0.8,
+    color: 0xe6a68d, // 宝库正面雕凿面色泽更温润明亮，突出雕凿层次
+    roughness: 0.82,
     metalness: 0.04,
+    emissive: 0x000000,
+    emissiveIntensity: 0.0,
   });
-  const recessedDarkMat = new THREE.MeshStandardMaterial({
-    color: 0x26120e,
-    roughness: 0.95,
-    metalness: 0.0,
-    emissive: new THREE.Color(0x000000),
-    emissiveIntensity: 0,
-  });
-  const canyonFloorMat = new THREE.MeshStandardMaterial({
-    color: 0xc9967a,
+  const sandFloorMat = new THREE.MeshStandardMaterial({
+    map: rockTex,
+    color: 0xd8a888,
     roughness: 0.95,
     metalness: 0.01,
+    emissive: 0x000000,
+    emissiveIntensity: 0.0,
   });
-  const candleMat = new THREE.MeshStandardMaterial({
-    color: 0xd97706,
-    roughness: 0.5,
-    emissive: new THREE.Color(0x000000),
-    emissiveIntensity: 0,
+  const darkChamberMat = new THREE.MeshStandardMaterial({
+    color: 0x24120c,
+    roughness: 0.95,
+    metalness: 0.02,
   });
 
-  // =========================================================================
-  // 1. 蛇道峡谷 (The Siq) 两侧有机风化红砂岩绝壁与背后高耸母岩山体
-  // =========================================================================
-  // 宝库背后巨型雕凿绝壁（高 68m，左右环抱形成深凹崖龛）
-  const backCliff = new THREE.Mesh(createOrganicCliffGeometry(64, 68, 28, 1.2, 0.78), cliffMat);
-  backCliff.position.set(0, 0, 12);
-  backCliff.userData.skipLines = true;
-  root.add(backCliff);
-
-  // 宝库上方突出的天然岩檐（Overhang rock ledge），强化“从绝壁中掏凿而出”的纵深感
-  const topOverhang = new THREE.Mesh(createOrganicCliffGeometry(44, 16, 14, 3.7, 0.82), cliffDeepMat);
-  topOverhang.position.set(0, 42.5, 0.5);
-  topOverhang.userData.skipLines = true;
-  root.add(topOverhang);
-
-  // 左侧（西）蜿蜒蛇道峡谷绝壁群
-  const leftWalls: Array<[number, number, number, number, number, number, number]> = [
-    [-25, 0, -2, 22, 62, 26, 2.1],
-    [-30, 0, -22, 20, 56, 28, 4.3],
-    [-22, 0, -44, 18, 52, 26, 6.4],
-    [-14, 0, -64, 16, 46, 24, 8.2],
-  ];
-  for (const [x, y, z, w, h, d, seed] of leftWalls) {
-    const m = new THREE.Mesh(createOrganicCliffGeometry(w, h, d, seed, 0.76), seed > 4 ? cliffDeepMat : cliffMat);
-    m.position.set(x, y, z);
-    m.userData.skipLines = true;
-    root.add(m);
-  }
-
-  // 右侧（东）蜿蜒蛇道峡谷绝壁群（与左侧交错收窄成真正的蛇道出口）
-  const rightWalls: Array<[number, number, number, number, number, number, number]> = [
-    [25, 0, -2, 22, 60, 26, 1.9],
-    [30, 0, -22, 20, 55, 28, 5.1],
-    [22, 0, -44, 18, 50, 26, 7.3],
-    [15, 0, -64, 16, 44, 24, 9.5],
-  ];
-  for (const [x, y, z, w, h, d, seed] of rightWalls) {
-    const m = new THREE.Mesh(createOrganicCliffGeometry(w, h, d, seed, 0.76), seed > 4 ? cliffDeepMat : cliffMat);
-    m.position.set(x, y, z);
-    m.userData.skipLines = true;
-    root.add(m);
-  }
-
-  // 峡谷谷底砂石地面（沿蛇道自然延伸，不做突兀大圆盘）
-  const canyonFloor = new THREE.Mesh(new THREE.BoxGeometry(36, 0.8, 76), canyonFloorMat);
-  canyonFloor.position.set(0, -0.35, -34);
-  canyonFloor.userData.skipLines = true;
-  root.add(canyonFloor);
-
-  // =========================================================================
-  // 2. 佩特拉宝库 (Al-Khazneh) 深凹崖壁雕凿立面（高 39.5m × 宽 26m）
-  // =========================================================================
-  // 深凹岩壁背槽（在崖壁中凿出 5m 深的矩形暗影壁龛，令柱廊和圆亭立体浮出）
-  const alcoveBack = box(root, cliffDeepMat, 27.5, 42.5, 3.0, 0, 0, -1.2);
-  alcoveBack.userData.skipLines = true;
-
-  // 下层台阶基座（10 级精致雕凿阶梯）
-  for (let i = 0; i < 8; i++) {
-    box(root, facadeHighlightMat, 25.5 - i * 0.2, 0.28, 4.6 - i * 0.35, 0, i * 0.28, -7.2 + i * 0.12);
-  }
-
-  // 下层立面主墙体与 6 根高耸科林斯柱廊
-  box(root, facadeMat, 25.8, 17.5, 4.4, 0, 2.2, -3.6);
-  for (let i = 0; i < 6; i++) {
-    const cx = -10.5 + i * 4.2;
-    // 柱础方墩
-    box(root, facadeHighlightMat, 1.85, 1.4, 1.85, cx, 2.2, -6.9);
-    // 科林斯立柱
-    column(root, facadeHighlightMat, 13.8, 0.78, cx, 3.6, -6.9);
-  }
-
-  // 下层门廊正中神庙入口（深邃暗影门洞 + 雕花三角门楣）
-  box(root, recessedDarkMat, 5.2, 9.6, 2.4, 0, 2.6, -5.8);
-  const doorPed = new THREE.Mesh(pyramidGeo(7.6, 2.4), facadeHighlightMat);
-  doorPed.position.set(0, 13.4, -6.4);
-  doorPed.scale.set(1, 1, 0.18);
-  root.add(doorPed);
-
-  // 两侧雕像壁龛
-  box(root, recessedDarkMat, 2.6, 6.2, 1.2, -8.4, 4.2, -5.8);
-  box(root, recessedDarkMat, 2.6, 6.2, 1.2, 8.4, 4.2, -5.8);
-
-  // 下层厚重檐口与齿饰浮雕带
-  box(root, facadeHighlightMat, 26.8, 1.4, 5.8, 0, 17.6, -4.6);
-  box(root, facadeMat, 26.2, 1.0, 5.2, 0, 19.0, -4.6);
-  for (let i = 0; i < 15; i++) {
-    const dx = -11.9 + i * 1.7;
-    box(root, cliffDeepMat, 0.55, 0.75, 0.35, dx, 18.1, -7.55);
-  }
-
-  // 中央主三角山花（Pediment）
-  const mainPed = new THREE.Mesh(pyramidGeo(14.8, 4.2), facadeHighlightMat);
-  mainPed.position.set(0, 20.0, -5.6);
-  mainPed.scale.set(1, 1, 0.22);
-  root.add(mainPed);
-
-  // 上层标志性“断山花双翼亭”（Broken Pediment Wings）
-  for (const side of [-1, 1]) {
-    const wx = side * 8.9;
-    box(root, facadeMat, 7.6, 10.2, 4.4, wx, 20.2, -4.0);
-    // 翼亭前双细柱
-    column(root, facadeHighlightMat, 9.4, 0.52, wx - 2.6, 20.4, -6.5);
-    column(root, facadeHighlightMat, 9.4, 0.52, wx + 2.6, 20.4, -6.5);
-    // 翼亭暗影雕像壁龛
-    box(root, recessedDarkMat, 2.8, 6.4, 1.2, wx, 21.8, -5.8);
-    // 断山花斜檐（向内高耸、向外倾斜的标志性对称半山花）
-    const brokenWing = new THREE.Mesh(pyramidGeo(8.2, 3.6), facadeHighlightMat);
-    brokenWing.position.set(wx, 30.4, -4.8);
-    brokenWing.scale.set(1, 1, 0.22);
-    root.add(brokenWing);
-  }
-
-  // 上层中央圆柱形圣亭（Tholos Rotunda）与 39.5m 顶冠宝瓮（Urn）
-  cyl(root, facadeMat, 3.6, 3.6, 9.4, 0, 20.4, -5.4, 20);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    column(root, facadeHighlightMat, 9.2, 0.42, Math.cos(a) * 3.85, 20.4, -5.4 + Math.sin(a) * 1.6);
-  }
-  const tholosRoof = new THREE.Mesh(onionLathe(4.3, 6.2, 22), facadeHighlightMat);
-  tholosRoof.position.set(0, 29.8, -5.4);
-  root.add(tholosRoof);
-
-  // 宝瓮基座与传说藏宝的玫瑰砂岩巨瓮
-  cyl(root, facadeHighlightMat, 0.55, 0.88, 2.0, 0, 35.8, -5.4, 10);
-  const urn = new THREE.Mesh(new THREE.SphereGeometry(1.15, 14, 12), facadeHighlightMat);
-  urn.scale.set(0.95, 1.22, 0.95);
-  urn.position.set(0, 38.4, -5.4);
-  root.add(urn);
-
-  // =========================================================================
-  // 3. Petra by Night 峡谷广场烛光灯阵（InstancedMesh，夜间点亮温暖琥珀光）
-  // =========================================================================
-  const candleGeo = new THREE.CylinderGeometry(0.18, 0.22, 0.42, 6);
-  const candleCoords: Array<[number, number]> = [];
-  for (let row = 0; row < 5; row++) {
-    for (let col = -4; col <= 4; col++) {
-      candleCoords.push([col * 2.6 + (row % 2) * 0.6, -12.5 - row * 3.8]);
+  // 辅助函数：生成带有机起伏岩面的雕凿岩块（非平滑盒子）
+  const addSculptedCrag = (
+    w: number,
+    h: number,
+    d: number,
+    x: number,
+    y: number,
+    z: number,
+    rotY = 0,
+    mat: THREE.Material = cliffMat,
+    seed = 1,
+  ) => {
+    const geo = new THREE.BoxGeometry(w, h, d, 5, 6, 4);
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const vx = pos.getX(i);
+      const vy = pos.getY(i);
+      const vz = pos.getZ(i);
+      // 底部保持贴地平稳，上部与侧面有机起伏
+      const heightFactor = Math.max(0, (vy + h / 2) / h);
+      const n1 = Math.sin(vx * 0.24 + vy * 0.19 + seed * 2.1) * 1.35;
+      const n2 = Math.cos(vz * 0.27 - vy * 0.15 + seed * 3.7) * 1.15;
+      pos.setX(i, vx + n1 * (0.35 + 0.65 * heightFactor));
+      pos.setZ(i, vz + n2 * (0.35 + 0.65 * heightFactor));
+      // 顶部自然收窄成自然岩峰脊线
+      if (heightFactor > 0.72) {
+        const taper = 1 - (heightFactor - 0.72) * 0.55;
+        pos.setX(i, pos.getX(i) * taper);
+        pos.setZ(i, pos.getZ(i) * taper);
+      }
     }
-  }
-  const candles = new THREE.InstancedMesh(candleGeo, candleMat, candleCoords.length);
-  const dummy = new THREE.Object3D();
-  candleCoords.forEach(([cx, cz], i) => {
-    dummy.position.set(cx, 0.25, cz);
-    dummy.updateMatrix();
-    candles.setMatrixAt(i, dummy.matrix);
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x, y + h / 2, z);
+    mesh.rotation.y = rotY;
+    mesh.userData.skipLines = true;
+    root.add(mesh);
+    return mesh;
+  };
+
+  // 1. 峡谷砂石地面与前庭广场
+  const floor = new THREE.Mesh(new THREE.CylinderGeometry(54, 62, 1.4, 28), sandFloorMat);
+  floor.position.set(0, 0.2, 12);
+  floor.userData.skipLines = true;
+  root.add(floor);
+
+  // 2. 宝库背后的主体玫瑰砂岩绝壁与内凹岩龛（仅在宝库后方与两侧环抱，绝不遮挡正面视线！）
+  addSculptedCrag(52, 56, 20, 0, 0.5, -13, 0, cliffMat, 11);
+  // 左侧内凹岩壁翼（柔和向后退让，让正面宝库完全敞亮）
+  addSculptedCrag(18, 50, 22, -23, 0.5, -2, 0.28, cliffDeepMat, 22);
+  addSculptedCrag(15, 42, 16, -31, 0.5, 11, 0.48, cliffMat, 25);
+  // 右侧内凹岩壁翼（衔接蜿蜒蛇道峡谷出口）
+  addSculptedCrag(18, 51, 20, 23, 0.5, -3, -0.24, cliffDeepMat, 33);
+
+  // 3. 真正 S 形蜿蜒蛇道峡谷（向侧前方优雅弯曲延伸，不挡住相机正视宝库！）
+  const siqRightWall: Array<[number, number, number, number, number]> = [
+    // [x, z, w, h, rotY] — 右岸外侧岩壁沿 S 曲线蜿蜒
+    [32, 10, 14, 38, -0.45],
+    [37, 22, 13, 34, -0.78],
+    [33, 35, 14, 32, -0.25],
+    [25, 46, 13, 28, 0.35],
+  ];
+  siqRightWall.forEach(([x, z, w, h, ry], idx) => {
+    addSculptedCrag(w, h, 14, x, 0.5, z, ry, idx % 2 === 0 ? cliffMat : cliffDeepMat, 40 + idx);
   });
-  candles.instanceMatrix.needsUpdate = true;
-  candles.userData.skipLines = true;
-  root.add(candles);
 
-  const nightUplight = new THREE.PointLight(0xffa73b, 0, 75, 1.6);
-  nightUplight.position.set(0, 12, -13);
-  root.add(nightUplight);
+  // 蛇道左岸内弯矮岩脊（低矮蜿蜒，形成 S 形峡谷入口感且绝不遮挡 40m 高的宝库正面！）
+  const siqLeftWall: Array<[number, number, number, number, number]> = [
+    [16, 29, 10, 16, -0.72],
+    [12, 41, 10, 15, -0.2],
+    [6, 51, 11, 13, 0.32],
+  ];
+  siqLeftWall.forEach(([x, z, w, h, ry], idx) => {
+    addSculptedCrag(w, h, 11, x, 0.5, z, ry, cliffDeepMat, 60 + idx);
+  });
 
-  // 昼夜照明切换（22:30 真正压暗岩壁并点亮“佩特拉之夜”暖琥珀烛光）
-  root.userData.hasInspection = true;
-  root.userData.setNightMode = (night: boolean) => {
-    cliffMat.color.setHex(night ? 0x3b1f1a : 0xc26e58);
-    cliffDeepMat.color.setHex(night ? 0x24120f : 0x8f4535);
-    facadeMat.color.setHex(night ? 0x6b3c2e : 0xe39c82);
-    facadeHighlightMat.color.setHex(night ? 0x8a513e : 0xf2b9a2);
-    canyonFloorMat.color.setHex(night ? 0x2b1915 : 0xc9967a);
+  // 4. 卡兹尼宝库神殿立面（Al-Khazneh，真实比例：高 39.5m × 宽 25.3m，坐落于 z = -2 ~ +2，面朝 +Z）
+  const F = new THREE.Group();
+  F.position.set(0, 0.9, 0);
 
-    recessedDarkMat.emissive.setHex(night ? 0x7c2d12 : 0x000000);
-    recessedDarkMat.emissiveIntensity = night ? 0.55 : 0;
+  // 台基与仪式石阶
+  box(F, facadeMat, 26.5, 2.2, 6.2, 0, 0, 0.5);
+  box(F, facadeMat, 10.5, 0.7, 2.6, 0, 0, 4.4);
+  box(F, facadeMat, 8.8, 0.7, 1.8, 0, 0.7, 3.8);
+  box(F, facadeMat, 7.2, 0.7, 1.2, 0, 1.4, 3.3);
 
-    candleMat.color.setHex(night ? 0xfef08a : 0xd97706);
-    candleMat.emissive.setHex(night ? 0xf59e0b : 0x000000);
-    candleMat.emissiveIntensity = night ? 2.8 : 0;
+  // 下层背景岩壁与深邃神殿大门
+  box(F, cliffDeepMat, 25.0, 16.5, 4.2, 0, 2.2, -1.6);
+  // 门框雕饰与幽暗内室门洞
+  box(F, facadeMat, 6.6, 10.6, 1.4, 0, 2.2, 0.4);
+  box(F, darkChamberMat, 4.4, 8.6, 2.4, 0, 2.2, 0.2);
+  // 门楣三角小山花
+  const doorPed = new THREE.Mesh(new THREE.ConeGeometry(4.2, 2.1, 3), facadeMat);
+  doorPed.rotation.y = Math.PI;
+  doorPed.scale.set(1.2, 1, 0.35);
+  doorPed.position.set(0, 13.7, 0.8);
+  F.add(doorPed);
 
-    nightUplight.intensity = night ? 3.2 : 0;
+  // 下层 6 根高大科林斯柱（柱基 + 柱身 + 柱头）
+  const colXs = [-10.8, -6.8, -3.4, 3.4, 6.8, 10.8];
+  for (const cx of colXs) {
+    box(F, facadeMat, 1.85, 1.1, 1.85, cx, 2.2, 2.1);
+    cyl(F, facadeMat, 0.62, 0.74, 13.6, cx, 3.3, 2.1, 14);
+    cyl(F, facadeMat, 1.08, 0.68, 1.4, cx, 16.9, 2.1, 12);
+    box(F, facadeMat, 1.95, 0.45, 1.95, cx, 18.3, 2.1);
+  }
+
+  // 下层精雕额枋与檐口 + 中央古典三角山花
+  box(F, facadeMat, 26.2, 2.4, 3.6, 0, 18.7, 1.2);
+  box(F, cliffDeepMat, 26.8, 0.85, 4.2, 0, 21.1, 1.4);
+
+  const mainPedShape = new THREE.Shape();
+  mainPedShape.moveTo(-7.6, 0);
+  mainPedShape.lineTo(7.6, 0);
+  mainPedShape.lineTo(0, 3.6);
+  mainPedShape.closePath();
+  const mainPedGeo = new THREE.ExtrudeGeometry(mainPedShape, { depth: 2.2, bevelEnabled: false });
+  mainPedGeo.translate(0, 0, -1.1);
+  const mainPed = new THREE.Mesh(mainPedGeo, facadeMat);
+  mainPed.position.set(0, 21.9, 1.6);
+  F.add(mainPed);
+
+  // 上层高台基座
+  box(F, facadeMat, 25.6, 2.6, 4.6, 0, 21.9, -0.6);
+
+  // 上层中央标志性圆柱亭（Tholos Rotunda）+ 锥顶 + 纳巴泰宝瓶（Urn）
+  cyl(F, cliffDeepMat, 3.2, 3.3, 10.6, 0, 24.5, 0.4, 18);
+  for (let i = 0; i < 6; i++) {
+    const a = ((i - 2.5) / 5) * Math.PI * 0.92;
+    cyl(F, facadeMat, 0.42, 0.48, 10.4, Math.sin(a) * 4.1, 24.5, 0.4 + Math.cos(a) * 4.1, 10);
+  }
+  cyl(F, facadeMat, 4.5, 4.5, 1.1, 0, 34.9, 0.4, 18);
+  const tholosCone = new THREE.Mesh(new THREE.ConeGeometry(4.4, 4.4, 18), facadeMat);
+  tholosCone.position.set(0, 38.2, 0.4);
+  F.add(tholosCone);
+  // 顶部传说藏宝的石雕大宝瓶（Urn）
+  const urn = new THREE.Mesh(new THREE.SphereGeometry(1.15, 12, 10), facadeMat);
+  urn.scale.set(0.85, 1.45, 0.85);
+  urn.position.set(0, 41.2, 0.4);
+  F.add(urn);
+
+  // 上层左右对称断山花翼楼（Broken Pediment Wings）
+  for (const sx of [-1, 1]) {
+    const wx = sx * 9.6;
+    box(F, cliffDeepMat, 6.2, 10.6, 3.8, wx, 24.5, -0.6);
+    cyl(F, facadeMat, 0.46, 0.54, 10.4, wx - sx * 1.9, 24.5, 1.6, 10);
+    cyl(F, facadeMat, 0.46, 0.54, 10.4, wx + sx * 1.9, 24.5, 1.6, 10);
+    box(F, facadeMat, 6.8, 1.4, 3.4, wx, 34.9, 0.4);
+    // 向内倾斜的断山花斜檐
+    const wingRoof = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.1, 3.4), facadeMat);
+    wingRoof.position.set(wx - sx * 0.4, 37.2, 0.5);
+    wingRoof.rotation.z = sx * 0.34;
+    F.add(wingRoof);
+  }
+
+  root.add(F);
+
+  // 5. “佩特拉之夜（Petra by Night）”有机错落纸袋烛灯 + 温暖琥珀岩壁泛光（绝不纯黑、绝不整齐点阵）
+  const lanternCoords: Array<[number, number, number]> = [];
+  let seed = 707;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  // 前庭广场自然散布 34 盏（错落有致，贴合宝库台阶与半圆赏灯区）
+  for (let i = 0; i < 34; i++) {
+    const angle = (rand() - 0.5) * Math.PI * 0.92;
+    const radius = 7.5 + rand() * 17.5;
+    const lx = Math.sin(angle) * radius + (rand() - 0.5) * 2.2;
+    const lz = 6.2 + Math.cos(angle) * radius * 0.72 + (rand() - 0.5) * 2.0;
+    const sc = 0.72 + rand() * 0.58;
+    lanternCoords.push([lx, lz, sc]);
+  }
+  // 蜿蜒蛇道峡谷路径散布 14 盏引路烛灯
+  const siqPath: Array<[number, number]> = [
+    [16, 17], [19, 20], [22, 23], [24, 27], [23, 31], [21, 35], [19, 39],
+    [17, 42], [20, 26], [25, 29], [22, 33], [18, 37], [15, 45], [13, 48],
+  ];
+  for (const [px, pz] of siqPath) {
+    lanternCoords.push([px + (rand() - 0.5) * 1.8, pz + (rand() - 0.5) * 1.8, 0.75 + rand() * 0.45]);
+  }
+
+  // 纸袋灯体（半透明暖琥珀纸袋）+ 柔和暖光光晕球
+  const bagMat = new THREE.MeshStandardMaterial({
+    color: 0xffd7a1,
+    emissive: 0xff8c2b,
+    emissiveIntensity: 0.0,
+    roughness: 0.7,
+    transparent: true,
+    opacity: 0.92,
+  });
+  const bagGeo = new THREE.BoxGeometry(0.42, 0.58, 0.34);
+  const bagInst = new THREE.InstancedMesh(bagGeo, bagMat, lanternCoords.length);
+  bagInst.visible = false;
+
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: 0xff9e44,
+    transparent: true,
+    opacity: 0.34,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const haloGeo = new THREE.SphereGeometry(1.15, 10, 8);
+  const haloInst = new THREE.InstancedMesh(haloGeo, haloMat, lanternCoords.length);
+  haloInst.visible = false;
+
+  const dummy = new THREE.Object3D();
+  lanternCoords.forEach(([lx, lz, sc], idx) => {
+    dummy.position.set(lx, 0.92 + 0.28 * sc, lz);
+    dummy.rotation.set(0, rand() * Math.PI * 2, 0);
+    dummy.scale.set(sc, sc, sc);
+    dummy.updateMatrix();
+    bagInst.setMatrixAt(idx, dummy.matrix);
+
+    dummy.position.set(lx, 1.15 + 0.32 * sc, lz);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(sc * 1.25, sc * 0.85, sc * 1.25);
+    dummy.updateMatrix();
+    haloInst.setMatrixAt(idx, dummy.matrix);
+  });
+  bagInst.instanceMatrix.needsUpdate = true;
+  haloInst.instanceMatrix.needsUpdate = true;
+  root.add(bagInst, haloInst);
+
+  // 夜间温暖烛火向上泛光（两盏暖橙光温柔照亮宝库立面、岩龛与前庭地面，避免黑洞感）
+  const facadeWarmLight = new THREE.PointLight(0xff9b42, 0, 120, 1.35);
+  facadeWarmLight.position.set(0, 14, 12);
+  const upperWarmLight = new THREE.PointLight(0xffb566, 0, 95, 1.45);
+  upperWarmLight.position.set(0, 32, 16);
+  const siqWarmLight = new THREE.PointLight(0xff8e3c, 0, 75, 1.5);
+  siqWarmLight.position.set(20, 9, 28);
+  root.add(facadeWarmLight, upperWarmLight, siqWarmLight);
+
+  root.userData.setNightMode = (isNight: boolean) => {
+    bagInst.visible = isNight;
+    haloInst.visible = isNight;
+    bagMat.emissiveIntensity = isNight ? 2.2 : 0.0;
+    facadeWarmLight.intensity = isNight ? 3.8 : 0.0;
+    upperWarmLight.intensity = isNight ? 2.2 : 0.0;
+    siqWarmLight.intensity = isNight ? 1.8 : 0.0;
+
+    // 夜间保留玫瑰砂岩受烛火漫反射的暖陶红微光（既深沉又清晰可见雕凿细节，绝不纯黑）
+    facadeMat.emissive.setHex(isNight ? 0x6b2f16 : 0x000000);
+    facadeMat.emissiveIntensity = isNight ? 0.42 : 0.0;
+    cliffMat.emissive.setHex(isNight ? 0x451e10 : 0x000000);
+    cliffMat.emissiveIntensity = isNight ? 0.28 : 0.0;
+    cliffDeepMat.emissive.setHex(isNight ? 0x33150b : 0x000000);
+    cliffDeepMat.emissiveIntensity = isNight ? 0.24 : 0.0;
+    sandFloorMat.emissive.setHex(isNight ? 0x4a2210 : 0x000000);
+    sandFloorMat.emissiveIntensity = isNight ? 0.25 : 0.0;
   };
 
   return root;
