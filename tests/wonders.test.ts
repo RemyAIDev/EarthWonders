@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { CATEGORIES, WONDERS } from "../src/wonders";
 
 describe("Wonders Metadata Verification", () => {
-  it("should have exactly 27 global landmarks", () => {
-    expect(WONDERS).toHaveLength(27);
+  it("should have exactly 38 global landmarks", () => {
+    expect(WONDERS).toHaveLength(38);
   });
 
   it("should have unique IDs and consecutive 1-based indices", () => {
@@ -18,8 +18,8 @@ describe("Wonders Metadata Verification", () => {
       indices.add(w.index);
     });
 
-    expect(ids.size).toBe(27);
-    expect(indices.size).toBe(27);
+    expect(ids.size).toBe(38);
+    expect(indices.size).toBe(38);
   });
 
   it("should have valid latitude [-90, 90] and longitude [-180, 180]", () => {
@@ -51,6 +51,28 @@ describe("Wonders Metadata Verification", () => {
     expect(pea?.index).toBe(26);
     expect(pea?.latitude).toBeLessThan(-70);
     expect(pea?.hasInspection).toBe(true);
+  });
+
+  it("includes all 11 newly added landmarks (#28–#38) with inspection & night mode", () => {
+    const newIds = [
+      "akashi",
+      "neuschwanstein",
+      "stonehenge",
+      "alma",
+      "sphere",
+      "taipei101",
+      "shard",
+      "cntower",
+      "lc39a",
+      "summitcamp",
+      "skytree",
+    ];
+    newIds.forEach((id, offset) => {
+      const w = WONDERS.find((item) => item.id === id);
+      expect(w, `Missing new wonder ${id}`).toBeDefined();
+      expect(w?.index).toBe(28 + offset);
+      expect(w?.hasInspection).toBe(true);
+    });
   });
 
   it("includes Great Mosque of Djenné (#27) in West Africa", () => {

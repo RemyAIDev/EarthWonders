@@ -17,7 +17,7 @@ export function withMeterUvs(id: string, build: (kit: SurfaceKit) => THREE.Group
 }
 
 /**
- * 27 座地标的动态 import 加载器定义。
+ * 38 座地标的动态 import 加载器定义。
  * 每一个地标均为独立代码块（Chunk），按需下载并执行。
  */
 export const LANDMARK_LOADERS: Record<string, () => Promise<LandmarkBuilder>> = {
@@ -48,6 +48,17 @@ export const LANDMARK_LOADERS: Record<string, () => Promise<LandmarkBuilder>> = 
   triomphe: async () => withMeterUvs("triomphe", (await import("./triomphe")).createArcDeTriomphe),
   elisabeth: async () => withMeterUvs("elisabeth", (await import("./elisabeth")).createPrincessElisabethStation),
   djenne: async () => withMeterUvs("djenne", (await import("./djenne")).createGreatMosqueOfDjenne),
+  akashi: async () => withMeterUvs("akashi", (await import("./akashi")).createAkashiKaikyoBridge),
+  neuschwanstein: async () => withMeterUvs("neuschwanstein", (await import("./neuschwanstein")).createNeuschwansteinCastle),
+  stonehenge: async () => withMeterUvs("stonehenge", (await import("./stonehenge")).createStonehenge),
+  alma: async () => withMeterUvs("alma", (await import("./alma")).createAlmaObservatory),
+  sphere: async () => withMeterUvs("sphere", (await import("./sphere")).createSphereLasVegas),
+  taipei101: async () => withMeterUvs("taipei101", (await import("./taipei101")).createTaipei101),
+  shard: async () => withMeterUvs("shard", (await import("./shard")).createTheShard),
+  cntower: async () => withMeterUvs("cntower", (await import("./cntower")).createCnTower),
+  lc39a: async () => withMeterUvs("lc39a", (await import("./lc39a")).createLaunchComplex39A),
+  summitcamp: async () => withMeterUvs("summitcamp", (await import("./summitcamp")).createSummitCamp),
+  skytree: async () => withMeterUvs("skytree", (await import("./skytree")).createTokyoSkytree),
 };
 
 const _builderCache = new Map<string, LandmarkBuilder>();

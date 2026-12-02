@@ -208,6 +208,94 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
     credit: "照片：Ruud Zwart / Wikimedia Commons · CC BY-SA 3.0",
     alt: "马里杰内大清真寺三座生土尖塔、棕榈木横梁与高台台阶实景照片 (Great Mosque of Djenné)",
   },
+  akashi: {
+    image: "/photos/akashi.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/%E6%98%8E%E7%9F%B3%E6%B5%B7%E5%B3%A1%E5%A4%A7%E6%A9%8B_-_panoramio_%281%29_%28cropped%29.jpg/1280px-%E6%98%8E%E7%9F%B3%E6%B5%B7%E5%B3%A1%E5%A4%A7%E6%A9%8B_-_panoramio_%281%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:%E6%98%8E%E7%9F%B3%E6%B5%B7%E5%B3%A1%E5%A4%A7%E6%A9%8B_-_panoramio_%281%29_%28cropped%29.jpg",
+    credit: "照片：Wikimedia Commons 贡献者 · CC BY 3.0",
+    alt: "日本神户明石海峡大桥双主塔与跨海主跨全景实景照片 (Akashi Kaikyō Bridge)",
+  },
+  neuschwanstein: {
+    image: "/photos/neuschwanstein.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Schloss_Neuschwanstein_%2845_mm%29.jpg/1280px-Schloss_Neuschwanstein_%2845_mm%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:Schloss_Neuschwanstein_%2845_mm%29.jpg",
+    credit: "照片：Wikimedia Commons · CC BY-SA 4.0",
+    alt: "德国巴伐利亚阿尔卑斯山脊新天鹅堡白墙蓝顶尖塔群全景实景照片 (Neuschwanstein Castle)",
+  },
+  stonehenge: {
+    image: "/photos/stonehenge.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Stonehenge2007_07_30.jpg/1280px-Stonehenge2007_07_30.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:Stonehenge2007_07_30.jpg",
+    credit: "照片：Gareth Wiscombe / Wikimedia Commons · CC BY 2.0",
+    alt: "英国威尔特郡索尔兹伯里平原巨石阵萨森巨石环与三石塔全景实景照片 (Stonehenge)",
+  },
+  alma: {
+    image: "/photos/alma.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/ALMA_Antennas_on_Chajnantor.jpg/1280px-ALMA_Antennas_on_Chajnantor.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:ALMA_Antennas_on_Chajnantor.jpg",
+    credit: "照片：ESO / C. Malin / Wikimedia Commons · CC BY 4.0",
+    alt: "智利阿塔卡马查南托高原 ALMA 射电望远镜天线阵全景实景照片 (ALMA Observatory)",
+  },
+  sphere: {
+    image: "/photos/sphere.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Sphere-exosphere-on-Jan-26-2024.jpg/1280px-Sphere-exosphere-on-Jan-26-2024.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:Sphere-exosphere-on-Jan-26-2024.jpg",
+    credit: "照片：Wikimedia Commons · CC BY-SA 4.0",
+    alt: "美国拉斯维加斯球形剧场 Exosphere 外球面 LED 发光全景实景照片 (Sphere Las Vegas)",
+  },
+  taipei101: {
+    image: "/photos/taipei101.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Taipei_101_from_Xiangshan_20240729.jpg/1280px-Taipei_101_from_Xiangshan_20240729.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:Taipei_101_from_Xiangshan_20240729.jpg",
+    credit: "照片：Wikimedia Commons · CC BY-SA 4.0",
+    alt: "中国台湾台北 101 八节竹节超高层塔身与台北信义区天际线全景实景照片 (Taipei 101)",
+  },
+  shard: {
+    image: "/photos/shard.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/The_Shard_at_sunset_2017_%28cropped%29.jpg/1280px-The_Shard_at_sunset_2017_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:The_Shard_at_sunset_2017_%28cropped%29.jpg",
+    credit: "照片：Colin / Wikimedia Commons · CC BY-SA 4.0",
+    alt: "英国伦敦泰晤士河南岸碎片大厦夕阳玻璃立面全景实景照片 (The Shard)",
+  },
+  cntower: {
+    image: "/photos/cntower.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/CN_Tower_seen_from_Duncan_Street.jpg/1280px-CN_Tower_seen_from_Duncan_Street.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:CN_Tower_seen_from_Duncan_Street.jpg",
+    credit: "照片：Wikimedia Commons · CC BY-SA 4.0",
+    alt: "加拿大多伦多国家电视塔 Y 形主塔身与高空观景圆盘全景实景照片 (CN Tower)",
+  },
+  lc39a: {
+    image: "/photos/lc39a.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Axiom-3_Launch_%28KSC-20240118-PH-CMS01_0022%29_Cropped.jpg/1280px-Axiom-3_Launch_%28KSC-20240118-PH-CMS01_0022%29_Cropped.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:Axiom-3_Launch_%28KSC-20240118-PH-CMS01_0022%29_Cropped.jpg",
+    credit: "照片：NASA / Wikimedia Commons · Public Domain",
+    alt: "美国肯尼迪航天中心 39A 发射台火箭待发与勤务塔全景实景照片 (KSC Launch Complex 39A)",
+  },
+  summitcamp: {
+    image: "/photos/summitcamp.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Pwest_summit-setting-sun_h.jpg/1280px-Pwest_summit-setting-sun_h.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:Pwest_summit-setting-sun_h.jpg",
+    credit: "照片：National Science Foundation / Wikimedia Commons · Public Domain",
+    alt: "格陵兰冰盖峰顶科研站极地夕阳与红色高脚主楼实景照片 (Summit Camp, Greenland)",
+  },
+  skytree: {
+    image: "/photos/skytree.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Tokyo_Skytree_2014_%E2%85%A2.jpg/1280px-Tokyo_Skytree_2014_%E2%85%A2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:Tokyo_Skytree_2014_%E2%85%A2.jpg",
+    credit: "照片：Kakidai / Wikimedia Commons · CC BY-SA 3.0",
+    alt: "日本东京墨田区东京晴空塔 634 米钢桁架塔身全景实景照片 (Tokyo Skytree)",
+  },
 };
 
 export function getReferencePhoto(id: string): ReferencePhoto | undefined {
