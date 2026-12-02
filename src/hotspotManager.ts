@@ -256,45 +256,108 @@ export class HotspotManager {
     const maxVisibleX = rightOcclusionWidth > 0 ? width - rightOcclusionWidth - 20 : width + 60;
 
     const list = LANDMARK_HOTSPOTS[this.currentWonder.id] ?? [];
+    const placedBoxes: Array<{ left: number; right: number; top: number; bottom: number }> = [];
+
+    // 预留主地标标题标签的避让保护区，防止热点标签压盖主标题
+    this._tempVec.set(0, this.currentWonder.labelHeight ?? 40, 0);
+    this._tempVec.applyMatrix4(group.matrix);
+    this._projected.copy(this._tempVec).project(camera);
+    if (this._projected.z >= -1.0 && this._projected.z <= 1.0) {
+      const lx = (this._projected.x * 0.5 + 0.5) * width;
+      const ly = (-this._projected.y * 0.5 + 0.5) * height;
+      const mainHalfW = Math.max(76, this.currentWonder.nameZh.length * 8 + 36);
+      placedBoxes.push({ left: lx - mainHalfW, right: lx + mainHalfW, top: ly - 24, bottom: ly + 22 });
+    }
+
+    const candidates: Array<{ hotspot: Hotspot; pin: HTMLElement; x: number; y: number; w: number; h: number }> = [];
+
     for (const hotspot of list) {
       const pin = this.pinElements.get(hotspot.id);
       if (!pin) continue;
 
-      // 局部坐标转世界坐标
       this._tempVec.set(...hotspot.position);
       this._tempVec.applyMatrix4(group.matrix);
 
-      // 计算视线方向与表面法线夹角进行地表地平线遮挡检测（复用向量，零 GC 分配）
       this._dirToHotspot.copy(this._tempVec).sub(this._camPos);
       const dist = this._dirToHotspot.length();
       this._dirToHotspot.normalize();
 
-      // 投影到归一化设备坐标 (NDC: -1 到 1)
       this._projected.copy(this._tempVec).project(camera);
 
-      // 若在相机背后，或超出合理可视距离，隐藏
       if (this._projected.z > 1.0 || dist > 2500) {
         if (pin.style.display !== "none") pin.style.display = "none";
         continue;
       }
 
-      // 屏幕像素坐标
       const screenX = (this._projected.x * 0.5 + 0.5) * width;
       const screenY = (-this._projected.y * 0.5 + 0.5) * height;
 
-      // 边缘与右侧面板遮挡剔除
       if (screenX < -60 || screenX > maxVisibleX || screenY < -60 || screenY > height + 60) {
         if (pin.style.display !== "none") pin.style.display = "none";
         continue;
       }
 
       if (pin.style.display !== "flex") pin.style.display = "flex";
-      pin.style.transform = `translate3d(${screenX}px, ${screenY}px, 0)`;
+      const pinW = Math.max(pin.offsetWidth || 0, Math.min(260, hotspot.nameZh.length * 13 + 96));
+      const pinH = Math.max(pin.offsetHeight || 0, 34);
+      candidates.push({ hotspot, pin, x: screenX, y: screenY, w: pinW, h: pinH });
+    }
 
-      if (this.activeHotspot?.id === hotspot.id) {
-        pin.classList.add("active");
+    // 自上而下排序并做 2D 碰撞避让（避免多热点标签叠压成一团）
+    candidates.sort((a, b) => a.y - b.y || a.x - b.x);
+    const minY = 64;
+    const maxY = Math.max(minY + 40, height - 104);
+
+    for (const item of candidates) {
+      let x = item.x;
+      let y = Math.min(maxY, Math.max(minY, item.y));
+
+      // 防止右侧延伸超出面板边界
+      if (rightOcclusionWidth > 0 && x + item.w > maxVisibleX) {
+        x = Math.max(16, maxVisibleX - item.w);
+      }
+
+      const overlaps = (cx: number, cy: number) => {
+        const l = cx - 14;
+        const r = cx + item.w + 8;
+        const t = cy - item.h * 0.5 - 4;
+        const b = cy + item.h * 0.5 + 4;
+        return placedBoxes.some((box) => l < box.right && r > box.left && t < box.bottom && b > box.top);
+      };
+
+      if (overlaps(x, y)) {
+        const step = item.h + 10;
+        let resolved = false;
+        for (let k = 1; k <= 6; k++) {
+          if (y + k * step <= maxY && !overlaps(x, y + k * step)) {
+            y += k * step;
+            resolved = true;
+            break;
+          }
+          if (y - k * step >= minY && !overlaps(x, y - k * step)) {
+            y -= k * step;
+            resolved = true;
+            break;
+          }
+        }
+        if (!resolved && x - item.w - 18 >= 16 && !overlaps(x - item.w - 18, y)) {
+          x -= item.w + 18;
+        }
+      }
+
+      placedBoxes.push({
+        left: x - 14,
+        right: x + item.w + 8,
+        top: y - item.h * 0.5 - 4,
+        bottom: y + item.h * 0.5 + 4,
+      });
+
+      item.pin.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+
+      if (this.activeHotspot?.id === item.hotspot.id) {
+        item.pin.classList.add("active");
       } else {
-        pin.classList.remove("active");
+        item.pin.classList.remove("active");
       }
     }
   }

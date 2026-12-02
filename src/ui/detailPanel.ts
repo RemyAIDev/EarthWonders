@@ -24,6 +24,7 @@ export interface DetailPanelElements {
 export class DetailPanelController {
   private els: DetailPanelElements;
   private isMinimizedState = false;
+  private photoLoadToken = 0;
 
   constructor(elements: DetailPanelElements) {
     this.els = elements;
@@ -165,9 +166,17 @@ export class DetailPanelController {
         comparisonCredit.textContent = photo.credit;
 
         const primaryUrl = resolvePhotoUrl(photo.image);
+        const token = ++this.photoLoadToken;
         let triedFallback = false;
 
+        // 立即隐藏并清空上一地标的旧照片，杜绝飞行途中照片串位
+        comparisonImage.onload = null;
+        comparisonImage.onerror = null;
+        comparisonImage.classList.add("image-unavailable");
+        comparisonImage.removeAttribute("src");
+
         comparisonImage.onerror = () => {
+          if (token !== this.photoLoadToken) return;
           if (!triedFallback && photo.fallbackImage && comparisonImage.src !== photo.fallbackImage) {
             triedFallback = true;
             comparisonImage.src = photo.fallbackImage;
@@ -178,6 +187,7 @@ export class DetailPanelController {
         };
 
         comparisonImage.onload = () => {
+          if (token !== this.photoLoadToken) return;
           comparisonImage.classList.remove("image-unavailable");
         };
 

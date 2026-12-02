@@ -176,16 +176,17 @@ export function createFastTelescope(_kit: SurfaceKit): THREE.Group {
 
   group.userData.hasInspection = true;
   group.userData.setNightMode = (night: boolean) => {
-    dishMat.emissive.setHex(night ? 0x0f2744 : 0x000000);
-    dishMat.emissiveIntensity = night ? 0.24 : 0;
-    beamMat.emissive.setHex(night ? 0x1e3a5f : 0x000000);
-    beamMat.emissiveIntensity = night ? 0.28 : 0;
-    towerMat.emissive.setHex(night ? 0x1e293b : 0x000000);
-    towerMat.emissiveIntensity = night ? 0.25 : 0;
+    dishMat.color.setHex(night ? 0x475569 : 0xcbd5e1);
+    dishMat.emissive.setHex(night ? 0x091629 : 0x000000);
+    dishMat.emissiveIntensity = night ? 0.08 : 0;
+    beamMat.emissive.setHex(night ? 0x0f2138 : 0x000000);
+    beamMat.emissiveIntensity = night ? 0.1 : 0;
+    towerMat.emissive.setHex(night ? 0x0f172a : 0x000000);
+    towerMat.emissiveIntensity = night ? 0.08 : 0;
     cabinMat.emissive.setHex(night ? 0x38bdf8 : 0x000000);
-    cabinMat.emissiveIntensity = night ? 0.8 : 0;
-    beaconMat.emissiveIntensity = night ? 1.8 : 0.25;
-    cabinNightLight.intensity = night ? 2.6 : 0;
+    cabinMat.emissiveIntensity = night ? 0.85 : 0;
+    beaconMat.emissiveIntensity = night ? 2.1 : 0.25;
+    cabinNightLight.intensity = night ? 1.1 : 0;
   };
 
   return group;

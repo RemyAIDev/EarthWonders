@@ -671,6 +671,24 @@ async function boot() {
   const zenToast = document.getElementById("zen-toast");
   btnZen?.addEventListener("click", () => toggleZenMode());
   zenToast?.addEventListener("click", () => toggleZenMode(false));
+  let zenDownX = 0;
+  let zenDownY = 0;
+  let zenDragged = false;
+  container.addEventListener("pointerdown", (e) => {
+    zenDownX = e.clientX;
+    zenDownY = e.clientY;
+    zenDragged = false;
+  });
+  container.addEventListener("pointermove", (e) => {
+    if (appState.zenModeActive && Math.hypot(e.clientX - zenDownX, e.clientY - zenDownY) > 6) {
+      zenDragged = true;
+    }
+  });
+  container.addEventListener("click", () => {
+    if (appState.zenModeActive && !zenDragged) {
+      toggleZenMode(false);
+    }
+  });
   container.addEventListener("dblclick", () => {
     if (appState.zenModeActive) toggleZenMode(false);
   });

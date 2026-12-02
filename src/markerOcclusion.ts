@@ -105,8 +105,9 @@ export function updateMarkerOcclusion(options: MarkerOcclusionUpdateOptions): vo
   camera.getWorldPosition(_camPos);
 
   const camDistToEarth = _camPos.length();
-  // 当相机距离地心大于 9500km 时认定为太空/远距离概览视角
+  // 当相机距离地心大于 9500km 时认定为太空概览；距离地心大于 6450km（离地 > ~70km，含飞行中）即启用标签防碰撞避让
   const isSpaceOrGlobalView = camDistToEarth > 9500000;
+  const shouldCheckCollision = camDistToEarth > 6450000;
 
   // 待放置与已放置屏幕标签框 (用于 2D 碰撞避让)
   _placedBoxes.length = 0;
@@ -175,26 +176,25 @@ export function updateMarkerOcclusion(options: MarkerOcclusionUpdateOptions): vo
       }
     }
 
-    // 5. 太空全局视角下的 2D 屏幕碰撞避让
-    if (isSpaceOrGlobalView && marker.id !== selectedId) {
-      // 评估标签占据的大致屏幕矩形 (约 110px 宽, 32px 高)
-      const boxW = 100;
-      const boxH = 32;
+    // 5. 太空概览与飞行途中的 2D 屏幕碰撞避让（按实际中文标签长度估算宽度）
+    if (shouldCheckCollision) {
+      const boxW = Math.max(124, Math.min(230, marker.nameZh.length * 14 + 48));
+      const boxH = 36;
 
-      let collides = false;
-      for (const placed of _placedBoxes) {
-        const dx = Math.abs(screenX - placed.x);
-        const dy = Math.abs(screenY - placed.y);
-        // 如果两标签在屏幕上距离过近，说明聚成一团
-        if (dx < boxW * 0.85 && dy < boxH * 0.95) {
-          collides = true;
-          break;
+      if (marker.id !== selectedId) {
+        let collides = false;
+        for (const placed of _placedBoxes) {
+          const minDx = (boxW + placed.width) * 0.52;
+          const minDy = (boxH + placed.height) * 0.52;
+          if (Math.abs(screenX - placed.x) < minDx && Math.abs(screenY - placed.y) < minDy) {
+            collides = true;
+            break;
+          }
         }
-      }
-
-      if (collides) {
-        setEntityVisibility(marker.id, false);
-        continue;
+        if (collides) {
+          setEntityVisibility(marker.id, false);
+          continue;
+        }
       }
 
       _placedBoxes.push({

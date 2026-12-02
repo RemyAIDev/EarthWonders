@@ -172,11 +172,27 @@ export class AtmosphereManager {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
 
+    const snowCanvas = document.createElement("canvas");
+    snowCanvas.width = 64;
+    snowCanvas.height = 64;
+    const sctx = snowCanvas.getContext("2d");
+    if (sctx) {
+      const grad = sctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      grad.addColorStop(0.0, "rgba(255, 255, 255, 1.0)");
+      grad.addColorStop(0.45, "rgba(241, 245, 249, 0.85)");
+      grad.addColorStop(1.0, "rgba(241, 245, 249, 0.0)");
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, 64, 64);
+    }
+    const snowTex = new THREE.CanvasTexture(snowCanvas);
+
     const mat = new THREE.PointsMaterial({
       color: 0xf8fafc,
-      size: 1.4,
+      map: snowTex,
+      size: 1.8,
       transparent: true,
-      opacity: 0.82,
+      opacity: 0.88,
+      alphaTest: 0.04,
       depthWrite: false,
     });
 

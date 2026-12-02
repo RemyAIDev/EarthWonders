@@ -228,6 +228,7 @@ export function closePostcardModal(): boolean {
   const modal = document.getElementById("postcard-modal");
   if (modal?.classList.contains("visible")) {
     modal.classList.remove("visible");
+    modal.remove?.();
     return true;
   }
   return false;
