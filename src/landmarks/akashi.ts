@@ -3,71 +3,77 @@ import { type SurfaceKit } from "../surfaces";
 import { box, cyl, stone } from "./_shared";
 
 /**
- * 明石海峡大桥（Akashi Kaikyō Bridge）
- * 真实比例缩略（全长 ~1180m 展示尺度，主跨 600m，双钢桁架抗风桥塔 142m，
- * 标志性灰绿“珍珠桥”涂装 + 符合真实受重力抛物线悬索的 3 段独立主缆 + 精确贴合吊索 + 夜间珍珠彩灯链）。
+ * 明石海峡大桥（Akashi Kaikyō Bridge）1:1 真实世界尺度版：
+ * 全长 3,911 米（主跨 1,991 米 + 两侧边跨各 960 米），双钢桁架抗风主塔高 282.8 米，
+ * 桥面通航净空 65 米、宽 35.5 米，精确跨越神户舞子与淡路岛岩屋之间的明石海峡。
+ * 采用 3 段独立重力抛物线主缆（主跨与边跨均为向下凹垂 y'' > 0）+ 精确贴合吊索 + 夜间珍珠彩灯链。
  */
 export function createAkashiKaikyoBridge(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
 
   const towerMat = new THREE.MeshStandardMaterial({
-    color: 0x99aeb3, // 标志性浅灰绿涂装
-    roughness: 0.42,
-    metalness: 0.45,
+    color: 0x9ab0b6, // 标志性浅灰绿涂装
+    roughness: 0.4,
+    metalness: 0.42,
   });
   const trussDarkMat = new THREE.MeshStandardMaterial({
     color: 0x5c7178,
-    roughness: 0.48,
-    metalness: 0.52,
+    roughness: 0.46,
+    metalness: 0.48,
   });
   const deckRoadMat = new THREE.MeshStandardMaterial({
     color: 0x333c44,
-    roughness: 0.82,
+    roughness: 0.84,
     metalness: 0.12,
   });
   const cableMat = new THREE.MeshStandardMaterial({
-    color: 0xd8e2ec,
+    color: 0xdce6f0,
     roughness: 0.34,
-    metalness: 0.55,
+    metalness: 0.52,
   });
   const concreteMat = stone(0xb8b5ad, 0.88, 0.04);
 
-  const halfMain = 300; // 主跨 600m
-  const halfTotal = 590; // 全长 1180m
-  const deckY = 30;
-  const towerH = 142;
-  const towerTopY = 10 + towerH - 2; // 150m（塔顶鞍座高度）
-  const deckW = 16;
+  // 1:1 真实工程尺度（单位：米）
+  const halfMain = 995.5;   // 主跨 1,991m
+  const halfTotal = 1955.5; // 全长 3,911m（两侧边跨各 960m）
+  const deckY = 65;         // 真实 65m 通航净空
+  const towerTopY = 282.8;  // 真实 282.8m 塔顶索鞍高度
+  const deckW = 35.5;       // 真实 35.5m 双向六车道加劲桁架宽度
+  const cableHalfX = 18.2;
 
-  // 1. 双层钢桁架桥面与沥青行车道
-  box(root, deckRoadMat, deckW, 2.2, halfTotal * 2, 0, deckY, 0);
-  box(root, trussDarkMat, deckW + 1.4, 5.2, halfTotal * 2, 0, deckY - 5.2, 0);
+  // 1. 双层钢桁架加劲梁与六车道沥青桥面
+  box(root, deckRoadMat, deckW - 2, 3.0, halfTotal * 2, 0, deckY + 2.5, 0);
+  box(root, trussDarkMat, deckW + 2, 12.0, halfTotal * 2, 0, deckY - 9.5, 0);
   for (const sx of [-1, 1]) {
-    box(root, towerMat, 0.7, 1.8, halfTotal * 2, sx * (deckW / 2 + 0.3), deckY + 2.0, 0);
+    box(root, towerMat, 1.4, 3.2, halfTotal * 2, sx * (deckW / 2 + 0.5), deckY + 3.5, 0);
   }
 
-  // 2. 两端混凝土锚碇（神户侧 & 淡路岛侧）
+  // 2. 两端巨型重力式混凝土锚碇（神户舞子侧 & 淡路岛侧）
   for (const sz of [-1, 1]) {
     const az = sz * halfTotal;
-    box(root, concreteMat, 30, 32, 34, 0, -2, az);
-    box(root, stone(0x9ca3af, 0.85), 24, 6, 26, 0, 30, az);
+    box(root, concreteMat, 64, 68, 78, 0, -4, az);
+    box(root, stone(0x9ca3af, 0.86), 52, 10, 62, 0, 64, az);
   }
 
-  // 3. 两座巨型钢桁架桥塔（水下沉箱基础 + 5 道横梁 + X 形抗风斜撑）
+  // 3. 两座 282.8m 巨型钢桁架抗风桥塔（直径 80m 水下沉箱 + 5 道横梁 + 标志性 X 形斜撑）
   const towerBeaconMats: THREE.MeshStandardMaterial[] = [];
   for (const sz of [-1, 1]) {
     const tz = sz * halfMain;
-    cyl(root, concreteMat, 22, 25, 14, 0, -4, tz, 24);
-    box(root, concreteMat, 34, 6, 16, 0, 10, tz);
+    // 圆形巨型水下沉箱基础
+    cyl(root, concreteMat, 38, 42, 22, 0, -6, tz, 28);
+    box(root, concreteMat, 58, 12, 28, 0, 16, tz);
+
+    const towerColBase = 16;
+    const towerColH = towerTopY - towerColBase;
 
     for (const sx of [-1, 1]) {
-      const colGeo = new THREE.CylinderGeometry(2.1, 3.2, towerH, 8);
+      const colGeo = new THREE.CylinderGeometry(3.8, 5.8, towerColH, 8);
       const col = new THREE.Mesh(colGeo, towerMat);
-      col.position.set(sx * 11.2, 10 + towerH / 2, tz);
+      col.position.set(sx * cableHalfX, towerColBase + towerColH / 2, tz);
       root.add(col);
 
       // 塔顶索鞍（Cable Saddle）
-      box(root, trussDarkMat, 3.6, 2.8, 5.2, sx * 11.2, towerTopY - 1.2, tz);
+      box(root, trussDarkMat, 6.2, 4.5, 9.0, sx * cableHalfX, towerTopY - 2.0, tz);
 
       const bMat = new THREE.MeshStandardMaterial({
         color: 0xff3b30,
@@ -76,26 +82,27 @@ export function createAkashiKaikyoBridge(_kit: SurfaceKit): THREE.Group {
         roughness: 0.25,
       });
       towerBeaconMats.push(bMat);
-      const beacon = new THREE.Mesh(new THREE.SphereGeometry(1.4, 10, 8), bMat);
-      beacon.position.set(sx * 11.2, 10 + towerH + 1.8, tz);
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(2.4, 10, 8), bMat);
+      beacon.position.set(sx * cableHalfX, towerTopY + 3.6, tz);
       beacon.userData.skipLines = true;
       root.add(beacon);
     }
 
-    const beamLevels = [deckY - 4, 58, 86, 114, 140];
+    // 5 道主横梁与标志性 X 形抗风交叉斜撑
+    const beamLevels = [deckY - 8, 114, 166, 218, 270];
     for (let i = 0; i < beamLevels.length; i++) {
       const by = beamLevels[i];
-      box(root, towerMat, 22.4, 3.4, 3.8, 0, by, tz);
+      box(root, towerMat, cableHalfX * 2, 6.2, 6.8, 0, by, tz);
       if (i < beamLevels.length - 1) {
-        const y0 = by + 2.5;
+        const y0 = by + 4.0;
         const y1 = beamLevels[i + 1];
         const midY = (y0 + y1) / 2;
         const dy = y1 - y0;
-        const dx = 20.5;
+        const dx = cableHalfX * 1.9;
         const diagLen = Math.hypot(dx, dy);
         const angle = Math.atan2(dy, dx);
         for (const dir of [-1, 1]) {
-          const brace = new THREE.Mesh(new THREE.BoxGeometry(diagLen, 1.4, 2.0), trussDarkMat);
+          const brace = new THREE.Mesh(new THREE.BoxGeometry(diagLen, 2.6, 3.6), trussDarkMat);
           brace.position.set(0, midY, tz);
           brace.rotation.z = dir * angle;
           root.add(brace);
@@ -104,27 +111,26 @@ export function createAkashiKaikyoBridge(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 4. 真实重力抛物线悬索函数（主跨与两侧边跨均为向下凹的抛物线 y'' > 0，塔顶索鞍处呈真实折角）
-  const midSpanY = deckY + 4.8;
-  const anchorY = deckY + 3.2;
-  const sideSpanSag = 22.0; // 边跨受均布桥面荷载向下的重力垂度（y'' > 0）
+  // 4. 真实受重力抛物线悬索函数（主跨与两侧边跨均向下凹垂 y'' > 0，塔顶索鞍呈清晰折角）
+  const midSpanY = deckY + 8.0;
+  const anchorY = deckY + 6.0;
+  const sideSpanSag = 38.0;
 
   const cableY = (z: number): number => {
     const absZ = Math.abs(z);
     if (absZ <= halfMain) {
-      const u = absZ / halfMain; // 0 在跨中，1 在塔顶
+      const u = absZ / halfMain;
       return midSpanY + (towerTopY - midSpanY) * (u * u);
     }
-    const t = Math.min(1, (absZ - halfMain) / (halfTotal - halfMain)); // 0 在塔顶，1 在锚碇
+    const t = Math.min(1, (absZ - halfMain) / (halfTotal - halfMain));
     const linear = towerTopY * (1 - t) + anchorY * t;
     return Math.max(anchorY, linear - sideSpanSag * 4 * t * (1 - t));
   };
 
-  // 分 3 段独立构建主缆（南边跨 / 主跨 / 北边跨），彻底消除塔顶样条圆弧过冲与上凸伪影
   const spans: Array<[number, number, number]> = [
-    [-halfTotal, -halfMain, 28],
-    [-halfMain, halfMain, 48],
-    [halfMain, halfTotal, 28],
+    [-halfTotal, -halfMain, 32],
+    [-halfMain, halfMain, 56],
+    [halfMain, halfTotal, 32],
   ];
 
   const suspenderPositions: Array<{ x: number; y0: number; y1: number; z: number }> = [];
@@ -132,7 +138,7 @@ export function createAkashiKaikyoBridge(_kit: SurfaceKit): THREE.Group {
   const pearlPalette = [0x38bdf8, 0x34d399, 0xfbbf24, 0xf472b6, 0xe0f2fe];
 
   for (const sx of [-1, 1]) {
-    const cx = sx * 11.2;
+    const cx = sx * cableHalfX;
     for (const [z0, z1, segs] of spans) {
       const pts: THREE.Vector3[] = [];
       for (let i = 0; i <= segs; i++) {
@@ -140,21 +146,20 @@ export function createAkashiKaikyoBridge(_kit: SurfaceKit): THREE.Group {
         pts.push(new THREE.Vector3(cx, cableY(z), z));
       }
       const curve = new THREE.CatmullRomCurve3(pts);
-      const cableGeo = new THREE.TubeGeometry(curve, segs, 1.05, 8, false);
+      const cableGeo = new THREE.TubeGeometry(curve, segs, 1.85, 8, false);
       const cableMesh = new THREE.Mesh(cableGeo, cableMat);
       cableMesh.userData.skipLines = true;
       root.add(cableMesh);
     }
 
-    // 沿全桥均匀采样吊索与珍珠灯，坐标严格来自同一 cableY(z)
     let pIdx = 0;
-    for (let z = -halfTotal + 18; z <= halfTotal - 18; z += 18) {
-      if (Math.abs(Math.abs(z) - halfMain) < 14) continue;
+    for (let z = -halfTotal + 42; z <= halfTotal - 42; z += 42) {
+      if (Math.abs(Math.abs(z) - halfMain) < 32) continue;
       const y = cableY(z);
-      suspenderPositions.push({ x: cx, y0: deckY + 1.5, y1: y, z });
+      suspenderPositions.push({ x: cx, y0: deckY + 3.0, y1: y, z });
       pearlPositions.push({
         x: cx,
-        y: y + 1.45,
+        y: y + 2.4,
         z,
         color: pearlPalette[pIdx++ % pearlPalette.length],
       });
@@ -162,11 +167,11 @@ export function createAkashiKaikyoBridge(_kit: SurfaceKit): THREE.Group {
   }
 
   // InstancedMesh 垂直吊索
-  const suspGeo = new THREE.CylinderGeometry(0.22, 0.22, 1, 5);
+  const suspGeo = new THREE.CylinderGeometry(0.45, 0.45, 1, 5);
   const suspInst = new THREE.InstancedMesh(suspGeo, cableMat, suspenderPositions.length);
   const dummy = new THREE.Object3D();
   suspenderPositions.forEach((s, idx) => {
-    const h = Math.max(0.8, s.y1 - s.y0);
+    const h = Math.max(1.0, s.y1 - s.y0);
     dummy.position.set(s.x, s.y0 + h / 2, s.z);
     dummy.scale.set(1, h, 1);
     dummy.updateMatrix();
@@ -183,7 +188,7 @@ export function createAkashiKaikyoBridge(_kit: SurfaceKit): THREE.Group {
     roughness: 0.2,
   });
   const pearlInst = new THREE.InstancedMesh(
-    new THREE.SphereGeometry(1.15, 8, 6),
+    new THREE.SphereGeometry(2.1, 8, 6),
     pearlMat,
     pearlPositions.length,
   );
@@ -207,8 +212,8 @@ export function createAkashiKaikyoBridge(_kit: SurfaceKit): THREE.Group {
     roughness: 0.35,
   });
   for (const sx of [-1, 1]) {
-    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.55, halfTotal * 1.96), roadGlowMat);
-    strip.position.set(sx * 5.8, deckY + 2.5, 0);
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.1, halfTotal * 1.96), roadGlowMat);
+    strip.position.set(sx * 12.5, deckY + 4.8, 0);
     strip.userData.skipLines = true;
     root.add(strip);
   }

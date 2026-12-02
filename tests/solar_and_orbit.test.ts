@@ -240,9 +240,9 @@ describe("SolarController Deep Regression Tests", () => {
     // 东经：悉尼歌剧院 (lon ~ 151.2153)
     const sydney = WONDERS.find((w) => w.id === "sydney")!;
     sc.setWonder(sydney);
-    sc.setPreset("dawn"); // 06:00
-    expect(sc.getLocalSolarHour()).toBeCloseTo(6.0, 1);
-    expect(formatSolarHour(sc.getLocalSolarHour())).toBe("06:00");
+    sc.setPreset("dawn"); // 06:45
+    expect(sc.getLocalSolarHour()).toBeCloseTo(6.75, 1);
+    expect(formatSolarHour(sc.getLocalSolarHour())).toBe("06:45");
 
     // 西经：金门大桥 (lon ~ -122.4783)
     const gg = WONDERS.find((w) => w.id === "goldengate")!;
@@ -391,5 +391,10 @@ describe("SolarController Deep Regression Tests", () => {
 
     drone.stop();
     expect(viewer.controls.enabled).toBe(true);
+  });
+
+  it("dawn preset sits clearly above the equinox sunrise horizon and is not treated as night", () => {
+    expect(SOLAR_PRESET_HOURS.dawn).toBeGreaterThanOrEqual(6.5);
+    expect(isNightHour(SOLAR_PRESET_HOURS.dawn)).toBe(false);
   });
 });

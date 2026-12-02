@@ -14,7 +14,7 @@ export interface SolarState {
 }
 
 export const SOLAR_PRESET_HOURS: Record<Exclude<SolarPreset, "realtime">, number> = {
-  dawn: 6.0,      // 晨曦：清晨第一缕阳光横扫地平线
+  dawn: 6.75,     // 晨曦：日出后约半小时，低角度暖金晨光横扫地平线（春分太阳高度角约 +7.5°）
   noon: 12.0,     // 正午：阳光当空，建筑明暗分明
   golden: 17.75,  // 黄金时刻：斜阳夕照，暖橙与长影
   night: 22.5,    // 静谧夜景：深邃星空与宁静轮廓

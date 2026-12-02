@@ -3,32 +3,42 @@ import { type SurfaceKit } from "../surfaces";
 import { box, cyl, stone } from "./_shared";
 
 /**
- * 东京晴空塔（Tokyo Skytree）高拟真重塑版（总高 634 米）：
- * 完整还原世界第一高塔的真实结构美学：
- * - 底部三足鼎立正三角形基座（3 根粗壮钢桁架角柱 + 底部拱形大跨度挑空）
- * - 0–495m 全高度致密“晴空塔白（#eef4f8）”三维交叉斜撑钢桁架（Diagrid InstancedMesh）
- * - 下三角向 320m 处正圆形平滑渐变的日本传统“反（Sori）”凹曲线
- * - 350m 天望甲板（倒锥形钢托裙 + 三层深蓝全景玻璃圆鼓）
- * - 450m 天望回廊（标志性外挑螺旋玻璃空中步道）
- * - 495–634m 阶梯圆筒广播发射塔尖 + 夜间“粹（水蓝）/ 雅（江户紫）”主题灯光。
+ * 东京晴空塔（Tokyo Skytree）三项深度精修版（总高 634 米）：
+ * 1. 主体钢架结构与走势：宽大 68m 等边三足鼎立基座（三大粗壮角柱 + 底部拱形挑空）
+ *    以传统日本刀“反（Sori）”凹曲线收分至 300m 处正圆，采用晴空塔真实的大尺度三角桁架网壳（12 节点菱形/人字斜撑 + 清晰间隔环梁），
+ *    与内部独立“心柱”留出明显结构空隙。
+ * 2. 两层观景台真实造型：
+ *    - 350m 天望甲板（Tembo Deck）：倒梯形肋状白钢托裙 + 三层阶梯微倾全景深蓝玻璃圆鼓 + 挑出白色环檐；
+ *    - 450m 天望回廊（Tembo Galleria）：真实外挂于圆柱塔身外侧、自 444m 螺旋爬升至 452m 的斜向玻璃空中长廊管！
+ * 3. 上部塔尖（495–634m Gain Tower）：分段式广电发射阵列圆筒 + 7 层环形检修平台 + 顶部红白避雷针尖。
  */
 export function createTokyoSkytree(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
 
   const skytreeWhite = new THREE.MeshStandardMaterial({
-    color: 0xeef4f8, // 明亮通透的晴空塔白
+    color: 0xeef5fa, // 晴空塔白（白瓷淡蓝）
     roughness: 0.34,
     metalness: 0.18,
   });
-  const trussSilver = new THREE.MeshStandardMaterial({
-    color: 0xdce6ee,
+  const trussSteel = new THREE.MeshStandardMaterial({
+    color: 0xdbe6ef,
     roughness: 0.36,
     metalness: 0.28,
   });
+  const panelGrey = new THREE.MeshStandardMaterial({
+    color: 0xc2d0dc,
+    roughness: 0.42,
+    metalness: 0.32,
+  });
+  const antennaRed = new THREE.MeshStandardMaterial({
+    color: 0xdc2626,
+    roughness: 0.4,
+    metalness: 0.25,
+  });
   const deckGlassMat = new THREE.MeshStandardMaterial({
-    color: 0x26486e,
-    roughness: 0.18,
-    metalness: 0.38,
+    color: 0x1e3f66,
+    roughness: 0.16,
+    metalness: 0.36,
     emissive: 0x38bdf8,
     emissiveIntensity: 0.04,
   });
@@ -39,112 +49,164 @@ export function createTokyoSkytree(_kit: SurfaceKit): THREE.Group {
     roughness: 0.3,
   });
 
-  // 1. 晴空街道裙房（Solamachi）底座
-  box(root, stone(0xd4dce4, 0.86, 0.06), 104, 4.0, 82, 0, 0, 0);
-  box(root, skytreeWhite, 58, 14, 48, 0, 4.0, 0);
+  // 1. 晴空街道裙房底座（Solamachi）
+  box(root, stone(0xd4dce4, 0.86, 0.05), 108, 4.0, 86, 0, 0, 0);
+  box(root, skytreeWhite, 60, 11, 52, 0, 4.0, 0);
 
-  // 2. 内部“心柱”钢筋混凝土减震核心筒（0 -> 495m）
-  cyl(root, coreLightMat, 4.2, 7.2, 495, 0, 4.0, 0, 18);
+  // 2. 内部独立“心柱”钢筋混凝土抗震核心筒（直径 ~9m，与外部钢桁架清晰分离）
+  cyl(root, coreLightMat, 4.0, 5.4, 492, 0, 4.0, 0, 20);
 
-  // 3. 精确下三角 -> 上圆渐变轮廓函数（带日本刀“反 Sori”优雅凹曲率）
-  const ringNodes = 18; // 18 等分（3 的倍数，精确对齐正三角形 3 个顶角 k = 0, 6, 12）
+  // 3. 真实晴空塔下三角 -> 300m 正圆轮廓（12 等分对齐 3 大三角顶角 k = 0, 4, 8）
+  const nodes = 12;
   const sampleProfile = (y: number, k: number): THREE.Vector3 => {
-    const a = (k / ringNodes) * Math.PI * 2;
-    // 真实晴空塔半径收分曲线：底座半径 ~38m，至 340m 处收拢至 ~13.5m，上方至 495m 收至 ~7.5m
+    const a = (k / nodes) * Math.PI * 2;
+    // 真实“反（Sori）”凹曲线：0m 基座外接半径 ~36m -> 150m 约 19m -> 325m 约 10.6m -> 495m 约 6.8m
     const baseR =
-      y <= 345
-        ? 13.5 + 24.5 * Math.pow(1 - y / 345, 1.55)
-        : 7.5 + 6.0 * Math.pow(1 - (y - 345) / 150, 1.15);
-    // 三角形谐波（底座强三角 -> 320m 完全变为正圆）
-    const triFactor = Math.max(0, 1 - y / 320);
-    const r = baseR * (1 + 0.25 * triFactor * triFactor * Math.cos(3 * a));
+      y <= 330
+        ? 10.6 + 25.4 * Math.pow(1 - y / 330, 1.85)
+        : 6.8 + 3.8 * Math.pow(1 - Math.min(1, (y - 330) / 165), 1.1);
+    // 0m 强等边三角形 -> 300m 彻底化为正圆
+    const triBlend = Math.max(0, 1 - y / 300);
+    const r = baseR * (1 + 0.28 * triBlend * triBlend * Math.cos(3 * a));
     return new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
   };
 
-  // 4. 构建致密三维钢桁架网壳（水平环箍 + X 形交叉斜撑 Diagrid，全部合并至单次 InstancedMesh）
-  // 下塔身 4m -> 342m（24 层），上塔身 364m -> 495m（10 层）
-  const strutList: Array<{ p0: THREE.Vector3; p1: THREE.Vector3; radius: number }> = [];
+  // 4. 大尺度三角形桁架网壳（Chevron / Diagrid：每层交替倾斜形成清晰的白色大三角钢网，而非杂乱细网格）
+  const struts: Array<{ p0: THREE.Vector3; p1: THREE.Vector3; r: number }> = [];
 
-  const addLatticeBand = (yStart: number, yEnd: number, layers: number, baseThick: number) => {
-    for (let i = 0; i < layers; i++) {
-      const y0 = yStart + (i / layers) * (yEnd - yStart);
-      const y1 = yStart + ((i + 1) / layers) * (yEnd - yStart);
-      const tScale = 1 - (y0 / 500) * 0.42;
-      const rHoop = baseThick * 0.72 * tScale;
-      const rDiag = baseThick * 0.82 * tScale;
+  const buildDiagrid = (yStart: number, yEnd: number, tiers: number, baseR: number) => {
+    for (let i = 0; i < tiers; i++) {
+      const y0 = yStart + (i / tiers) * (yEnd - yStart);
+      const y1 = yStart + ((i + 1) / tiers) * (yEnd - yStart);
+      const scale = 1 - (y0 / 520) * 0.42;
+      const rRing = baseR * 0.78 * scale;
+      const rDiag = baseR * 0.92 * scale;
 
-      for (let k = 0; k < ringNodes; k++) {
-        const kNext = (k + 1) % ringNodes;
+      for (let k = 0; k < nodes; k++) {
+        const kNext = (k + 1) % nodes;
         const p00 = sampleProfile(y0, k);
         const p10 = sampleProfile(y0, kNext);
         const p01 = sampleProfile(y1, k);
         const p11 = sampleProfile(y1, kNext);
 
-        // 水平环梁
-        strutList.push({ p0: p01, p1: p11, radius: rHoop });
-        // 交叉斜撑（真正形成晴空塔标志性的白色菱形/三角形钢网结构！）
-        strutList.push({ p0: p00, p1: p11, radius: rDiag });
-        strutList.push({ p0: p10, p1: p01, radius: rDiag });
+        // 清晰水平环梁
+        struts.push({ p0: p01, p1: p11, r: rRing });
+        // 交替人字大三角斜撑（偶数段向右倾、奇数段向左倾，还原晴空塔极具韵律的大三角钢架走势）
+        if ((i + k) % 2 === 0) {
+          struts.push({ p0: p00, p1: p11, r: rDiag });
+        } else {
+          struts.push({ p0: p10, p1: p01, r: rDiag });
+        }
+        // 三大主棱与副棱（每 2 节点）加纵向主钢管肋
+        if (k % 2 === 0) {
+          struts.push({ p0: p00, p1: p01, r: rDiag * (k % 4 === 0 ? 1.45 : 0.85) });
+        }
       }
     }
   };
 
-  addLatticeBand(4, 336, 22, 0.68);
-  addLatticeBand(364, 442, 6, 0.52);
-  addLatticeBand(458, 495, 4, 0.44);
+  // 底部三足鼎立 4–326m（18 个大气三角形节段）、中部 364–440m（5 段）、上部 458–495m（3 段）
+  buildDiagrid(4, 326, 18, 0.82);
+  buildDiagrid(364, 440, 5, 0.62);
+  buildDiagrid(458, 495, 3, 0.52);
 
-  // 将所有桁架杆件写入高效 InstancedMesh
-  const unitCyl = new THREE.CylinderGeometry(1, 1, 1, 5);
-  const latticeInst = new THREE.InstancedMesh(unitCyl, skytreeWhite, strutList.length);
+  // 底部三足之间拱形大跨度加强斜撑（树根状落地三脚架特征）
+  for (const cornerK of [0, 4, 8]) {
+    const pts: THREE.Vector3[] = [];
+    for (let i = 0; i <= 20; i++) {
+      pts.push(sampleProfile(4 + (i / 20) * 322, cornerK));
+    }
+    const megaLeg = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 1.55, 8, false),
+      skytreeWhite,
+    );
+    megaLeg.userData.skipLines = true;
+    root.add(megaLeg);
+  }
+
+  const unitCyl = new THREE.CylinderGeometry(1, 1, 1, 6);
+  const latticeInst = new THREE.InstancedMesh(unitCyl, skytreeWhite, struts.length);
   const dummy = new THREE.Object3D();
   const up = new THREE.Vector3(0, 1, 0);
   const dir = new THREE.Vector3();
-
-  strutList.forEach((s, idx) => {
+  struts.forEach((s, idx) => {
     dir.subVectors(s.p1, s.p0);
     const len = dir.length();
     dummy.position.addVectors(s.p0, s.p1).multiplyScalar(0.5);
     dummy.quaternion.setFromUnitVectors(up, dir.normalize());
-    dummy.scale.set(s.radius, len, s.radius);
+    dummy.scale.set(s.r, len, s.r);
     dummy.updateMatrix();
     latticeInst.setMatrixAt(idx, dummy.matrix);
   });
   latticeInst.instanceMatrix.needsUpdate = true;
   root.add(latticeInst);
 
-  // 5. 底部三足鼎立巨型三角主柱（0 -> 340m，强化正三角形三棱视觉骨架）
-  for (const cornerK of [0, 6, 12]) {
-    const pts: THREE.Vector3[] = [];
-    for (let i = 0; i <= 24; i++) {
-      const y = 4 + (i / 24) * 332;
-      pts.push(sampleProfile(y, cornerK));
-    }
-    const legGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 28, 1.45, 7, false);
-    const leg = new THREE.Mesh(legGeo, skytreeWhite);
-    leg.userData.skipLines = true;
-    root.add(leg);
+  // 5. 350m 第一观景台：天望甲板（Tembo Deck — 真实三层微外扩倒梯形玻璃鼓 + 肋状白托裙 + 挑出白环檐）
+  // 倒锥肋状钢托裙（324m -> 339m，由塔身 r=10.6m 优雅外扩至 r=18.2m）
+  cyl(root, skytreeWhite, 18.2, 10.8, 15.0, 0, 324, 0, 36);
+  // 托裙底部放射状钢肋（12 条）
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
+    const ribCurve = new THREE.LineCurve3(
+      new THREE.Vector3(Math.cos(a) * 10.8, 324, Math.sin(a) * 10.8),
+      new THREE.Vector3(Math.cos(a) * 18.6, 339, Math.sin(a) * 18.6),
+    );
+    const rib = new THREE.Mesh(new THREE.TubeGeometry(ribCurve, 1, 0.55, 5, false), trussSteel);
+    rib.userData.skipLines = true;
+    root.add(rib);
   }
+  // 340F / 345F / 350F 三层微外倾全景玻璃环 + 突出白色结构环檐
+  cyl(root, skytreeWhite, 18.9, 18.4, 1.6, 0, 339.0, 0, 36);
+  cyl(root, deckGlassMat, 19.3, 18.5, 5.0, 0, 340.6, 0, 36); // 340层
+  cyl(root, skytreeWhite, 19.8, 19.4, 1.4, 0, 345.6, 0, 36);
+  cyl(root, deckGlassMat, 20.2, 19.6, 5.2, 0, 347.0, 0, 36); // 345层
+  cyl(root, skytreeWhite, 20.6, 20.2, 1.4, 0, 352.2, 0, 36);
+  cyl(root, deckGlassMat, 20.8, 20.3, 5.4, 0, 353.6, 0, 36); // 350层（最宽）
+  // 顶部收口白色设备平台冠
+  cyl(root, skytreeWhite, 20.8, 21.1, 2.2, 0, 359.0, 0, 36);
+  cyl(root, skytreeWhite, 12.2, 19.2, 3.8, 0, 361.2, 0, 36);
 
-  // 6. 350m 天望甲板（Tembo Deck：倒锥形白色钢托裙 + 三层深蓝全景玻璃圆鼓 + 白色结构环）
-  cyl(root, skytreeWhite, 23.8, 13.8, 12.0, 0, 326, 0, 36); // 下部外扩托裙
-  cyl(root, skytreeWhite, 24.4, 24.4, 2.2, 0, 338, 0, 36);
-  cyl(root, deckGlassMat, 24.0, 24.0, 16.5, 0, 340.2, 0, 36); // 三层全景玻璃观景鼓
-  // 观景鼓中间细白结构腰带
-  cyl(root, skytreeWhite, 24.5, 24.5, 1.4, 0, 347.5, 0, 36);
-  cyl(root, skytreeWhite, 24.6, 24.6, 2.4, 0, 356.7, 0, 36);
-  cyl(root, skytreeWhite, 13.6, 23.6, 6.0, 0, 359.1, 0, 36); // 顶部收口盖
+  // 6. 450m 第二观景台：天望回廊（Tembo Galleria — 真实外挂螺旋上升玻璃长廊管！）
+  // 核心圆柱支撑段（440–458m）
+  cyl(root, skytreeWhite, 9.2, 9.6, 18.0, 0, 440, 0, 28);
+  // 标志性斜向螺旋玻璃管环（沿外周 r=12.4m 从 443.5m 螺旋攀升至 453.5m）
+  const spiralPts: THREE.Vector3[] = [];
+  for (let i = 0; i <= 40; i++) {
+    const u = i / 40;
+    const ang = u * Math.PI * 2.15;
+    const y = 443.5 + u * 9.5;
+    spiralPts.push(new THREE.Vector3(Math.cos(ang) * 12.2, y, Math.sin(ang) * 12.2));
+  }
+  const galleriaTube = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spiralPts), 48, 2.65, 10, false),
+    deckGlassMat,
+  );
+  galleriaTube.userData.skipLines = true;
+  root.add(galleriaTube);
+  // 玻璃管上下白色包边环与顶层 451.2m Sorakara 观景台白顶盖
+  cyl(root, skytreeWhite, 13.8, 13.8, 1.4, 0, 441.5, 0, 32);
+  cyl(root, skytreeWhite, 13.6, 13.8, 1.8, 0, 454.5, 0, 32);
+  cyl(root, skytreeWhite, 8.2, 13.2, 3.2, 0, 456.3, 0, 28);
 
-  // 7. 450m 天望回廊（Tembo Galleria：标志性外挑玻璃管环）
-  cyl(root, skytreeWhite, 15.6, 11.4, 4.5, 0, 440, 0, 32);
-  cyl(root, deckGlassMat, 16.0, 15.8, 9.5, 0, 444.5, 0, 32);
-  cyl(root, skytreeWhite, 10.6, 15.6, 4.5, 0, 454.0, 0, 32);
+  // 7. 495–634m 真实广电发射塔尖（Gain Tower：底座环台 + 分段面板天线鼓 + 7 道检修圆环 + 红白避雷针）
+  // 495m Gain Tower 转换圆台
+  cyl(root, skytreeWhite, 7.6, 8.4, 4.5, 0, 493.5, 0, 24);
+  // 下段数字电视发射阵列筒（498–566m，白/浅灰交替天线模块）
+  cyl(root, skytreeWhite, 4.9, 5.6, 68, 0, 498, 0, 18);
+  for (const ry of [512, 528, 544, 560]) {
+    cyl(root, panelGrey, 6.1, 6.1, 1.6, 0, ry, 0, 24);
+  }
+  // 上段 VHF/UHF 细长天线筒（566–614m）
+  cyl(root, panelGrey, 3.0, 4.2, 48, 0, 566, 0, 16);
+  for (const ry of [578, 592, 606]) {
+    cyl(root, skytreeWhite, 4.3, 4.3, 1.3, 0, ry, 0, 20);
+  }
+  // 614–634m 塔尖避雷针（红白警示分段涂装）
+  cyl(root, antennaRed, 1.6, 2.4, 6.5, 0, 614, 0, 12);
+  cyl(root, skytreeWhite, 0.9, 1.6, 6.5, 0, 620.5, 0, 12);
+  cyl(root, antennaRed, 0.35, 0.9, 7.0, 0, 627.0, 0, 10);
 
-  // 8. 495–634m 阶梯圆筒广播发射天线（Gain Tower）
-  cyl(root, skytreeWhite, 5.2, 7.6, 48, 0, 495, 0, 18);
-  cyl(root, trussSilver, 3.2, 4.8, 46, 0, 543, 0, 16);
-  cyl(root, skytreeWhite, 0.65, 2.6, 45, 0, 589, 0, 12);
-
-  // 夜间“雅”之江户紫装饰光环（天望甲板与回廊眉灯）
+  // 夜间“雅”之江户紫装饰光环（天望甲板与螺旋回廊眉灯）
   const accentRingMat = new THREE.MeshStandardMaterial({
     color: 0xc084fc,
     emissive: 0xa855f7,
@@ -152,12 +214,12 @@ export function createTokyoSkytree(_kit: SurfaceKit): THREE.Group {
     roughness: 0.2,
   });
   for (const [ry, rr] of [
-    [339, 24.9],
-    [358, 24.9],
-    [444, 16.4],
-    [455, 16.4],
+    [339.5, 19.2],
+    [359.8, 21.3],
+    [442.2, 14.2],
+    [455.2, 14.0],
   ]) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.72, 6, 42), accentRingMat);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.65, 6, 42), accentRingMat);
     ring.rotation.x = Math.PI / 2;
     ring.position.y = ry;
     ring.userData.skipLines = true;
@@ -180,7 +242,7 @@ export function createTokyoSkytree(_kit: SurfaceKit): THREE.Group {
     deckGlassMat.emissiveIntensity = isNight ? 1.45 : 0.04;
     accentRingMat.emissiveIntensity = isNight ? 1.9 : 0.04;
     skytreeWhite.emissive.setHex(isNight ? 0x162d47 : 0x000000);
-    skytreeWhite.emissiveIntensity = isNight ? 0.26 : 0.0;
+    skytreeWhite.emissiveIntensity = isNight ? 0.24 : 0.0;
     beaconMat.emissiveIntensity = isNight ? 2.4 : 0.35;
   };
 
