@@ -192,4 +192,69 @@ describe("HotspotManager - State Switching & Panel Occlusion", () => {
       ctx.restoreDoc();
     }
   });
+
+  it("should adapt pin scale, compact label mode, and far fade-out to camera zoom distance", () => {
+    const ctx = setupHotspotManager();
+    // Use Petra (flyDistance = 108m) for clean zoom ratio verification
+    const petra = WONDERS.find((w) => w.id === "petra")!;
+    const petraGroup = new THREE.Group();
+    petraGroup.matrix.identity();
+    petraGroup.updateMatrixWorld(true);
+    (ctx.manager as any).landmarkGroups.set(petra.id, petraGroup);
+
+    try {
+      ctx.manager.setActiveWonder(petra);
+      const pin = ctx.layerEl._children[0];
+
+      // 1. Default close zoom (dist ~ 108m, ratio ~ 1.0): expanded, full opacity
+      ctx.camera.position.set(0, 20, 108);
+      ctx.camera.lookAt(0, 20, 0);
+      ctx.camera.updateMatrixWorld(true);
+      ctx.manager.update(0);
+      expect(pin.style.display).toBe("flex");
+      expect(pin.classList.contains("compact")).toBe(false);
+      expect(pin.style.transform).toContain("scale(");
+      expect(parseFloat(pin.style.opacity)).toBe(1);
+
+      // 2. Mid zoom-out (dist ~ 220m, ratio ~ 2.0): collapses to compact dot & scales down
+      ctx.camera.position.set(0, 20, 220);
+      ctx.camera.lookAt(0, 20, 0);
+      ctx.camera.updateMatrixWorld(true);
+      ctx.manager.update(0);
+      expect(pin.style.display).toBe("flex");
+      expect(pin.classList.contains("compact")).toBe(true);
+      expect(parseFloat(pin.style.opacity)).toBeLessThan(1);
+
+      // 3. Far zoom-out (dist ~ 400m, ratio > 2.85): hidden cleanly
+      ctx.camera.position.set(0, 20, 400);
+      ctx.camera.lookAt(0, 20, 0);
+      ctx.camera.updateMatrixWorld(true);
+      ctx.manager.update(0);
+      expect(pin.style.display).toBe("none");
+    } finally {
+      ctx.restoreDoc();
+    }
+  });
+
+  it("should keep hotspots visible at default view for large landmarks beyond 2500m (e.g. Golden Gate)", () => {
+    const ctx = setupHotspotManager();
+    const gg = WONDERS.find((w) => w.id === "goldengate")!;
+    const ggGroup = new THREE.Group();
+    ggGroup.matrix.identity();
+    ggGroup.updateMatrixWorld(true);
+    (ctx.manager as any).landmarkGroups.set(gg.id, ggGroup);
+
+    try {
+      ctx.manager.setActiveWonder(gg);
+      ctx.camera.position.set(0, 200, 2600);
+      ctx.camera.lookAt(0, 50, 0);
+      ctx.camera.updateMatrixWorld(true);
+      ctx.manager.update(0);
+      const pin = ctx.layerEl._children[0];
+      expect(pin.style.display).toBe("flex");
+      expect(pin.classList.contains("compact")).toBe(false);
+    } finally {
+      ctx.restoreDoc();
+    }
+  });
 });

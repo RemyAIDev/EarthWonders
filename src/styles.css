@@ -1020,7 +1020,8 @@ body.zen-mode .solar-dock {
   gap: 8px;
   margin-left: -16px;
   margin-top: -16px;
-  transition: opacity 0.25s ease, filter 0.25s ease;
+  transform-origin: 16px 16px;
+  transition: opacity 0.18s ease, filter 0.25s ease;
 }
 
 .hotspot-pin-dot {
@@ -1081,9 +1082,24 @@ body.zen-mode .solar-dock {
   transition: all 0.2s ease;
 }
 
+.hotspot-pin.compact .hotspot-pin-label {
+  opacity: 0;
+  max-width: 0;
+  padding: 0;
+  border-width: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateX(-8px);
+}
+
 .hotspot-pin:hover .hotspot-pin-label,
-.hotspot-pin.active .hotspot-pin-label {
+.hotspot-pin.active .hotspot-pin-label,
+.hotspot-pin.compact:hover .hotspot-pin-label {
   opacity: 1;
+  max-width: 280px;
+  padding: 5px 10px 5px 7px;
+  border-width: 1px;
+  pointer-events: auto;
   background: rgba(12, 22, 44, 0.95);
   border-color: var(--accent);
   transform: translateX(0);

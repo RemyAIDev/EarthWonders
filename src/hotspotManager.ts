@@ -269,7 +269,22 @@ export class HotspotManager {
       placedBoxes.push({ left: lx - mainHalfW, right: lx + mainHalfW, top: ly - 24, bottom: ly + 22 });
     }
 
-    const candidates: Array<{ hotspot: Hotspot; pin: HTMLElement; x: number; y: number; w: number; h: number }> = [];
+    const baseDist = Math.max(80, this.currentWonder.flyDistance || 400);
+    const COMPACT_RATIO = 1.6;
+    const FADE_START_RATIO = 2.45;
+    const MAX_VISIBLE_RATIO = 2.85;
+
+    const candidates: Array<{
+      hotspot: Hotspot;
+      pin: HTMLElement;
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      scale: number;
+      opacity: number;
+      compact: boolean;
+    }> = [];
 
     for (const hotspot of list) {
       const pin = this.pinElements.get(hotspot.id);
@@ -284,7 +299,8 @@ export class HotspotManager {
 
       this._projected.copy(this._tempVec).project(camera);
 
-      if (this._projected.z > 1.0 || dist > 2500) {
+      const ratio = dist / baseDist;
+      if (this._projected.z > 1.0 || ratio > MAX_VISIBLE_RATIO) {
         if (pin.style.display !== "none") pin.style.display = "none";
         continue;
       }
@@ -297,10 +313,36 @@ export class HotspotManager {
         continue;
       }
 
+      const isActive = this.activeHotspot?.id === hotspot.id;
+      const compact = !isActive && ratio > COMPACT_RATIO;
+      let scale: number;
+      let opacity = 1;
+      if (ratio <= COMPACT_RATIO) {
+        scale = Math.min(1.06, Math.max(0.88, 1.08 - ratio * 0.12));
+      } else if (ratio <= FADE_START_RATIO) {
+        scale = Math.min(0.88, Math.max(0.74, 0.88 - (ratio - COMPACT_RATIO) * 0.14));
+        opacity = 0.92;
+      } else {
+        scale = 0.72;
+        opacity = Math.max(0, ((MAX_VISIBLE_RATIO - ratio) / (MAX_VISIBLE_RATIO - FADE_START_RATIO)) * 0.92);
+      }
+
       if (pin.style.display !== "flex") pin.style.display = "flex";
-      const pinW = Math.max(pin.offsetWidth || 0, Math.min(260, hotspot.nameZh.length * 13 + 96));
-      const pinH = Math.max(pin.offsetHeight || 0, 34);
-      candidates.push({ hotspot, pin, x: screenX, y: screenY, w: pinW, h: pinH });
+      const baseW = compact
+        ? 30
+        : Math.max(pin.offsetWidth || 0, Math.min(260, hotspot.nameZh.length * 13 + 96));
+      const baseH = compact ? 30 : Math.max(pin.offsetHeight || 0, 34);
+      candidates.push({
+        hotspot,
+        pin,
+        x: screenX,
+        y: screenY,
+        w: baseW * scale,
+        h: baseH * scale,
+        scale,
+        opacity,
+        compact,
+      });
     }
 
     // 自上而下排序并做 2D 碰撞避让（避免多热点标签叠压成一团）
@@ -352,7 +394,14 @@ export class HotspotManager {
         bottom: y + item.h * 0.5 + 4,
       });
 
-      item.pin.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+      item.pin.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0) scale(${item.scale.toFixed(3)})`;
+      item.pin.style.opacity = item.opacity.toFixed(2);
+
+      if (item.compact) {
+        item.pin.classList.add("compact");
+      } else {
+        item.pin.classList.remove("compact");
+      }
 
       if (this.activeHotspot?.id === item.hotspot.id) {
         item.pin.classList.add("active");
