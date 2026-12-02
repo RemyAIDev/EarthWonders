@@ -836,7 +836,7 @@ export const WONDERS: Wonder[] = [
     flyDuration: 5.0,
     labelHeight: 165,
     lookHeight: 45,
-    modelHeading: 345,
+    modelHeading: 18,
     blurb:
       "横跨日本本州神户与淡路岛之间的现代悬索桥巅峰，全长 3,911 米，中央主跨长达 1,991 米，建成后保持世界最长悬索桥纪录长达 24 年。双座 283 米高的灰绿色钢桁架主塔与耐 8.5 级强震、80 米/秒超强台风的抗风设计闻名于世，夜幕降临时主缆上 1,737 组彩灯如珍珠项链般璀璨，被誉为“珍珠桥”。",
     specs: {

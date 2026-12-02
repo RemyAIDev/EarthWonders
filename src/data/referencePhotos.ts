@@ -235,10 +235,10 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
   alma: {
     image: "/photos/alma.jpg",
     fallbackImage:
-      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/ALMA_Antennas_on_Chajnantor.jpg/1280px-ALMA_Antennas_on_Chajnantor.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    page: "https://commons.wikimedia.org/wiki/File:ALMA_Antennas_on_Chajnantor.jpg",
-    credit: "照片：ESO / C. Malin / Wikimedia Commons · CC BY 4.0",
-    alt: "智利阿塔卡马查南托高原 ALMA 射电望远镜天线阵全景实景照片 (ALMA Observatory)",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/ALMA_array_from_the_air.jpg/1280px-ALMA_array_from_the_air.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:ALMA_array_from_the_air.jpg",
+    credit: "照片：ESO / Clem & Adri Bacri-Normier / Wikimedia Commons · CC BY 4.0",
+    alt: "智利阿塔卡马查南托高原 ALMA 射电望远镜阵航拍宽画幅全景实景照片 (ALMA Array from the Air)",
   },
   sphere: {
     image: "/photos/sphere.jpg",
@@ -251,18 +251,18 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
   taipei101: {
     image: "/photos/taipei101.jpg",
     fallbackImage:
-      "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Taipei_101_from_Xiangshan_20240729.jpg/1280px-Taipei_101_from_Xiangshan_20240729.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    page: "https://commons.wikimedia.org/wiki/File:Taipei_101_from_Xiangshan_20240729.jpg",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Taipei_Skyline_2022.06.29.jpg/1280px-Taipei_Skyline_2022.06.29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:Taipei_Skyline_2022.06.29.jpg",
     credit: "照片：Wikimedia Commons · CC BY-SA 4.0",
-    alt: "中国台湾台北 101 八节竹节超高层塔身与台北信义区天际线全景实景照片 (Taipei 101)",
+    alt: "中国台湾台北 101 完整塔身与信义区天际线宽画幅全景实景照片 (Taipei 101 Skyline)",
   },
   shard: {
     image: "/photos/shard.jpg",
     fallbackImage:
-      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/The_Shard_at_sunset_2017_%28cropped%29.jpg/1280px-The_Shard_at_sunset_2017_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    page: "https://commons.wikimedia.org/wiki/File:The_Shard_at_sunset_2017_%28cropped%29.jpg",
-    credit: "照片：Colin / Wikimedia Commons · CC BY-SA 4.0",
-    alt: "英国伦敦泰晤士河南岸碎片大厦夕阳玻璃立面全景实景照片 (The Shard)",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Butler%27s_Wharf%2C_The_Shard%2C_City_Hall%2C_Tower_Bridge%2C_Hermitage_Community_Moorings_-_view_from_The_Thames.jpg/1280px-Butler%27s_Wharf%2C_The_Shard%2C_City_Hall%2C_Tower_Bridge%2C_Hermitage_Community_Moorings_-_view_from_The_Thames.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:Butler%27s_Wharf%2C_The_Shard%2C_City_Hall%2C_Tower_Bridge%2C_Hermitage_Community_Moorings_-_view_from_The_Thames.jpg",
+    credit: "照片：Wikimedia Commons · CC BY-SA 4.0",
+    alt: "英国伦敦泰晤士河、伦敦塔桥与碎片大厦完整轮廓宽画幅全景实景照片 (The Shard & Thames Skyline)",
   },
   cntower: {
     image: "/photos/cntower.jpg",
@@ -291,10 +291,10 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
   skytree: {
     image: "/photos/skytree.jpg",
     fallbackImage:
-      "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Tokyo_Skytree_2014_%E2%85%A2.jpg/1280px-Tokyo_Skytree_2014_%E2%85%A2.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    page: "https://commons.wikimedia.org/wiki/File:Tokyo_Skytree_2014_%E2%85%A2.jpg",
-    credit: "照片：Kakidai / Wikimedia Commons · CC BY-SA 3.0",
-    alt: "日本东京墨田区东京晴空塔 634 米钢桁架塔身全景实景照片 (Tokyo Skytree)",
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Aerial_view_of_tokyo_skytree.jpg/1280px-Aerial_view_of_tokyo_skytree.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:Aerial_view_of_tokyo_skytree.jpg",
+    credit: "照片：Wikimedia Commons · CC BY-SA 4.0",
+    alt: "日本东京晴空塔 634 米完整塔身与隅田川航拍宽画幅全景实景照片 (Aerial View of Tokyo Skytree)",
   },
 };
 
