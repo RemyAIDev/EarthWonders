@@ -228,7 +228,7 @@ function applyNightModeState(isNight: boolean, activePreset?: SolarPreset) {
 
 function syncSolarUI(state: SolarState) {
   const formatted = formatSolarHour(state.hour);
-  const labelText = state.isRealtime ? `${formatted} 实时` : formatted;
+  const labelText = state.isRealtime ? `${formatted} 实时${state.isNight ? "·夜" : ""}` : formatted;
   if (labelText !== lastRenderedTimeLabel) {
     if (solarTimeLabel) solarTimeLabel.textContent = labelText;
     if (btnSolarMobileTime) btnSolarMobileTime.textContent = formatted;

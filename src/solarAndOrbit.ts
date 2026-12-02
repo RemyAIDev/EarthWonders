@@ -23,8 +23,37 @@ export const SOLAR_PRESET_HOURS: Record<Exclude<SolarPreset, "realtime">, number
 /** 固定春分日作为非实时模式的太阳赤纬基准，保障南北高纬极地地标也能正常呈现昼夜光影 */
 const EQUINOX_UTC_MS = Date.UTC(2026, 2, 21, 0, 0, 0, 0);
 
-/** 判定当地太阳时是否进入夜间照明阈值 (19:30 ~ 次日 05:30) */
-export function isNightHour(hour: number): boolean {
+/**
+ * 计算指定 UTC 日期与经纬度下的真实太阳高度角（度）。
+ * 综合考虑全年太阳赤纬（冬夏昼夜长短差异，如东京 12 月 16:28 日落、北极冬季极夜），
+ * 使建筑夜景灯光、极光特效与 Tellux 真实天文天空保持严格一致。
+ */
+export function computeSolarElevationDeg(date: Date, latitude: number, longitude: number): number {
+  const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 1, 0, 0, 0, 0);
+  const dayOfYear = (date.getTime() - startOfYear) / 86_400_000 + 1;
+  // 太阳赤纬角（弧度）
+  const decRad = THREE.MathUtils.degToRad(-23.44 * Math.cos(((2 * Math.PI) / 365) * (dayOfYear + 10)));
+  const latRad = THREE.MathUtils.degToRad(THREE.MathUtils.clamp(latitude, -89.9, 89.9));
+
+  const utcHour = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
+  const localSolarHour = (utcHour + longitude / 15 + 48) % 24;
+  const hourAngleRad = THREE.MathUtils.degToRad((localSolarHour - 12) * 15);
+
+  const sinElev =
+    Math.sin(latRad) * Math.sin(decRad) +
+    Math.cos(latRad) * Math.cos(decRad) * Math.cos(hourAngleRad);
+  return THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(sinElev, -1, 1)));
+}
+
+/**
+ * 判定当地是否进入夜间照明状态：
+ * - 若传入经纬度与日期，按真实天文太阳高度角（< 1.5° 即民用暮光/日落后）精确判定；
+ * - 否则回退至春分经验阈值 (19:30 ~ 次日 05:30)。
+ */
+export function isNightHour(hour: number, date?: Date, latitude?: number, longitude?: number): boolean {
+  if (date && Number.isFinite(latitude) && Number.isFinite(longitude)) {
+    return computeSolarElevationDeg(date, latitude!, longitude!) < 1.5;
+  }
   if (!Number.isFinite(hour)) return false;
   const wrapped = ((hour % 24) + 24) % 24;
   return wrapped >= 19.5 || wrapped < 5.5;
@@ -72,15 +101,30 @@ export class SolarController {
     this.viewer.clock.on("tick", this.handleClockTick);
   }
 
+  private computeCurrentIsNight(hour: number): boolean {
+    if (this.currentWonder) {
+      return isNightHour(
+        hour,
+        this.viewer.clock.currentTime,
+        this.currentWonder.latitude,
+        this.currentWonder.longitude,
+      );
+    }
+    return isNightHour(hour);
+  }
+
   private emitUpdate(hour = this.getLocalSolarHour()) {
     const safeHour = Number.isFinite(hour) ? ((hour % 24) + 24) % 24 : 12;
+    if (this.isTimelapseRunning) {
+      this.lockedLocalHour = safeHour;
+    }
     this.onTimeChanged?.(safeHour, this.isRealtime);
     this.onStateChange?.({
       hour: safeHour,
       isRealtime: this.isRealtime,
       isPlaying: this.isTimelapseRunning,
       activePreset: this.activePreset,
-      isNight: isNightHour(safeHour),
+      isNight: this.computeCurrentIsNight(safeHour),
     });
   }
 
@@ -91,7 +135,7 @@ export class SolarController {
       isRealtime: this.isRealtime,
       isPlaying: this.isTimelapseRunning,
       activePreset: this.activePreset,
-      isNight: isNightHour(hour),
+      isNight: this.computeCurrentIsNight(hour),
     };
   }
 

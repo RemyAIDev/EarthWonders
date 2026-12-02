@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
 import {
+  computeSolarElevationDeg,
   DroneOrbitController,
   formatSolarHour,
   isNightHour,
@@ -396,5 +397,23 @@ describe("SolarController Deep Regression Tests", () => {
   it("dawn preset sits clearly above the equinox sunrise horizon and is not treated as night", () => {
     expect(SOLAR_PRESET_HOURS.dawn).toBeGreaterThanOrEqual(6.5);
     expect(isNightHour(SOLAR_PRESET_HOURS.dawn)).toBe(false);
+  });
+
+  it("computes true winter sunset in Tokyo (Dec 2 16:56 JST) and polar night in Svalbard so night lights match Tellux sky", () => {
+    // 2026-12-02 07:56 UTC = Tokyo 16:56 JST (28 min past winter sunset ~16:28 JST)
+    const dec2TokyoEvening = new Date("2026-12-02T07:56:00Z");
+    const tokyoElev = computeSolarElevationDeg(dec2TokyoEvening, 35.7101, 139.8107);
+    expect(tokyoElev).toBeLessThan(0);
+    expect(isNightHour(16.93, dec2TokyoEvening, 35.7101, 139.8107)).toBe(true);
+
+    // Same date in Svalbard (78.23°N) at local noon = polar night
+    const dec2SvalbardNoon = new Date("2026-12-02T11:00:00Z");
+    expect(computeSolarElevationDeg(dec2SvalbardNoon, 78.2357, 15.4914)).toBeLessThan(0);
+    expect(isNightHour(12.0, dec2SvalbardNoon, 78.2357, 15.4914)).toBe(true);
+
+    // Equinox morning (March 21, 06:45 local solar in Tokyo) = clearly above horizon (daylight dawn)
+    const mar21TokyoDawn = new Date("2026-03-20T21:26:00Z");
+    expect(computeSolarElevationDeg(mar21TokyoDawn, 35.7101, 139.8107)).toBeGreaterThan(5);
+    expect(isNightHour(6.75, mar21TokyoDawn, 35.7101, 139.8107)).toBe(false);
   });
 });
