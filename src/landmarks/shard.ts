@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { type SurfaceKit } from "../surfaces";
-import { box, cyl, stone } from "./_shared";
+import { box, stone } from "./_shared";
 
 function makeShardDayGlassTexture(): THREE.CanvasTexture {
   const w = 256;
