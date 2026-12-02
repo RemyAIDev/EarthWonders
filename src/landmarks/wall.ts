@@ -236,6 +236,23 @@ export function createGreatWall(kit: SurfaceKit) {
   merlons.count = merlonIndex;
   merlons.instanceMatrix.needsUpdate = true;
   root.add(merlons);
+  
+  // 八达岭夜长城暖金城墙与敌楼景观照明
+  const wallGlowA = new THREE.PointLight(0xffb554, 0, 260, 1.3);
+  wallGlowA.position.set(14, 34, -40);
+  const wallGlowB = new THREE.PointLight(0xffb554, 0, 260, 1.3);
+  wallGlowB.position.set(-14, 38, 55);
+  root.add(wallGlowA, wallGlowB);
+
+  root.userData.setNightMode = (isNight: boolean) => {
+    wallGlowA.intensity = isNight ? 4.4 : 0.0;
+    wallGlowB.intensity = isNight ? 4.4 : 0.0;
+    brick.emissive.setHex(isNight ? 0x4b2b0e : 0x000000);
+    brick.emissiveIntensity = isNight ? 0.34 : 0.0;
+    brickDark.emissive.setHex(isNight ? 0x3a200a : 0x000000);
+    brickDark.emissiveIntensity = isNight ? 0.28 : 0.0;
+  };
+
   return root;
 }
 

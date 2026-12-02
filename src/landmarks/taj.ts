@@ -216,6 +216,23 @@ export function createTajMahal(kit: SurfaceKit) {
   };
   mosque(-82);
   mosque(82);
+  
+  // 泰姬陵月夜大理石柔光与倒影水渠景观灯
+  const moonGlow = new THREE.PointLight(0xfff0d4, 0, 240, 1.25);
+  moonGlow.position.set(0, 62, 58);
+  const poolGlow = new THREE.PointLight(0xdbeafe, 0, 180, 1.4);
+  poolGlow.position.set(0, 24, 110);
+  root.add(moonGlow, poolGlow);
+
+  root.userData.setNightMode = (isNight: boolean) => {
+    moonGlow.intensity = isNight ? 4.2 : 0.0;
+    poolGlow.intensity = isNight ? 2.4 : 0.0;
+    marble.emissive.setHex(isNight ? 0x3b352c : 0x000000);
+    marble.emissiveIntensity = isNight ? 0.38 : 0.0;
+    red.emissive.setHex(isNight ? 0x3a1c12 : 0x000000);
+    red.emissiveIntensity = isNight ? 0.25 : 0.0;
+  };
+
   return root;
 }
 

@@ -202,6 +202,23 @@ export function createGiza(kit: SurfaceKit) {
   sphinx.rotation.y = -Math.PI / 2;
   root.add(sphinx);
   templeCourt(root, aged, sand, 36, 28, -410, -436);
+  
+  // 吉萨金字塔与狮身人面像夜间声光秀泛光照明
+  const khufuLight = new THREE.PointLight(0xffbe68, 0, 480, 1.25);
+  khufuLight.position.set(-140, 68, -140);
+  const sphinxLight = new THREE.PointLight(0xffaa4c, 0, 260, 1.35);
+  sphinxLight.position.set(-220, 42, -260);
+  root.add(khufuLight, sphinxLight);
+
+  root.userData.setNightMode = (isNight: boolean) => {
+    khufuLight.intensity = isNight ? 5.2 : 0.0;
+    sphinxLight.intensity = isNight ? 4.0 : 0.0;
+    for (const m of [aged, pale, sphinxMat]) {
+      m.emissive.setHex(isNight ? 0x452b12 : 0x000000);
+      m.emissiveIntensity = isNight ? 0.3 : 0.0;
+    }
+  };
+
   return root;
 }
 

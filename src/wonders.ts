@@ -66,6 +66,7 @@ export const WONDERS: Wonder[] = [
       "底边边长": "约 230.4 米",
       "石块数量": "约 230 万块",
     },
+    hasInspection: true,
   },
   {
     id: "wall",
@@ -92,6 +93,7 @@ export const WONDERS: Wonder[] = [
       "主要建材": "花岗岩条石、青砖",
       "建筑形态": "关隘、敌楼、烽火台网格",
     },
+    hasInspection: true,
   },
   {
     id: "petra",
@@ -176,6 +178,7 @@ export const WONDERS: Wonder[] = [
       "基底边长": "55.3 米",
       "主体高度": "约 30 米",
     },
+    hasInspection: true,
   },
   {
     id: "machu",
@@ -202,6 +205,7 @@ export const WONDERS: Wonder[] = [
       "地理环境": "乌鲁班巴河峡谷鞍部",
       "石作特点": "无灰浆干垒巨石榫卯",
     },
+    hasInspection: true,
   },
   {
     id: "taj",
@@ -229,6 +233,7 @@ export const WONDERS: Wonder[] = [
       "主体材质": "纯白马克拉纳大理石",
       "布局特点": "严格中轴对称与四分园水系",
     },
+    hasInspection: true,
   },
   {
     id: "christ",
@@ -257,6 +262,7 @@ export const WONDERS: Wonder[] = [
       "所在山峰": "科尔科瓦多山 (海拔 710 米)",
       "表层工艺": "数百万枚皂石马赛克小三角片",
     },
+    hasInspection: true,
   },
   {
     id: "pentagon",

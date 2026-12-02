@@ -354,6 +354,25 @@ export function createChrist(kit: SurfaceKit) {
   ]);
   root.add(new THREE.Mesh(new THREE.TubeGeometry(mouthCurve, 8, 0.05, 5, false), shadow));
 
+  
+  // 里约驼背山顶基督像标志性夜间投光灯
+  const frontSpot = new THREE.PointLight(0xfff4dc, 0, 140, 1.3);
+  frontSpot.position.set(0, 24, -26);
+  const backRim = new THREE.PointLight(0x93c5fd, 0, 120, 1.4);
+  backRim.position.set(0, 32, 22);
+  root.add(frontSpot, backRim);
+
+  root.userData.setNightMode = (isNight: boolean) => {
+    frontSpot.intensity = isNight ? 4.8 : 0.0;
+    backRim.intensity = isNight ? 2.4 : 0.0;
+    root.traverse((obj) => {
+      if (obj instanceof THREE.Mesh && obj.material instanceof THREE.MeshStandardMaterial) {
+        obj.material.emissive.setHex(isNight ? 0x3b352a : 0x000000);
+        obj.material.emissiveIntensity = isNight ? 0.36 : 0.0;
+      }
+    });
+  };
+
   return root;
 }
 
