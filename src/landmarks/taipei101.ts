@@ -111,13 +111,15 @@ export function createTaipei101(_kit: SurfaceKit): THREE.Group {
 
   // 1. 信义区广场与东侧购物中心裙楼
   box(root, plazaMat, 96, 2.5, 96, 0, 0, 0);
-  box(root, glassMat, 36, 28, 56, 38, 2.5, 0);
+  const podiumGlass = box(root, glassMat, 36, 28, 56, 38, 2.5, 0);
+  podiumGlass.userData.keepUv = true;
   box(root, trimMat, 37, 1.8, 57, 38, 30.5, 0);
 
   // 2. 25 层斜向内收基座（2.5 -> 115.5m，底宽 54m 收至 42m）
   const baseGeo = frustumGeo(54, 42, 113);
   const baseMesh = new THREE.Mesh(baseGeo, glassMat);
   baseMesh.position.y = 2.5;
+  baseMesh.userData.keepUv = true;
   root.add(baseMesh);
 
   for (const sx of [-1, 1]) {
@@ -136,6 +138,7 @@ export function createTaipei101(_kit: SurfaceKit): THREE.Group {
     const segGeo = frustumGeo(37.5, 45.6, segH - 1.4);
     const segMesh = new THREE.Mesh(segGeo, glassMat);
     segMesh.position.y = y0;
+    segMesh.userData.keepUv = true;
     root.add(segMesh);
 
     // 亮银/翡翠檐口压顶框（白昼清晰勾勒每节倒梯形轮廓，夜间亮起招牌眉灯）
@@ -170,9 +173,11 @@ export function createTaipei101(_kit: SurfaceKit): THREE.Group {
   }
 
   // 4. 91 层观景台与阶梯塔冠（391.5m -> 449m）
-  box(root, glassMat, 33, 24, 33, 0, 391.5, 0);
+  const crownLower = box(root, glassMat, 33, 24, 33, 0, 391.5, 0);
+  crownLower.userData.keepUv = true;
   box(root, trimMat, 34, 1.4, 34, 0, 415.0, 0);
-  box(root, glassMat, 24, 18, 24, 0, 416.0, 0);
+  const crownUpper = box(root, glassMat, 24, 18, 24, 0, 416.0, 0);
+  crownUpper.userData.keepUv = true;
   box(root, trimMat, 15, 15, 15, 0, 434.0, 0);
 
   // 5. 60 米纤细钢塔尖（449m -> 508m）

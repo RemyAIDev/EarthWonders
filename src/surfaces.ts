@@ -248,6 +248,22 @@ export function finishSurfaces<T extends THREE.Object3D>(root: T, defaultMeters 
     if (!mesh.isMesh) return;
     if (mesh.userData.keepUv) return;
     const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+    const hasExplicitMeters =
+      mesh.userData.metersPerTile !== undefined ||
+      mat?.userData?.metersPerTile !== undefined;
+    const stdMat = mat as THREE.MeshStandardMaterial | undefined;
+    const usesCanvasTexture =
+      stdMat?.map instanceof THREE.CanvasTexture ||
+      stdMat?.emissiveMap instanceof THREE.CanvasTexture;
+    // 程序化 CanvasTexture 默认在 [0, 1] UV 空间绘制；若几何体已有原生 UV（非 ExtrudeGeometry 世界坐标 UV）且未指定 metersPerTile，则自动保留原生 UV
+    if (
+      !hasExplicitMeters &&
+      usesCanvasTexture &&
+      mesh.geometry.type !== "ExtrudeGeometry" &&
+      mesh.geometry.getAttribute("uv")
+    ) {
+      return;
+    }
     const meters =
       (mesh.userData.metersPerTile as number | undefined) ??
       (mat?.userData?.metersPerTile as number | undefined) ??

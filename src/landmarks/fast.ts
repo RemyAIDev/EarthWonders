@@ -133,9 +133,9 @@ export function createFastTelescope(_kit: SurfaceKit): THREE.Group {
   // 5. Center Suspended Feed Cabin (馈源舱)
   const cabinPos = new THREE.Vector3(0, rimHeight + 50, 0);
   const cabinMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    metalness: 0.85,
-    roughness: 0.2,
+    color: 0xf8fafc,
+    metalness: 0.32,
+    roughness: 0.26,
   });
   const cabin = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 9, 6.5, 16), cabinMat);
   cabin.position.copy(cabinPos);

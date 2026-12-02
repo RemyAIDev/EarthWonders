@@ -111,9 +111,9 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   });
   const stainlessMat = new THREE.MeshStandardMaterial({
     map: steelTex,
-    color: 0xd8e0ea,
-    roughness: 0.34,
-    metalness: 0.78,
+    color: 0xe2e8f0,
+    roughness: 0.36,
+    metalness: 0.34,
   });
   const darkSteelMat = new THREE.MeshStandardMaterial({
     color: 0x475569,
@@ -149,9 +149,9 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
 
   // 昼夜切换动态材质
   const windowMat = new THREE.MeshStandardMaterial({
-    color: 0x1e3a5f,
-    roughness: 0.12,
-    metalness: 0.85,
+    color: 0x3b6ea5,
+    roughness: 0.18,
+    metalness: 0.26,
     emissive: new THREE.Color(0x000000),
     emissiveIntensity: 0,
   });

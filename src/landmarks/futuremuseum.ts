@@ -597,9 +597,9 @@ export function createMuseumOfTheFuture(kit: SurfaceKit): THREE.Group {
   });
 
   const lobbyGlassDay = new THREE.MeshStandardMaterial({
-    color: 0x162231,
-    roughness: 0.12,
-    metalness: 0.86,
+    color: 0x355372,
+    roughness: 0.18,
+    metalness: 0.28,
     side: THREE.DoubleSide,
   });
   const lobbyGlassNight = new THREE.MeshStandardMaterial({

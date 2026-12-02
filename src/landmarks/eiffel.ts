@@ -217,8 +217,8 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
   });
   const glassDay = new THREE.MeshStandardMaterial({
     color: 0x93c5fd,
-    roughness: 0.1,
-    metalness: 0.9,
+    roughness: 0.18,
+    metalness: 0.28,
     transparent: true,
     opacity: 0.55,
   });

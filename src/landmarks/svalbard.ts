@@ -82,9 +82,9 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
   });
 
   const prismMatDay = new THREE.MeshStandardMaterial({
-    color: 0x22d3ee,
-    roughness: 0.12,
-    metalness: 0.75,
+    color: 0x38e8f8,
+    roughness: 0.18,
+    metalness: 0.30,
   });
   const prismMatNight = new THREE.MeshStandardMaterial({
     color: 0x34d399,
@@ -180,9 +180,9 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
 
   // 屋面立体晶莹高反光三角尖棱晶簇 (Prismatic Facet Crystal Shards)
   const shardMatDay = new THREE.MeshStandardMaterial({
-    color: 0x38bdf8,
-    roughness: 0.08,
-    metalness: 0.9,
+    color: 0x7dd3fc,
+    roughness: 0.16,
+    metalness: 0.32,
   });
   for (let s = 0; s < 18; s++) {
     const frac = (s + 0.5) / 18;

@@ -20,9 +20,9 @@ export function createCnTower(_kit: SurfaceKit): THREE.Group {
     metalness: 0.18,
   });
   const glassMat = new THREE.MeshStandardMaterial({
-    color: 0x1e3a5f,
-    roughness: 0.16,
-    metalness: 0.8,
+    color: 0x4a7aa8,
+    roughness: 0.22,
+    metalness: 0.28,
     emissive: 0xfbbf24,
     emissiveIntensity: 0.0,
   });

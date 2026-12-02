@@ -28,9 +28,9 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
     metalness: 0.18,
   });
   const glassDayMat = new THREE.MeshStandardMaterial({
-    color: 0x0284c7, // 碧蓝海洋全景隔热幕墙玻璃
-    roughness: 0.08,
-    metalness: 0.88,
+    color: 0x38bdf8, // 碧蓝海洋全景隔热幕墙玻璃（低金属度避免无 envMap 时发黑）
+    roughness: 0.16,
+    metalness: 0.28,
   });
   const glassNightMat = new THREE.MeshStandardMaterial({
     color: 0xfffbeb, // 夜间温暖金色/日光灯办公与展厅照明

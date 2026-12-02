@@ -60,21 +60,28 @@ export function pyramidGeo(base: number, height: number) {
 export function frustumGeo(base: number, top: number, height: number) {
   const hb = base / 2;
   const ht = top / 2;
-  const positions = new Float32Array([
-    -hb, 0, -hb, hb, 0, -hb, hb, 0, hb, -hb, 0, hb,
-    -ht, height, -ht, ht, height, -ht, ht, height, ht, -ht, height, ht,
-  ]);
-  // CCW when viewed from outside so side normals point outward.
-  const idx = [
-    0, 5, 1, 0, 4, 5,
-    1, 6, 2, 1, 5, 6,
-    2, 7, 3, 2, 6, 7,
-    3, 4, 0, 3, 7, 4,
-    4, 6, 5, 4, 7, 6,
+  const v = [
+    [-hb, 0, -hb], [hb, 0, -hb], [hb, 0, hb], [-hb, 0, hb],
+    [-ht, height, -ht], [ht, height, -ht], [ht, height, ht], [-ht, height, ht],
   ];
+  // 4 个独立侧面 + 顶面（非索引化以提供清晰法线与标准 [0, 1] 面内 UV，避免 CanvasTexture 被拉扯）
+  const quads: Array<[number, number, number, number]> = [
+    [1, 0, 4, 5], // -Z 面
+    [2, 1, 5, 6], // +X 面
+    [3, 2, 6, 7], // +Z 面
+    [0, 3, 7, 4], // -X 面
+    [4, 7, 6, 5], // +Y 顶面
+  ];
+  const pos: number[] = [];
+  const uvs: number[] = [];
+  for (const [a, b, c, d] of quads) {
+    const pa = v[a], pb = v[b], pc = v[c], pd = v[d];
+    pos.push(...pa, ...pb, ...pc, ...pa, ...pc, ...pd);
+    uvs.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
+  }
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geometry.setIndex(idx);
+  geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3));
+  geometry.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(uvs), 2));
   geometry.computeVertexNormals();
   return geometry;
 }

@@ -437,9 +437,9 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
   });
 
   const amberGlassMatDay = new THREE.MeshStandardMaterial({
-    color: 0xbf7824,
-    metalness: 0.82,
-    roughness: 0.12,
+    color: 0xd9923b,
+    metalness: 0.28,
+    roughness: 0.20,
     opacity: 0.82,
     transparent: true,
     side: THREE.DoubleSide,
