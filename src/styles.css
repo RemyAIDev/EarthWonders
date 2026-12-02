@@ -1082,6 +1082,11 @@ body.zen-mode .solar-dock {
   transition: all 0.2s ease;
 }
 
+.hotspot-pin:hover,
+.hotspot-pin.active {
+  z-index: 20;
+}
+
 .hotspot-pin.compact .hotspot-pin-label {
   opacity: 0;
   max-width: 0;

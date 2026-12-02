@@ -15,6 +15,44 @@ export interface FlightControllerConfig {
 
 const FLIGHT_WATCHDOG_BUFFER_MS = 4_500;
 
+export interface FlightProfile {
+  duration: number;
+  maximumHeight: number;
+}
+
+/**
+ * 按当前相机与目标地标之间的实际空间距离动态计算飞行弧高与时长：
+ * - 同城短跳（<= 15 km，如拉德芳斯 ↔ 凯旋门 / 埃菲尔、哈利法塔 ↔ 未来博物馆）：低空直飞，绝不拉回太空
+ * - 区域中程（15 ~ 500 km）：中低空平滑弧线
+ * - 跨国/跨洲远跳（> 500 km）：保留高空大弧线与默认巡航时长
+ */
+export function computeFlightProfile(
+  cameraPos: THREE.Vector3 | null | undefined,
+  targetPos: THREE.Vector3 | null | undefined,
+  defaultDuration = 4.5,
+): FlightProfile {
+  if (!cameraPos || !targetPos) {
+    return { duration: defaultDuration, maximumHeight: 8_500_000 };
+  }
+  const hopDist = cameraPos.distanceTo(targetPos);
+  if (!Number.isFinite(hopDist) || hopDist <= 0) {
+    return { duration: defaultDuration, maximumHeight: 8_500_000 };
+  }
+  if (hopDist <= 15_000) {
+    const maximumHeight = Math.round(Math.max(450, hopDist * 0.35));
+    const duration = Number((1.9 + (hopDist / 15_000) * 0.8).toFixed(2));
+    return { duration, maximumHeight };
+  }
+  if (hopDist <= 500_000) {
+    const t = (hopDist - 15_000) / 485_000;
+    const maximumHeight = Math.round(Math.min(180_000, Math.max(5_250, hopDist * 0.4)));
+    const duration = Number((2.7 + t * 0.9).toFixed(2));
+    return { duration, maximumHeight };
+  }
+  const maximumHeight = Math.round(Math.min(8_500_000, Math.max(180_000, hopDist * 0.65)));
+  return { duration: defaultDuration, maximumHeight };
+}
+
 export class FlightController {
   private viewer: InstanceType<typeof tellux.Viewer>;
   private btnTour: HTMLButtonElement | null;
@@ -144,8 +182,12 @@ export class FlightController {
         resolve(activePivot);
       };
 
+      const targetPivot = computePivot();
+      const camPos = (this.viewer.camera as { raw?: THREE.Camera } | undefined)?.raw?.position ?? null;
+      const profile = computeFlightProfile(camPos, targetPivot, wonder.flyDuration || 4.5);
+
       // 超时保底：防止移动端 WebGL 降频或跨半球大跳转时 flyToTarget 回调丢失导致巡礼永久卡死
-      const durationMs = Math.max(1500, (wonder.flyDuration || 4.5) * 1000);
+      const durationMs = Math.max(1500, profile.duration * 1000);
       const watchdog = setTimeout(() => {
         console.warn(`flyToWonder(${wonder.id}) watchdog triggered after ${durationMs + FLIGHT_WATCHDOG_BUFFER_MS}ms`);
         finish(true);
@@ -164,8 +206,8 @@ export class FlightController {
               pitch: wonder.flyPitch,
               distance: wonder.flyDistance,
             },
-            duration: wonder.flyDuration,
-            maximumHeight: 8_500_000,
+            duration: profile.duration,
+            maximumHeight: profile.maximumHeight,
             complete: () => finish(true),
             cancel: () => finish(false),
           },

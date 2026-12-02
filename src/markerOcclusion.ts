@@ -79,11 +79,66 @@ export interface PlacedScreenBox {
   height: number;
 }
 
+export interface VisibleMarkerScreenBox {
+  id: string;
+  x: number;
+  y: number;
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
 const _camPos = new THREE.Vector3();
 const _tempDir = new THREE.Vector3();
 const _tempProj = new THREE.Vector3();
 const _placedBoxes: PlacedScreenBox[] = [];
+const _visibleBoxes: VisibleMarkerScreenBox[] = [];
 const _sortedMarkers: LandmarkMarkerInfo[] = [];
+
+/**
+ * 返回最近一帧通过遮挡与剔除测试的可见地标标签屏幕包围盒列表
+ */
+export function getVisibleMarkerBoxes(): readonly VisibleMarkerScreenBox[] {
+  return _visibleBoxes;
+}
+
+/**
+ * 基于当前帧可见地标标签做 2D 屏幕点击/悬停命中检测（仅检测可见标签，绝不误点背面或隐藏标签）
+ * 若有多个可见标签覆盖同一点击点，优先返回非当前地标且距离点击点最近的标签
+ */
+export function hitTestVisibleMarker(
+  screenX: number,
+  screenY: number,
+  currentSelectedId?: string | null,
+): string | null {
+  let bestId: string | null = null;
+  let bestIsOther = false;
+  let bestDistSq = Infinity;
+
+  for (let i = 0; i < _visibleBoxes.length; i++) {
+    const b = _visibleBoxes[i];
+    if (screenX < b.left || screenX > b.right || screenY < b.top || screenY > b.bottom) {
+      continue;
+    }
+    const isOther = !currentSelectedId || b.id !== currentSelectedId;
+    const cx = (b.left + b.right) * 0.5;
+    const cy = (b.top + b.bottom) * 0.5;
+    const d2 = (screenX - cx) * (screenX - cx) + (screenY - cy) * (screenY - cy);
+
+    if (
+      bestId === null ||
+      (isOther && !bestIsOther) ||
+      (isOther === bestIsOther && d2 < bestDistSq)
+    ) {
+      bestId = b.id;
+      bestIsOther = isOther;
+      bestDistSq = d2;
+    }
+  }
+
+  return bestId;
+}
 
 /**
  * 计算地表背面地平线剔除与屏幕空间避让（复用模块级向量与缓存列表，避免逐帧 GC）
@@ -111,6 +166,7 @@ export function updateMarkerOcclusion(options: MarkerOcclusionUpdateOptions): vo
 
   // 待放置与已放置屏幕标签框 (用于 2D 碰撞避让)
   _placedBoxes.length = 0;
+  _visibleBoxes.length = 0;
 
   // 优先级排序：选中的地标排最前，其次为当前分类，最后按索引顺序
   _sortedMarkers.length = 0;
@@ -206,6 +262,19 @@ export function updateMarkerOcclusion(options: MarkerOcclusionUpdateOptions): vo
         height: boxH,
       });
     }
+
+    // 记录可见标签的屏幕点击命中区域（anchor: "bottom", pixelOffset: [0, 8]，胶囊位于锚点正上方并留适度点击容差）
+    const hitW = Math.max(116, Math.min(240, marker.nameZh.length * 14 + 52));
+    const hitH = 38;
+    _visibleBoxes.push({
+      id: marker.id,
+      x: screenX,
+      y: screenY,
+      left: screenX - hitW * 0.5 - 6,
+      right: screenX + hitW * 0.5 + 6,
+      top: screenY - hitH - 12,
+      bottom: screenY + 10,
+    });
 
     // 通过所有测试：显示该标签
     setEntityVisibility(marker.id, true);

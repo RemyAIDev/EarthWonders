@@ -216,8 +216,8 @@ describe("HotspotManager - State Switching & Panel Occlusion", () => {
       expect(pin.style.transform).toContain("scale(");
       expect(parseFloat(pin.style.opacity)).toBe(1);
 
-      // 2. Mid zoom-out (dist ~ 220m, ratio ~ 2.0): collapses to compact dot & scales down
-      ctx.camera.position.set(0, 20, 220);
+      // 2. Mid zoom-out (dist ~ 180m, ratio ~ 1.67): collapses to compact dot & scales down
+      ctx.camera.position.set(0, 20, 180);
       ctx.camera.lookAt(0, 20, 0);
       ctx.camera.updateMatrixWorld(true);
       ctx.manager.update(0);
@@ -250,9 +250,39 @@ describe("HotspotManager - State Switching & Panel Occlusion", () => {
       ctx.camera.lookAt(0, 50, 0);
       ctx.camera.updateMatrixWorld(true);
       ctx.manager.update(0);
-      const pin = ctx.layerEl._children[0];
-      expect(pin.style.display).toBe("flex");
-      expect(pin.classList.contains("compact")).toBe(false);
+      const visiblePins = ctx.layerEl._children.filter((p: any) => p.style.display === "flex");
+      expect(visiblePins.length).toBeGreaterThan(0);
+    } finally {
+      ctx.restoreDoc();
+    }
+  });
+
+  it("should keep pins strictly anchored at their 3D projection and collapse colliding labels instead of drifting away", () => {
+    const ctx = setupHotspotManager();
+    const sydney = WONDERS.find((w) => w.id === "sydney")!;
+    const sydneyGroup = new THREE.Group();
+    sydneyGroup.matrix.identity();
+    sydneyGroup.updateMatrixWorld(true);
+    (ctx.manager as any).landmarkGroups.set(sydney.id, sydneyGroup);
+
+    try {
+      ctx.manager.setActiveWonder(sydney);
+      // Place camera at default 550m looking at origin; multiple hotspots project closely
+      ctx.camera.position.set(0, 180, 550);
+      ctx.camera.lookAt(0, 20, 0);
+      ctx.camera.updateMatrixWorld(true);
+      ctx.manager.update(0);
+
+      const spots = LANDMARK_HOTSPOTS[sydney.id];
+      const v = new THREE.Vector3();
+      for (let i = 0; i < spots.length; i++) {
+        const pin = ctx.layerEl._children[i];
+        if (pin.style.display === "none") continue;
+        v.set(...spots[i].position).project(ctx.camera);
+        const expectedX = Math.round((v.x * 0.5 + 0.5) * 1440);
+        const expectedY = Math.round((-v.y * 0.5 + 0.5) * 900);
+        expect(pin.style.transform).toContain(`translate3d(${expectedX}px, ${expectedY}px, 0)`);
+      }
     } finally {
       ctx.restoreDoc();
     }

@@ -1,5 +1,6 @@
+import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
-import { FlightController } from "../src/flight";
+import { computeFlightProfile, FlightController } from "../src/flight";
 import { TourManager } from "../src/tour";
 import { WONDERS } from "../src/wonders";
 
@@ -76,5 +77,27 @@ describe("FlightController & TourManager Anti-Freeze Resilience", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("uses low-altitude shortest-path flight for nearby landmarks (e.g. La Defense to Arc de Triomphe) and full arc for long-haul", () => {
+    const origin = new THREE.Vector3(0, 0, 0);
+
+    // Same-city short hop (~4.8 km: La Defense <-> Arc de Triomphe)
+    const shortHop = computeFlightProfile(origin, new THREE.Vector3(4800, 0, 0), 4.2);
+    expect(shortHop.maximumHeight).toBeLessThan(2_500);
+    expect(shortHop.maximumHeight).toBeGreaterThanOrEqual(450);
+    expect(shortHop.duration).toBeGreaterThanOrEqual(1.9);
+    expect(shortHop.duration).toBeLessThan(2.7);
+
+    // Regional hop (~120 km)
+    const regional = computeFlightProfile(origin, new THREE.Vector3(120_000, 0, 0), 4.2);
+    expect(regional.maximumHeight).toBeGreaterThan(10_000);
+    expect(regional.maximumHeight).toBeLessThanOrEqual(180_000);
+    expect(regional.duration).toBeLessThan(3.6);
+
+    // Intercontinental hop (~9,000 km: Paris -> Sydney)
+    const longHaul = computeFlightProfile(origin, new THREE.Vector3(9_000_000, 0, 0), 4.5);
+    expect(longHaul.maximumHeight).toBeGreaterThan(5_000_000);
+    expect(longHaul.duration).toBe(4.5);
   });
 });

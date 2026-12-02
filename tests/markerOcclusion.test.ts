@@ -1,10 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
-import {
-  initLandmarkMarkers,
-  updateMarkerOcclusion,
-  type LandmarkMarkerInfo,
-} from "../src/markerOcclusion";
+import { getVisibleMarkerBoxes, hitTestVisibleMarker, initLandmarkMarkers, updateMarkerOcclusion, type LandmarkMarkerInfo } from "../src/markerOcclusion";
 import { WONDERS } from "../src/wonders";
 
 describe("markerOcclusion - Backface Culling & Screen Collision", () => {
@@ -157,5 +153,53 @@ describe("markerOcclusion - Backface Culling & Screen Collision", () => {
 
     // Should be culled because screenX falls within the right panel zone
     expect(visibilityMap.get("right_edge")).toBe(false);
+  });
+
+  it("should hit-test visible marker text pills accurately and ignore culled/hidden markers", () => {
+    const R = 6378137;
+    const camera = new THREE.PerspectiveCamera(45, 1440 / 900, 10, 50_000_000);
+    camera.position.set(0, 0, R + 12_000_000);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld(true);
+
+    const markers: LandmarkMarkerInfo[] = [
+      {
+        id: "giza",
+        index: 1,
+        category: "ancient",
+        nameZh: "吉萨金字塔",
+        position: new THREE.Vector3(0, 0, R),
+        normal: new THREE.Vector3(0, 0, 1),
+      },
+      {
+        id: "hidden-back",
+        index: 2,
+        category: "ancient",
+        nameZh: "背面地标",
+        position: new THREE.Vector3(0, 0, -R),
+        normal: new THREE.Vector3(0, 0, -1),
+      },
+    ];
+
+    updateMarkerOcclusion({
+      camera,
+      canvasWidth: 1440,
+      canvasHeight: 900,
+      markers,
+      selectedId: null,
+      activeCategory: "all",
+      setEntityVisibility: () => {},
+    });
+
+    const boxes = getVisibleMarkerBoxes();
+    expect(boxes.map((b) => b.id)).toEqual(["giza"]);
+    const gizaBox = boxes[0];
+
+    // Clicking inside the text pill above the anchor hits "giza"
+    expect(hitTestVisibleMarker(gizaBox.x, gizaBox.y - 20)).toBe("giza");
+    // Clicking far away misses
+    expect(hitTestVisibleMarker(50, 50)).toBeNull();
+    // Hidden backface marker is never hit
+    expect(boxes.some((b) => b.id === "hidden-back")).toBe(false);
   });
 });

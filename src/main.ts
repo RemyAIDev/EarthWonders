@@ -6,7 +6,7 @@ import { FlightController } from "./flight";
 import { HotspotManager } from "./hotspotManager";
 import { LandmarkManager } from "./landmarkManager";
 import { LandmarkOrbitManager } from "./landmarkOrbit";
-import { initLandmarkMarkers, updateMarkerOcclusion, type LandmarkMarkerInfo } from "./markerOcclusion";
+import { hitTestVisibleMarker, initLandmarkMarkers, updateMarkerOcclusion, type LandmarkMarkerInfo } from "./markerOcclusion";
 import { closePostcardModal, generatePostcard, showPostcardModal } from "./postcard";
 import {
   DroneOrbitController,
@@ -444,23 +444,49 @@ function wonderIdFromObject(start: THREE.Object3D | null | undefined): string | 
 
 function bindViewerEvents(current: InstanceType<typeof tellux.Viewer>) {
   const canvasEl = current.renderer?.raw?.domElement;
+  const hostEl = canvasEl?.parentElement ?? canvasEl;
   let dragStartPos: { x: number; y: number } | null = null;
   let maxDragDistSq = 0;
+  let lastClickHandledAt = 0;
 
-  if (canvasEl && typeof canvasEl.addEventListener === "function") {
-    canvasEl.addEventListener(
+  const triggerWonderById = (wonderId: string | null | undefined): boolean => {
+    if (!wonderId) return false;
+    const wonder = WONDERS.find((item) => item.id === wonderId);
+    if (!wonder) return false;
+    lastClickHandledAt = performance.now();
+    void visit(wonder);
+    return true;
+  };
+
+  if (hostEl && typeof hostEl.addEventListener === "function") {
+    hostEl.addEventListener(
       "pointerdown",
       (e) => {
+        if (e.button !== 0) {
+          dragStartPos = null;
+          return;
+        }
         dragStartPos = { x: e.clientX, y: e.clientY };
         maxDragDistSq = 0;
       },
       { capture: true },
     );
     window.addEventListener("pointermove", (e) => {
-      if (!dragStartPos) return;
-      const dx = e.clientX - dragStartPos.x;
-      const dy = e.clientY - dragStartPos.y;
-      maxDragDistSq = Math.max(maxDragDistSq, dx * dx + dy * dy);
+      if (dragStartPos) {
+        const dx = e.clientX - dragStartPos.x;
+        const dy = e.clientY - dragStartPos.y;
+        maxDragDistSq = Math.max(maxDragDistSq, dx * dx + dy * dy);
+        return;
+      }
+      if (!canvasEl || flightController?.isFlying) return;
+      if (e.target !== canvasEl && e.target !== hostEl) {
+        if (hostEl.style.cursor === "pointer") hostEl.style.cursor = "";
+        return;
+      }
+      const rect = canvasEl.getBoundingClientRect();
+      const hitId = hitTestVisibleMarker(e.clientX - rect.left, e.clientY - rect.top, appState.selectedId);
+      const wantPointer = Boolean(hitId && hitId !== appState.selectedId);
+      hostEl.style.cursor = wantPointer ? "pointer" : "";
     });
     window.addEventListener("pointerup", () => {
       dragStartPos = null;
@@ -469,16 +495,32 @@ function bindViewerEvents(current: InstanceType<typeof tellux.Viewer>) {
       dragStartPos = null;
       maxDragDistSq = 0;
     });
+
+    // 兜底处理：兼容近景 LandmarkOrbitManager setPointerCapture 场景下直接轻点地球上可见地标名称
+    hostEl.addEventListener("click", (e) => {
+      if (flightController?.isFlying) return;
+      if (maxDragDistSq > 36) return;
+      if (performance.now() - lastClickHandledAt < 120) return;
+      if (e.target !== canvasEl && e.target !== hostEl) return;
+      if (!canvasEl) return;
+      const rect = canvasEl.getBoundingClientRect();
+      const hitId = hitTestVisibleMarker(e.clientX - rect.left, e.clientY - rect.top, appState.selectedId);
+      triggerWonderById(hitId);
+    });
   }
 
   current.on("click", (event) => {
     if (flightController?.isFlying) return;
     if (maxDragDistSq > 36) return;
+    if (performance.now() - lastClickHandledAt < 120) return;
     let wonderId: string | undefined;
     const hit = event.pick;
     if (hit?.type === "entity") {
       const entity = hit.entity.entity;
       wonderId = (entity.properties?.wonderId as string | undefined) ?? entity.id;
+    }
+    if (!wonderId && event.position) {
+      wonderId = hitTestVisibleMarker(event.position.x, event.position.y, appState.selectedId) ?? undefined;
     }
     if (!wonderId && landmarkManager?.landmarksRoot) {
       const objectHit = current.pick(event.position, {
@@ -489,8 +531,7 @@ function bindViewerEvents(current: InstanceType<typeof tellux.Viewer>) {
         wonderId = wonderIdFromObject(objectHit.object.object);
       }
     }
-    const wonder = WONDERS.find((item) => item.id === wonderId);
-    if (wonder) void visit(wonder);
+    triggerWonderById(wonderId);
   });
 }
 
@@ -803,6 +844,15 @@ async function boot() {
 
   // 初始化 3D 热点管理器
   if (hotspotLayer) {
+    // 允许鼠标悬停在热点图钉上时滚轮缩放穿透到 3D 场景容器
+    hotspotLayer.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        container.dispatchEvent(new WheelEvent("wheel", { deltaY: e.deltaY, deltaMode: e.deltaMode, cancelable: true }));
+      },
+      { passive: false },
+    );
     hotspotManager = new HotspotManager(
       current,
       landmarkManager.landmarkGroups,

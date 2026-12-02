@@ -270,20 +270,22 @@ export class HotspotManager {
     }
 
     const baseDist = Math.max(80, this.currentWonder.flyDistance || 400);
-    const COMPACT_RATIO = 1.6;
-    const FADE_START_RATIO = 2.45;
-    const MAX_VISIBLE_RATIO = 2.85;
+    const COMPACT_RATIO = 1.35;
+    const FADE_START_RATIO = 1.95;
+    const MAX_VISIBLE_RATIO = 2.45;
 
     const candidates: Array<{
       hotspot: Hotspot;
       pin: HTMLElement;
       x: number;
       y: number;
-      w: number;
-      h: number;
+      labelW: number;
+      labelH: number;
       scale: number;
       opacity: number;
-      compact: boolean;
+      forceCompact: boolean;
+      isActive: boolean;
+      dist: number;
     }> = [];
 
     for (const hotspot of list) {
@@ -308,102 +310,98 @@ export class HotspotManager {
       const screenX = (this._projected.x * 0.5 + 0.5) * width;
       const screenY = (-this._projected.y * 0.5 + 0.5) * height;
 
-      if (screenX < -60 || screenX > maxVisibleX || screenY < -60 || screenY > height + 60) {
+      if (screenX < -20 || screenX > maxVisibleX || screenY < -20 || screenY > height + 20) {
         if (pin.style.display !== "none") pin.style.display = "none";
         continue;
       }
 
       const isActive = this.activeHotspot?.id === hotspot.id;
-      const compact = !isActive && ratio > COMPACT_RATIO;
+      const forceCompact = !isActive && ratio > COMPACT_RATIO;
       let scale: number;
       let opacity = 1;
       if (ratio <= COMPACT_RATIO) {
-        scale = Math.min(1.06, Math.max(0.88, 1.08 - ratio * 0.12));
+        scale = Math.min(1.04, Math.max(0.86, 1.06 - ratio * 0.14));
       } else if (ratio <= FADE_START_RATIO) {
-        scale = Math.min(0.88, Math.max(0.74, 0.88 - (ratio - COMPACT_RATIO) * 0.14));
+        scale = Math.min(0.86, Math.max(0.72, 0.86 - (ratio - COMPACT_RATIO) * 0.22));
         opacity = 0.92;
       } else {
-        scale = 0.72;
+        scale = 0.7;
         opacity = Math.max(0, ((MAX_VISIBLE_RATIO - ratio) / (MAX_VISIBLE_RATIO - FADE_START_RATIO)) * 0.92);
       }
 
-      if (pin.style.display !== "flex") pin.style.display = "flex";
-      const baseW = compact
-        ? 30
-        : Math.max(pin.offsetWidth || 0, Math.min(260, hotspot.nameZh.length * 13 + 96));
-      const baseH = compact ? 30 : Math.max(pin.offsetHeight || 0, 34);
+      const rawLabelW = Math.min(260, hotspot.nameZh.length * 13 + 96);
+      const rawLabelH = 34;
       candidates.push({
         hotspot,
         pin,
         x: screenX,
         y: screenY,
-        w: baseW * scale,
-        h: baseH * scale,
+        labelW: rawLabelW * scale,
+        labelH: rawLabelH * scale,
         scale,
         opacity,
-        compact,
+        forceCompact,
+        isActive,
+        dist,
       });
     }
 
-    // 自上而下排序并做 2D 碰撞避让（避免多热点标签叠压成一团）
-    candidates.sort((a, b) => a.y - b.y || a.x - b.x);
-    const minY = 64;
-    const maxY = Math.max(minY + 40, height - 104);
+    // 激活热点优先，其次按离相机由近到远排序；始终严密锚定在真实 3D 投影坐标 (x, y)，绝不偏移飘离建筑
+    candidates.sort((a, b) => Number(b.isActive) - Number(a.isActive) || a.dist - b.dist);
+
+    const placedDots: Array<{ x: number; y: number }> = [];
+    const overlapsBox = (l: number, r: number, t: number, b: number) =>
+      placedBoxes.some((box) => l < box.right && r > box.left && t < box.bottom && b > box.top);
 
     for (const item of candidates) {
-      let x = item.x;
-      let y = Math.min(maxY, Math.max(minY, item.y));
+      const { x, y, scale, isActive } = item;
+      const dotR = 16 * scale;
 
-      // 防止右侧延伸超出面板边界
-      if (rightOcclusionWidth > 0 && x + item.w > maxVisibleX) {
-        x = Math.max(16, maxVisibleX - item.w);
+      // 极端缩小时若多个圆点在屏幕上几乎完全重合（< 20px），隐藏次要重叠点以免堆成一团
+      if (!isActive && placedDots.some((d) => Math.hypot(d.x - x, d.y - y) < 20)) {
+        if (item.pin.style.display !== "none") item.pin.style.display = "none";
+        continue;
       }
 
-      const overlaps = (cx: number, cy: number) => {
-        const l = cx - 14;
-        const r = cx + item.w + 8;
-        const t = cy - item.h * 0.5 - 4;
-        const b = cy + item.h * 0.5 + 4;
-        return placedBoxes.some((box) => l < box.right && r > box.left && t < box.bottom && b > box.top);
-      };
+      if (item.pin.style.display !== "flex") item.pin.style.display = "flex";
 
-      if (overlaps(x, y)) {
-        const step = item.h + 10;
-        let resolved = false;
-        for (let k = 1; k <= 6; k++) {
-          if (y + k * step <= maxY && !overlaps(x, y + k * step)) {
-            y += k * step;
-            resolved = true;
-            break;
-          }
-          if (y - k * step >= minY && !overlaps(x, y - k * step)) {
-            y -= k * step;
-            resolved = true;
-            break;
-          }
-        }
-        if (!resolved && x - item.w - 18 >= 16 && !overlaps(x - item.w - 18, y)) {
-          x -= item.w + 18;
-        }
+      // 判定文字胶囊是否会与主标题、其他热点或右侧面板碰撞；碰撞时就地折叠为紧凑圆点，绝不把图钉推离建筑
+      const labelLeft = x - dotR;
+      const labelRight = x + item.labelW + 8;
+      const labelTop = y - item.labelH * 0.5 - 4;
+      const labelBottom = y + item.labelH * 0.5 + 4;
+      const hitsRightEdge = rightOcclusionWidth > 0 && labelRight > maxVisibleX;
+      const hitsExisting = overlapsBox(labelLeft, labelRight, labelTop, labelBottom);
+
+      const compact = !isActive && (item.forceCompact || hitsRightEdge || hitsExisting);
+
+      placedDots.push({ x, y });
+      if (compact) {
+        placedBoxes.push({
+          left: x - dotR,
+          right: x + dotR,
+          top: y - dotR,
+          bottom: y + dotR,
+        });
+      } else {
+        placedBoxes.push({
+          left: labelLeft,
+          right: labelRight,
+          top: labelTop,
+          bottom: labelBottom,
+        });
       }
 
-      placedBoxes.push({
-        left: x - 14,
-        right: x + item.w + 8,
-        top: y - item.h * 0.5 - 4,
-        bottom: y + item.h * 0.5 + 4,
-      });
-
-      item.pin.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0) scale(${item.scale.toFixed(3)})`;
+      item.pin.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0) scale(${scale.toFixed(3)})`;
       item.pin.style.opacity = item.opacity.toFixed(2);
 
-      if (item.compact) {
+      if (compact) {
         item.pin.classList.add("compact");
       } else {
         item.pin.classList.remove("compact");
       }
 
-      if (this.activeHotspot?.id === item.hotspot.id) {
+      if (isActive) {
         item.pin.classList.add("active");
       } else {
         item.pin.classList.remove("active");
