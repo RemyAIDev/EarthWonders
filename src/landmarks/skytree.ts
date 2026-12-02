@@ -56,8 +56,8 @@ export function createTokyoSkytree(_kit: SurfaceKit): THREE.Group {
   // 2. 内部独立“心柱”钢筋混凝土抗震核心筒（直径 ~9m，与外部钢桁架清晰分离）
   cyl(root, coreLightMat, 4.0, 5.4, 492, 0, 4.0, 0, 20);
 
-  // 3. 真实晴空塔下三角 -> 300m 正圆轮廓（12 等分对齐 3 大三角顶角 k = 0, 4, 8）
-  const nodes = 12;
+  // 3. 真实晴空塔下三角 -> 300m 正圆轮廓（24 等分高密钢网，对齐 3 大三角顶角 k = 0, 8, 16）
+  const nodes = 24;
   const sampleProfile = (y: number, k: number): THREE.Vector3 => {
     const a = (k / nodes) * Math.PI * 2;
     // 真实“反（Sori）”凹曲线：0m 基座外接半径 ~36m -> 150m 约 19m -> 325m 约 10.6m -> 495m 约 6.8m
@@ -71,16 +71,17 @@ export function createTokyoSkytree(_kit: SurfaceKit): THREE.Group {
     return new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
   };
 
-  // 4. 大尺度三角形桁架网壳（Chevron / Diagrid：每层交替倾斜形成清晰的白色大三角钢网，而非杂乱细网格）
+  // 4. 加密精密钢管桁架网壳（24 环向节点 × 加密层距 + 双向菱形交叉斜撑 + 纵肋 + 内环径向拉杆，单 InstancedMesh 高性能渲染）
   const struts: Array<{ p0: THREE.Vector3; p1: THREE.Vector3; r: number }> = [];
 
   const buildDiagrid = (yStart: number, yEnd: number, tiers: number, baseR: number) => {
     for (let i = 0; i < tiers; i++) {
       const y0 = yStart + (i / tiers) * (yEnd - yStart);
       const y1 = yStart + ((i + 1) / tiers) * (yEnd - yStart);
-      const scale = 1 - (y0 / 520) * 0.42;
-      const rRing = baseR * 0.78 * scale;
-      const rDiag = baseR * 0.92 * scale;
+      const scale = 1 - (y0 / 540) * 0.44;
+      const rRing = baseR * 0.72 * scale;
+      const rDiag = baseR * 0.78 * scale;
+      const rSubDiag = baseR * 0.56 * scale;
 
       for (let k = 0; k < nodes; k++) {
         const kNext = (k + 1) % nodes;
@@ -89,29 +90,42 @@ export function createTokyoSkytree(_kit: SurfaceKit): THREE.Group {
         const p01 = sampleProfile(y1, k);
         const p11 = sampleProfile(y1, kNext);
 
-        // 清晰水平环梁
+        // 每层水平环梁
         struts.push({ p0: p01, p1: p11, r: rRing });
-        // 交替人字大三角斜撑（偶数段向右倾、奇数段向左倾，还原晴空塔极具韵律的大三角钢架走势）
-        if ((i + k) % 2 === 0) {
-          struts.push({ p0: p00, p1: p11, r: rDiag });
-        } else {
-          struts.push({ p0: p10, p1: p01, r: rDiag });
-        }
-        // 三大主棱与副棱（每 2 节点）加纵向主钢管肋
-        if (k % 2 === 0) {
-          struts.push({ p0: p00, p1: p01, r: rDiag * (k % 4 === 0 ? 1.45 : 0.85) });
+        // 加密双向 X 形交叉斜撑（主斜撑 + 次斜撑形成饱满致密的晴空塔白色立体桁架网）
+        const primaryForward = (i + k) % 2 === 0;
+        struts.push({
+          p0: p00,
+          p1: p11,
+          r: primaryForward ? rDiag : rSubDiag,
+        });
+        struts.push({
+          p0: p10,
+          p1: p01,
+          r: primaryForward ? rSubDiag : rDiag,
+        });
+        // 全周纵向钢管柱（三大主棱加粗、次棱中等、其余节点细肋）
+        const colFactor = k % 8 === 0 ? 1.55 : k % 4 === 0 ? 1.05 : 0.68;
+        struts.push({ p0: p00, p1: p01, r: rDiag * colFactor });
+
+        // 每 4 层在 6 处对称节点增加连接内部“心柱”的径向水平抗震连杆，增强立体透视层次
+        if (i % 4 === 2 && k % 4 === 0) {
+          const coreR = 4.6;
+          const a = (k / nodes) * Math.PI * 2;
+          const corePt = new THREE.Vector3(Math.cos(a) * coreR, y1, Math.sin(a) * coreR);
+          struts.push({ p0: corePt, p1: p01, r: rSubDiag * 0.85 });
         }
       }
     }
   };
 
-  // 底部三足鼎立 4–326m（18 个大气三角形节段）、中部 364–440m（5 段）、上部 458–495m（3 段）
-  buildDiagrid(4, 326, 18, 0.82);
-  buildDiagrid(364, 440, 5, 0.62);
-  buildDiagrid(458, 495, 3, 0.52);
+  // 底部三足鼎立 4–326m（34 层高密桁架）、中部 364–440m（10 层）、上部 458–495m（6 层）
+  buildDiagrid(4, 326, 34, 0.56);
+  buildDiagrid(364, 440, 10, 0.44);
+  buildDiagrid(458, 495, 6, 0.38);
 
   // 底部三足之间拱形大跨度加强斜撑（树根状落地三脚架特征）
-  for (const cornerK of [0, 4, 8]) {
+  for (const cornerK of [0, 8, 16]) {
     const pts: THREE.Vector3[] = [];
     for (let i = 0; i <= 20; i++) {
       pts.push(sampleProfile(4 + (i / 20) * 322, cornerK));
