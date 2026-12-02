@@ -2,101 +2,196 @@ import * as THREE from "three";
 import { type SurfaceKit } from "../surfaces";
 import { box, cyl, frustumGeo, stone } from "./_shared";
 
-function makeTaipeiDayTexture(): THREE.CanvasTexture {
-  const w = 256;
-  const h = 256;
+/**
+ * 程序化生成台北 101 白昼翡翠蓝绿玻璃幕墙贴图（1 节标准 8 层竹节：512×512，28 列竖挺 × 8 层水平窗带）
+ */
+function makeTaipeiDayTexture(floors = 8, cols = 28): THREE.CanvasTexture {
+  const w = 512;
+  const h = floors >= 16 ? 1024 : 512;
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
   const g = c.getContext("2d")!;
 
-  // 台北 101 标志性明亮翡翠蓝绿玻璃幕墙（避免金属度过高导致发黑）
+  // 标志性清透翡翠蓝绿低铁玻璃渐变
   const grad = g.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, "#6cc4be");
-  grad.addColorStop(0.5, "#4fa7a5");
-  grad.addColorStop(1, "#3b8d8f");
+  grad.addColorStop(0, "#68c2bc");
+  grad.addColorStop(0.5, "#4da6a4");
+  grad.addColorStop(1, "#3b8c8e");
   g.fillStyle = grad;
   g.fillRect(0, 0, w, h);
 
-  // 水平浅银铝板层间带与高反光玻璃窗格
-  for (let y = 0; y < h; y += 32) {
-    g.fillStyle = "rgba(226, 244, 244, 0.55)";
-    g.fillRect(0, y, w, 5);
-    g.fillStyle = "rgba(186, 238, 240, 0.35)";
-    g.fillRect(0, y + 6, w, 12);
-    g.fillStyle = "rgba(26, 78, 84, 0.25)";
-    g.fillRect(0, y + 26, w, 4);
+  const floorH = h / floors;
+  const bayW = w / cols;
+
+  for (let row = 0; row < floors; row++) {
+    const y0 = row * floorH;
+    // 层间铝板 spandrel（约占层高 30%）
+    g.fillStyle = "rgba(218, 240, 240, 0.52)";
+    g.fillRect(0, y0, w, floorH * 0.22);
+    g.fillStyle = "rgba(32, 82, 88, 0.28)";
+    g.fillRect(0, y0 + floorH * 0.22, w, floorH * 0.08);
+    // 玻璃视觉区微微天光反光带
+    g.fillStyle = "rgba(196, 244, 244, 0.24)";
+    g.fillRect(0, y0 + floorH * 0.34, w, floorH * 0.36);
   }
-  // 垂直银灰竖挺网格
-  g.fillStyle = "rgba(226, 240, 242, 0.48)";
-  for (let x = 0; x < w; x += 16) {
-    g.fillRect(x, 0, 2, h);
+
+  // 细密银白竖挺（28 列，远近皆有建筑比例感）
+  g.fillStyle = "rgba(226, 242, 244, 0.42)";
+  for (let col = 0; col < cols; col++) {
+    g.fillRect(Math.round(col * bayW), 0, 1.5, h);
   }
 
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 1);
+  tex.anisotropy = 4;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
-function makeTaipeiNightTexture(): THREE.CanvasTexture {
-  const w = 256;
-  const h = 256;
+/**
+ * 程序化生成台北 101 夜间“写字楼成片局部亮灯”贴图：
+ * - 按真实楼层比例（每节 8 层 / 基座 24 层，每面 28 窗格）绘制水平窄长办公窗带；
+ * - 模拟真实摩天楼“按办公套间连续亮灯”（3~9 格连片暖白/香槟光，约 28% 亮灯率），
+ *   配合清晰的层间暗带与细竖挺分隔，远看即能一眼辨认出真实亮灯楼层，避免零碎色块感。
+ */
+function makeTaipeiNightTexture(floors = 8, cols = 28, seedInit = 101): THREE.CanvasTexture {
+  const w = 512;
+  const h = floors >= 16 ? 1024 : 512;
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
   const g = c.getContext("2d")!;
 
+  // 未亮灯区域为纯黑（emissiveMap 黑色不自发光，保留深翠玻璃基底）
   g.fillStyle = "#000000";
   g.fillRect(0, 0, w, h);
 
-  // 夜间写字楼随机亮灯楼层与局部房间暖白/冷白灯光
-  let seed = 101;
+  let seed = seedInit;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
   };
-  for (let row = 0; row < 8; row++) {
-    const y = row * 32 + 7;
-    for (let col = 0; col < 16; col++) {
-      if (rand() < 0.42) {
-        const warm = rand() < 0.72;
-        g.fillStyle = warm ? "rgba(255, 224, 150, 0.92)" : "rgba(186, 236, 255, 0.85)";
-        g.fillRect(col * 16 + 2, y, 12, 16);
+
+  const floorH = h / floors;
+  const bayW = w / cols;
+
+  for (let row = 0; row < floors; row++) {
+    const y0 = row * floorH;
+    // 每层玻璃可视窗带位于层高 34% ~ 82%（上下留出清晰黑色结构层间带）
+    const winY = y0 + floorH * 0.34;
+    const winH = floorH * 0.46;
+
+    // 约 25% 楼层整层暗灯（空置/下班楼层），增强真实写字楼层次感
+    if (rand() < 0.24) continue;
+
+    // 在该楼层生成 1~3 段连续亮灯的办公套间（每段 3~8 格宽）
+    const suiteCount = 1 + Math.floor(rand() * 2.5);
+    for (let s = 0; s < suiteCount; s++) {
+      const startCol = Math.floor(rand() * cols);
+      const span = 3 + Math.floor(rand() * 6); // 3~8 连续窗格
+      const toneRoll = rand();
+      // 统一协调的真实写字楼室内色温：柔和暖白、香槟暖黄、少量中性白光
+      const baseColor =
+        toneRoll < 0.55
+          ? [255, 224, 172]
+          : toneRoll < 0.85
+            ? [255, 240, 210]
+            : [232, 242, 250];
+      const suiteBright = 0.62 + rand() * 0.32;
+
+      for (let k = 0; k < span; k++) {
+        const col = (startCol + k) % cols;
+        // 同套间内单窗格亮度微弱起伏（模拟窗帘/隔断）
+        const cellBright = suiteBright * (0.82 + rand() * 0.24);
+        const x = col * bayW + 1.5;
+        const cw = Math.max(2, bayW - 3.0);
+
+        // 室内顶部天花板灯带略亮、下部微暗的垂直渐变
+        const winGrad = g.createLinearGradient(0, winY, 0, winY + winH);
+        winGrad.addColorStop(
+          0,
+          `rgba(${baseColor[0]}, ${baseColor[1]}, ${baseColor[2]}, ${Math.min(0.95, cellBright).toFixed(2)})`,
+        );
+        winGrad.addColorStop(
+          1,
+          `rgba(${Math.round(baseColor[0] * 0.78)}, ${Math.round(baseColor[1] * 0.76)}, ${Math.round(baseColor[2] * 0.74)}, ${(cellBright * 0.65).toFixed(2)})`,
+        );
+        g.fillStyle = winGrad;
+        g.fillRect(x, winY, cw, winH);
       }
     }
+
+    // 极微弱的室内走廊漫反射余辉，防止暗层完全死黑同时不抢主窗光
+    g.fillStyle = "rgba(180, 215, 212, 0.04)";
+    g.fillRect(0, winY, w, winH);
+  }
+
+  // 用深色细竖挺和层间梁切出清晰建筑网格，确保远看仍是干净的水平楼层窗带
+  g.fillStyle = "#000000";
+  for (let col = 0; col < cols; col++) {
+    g.fillRect(Math.round(col * bayW), 0, 2, h);
   }
 
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 1);
+  tex.anisotropy = 4;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
 /**
  * 台北 101（Taipei 101）明亮玉绿重塑版（总高 508 米）：
- * 修正高金属度发黑问题，采用通透翡翠蓝绿低金属度幕墙、浅银铝框收口、
- * 25 层斜收基座、8 节倒梯形竹节收分塔身、四角外挑双巨柱、祥云如意与铜钱圆雕、
- * 观景台塔冠与 60m 塔尖，夜间呈现局部办公室亮灯与翡翠眉灯。
+ * 采用按区域真实楼层比例匹配的翡翠蓝绿幕墙与成片写字楼夜间窗光（基座 24 层、
+ * 每节竹节 8 层、塔冠 6 层），配合浅银铝框收口、四角外挑双巨柱、祥云如意与铜钱圆雕、
+ * 观景台塔冠与 60m 塔尖。
  */
 export function createTaipei101(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
 
-  const dayTex = makeTaipeiDayTexture();
-  const nightTex = makeTaipeiNightTexture();
-  const glassMat = new THREE.MeshStandardMaterial({
-    map: dayTex,
+  // 1) 标准 8 层竹节幕墙材质（34.5m 高 × 45.6m 宽，每层 ~4.3m）
+  const segDayTex = makeTaipeiDayTexture(8, 28);
+  const segNightTex = makeTaipeiNightTexture(8, 28, 101);
+  const segGlassMat = new THREE.MeshStandardMaterial({
+    map: segDayTex,
     color: 0xb7ece8,
     roughness: 0.34,
-    metalness: 0.22, // 低金属度确保无 envMap 时保持通透明亮的翡翠蓝绿
+    metalness: 0.22,
     emissive: 0xffffff,
-    emissiveMap: nightTex,
+    emissiveMap: segNightTex,
     emissiveIntensity: 0.0,
   });
+
+  // 2) 25 层斜收基座幕墙材质（113m 高 × 54m 宽，24 层精确匹配单层 ~4.5m 比例）
+  const baseDayTex = makeTaipeiDayTexture(24, 30);
+  const baseNightTex = makeTaipeiNightTexture(24, 30, 307);
+  const baseGlassMat = new THREE.MeshStandardMaterial({
+    map: baseDayTex,
+    color: 0xb7ece8,
+    roughness: 0.34,
+    metalness: 0.22,
+    emissive: 0xffffff,
+    emissiveMap: baseNightTex,
+    emissiveIntensity: 0.0,
+  });
+
+  // 3) 东侧裙楼与顶部观景台幕墙材质（6 层比例，约 4.2m/层）
+  const crownDayTex = makeTaipeiDayTexture(6, 22);
+  const crownNightTex = makeTaipeiNightTexture(6, 22, 509);
+  const crownGlassMat = new THREE.MeshStandardMaterial({
+    map: crownDayTex,
+    color: 0xb7ece8,
+    roughness: 0.34,
+    metalness: 0.22,
+    emissive: 0xffffff,
+    emissiveMap: crownNightTex,
+    emissiveIntensity: 0.0,
+  });
+
+  const allGlassMats = [segGlassMat, baseGlassMat, crownGlassMat];
+
   const trimMat = new THREE.MeshStandardMaterial({
     color: 0xd9e6e8,
     roughness: 0.36,
@@ -111,13 +206,13 @@ export function createTaipei101(_kit: SurfaceKit): THREE.Group {
 
   // 1. 信义区广场与东侧购物中心裙楼
   box(root, plazaMat, 96, 2.5, 96, 0, 0, 0);
-  const podiumGlass = box(root, glassMat, 36, 28, 56, 38, 2.5, 0);
+  const podiumGlass = box(root, crownGlassMat, 36, 28, 56, 38, 2.5, 0);
   podiumGlass.userData.keepUv = true;
   box(root, trimMat, 37, 1.8, 57, 38, 30.5, 0);
 
   // 2. 25 层斜向内收基座（2.5 -> 115.5m，底宽 54m 收至 42m）
   const baseGeo = frustumGeo(54, 42, 113);
-  const baseMesh = new THREE.Mesh(baseGeo, glassMat);
+  const baseMesh = new THREE.Mesh(baseGeo, baseGlassMat);
   baseMesh.position.y = 2.5;
   baseMesh.userData.keepUv = true;
   root.add(baseMesh);
@@ -136,12 +231,19 @@ export function createTaipei101(_kit: SurfaceKit): THREE.Group {
   for (let i = 0; i < 8; i++) {
     const y0 = startY + i * segH;
     const segGeo = frustumGeo(37.5, 45.6, segH - 1.4);
-    const segMesh = new THREE.Mesh(segGeo, glassMat);
+    // 每节交替微偏水平相位，避免 8 节竹节亮灯图案完全机械复制
+    const segMat = i % 2 === 0 ? segGlassMat : segGlassMat.clone();
+    if (i % 2 === 1) {
+      const altNight = makeTaipeiNightTexture(8, 28, 101 + i * 73);
+      segMat.emissiveMap = altNight;
+      allGlassMats.push(segMat);
+    }
+    const segMesh = new THREE.Mesh(segGeo, segMat);
     segMesh.position.y = y0;
     segMesh.userData.keepUv = true;
     root.add(segMesh);
 
-    // 亮银/翡翠檐口压顶框（白昼清晰勾勒每节倒梯形轮廓，夜间亮起招牌眉灯）
+    // 亮银/翡翠檐口压顶框（白昼清晰勾勒每节倒梯形轮廓，夜间亮起招牌翡翠眉灯）
     const glowMat = new THREE.MeshStandardMaterial({
       color: 0xd1fae5,
       emissive: 0x34d399,
@@ -173,10 +275,10 @@ export function createTaipei101(_kit: SurfaceKit): THREE.Group {
   }
 
   // 4. 91 层观景台与阶梯塔冠（391.5m -> 449m）
-  const crownLower = box(root, glassMat, 33, 24, 33, 0, 391.5, 0);
+  const crownLower = box(root, crownGlassMat, 33, 24, 33, 0, 391.5, 0);
   crownLower.userData.keepUv = true;
   box(root, trimMat, 34, 1.4, 34, 0, 415.0, 0);
-  const crownUpper = box(root, glassMat, 24, 18, 24, 0, 416.0, 0);
+  const crownUpper = box(root, crownGlassMat, 24, 18, 24, 0, 416.0, 0);
   crownUpper.userData.keepUv = true;
   box(root, trimMat, 15, 15, 15, 0, 434.0, 0);
 
@@ -194,10 +296,12 @@ export function createTaipei101(_kit: SurfaceKit): THREE.Group {
   root.add(beacon);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    glassMat.emissiveIntensity = isNight ? 1.15 : 0.0;
-    glassMat.color.setHex(isNight ? 0x3b6c70 : 0xb7ece8);
-    for (const gm of rimGlowMats) {
-      gm.emissiveIntensity = isNight ? 1.7 : 0.04;
+    for (const gm of allGlassMats) {
+      gm.emissiveIntensity = isNight ? 1.15 : 0.0;
+      gm.color.setHex(isNight ? 0x1d4248 : 0xb7ece8);
+    }
+    for (const rm of rimGlowMats) {
+      rm.emissiveIntensity = isNight ? 1.45 : 0.04;
     }
     peakBeaconMat.emissiveIntensity = isNight ? 2.4 : 0.35;
   };
