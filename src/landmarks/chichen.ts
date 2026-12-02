@@ -106,38 +106,46 @@ export function createChichenItza(kit: SurfaceKit) {
   }
 
   // 4. 四面 91 级精细仪仗阶梯 + 连续倾斜护墙（Alfardas）+ 北侧羽蛇神头
-  const stairLen = Math.hypot(24.0, 29.2);
-  const stairPitch = Math.atan2(24.0, 29.2);
+  // 阶梯自底端 (z = -29.2, y = 0) 向上延伸至顶台边缘 (z = -6.4, y = topY)，右手系下绕 X 轴需负旋 (-stairPitch)
+  const stairZ0 = -29.2;
+  const stairZ1 = -6.4;
+  const stairRun = stairZ1 - stairZ0; // 22.8m
+  const stairRise = topY; // 23.85m
+  const stairLen = Math.hypot(stairRise, stairRun);
+  const stairPitch = Math.atan2(stairRise, stairRun);
+  const stairMidZ = (stairZ0 + stairZ1) * 0.5;
+  const stairMidY = stairRise * 0.5;
+
   for (const dir of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
     const stair = new THREE.Group();
-    // 阶梯斜坡实体底板（杜绝阶梯底部镂空漏光）
-    const rampGeo = new THREE.BoxGeometry(8.6, 1.6, stairLen);
+    // 阶梯斜坡实体底板（紧贴台阶下方，杜绝底部镂空漏光）
+    const rampGeo = new THREE.BoxGeometry(8.6, 1.4, stairLen);
     const ramp = new THREE.Mesh(rampGeo, lime);
-    ramp.position.set(0, 11.6, -15.4);
-    ramp.rotation.x = stairPitch;
+    ramp.position.set(0, stairMidY - 0.55, stairMidZ + 0.35);
+    ramp.rotation.x = -stairPitch;
     ramp.userData.skipLines = true;
     stair.add(ramp);
 
     // 46 道高密石阶（InstancedMesh 极省性能）
     const stepCount = 46;
-    const stepGeo = new THREE.BoxGeometry(8.4, 0.52, 0.82);
+    const stepGeo = new THREE.BoxGeometry(8.4, 0.54, 0.85);
     const stepInst = new THREE.InstancedMesh(stepGeo, dark, stepCount);
     const sDummy = new THREE.Object3D();
     for (let i = 0; i < stepCount; i++) {
       const t = i / (stepCount - 1);
-      sDummy.position.set(0, 0.26 + t * (topY - 0.3), -29.2 + t * 23.0);
+      sDummy.position.set(0, 0.27 + t * (stairRise - 0.3), stairZ0 + t * stairRun);
       sDummy.updateMatrix();
       stepInst.setMatrixAt(i, sDummy.matrix);
     }
     stepInst.instanceMatrix.needsUpdate = true;
     stair.add(stepInst);
 
-    // 两侧连续斜坡护墙（Alfardas）——春秋分羽蛇光影投影载体
+    // 两侧连续斜坡护墙（Alfardas）——与阶梯同倾角平行贴合
     for (const sx of [-1, 1]) {
-      const alfGeo = new THREE.BoxGeometry(1.15, 2.1, stairLen + 1.2);
+      const alfGeo = new THREE.BoxGeometry(1.15, 2.0, stairLen + 0.6);
       const alf = new THREE.Mesh(alfGeo, limeLight);
-      alf.position.set(sx * 4.75, 12.1, -15.4);
-      alf.rotation.x = stairPitch;
+      alf.position.set(sx * 4.75, stairMidY + 0.25, stairMidZ);
+      alf.rotation.x = -stairPitch;
       stair.add(alf);
     }
 
