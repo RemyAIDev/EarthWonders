@@ -121,9 +121,9 @@ export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
       nameZh: "卡兹尼顶层皇家宝瓮",
       nameEn: "The Urn of El-Khazneh",
       category: "考古之谜",
-      position: [0, 38.6, -5.6],
-      focusDistance: 50,
-      focusHeading: 260,
+      position: [0, 44.5, -2.2],
+      focusDistance: 46,
+      focusHeading: 252,
       focusPitch: -10,
       summary: "高耸于神殿二层圆亭之巅的巨型砂岩石瓮，民间传说藏有法老巨额财宝，留有清晰弹痕。",
       description:
@@ -136,9 +136,9 @@ export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
       nameZh: "断裂山花与圆形神龛（Tholos）",
       nameEn: "Broken Pediments & Central Tholos Rotunda",
       category: "历史传奇",
-      position: [0, 26.5, -5.8],
-      focusDistance: 52,
-      focusHeading: 260,
+      position: [0, 30.5, -4.2],
+      focusDistance: 50,
+      focusHeading: 252,
       focusPitch: -12,
       summary: "融汇希腊化巴洛克与埃及神庙美学的二层中轴奇观，中央圆亭周围浮雕女神雕像与对称断裂半山花相映成趣。",
       description:
@@ -151,9 +151,9 @@ export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
       nameZh: "纳巴泰自上而下峭壁雕琢立面",
       nameEn: "Monolithic Rock-Cut Facade",
       category: "建筑奇观",
-      position: [0, 16, -6],
-      focusDistance: 55,
-      focusHeading: 260,
+      position: [0, 14.5, -4.6],
+      focusDistance: 56,
+      focusHeading: 252,
       focusPitch: -14,
       summary: "无需搭设高空脚手架，纳巴泰古代工匠自 40 米山崖顶端向下步步开凿而成的岩石奇迹。",
       description:
@@ -673,7 +673,7 @@ export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
       category: "建筑奇观",
       position: [24, 42, 24],
       focusDistance: 75,
-      focusHeading: 130,
+      focusHeading: 161,
       focusPitch: -18,
       summary: "20 世纪最具创见的表现主义建筑结构，全部壳顶曲率均源自同一个 75 米半径母球。",
       description:
@@ -688,7 +688,7 @@ export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
       category: "工程智慧",
       position: [24, 18, 36],
       focusDistance: 65,
-      focusHeading: 155,
+      focusHeading: 186,
       focusPitch: -15,
       summary: "特制由法国制造的双层夹胶琥珀色玻璃，倾斜悬挑俯瞰悉尼港水景。",
       description:
@@ -703,7 +703,7 @@ export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
       category: "建筑奇观",
       position: [0, 8, -116],
       focusDistance: 130,
-      focusHeading: 155,
+      focusHeading: 186,
       focusPitch: -22,
       summary: "约恩·乌松借鉴玛雅大神庙基台灵感筑就的 96 米宽花岗岩大台阶，将城市喧嚣与海港艺术圣殿庄严抬升隔离。",
       description:
@@ -718,7 +718,7 @@ export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
       category: "隐秘空间",
       position: [52, 26, -54],
       focusDistance: 85,
-      focusHeading: 130,
+      focusHeading: 161,
       focusPitch: -18,
       summary: "独立依偎于主音乐厅西南翼的两枚灵动小贝壳，俯瞰皇家植物园与海港大桥。",
       description:
@@ -735,7 +735,7 @@ export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
       category: "建筑奇观",
       position: [0, 108, 0],
       focusDistance: 260,
-      focusHeading: 282,
+      focusHeading: 268,
       focusPitch: -30,
       summary: "世界第一大单体建筑的标志性双曲面钢网架大屋顶，以海浪起伏与海鸥展翅为灵魂。",
       description:
@@ -750,7 +750,7 @@ export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
       category: "工程智慧",
       position: [0, 92, 0],
       focusDistance: 190,
-      focusHeading: 225,
+      focusHeading: 211,
       focusPitch: -28,
       summary: "横跨 150 米的无柱大跨度透明天幕，穹顶最高达 112 米，为室内海洋带来通透天光。",
       description:
@@ -765,7 +765,7 @@ export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
       category: "工程智慧",
       position: [-215, 24, 0],
       focusDistance: 150,
-      focusHeading: 282,
+      focusHeading: 268,
       focusPitch: -18,
       summary: "正对天府大道中轴线的城市核心展示面，巨型波浪雨棚如浪尖腾跃悬挑迎宾。",
       description:
@@ -780,7 +780,7 @@ export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
       category: "隐秘空间",
       position: [0, 16, 0],
       focusDistance: 140,
-      focusHeading: 320,
+      focusHeading: 306,
       focusPitch: -25,
       summary: "深居内陆的恒温超级室内滨海度假胜地，拥有真实细白沙滩与巨大造浪池。",
       description:
@@ -1546,7 +1546,7 @@ export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
       category: "建筑奇观",
       position: [-20, 44, 0],
       focusDistance: 95,
-      focusHeading: 215,
+      focusHeading: 0,
       focusPitch: -16,
       summary: "城堡西端最宏伟的五层白色石灰岩主体，顶层坐落着受瓦格纳歌剧《唐怀瑟》启发的金色歌手大厅。",
       description:
@@ -1561,7 +1561,7 @@ export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
       category: "建筑奇观",
       position: [-8, 72, -11.5],
       focusDistance: 85,
-      focusHeading: 235,
+      focusHeading: 20,
       focusPitch: -14,
       summary: "全堡最高耸的圆柱形眺望塔，深蓝石板圆锥尖顶刺破阿尔卑斯云雾，俯瞰天鹅湖与巴伐利亚平原。",
       description:
@@ -1576,7 +1576,7 @@ export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
       category: "历史传奇",
       position: [33, 36, 0],
       focusDistance: 90,
-      focusHeading: 145,
+      focusHeading: 290,
       focusPitch: -20,
       summary: "全堡唯一采用醒目红砖立面的东侧入口建筑，也是路德维希二世在城堡施工期间的临时居所。",
       description:
