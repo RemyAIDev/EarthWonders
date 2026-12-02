@@ -270,13 +270,17 @@ export function waitForMapTiles(
 ): Promise<void> {
   return new Promise((resolve) => {
     const tileset = getSurfaceTileset(viewer);
-    const dlQueue = tileset?.downloadQueue;
+    if (!tileset) {
+      resolve();
+      return;
+    }
+    const dlQueue = tileset.downloadQueue;
     const parseQueue = tileset?.parseQueue;
     const startedAt = performance.now();
     let quietSince: number | null = null;
     let initialGraceDone = false;
 
-    const timer = window.setInterval(() => {
+    const timer = globalThis.setInterval(() => {
       const elapsed = performance.now() - startedAt;
 
       // 允许最初 350ms 宽限期，以便镜头刚停稳时 3D-Tiles 发起视口遍历并将当前景点的瓦片推入队列
@@ -287,7 +291,7 @@ export function waitForMapTiles(
 
       // 若外部已打断（例如巡礼停止），立即结束等待
       if (!shouldContinue()) {
-        window.clearInterval(timer);
+        globalThis.clearInterval(timer);
         resolve();
         return;
       }
@@ -303,7 +307,7 @@ export function waitForMapTiles(
           quietSince = performance.now();
         }
         if (performance.now() - quietSince >= quietMs) {
-          window.clearInterval(timer);
+          globalThis.clearInterval(timer);
           resolve();
           return;
         }
@@ -313,7 +317,7 @@ export function waitForMapTiles(
 
       // 达到最长超时保底，放行
       if (elapsed >= maxWaitMs) {
-        window.clearInterval(timer);
+        globalThis.clearInterval(timer);
         resolve();
       }
     }, 120);

@@ -1,8 +1,9 @@
+import { resolveChromeExecutable } from "./_chrome.mjs";
 import puppeteer from "puppeteer-core";
 
 (async () => {
   const browser = await puppeteer.launch({
-    executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    executablePath: resolveChromeExecutable(),
     headless: true,
     args: ["--use-gl=angle", "--enable-webgl", "--ignore-gpu-blocklist"]
   });

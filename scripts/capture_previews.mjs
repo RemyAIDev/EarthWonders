@@ -1,3 +1,4 @@
+import { resolveChromeExecutable } from "./_chrome.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,7 +26,7 @@ const ids = [
 const outDir = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "textures", "_previews");
 mkdirSync(outDir, { recursive: true });
 
-const chrome = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+const chrome = resolveChromeExecutable();
 const browser = await puppeteer.launch({
   executablePath: chrome,
   headless: true,

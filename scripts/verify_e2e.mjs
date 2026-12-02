@@ -2,30 +2,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import puppeteer from "puppeteer-core";
+import { resolveChromeExecutable } from "./_chrome.mjs";
 
 const distMode = process.argv.includes("--dist");
 const baseUrl = process.env.E2E_BASE_URL || (distMode ? "http://earthwonders.test" : "http://localhost:5173");
 const artifactDir = process.env.E2E_ARTIFACT_DIR || path.resolve("tmp/e2e-artifacts");
 fs.mkdirSync(artifactDir, { recursive: true });
 
-function resolveChromeExecutable() {
-  if (process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH)) {
-    return process.env.CHROME_PATH;
-  }
-  const candidates = [
-    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-    "/usr/bin/chromium",
-    "/usr/bin/chromium-browser",
-    "/usr/bin/google-chrome",
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  ];
-  const found = candidates.find((p) => fs.existsSync(p));
-  if (!found) {
-    throw new Error("Could not find Chrome/Chromium executable. Set CHROME_PATH.");
-  }
-  return found;
-}
 
 const MIME = {
   ".html": "text/html; charset=utf-8",

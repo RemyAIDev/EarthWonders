@@ -1,11 +1,12 @@
+import { resolveArtifactDir, resolveChromeExecutable } from "./_chrome.mjs";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import puppeteer from "puppeteer-core";
 
-const artifactDir = "C:\\Users\\smart\\.gemini\\antigravity-cli\\brain\\543ca279-be62-4654-94a3-f53fd944ae3c";
+const artifactDir = resolveArtifactDir();
 mkdirSync(artifactDir, { recursive: true });
 
-const chrome = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+const chrome = resolveChromeExecutable();
 const browser = await puppeteer.launch({
   executablePath: chrome,
   headless: true,
