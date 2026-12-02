@@ -312,6 +312,7 @@ export function createTheShard(_kit: SurfaceKit): THREE.Group {
     geo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
     geo.computeVertexNormals();
     const mesh = new THREE.Mesh(geo, mat);
+    mesh.userData.keepUv = true;
     root.add(mesh);
     return mesh;
   };
@@ -322,7 +323,8 @@ export function createTheShard(_kit: SurfaceKit): THREE.Group {
   buildTaperedQuad(183.8, 244.3, 14.0, 8.6, bodyGlassMat);  // Floors 53-72 Residences & Observatory
 
   // 3. 标志性 19 层东侧矩形“背包（Backpack）”办公扩展翼楼（+X 侧，总高 74m，含顶部百叶设备层）
-  box(root, backpackMat, 24, 64, 34, 35, 11.0, 3);
+  const backpackMesh = box(root, backpackMat, 24, 64, 34, 35, 11.0, 3);
+  backpackMesh.userData.keepUv = true;
   // 背包翼楼下方架空入口柱廊
   for (let bz = -12; bz <= 18; bz += 7.5) {
     cyl(root, finMat, 0.4, 0.48, 9.5, 45.5, 2.0, bz, 6);
@@ -390,6 +392,7 @@ export function createTheShard(_kit: SurfaceKit): THREE.Group {
     geo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
     geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, mat);
+    m.userData.keepUv = true;
     parent.add(m);
   };
 

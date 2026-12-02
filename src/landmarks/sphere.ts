@@ -97,6 +97,7 @@ export function createSphereLasVegas(_kit: SurfaceKit): THREE.Group {
   const sphereMesh = new THREE.Mesh(sphereGeo, sphereMat);
   sphereMesh.position.set(0, 33.5, 0);
   sphereMesh.userData.skipLines = true;
+  sphereMesh.userData.keepUv = true;
   root.add(sphereMesh);
 
   // 轻微外露的测地线结构环（强化球体空间尺度感）

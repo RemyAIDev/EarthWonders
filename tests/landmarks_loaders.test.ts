@@ -95,4 +95,30 @@ describe("Dynamic Landmark Loaders", () => {
       env.restore();
     }
   });
+
+  it("preserves custom normalized UVs (keepUv) on Shard and Sphere after finishSurfaces", async () => {
+    const env = createMockCanvasEnv();
+    try {
+      for (const id of ["shard", "sphere"]) {
+        const builder = await loadLandmarkBuilder(id);
+        const group = builder!(env.stubKit);
+        let checked = 0;
+        group.traverse((obj) => {
+          const mesh = obj as THREE.Mesh;
+          if (!mesh.isMesh || !mesh.userData.keepUv) return;
+          const uv = mesh.geometry.getAttribute("uv");
+          expect(uv).toBeDefined();
+          let maxV = -Infinity;
+          for (let i = 0; i < uv.count; i++) {
+            maxV = Math.max(maxV, uv.getY(i));
+          }
+          expect(maxV, `${id} keepUv mesh should not be overwritten by 7m meter UVs`).toBeLessThanOrEqual(1.05);
+          checked++;
+        });
+        expect(checked, `${id} must have keepUv custom-textured meshes`).toBeGreaterThan(0);
+      }
+    } finally {
+      env.restore();
+    }
+  });
 });
