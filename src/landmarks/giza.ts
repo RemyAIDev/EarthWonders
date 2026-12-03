@@ -238,10 +238,10 @@ export function createGiza(kit: SurfaceKit) {
   root.add(khufuLight, khafreLight, sphinxLight, templeCyanLight);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    khufuLight.intensity = isNight ? 36000 : 0.0;
-    khafreLight.intensity = isNight ? 28000 : 0.0;
-    sphinxLight.intensity = isNight ? 18000 : 0.0;
-    templeCyanLight.intensity = isNight ? 7500 : 0.0;
+    khufuLight.intensity = isNight ? 13680 : 0.0;
+    khafreLight.intensity = isNight ? 10640 : 0.0;
+    sphinxLight.intensity = isNight ? 6840 : 0.0;
+    templeCyanLight.intensity = isNight ? 2850 : 0.0;
     floodPodMat.emissiveIntensity = isNight ? 2.5 : 0.0;
 
     lime.emissive.setHex(isNight ? 0x663d12 : 0x000000);

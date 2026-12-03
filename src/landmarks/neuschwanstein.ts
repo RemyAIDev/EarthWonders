@@ -303,10 +303,18 @@ export function createNeuschwansteinCastle(_kit: SurfaceKit): THREE.Group {
   root.userData.setNightMode = (isNight: boolean) => {
     windowMat.emissiveIntensity = isNight ? 1.95 : 0.0;
     windowMat.color.setHex(isNight ? 0xffe4a0 : 0x243040);
-    nightGlow.intensity = isNight ? 2.2 : 0.0;
+    nightGlow.intensity = isNight ? 528 : 0.0;
     whiteStone.emissive.setHex(isNight ? 0x3b2c1a : 0x000000);
     whiteStone.emissiveIntensity = isNight ? 0.16 : 0.0;
   };
+
+  // 保护自定义 CanvasTexture 网格不被 finishSurfaces() 默认 7m UV 覆盖
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (mesh.isMesh && (mesh.material as THREE.MeshStandardMaterial)?.map instanceof THREE.CanvasTexture) {
+      mesh.userData.keepUv = true;
+    }
+  });
 
   return root;
 }

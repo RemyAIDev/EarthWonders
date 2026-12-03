@@ -804,9 +804,9 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
       gm.material = night ? glassNight : glassDay;
     }
     lanternGlassMat.emissiveIntensity = night ? 2.0 : 0.6;
-    flood1.intensity = night ? 3.8 : 0;
-    flood2.intensity = night ? 2.8 : 0;
-    flood3.intensity = night ? 2.4 : 0;
+    flood1.intensity = night ? 2204 : 0;
+    flood2.intensity = night ? 1624 : 0;
+    flood3.intensity = night ? 1392 : 0;
   };
 
   return root;

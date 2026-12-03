@@ -180,7 +180,7 @@ export function createGoldenGateBridge(_kit: SurfaceKit): THREE.Group {
     anchorMat.emissiveIntensity = night ? 0.16 : 0;
     towerBeaconMat.emissiveIntensity = night ? 1.85 : 0.2;
     for (const spot of towerLights) {
-      spot.intensity = night ? 3.2 : 0;
+      spot.intensity = night ? 2080 : 0;
     }
   };
 

@@ -981,10 +981,10 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
     for (const m of swappableTile) m.material = night ? tileMatNight : tileMatDay;
     for (const m of swappableWindow) m.material = night ? windowMatNight : windowMatDay;
 
-    sunBounceLight.intensity = night ? 0.08 : 0.65;
-    spotSW.intensity = night ? 3.8 : 0;
-    spotSE.intensity = night ? 3.4 : 0;
-    spotTop.intensity = night ? 2.6 : 0;
+    sunBounceLight.intensity = night ? 11 : 0.65;
+    spotSW.intensity = night ? 532 : 0;
+    spotSE.intensity = night ? 476 : 0;
+    spotTop.intensity = night ? 364 : 0;
   };
 
   collectTiles(root);

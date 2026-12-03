@@ -64,6 +64,10 @@ interface UtzonVaultOptions {
   peakH: number;
   depthD: number;
   facing: 1 | -1;
+  /** 球面拱脊起始/顶端角度与前探比例：用于还原实景三层贝壳由低平前倾到高耸陡立的逐步上抬倾角 */
+  thetaBase?: number;
+  thetaTip?: number;
+  tipOverhangRatio?: number;
   hasGlass?: boolean;
   glassCantilever?: number;
   glassBaseY?: number;
@@ -82,6 +86,9 @@ function makeUtzonSphericalVault(opts: UtzonVaultOptions): THREE.Group {
     peakH,
     depthD,
     facing,
+    thetaBase = 0.14,
+    thetaTip = 1.10,
+    tipOverhangRatio = 0.30,
     hasGlass = true,
     glassCantilever = 12,
     glassBaseY = 0,
@@ -98,15 +105,13 @@ function makeUtzonSphericalVault(opts: UtzonVaultOptions): THREE.Group {
   const aTop = Math.atan2(1 + cArc, cArc);
   const aBot = Math.atan2(cArc, 1 + cArc);
 
-  // 纵向主脊球面圆弧参数（从后部铰点陡峭向上伸展，至前端尖顶保持 ~27° 昂扬上冲角）
-  const thetaBase = 0.14;
-  const thetaTip = 1.10;
+  // 纵向主脊球面圆弧参数（按层级逐步上抬：外层低平前探 -> 中层昂扬上扬 -> 主峰高耸陡立）
   const sinBase = Math.sin(thetaBase);
   const sinSpan = Math.sin(thetaTip) - sinBase;
   const cosBase = Math.cos(thetaBase);
   const cosSpan = cosBase - Math.cos(thetaTip);
 
-  const tipOverhang = depthD * 0.30;
+  const tipOverhang = depthD * tipOverhangRatio;
   const cornerSweepBack = depthD * 0.24;
   const zRear = -facing * depthD;
   const zTip = facing * tipOverhang;
@@ -415,8 +420,8 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
   const shellMatNight = new THREE.MeshStandardMaterial({
     map: tileTex,
     color: 0xffeedd,
-    emissive: new THREE.Color(0xd97706),
-    emissiveIntensity: 0.48,
+    emissive: new THREE.Color(0x5c4224),
+    emissiveIntensity: 0.22,
     roughness: 0.28,
     metalness: 0.08,
     side: THREE.DoubleSide,
@@ -447,7 +452,7 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
   const amberGlassMatNight = new THREE.MeshStandardMaterial({
     color: 0xffedd5,
     emissive: new THREE.Color(0xf59e0b),
-    emissiveIntensity: 1.6,
+    emissiveIntensity: 1.15,
     metalness: 0.25,
     roughness: 0.18,
     side: THREE.DoubleSide,
@@ -465,83 +470,135 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
     metalness: 0.04,
   });
 
-  const seaWallMat = new THREE.MeshStandardMaterial({
-    color: 0x384152,
-    roughness: 0.95,
-    metalness: 0.02,
-  });
 
   // ==========================================
-  // 1. 贝尼朗角雕塑感多层花岗岩纪念碑式台基 (Sculpted Multi-Tier Podium)
+  // 1. 贝尼朗角花岗岩纪念碑式台基（严格按 183m × 120m 实测尺度贴合卫星半岛轮廓，去除伸入海面的超大底板）
   // ==========================================
-  const PODIUM_H = 12.5;
-  const lowPromShape = new THREE.Shape();
-  const pw = 72;
-  const pzNorth = 118;
-  const pzSouth = -142;
-  lowPromShape.moveTo(-pw + 22, pzNorth);
-  lowPromShape.lineTo(pw - 22, pzNorth);
-  lowPromShape.lineTo(pw, pzNorth - 22);
-  lowPromShape.lineTo(pw, pzSouth);
-  lowPromShape.lineTo(-pw, pzSouth);
-  lowPromShape.lineTo(-pw, pzNorth - 22);
-  lowPromShape.closePath();
-
-  const lowPromGeo = new THREE.ExtrudeGeometry(lowPromShape, { depth: 3.5, bevelEnabled: false });
-  lowPromGeo.rotateX(Math.PI * 0.5);
-  const lowPromMesh = new THREE.Mesh(lowPromGeo, seaWallMat);
-  lowPromMesh.position.set(0, 3.5, 0);
-  group.add(lowPromMesh);
+  const PODIUM_H = 11.5;
 
   const mainPodiumShape = new THREE.Shape();
-  const mw = 58;
-  const mzNorth = 82;
-  const mzSouth = -94;
-  mainPodiumShape.moveTo(-mw + 16, mzNorth);
-  mainPodiumShape.lineTo(mw - 16, mzNorth);
+  const mw = 54;
+  const mzNorth = 80;
+  const mzSouth = -76;
+  mainPodiumShape.moveTo(-mw + 14, mzNorth);
+  mainPodiumShape.lineTo(mw - 14, mzNorth);
   mainPodiumShape.lineTo(mw, mzNorth - 16);
   mainPodiumShape.lineTo(mw, mzSouth);
   mainPodiumShape.lineTo(-mw, mzSouth);
   mainPodiumShape.lineTo(-mw, mzNorth - 16);
   mainPodiumShape.closePath();
 
-  const mainPodiumGeo = new THREE.ExtrudeGeometry(mainPodiumShape, { depth: 9.0, bevelEnabled: false });
+  const mainPodiumGeo = new THREE.ExtrudeGeometry(mainPodiumShape, { depth: PODIUM_H, bevelEnabled: false });
   mainPodiumGeo.rotateX(Math.PI * 0.5);
   const mainPodiumMesh = new THREE.Mesh(mainPodiumGeo, podiumMat);
-  mainPodiumMesh.position.set(0, 12.5, 0);
+  mainPodiumMesh.position.set(0, PODIUM_H, 0);
   group.add(mainPodiumMesh);
 
-  const westTerrace = new THREE.Mesh(new THREE.BoxGeometry(6, 2.5, 144), podiumMat);
-  westTerrace.position.set(-59, 11.25, -6);
-  group.add(westTerrace);
+  // 标志性粉红花岗岩踏面 / 深色踢面与夜间台阶灯带材质（让每一级台阶线条清晰可读）
+  const stepTreadMat = new THREE.MeshStandardMaterial({
+    color: 0xcabaa5,
+    roughness: 0.78,
+    metalness: 0.04,
+  });
+  const stepRiserMat = new THREE.MeshStandardMaterial({
+    color: 0x766858,
+    roughness: 0.88,
+    metalness: 0.04,
+  });
+  const stepLightMat = new THREE.MeshStandardMaterial({
+    color: 0xfff3d6,
+    emissive: 0xffc670,
+    emissiveIntensity: 0.0,
+    roughness: 0.3,
+  });
 
-  const eastTerrace = new THREE.Mesh(new THREE.BoxGeometry(6, 2.5, 144), podiumMat);
-  eastTerrace.position.set(59, 11.25, -6);
-  group.add(eastTerrace);
+  // 1A. 南侧 94m 宽宏伟纪念碑大台阶（Monumental Steps：3 段阶梯 + 2 层观景歇台 + 两侧阶梯式花岗岩护墙）
+  const stairW = 94;
+  const flights = 3;
+  const stepsPerFlight = 7;
+  const landingDepth = 3.6;
+  const stepD = 1.45;
+  const totalSteps = flights * stepsPerFlight;
+  const rise = PODIUM_H / totalSteps;
+  let curZ = mzSouth;
+  let curTopY = PODIUM_H;
 
-  const stepFlights = 14;
-  const stepDepth = 3.2;
-  const stepRise = (PODIUM_H - 2.0) / stepFlights;
-  for (let s = 0; s < stepFlights; s++) {
-    const sH = (s + 1) * stepRise;
-    const sZ = -94 - (stepFlights - 1 - s) * stepDepth;
-    const sStep = new THREE.Mesh(new THREE.BoxGeometry(96, sH, stepDepth + 0.1), podiumMat);
-    sStep.position.set(0, 2.0 + sH * 0.5, sZ);
-    group.add(sStep);
+  for (let f = 0; f < flights; f++) {
+    for (let st = 0; st < stepsPerFlight; st++) {
+      curTopY -= rise;
+      curZ -= stepD;
+      const h = Math.max(0.35, curTopY);
+      // 浅色花岗岩踏面实体
+      const tread = new THREE.Mesh(new THREE.BoxGeometry(stairW, h, stepD + 0.08), stepTreadMat);
+      tread.position.set(0, h * 0.5, curZ);
+      group.add(tread);
+      // 深色踢面阴影线，远近皆能看清层层阶梯韵律
+      const riser = new THREE.Mesh(new THREE.BoxGeometry(stairW + 0.1, rise * 0.72, 0.16), stepRiserMat);
+      riser.position.set(0, curTopY + rise * 0.36, curZ - stepD * 0.5);
+      riser.userData.skipLines = true;
+      group.add(riser);
+    }
+    // 每一段阶梯底部的宽阔歇台与夜间暗藏暖光灯带
+    if (f < flights - 1) {
+      curZ -= landingDepth * 0.5;
+      const landH = Math.max(0.4, curTopY);
+      const landing = new THREE.Mesh(new THREE.BoxGeometry(stairW + 1.0, landH, landingDepth), podiumMat);
+      landing.position.set(0, landH * 0.5, curZ);
+      group.add(landing);
+
+      const ledBar = new THREE.Mesh(new THREE.BoxGeometry(stairW - 4, 0.22, 0.24), stepLightMat);
+      ledBar.position.set(0, curTopY + 0.12, curZ - landingDepth * 0.48);
+      ledBar.userData.skipLines = true;
+      group.add(ledBar);
+      curZ -= landingDepth * 0.5;
+    }
+  }
+  // 大台阶东西两侧阶梯式花岗岩扶手护墙（Cheek Walls）
+  const stairTotalLen = mzSouth - curZ + 1.2;
+  for (const side of [-1, 1] as const) {
+    const cx = side * (stairW * 0.5 + 1.4);
+    for (let k = 0; k < 5; k++) {
+      const frac = 1 - k / 5;
+      const segLen = stairTotalLen / 5;
+      const segH = PODIUM_H * frac + 1.1;
+      const cheek = new THREE.Mesh(new THREE.BoxGeometry(2.6, segH, segLen + 0.2), podiumMat);
+      cheek.position.set(cx, segH * 0.5, mzSouth - (k + 0.5) * segLen);
+      group.add(cheek);
+    }
+  }
+
+  // 1B. 北侧临海阶梯观景露台（紧邻大音乐厅与歌剧院北玻璃幕墙下方的弧形阶梯踏步）
+  for (let nt = 0; nt < 5; nt++) {
+    const h = PODIUM_H * (1 - (nt + 1) * 0.17);
+    const zPos = mzNorth + (nt + 0.5) * 2.2;
+    const wNorth = 78 - nt * 3.5;
+    const nStep = new THREE.Mesh(new THREE.BoxGeometry(wNorth, h, 2.25), nt % 2 === 0 ? stepTreadMat : podiumMat);
+    nStep.position.set(0, h * 0.5, zPos);
+    group.add(nStep);
+    const nRiser = new THREE.Mesh(new THREE.BoxGeometry(wNorth + 0.1, 0.55, 0.18), stepRiserMat);
+    nRiser.position.set(0, h - 0.3, zPos + 1.12);
+    nRiser.userData.skipLines = true;
+    group.add(nRiser);
   }
 
   // ==========================================
-  // 2. 东副厅：琼·萨瑟兰歌剧院厅 (Opera Theatre - Hall B)
+  // 2. 西主厅：大音乐厅 (Concert Hall - Hall A，位于 +X 西侧，3 组朝北海港层叠主帆 + 1 组朝南尖帆，最高 67m)
   // ==========================================
-  const otX = -22;
+  const hallA = new THREE.Group();
+  hallA.position.set(14, PODIUM_H, 4);
+  hallA.rotation.y = 0.04; // 贴合卫星底图微偏轴线
 
-  const vB3 = makeUtzonSphericalVault({
-    spanW: 34,
-    peakH: 39,
-    depthD: 36,
+  // 北侧 3 组层叠迎海风帆（facing = +1，由北向南逐级攀升至 55.5m 主峰）
+  const vA_n1 = makeUtzonSphericalVault({
+    spanW: 38,
+    peakH: 31,
+    depthD: 34,
     facing: 1,
+    thetaBase: 0.06,
+    thetaTip: 1.28,
+    tipOverhangRatio: 0.44,
     hasGlass: true,
-    glassCantilever: 12,
+    glassCantilever: 11,
     glassBaseY: 0,
     tileMat: shellMatDay,
     ridgeMat,
@@ -549,95 +606,39 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
     glassMat: amberGlassMatDay,
     mullionMat,
   });
-  vB3.position.set(otX, PODIUM_H, 22);
-  group.add(vB3);
+  vA_n1.position.set(0, 0, 44);
+  hallA.add(vA_n1);
 
-  const vB2 = makeUtzonSphericalVault({
-    spanW: 40,
-    peakH: 46,
-    depthD: 44,
+  const vA_n2 = makeUtzonSphericalVault({
+    spanW: 44,
+    peakH: 45,
+    depthD: 35,
     facing: 1,
+    thetaBase: 0.18,
+    thetaTip: 1.04,
+    tipOverhangRatio: 0.27,
     hasGlass: true,
     glassCantilever: 8,
-    glassBaseY: 20,
+    glassBaseY: 16,
     tileMat: shellMatDay,
     ridgeMat,
     archRimMat,
     glassMat: amberGlassMatDay,
     mullionMat,
   });
-  vB2.position.set(otX, PODIUM_H, -4);
-  group.add(vB2);
+  vA_n2.position.set(0, 0, 26);
+  hallA.add(vA_n2);
 
-  const vB1 = makeUtzonSphericalVault({
-    spanW: 32,
-    peakH: 32.5,
-    depthD: 32,
-    facing: -1,
-    hasGlass: false,
-    tileMat: shellMatDay,
-    ridgeMat,
-    archRimMat,
-    glassMat: amberGlassMatDay,
-    mullionMat,
-  });
-  vB1.position.set(otX, PODIUM_H, -34);
-  group.add(vB1);
-
-  const vB0 = makeUtzonSphericalVault({
-    spanW: 24,
-    peakH: 24,
-    depthD: 24,
-    facing: -1,
-    hasGlass: true,
-    glassCantilever: 7,
-    glassBaseY: 0,
-    tileMat: shellMatDay,
-    ridgeMat,
-    archRimMat,
-    glassMat: amberGlassMatDay,
-    mullionMat,
-  });
-  vB0.position.set(otX, PODIUM_H, -56);
-  group.add(vB0);
-
-  const sideB_out = makeSideLouvreShell(16, 19, 20, 1, shellMatDay, ridgeMat, archRimMat, mullionMat);
-  sideB_out.position.set(otX - 17, PODIUM_H, -20);
-  group.add(sideB_out);
-
-  const sideB_in = makeSideLouvreShell(14, 17, 18, -1, shellMatDay, ridgeMat, archRimMat, mullionMat);
-  sideB_in.position.set(otX + 17, PODIUM_H, -20);
-  group.add(sideB_in);
-
-  // ==========================================
-  // 3. 西主厅：大音乐厅 (Concert Hall - Hall A，主峰含台基高达 67m)
-  // ==========================================
-  const chX = 22;
-
-  const vA3 = makeUtzonSphericalVault({
-    spanW: 40,
-    peakH: 46,
-    depthD: 40,
+  const vA_n3 = makeUtzonSphericalVault({
+    spanW: 48,
+    peakH: 56.5,
+    depthD: 36,
     facing: 1,
+    thetaBase: 0.30,
+    thetaTip: 0.84,
+    tipOverhangRatio: 0.14,
     hasGlass: true,
-    glassCantilever: 14,
-    glassBaseY: 0,
-    tileMat: shellMatDay,
-    ridgeMat,
-    archRimMat,
-    glassMat: amberGlassMatDay,
-    mullionMat,
-  });
-  vA3.position.set(chX, PODIUM_H, 26);
-  group.add(vA3);
-
-  const vA2 = makeUtzonSphericalVault({
-    spanW: 46,
-    peakH: 54.5,
-    depthD: 50,
-    facing: 1,
-    hasGlass: true,
-    glassCantilever: 10,
+    glassCantilever: 8,
     glassBaseY: 24,
     tileMat: shellMatDay,
     ridgeMat,
@@ -645,29 +646,54 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
     glassMat: amberGlassMatDay,
     mullionMat,
   });
-  vA2.position.set(chX, PODIUM_H, -2);
-  group.add(vA2);
+  vA_n3.position.set(0, 0, 4);
+  hallA.add(vA_n3);
 
-  const vA1 = makeUtzonSphericalVault({
-    spanW: 38,
-    peakH: 39,
-    depthD: 38,
+  // 南侧背靠背反扣尖帆（facing = -1，朝南侧大台阶展开）
+  const vA_s1 = makeUtzonSphericalVault({
+    spanW: 42,
+    peakH: 44,
+    depthD: 40,
     facing: -1,
-    hasGlass: false,
+    thetaBase: 0.24,
+    thetaTip: 0.92,
+    tipOverhangRatio: 0.18,
+    hasGlass: true,
+    glassCantilever: 10,
+    glassBaseY: 0,
     tileMat: shellMatDay,
     ridgeMat,
     archRimMat,
     glassMat: amberGlassMatDay,
     mullionMat,
   });
-  vA1.position.set(chX, PODIUM_H, -36);
-  group.add(vA1);
+  vA_s1.position.set(0, 0, -28);
+  hallA.add(vA_s1);
 
-  const vA0 = makeUtzonSphericalVault({
-    spanW: 28,
-    peakH: 29,
-    depthD: 28,
-    facing: -1,
+  const sideA_out = makeSideLouvreShell(16, 19, 20, -1, shellMatDay, ridgeMat, archRimMat, mullionMat);
+  sideA_out.position.set(18, 0, -10);
+  hallA.add(sideA_out);
+
+  const sideA_in = makeSideLouvreShell(14, 16, 18, 1, shellMatDay, ridgeMat, archRimMat, mullionMat);
+  sideA_in.position.set(-18, 0, -10);
+  hallA.add(sideA_in);
+  group.add(hallA);
+
+  // ==========================================
+  // 3. 东副厅：琼·萨瑟兰歌剧院厅 (Joan Sutherland Theatre - Hall B，位于 -X 东侧，向东北偏转 ~11°)
+  // ==========================================
+  const hallB = new THREE.Group();
+  hallB.position.set(-30, PODIUM_H, -2);
+  hallB.rotation.y = -0.19; // 还原卫星底图中东厅相对西厅约 11° 的微张夹角
+
+  const vB_n1 = makeUtzonSphericalVault({
+    spanW: 31,
+    peakH: 26,
+    depthD: 29,
+    facing: 1,
+    thetaBase: 0.06,
+    thetaTip: 1.28,
+    tipOverhangRatio: 0.44,
     hasGlass: true,
     glassCantilever: 9,
     glassBaseY: 0,
@@ -677,29 +703,57 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
     glassMat: amberGlassMatDay,
     mullionMat,
   });
-  vA0.position.set(chX, PODIUM_H, -60);
-  group.add(vA0);
+  vB_n1.position.set(0, 0, 36);
+  hallB.add(vB_n1);
 
-  const sideA_out = makeSideLouvreShell(18, 20.5, 22, -1, shellMatDay, ridgeMat, archRimMat, mullionMat);
-  sideA_out.position.set(chX + 19, PODIUM_H, -18);
-  group.add(sideA_out);
-
-  const sideA_in = makeSideLouvreShell(14, 17, 18, 1, shellMatDay, ridgeMat, archRimMat, mullionMat);
-  sideA_in.position.set(chX - 19, PODIUM_H, -18);
-  group.add(sideA_in);
-
-  // ==========================================
-  // 4. 西南翼：贝尼朗餐厅与酒吧组群 (Bennelong Restaurant - Hall C)
-  // ==========================================
-  const restGroup = new THREE.Group();
-  restGroup.position.set(52, PODIUM_H, -60);
-  restGroup.rotation.y = Math.PI * 0.08;
-
-  const vC2 = makeUtzonSphericalVault({
-    spanW: 24,
-    peakH: 22.5,
-    depthD: 26,
+  const vB_n2 = makeUtzonSphericalVault({
+    spanW: 36,
+    peakH: 38,
+    depthD: 31,
     facing: 1,
+    thetaBase: 0.18,
+    thetaTip: 1.04,
+    tipOverhangRatio: 0.27,
+    hasGlass: true,
+    glassCantilever: 7,
+    glassBaseY: 14,
+    tileMat: shellMatDay,
+    ridgeMat,
+    archRimMat,
+    glassMat: amberGlassMatDay,
+    mullionMat,
+  });
+  vB_n2.position.set(0, 0, 18);
+  hallB.add(vB_n2);
+
+  const vB_n3 = makeUtzonSphericalVault({
+    spanW: 39,
+    peakH: 46.5,
+    depthD: 31,
+    facing: 1,
+    thetaBase: 0.30,
+    thetaTip: 0.84,
+    tipOverhangRatio: 0.14,
+    hasGlass: true,
+    glassCantilever: 7,
+    glassBaseY: 20,
+    tileMat: shellMatDay,
+    ridgeMat,
+    archRimMat,
+    glassMat: amberGlassMatDay,
+    mullionMat,
+  });
+  vB_n3.position.set(0, 0, -2);
+  hallB.add(vB_n3);
+
+  const vB_s1 = makeUtzonSphericalVault({
+    spanW: 34,
+    peakH: 34,
+    depthD: 33,
+    facing: -1,
+    thetaBase: 0.24,
+    thetaTip: 0.92,
+    tipOverhangRatio: 0.18,
     hasGlass: true,
     glassCantilever: 8,
     glassBaseY: 0,
@@ -709,30 +763,69 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
     glassMat: amberGlassMatDay,
     mullionMat,
   });
-  vC2.position.set(0, 0, 8);
-  restGroup.add(vC2);
+  vB_s1.position.set(0, 0, -28);
+  hallB.add(vB_s1);
 
-  const vC1 = makeUtzonSphericalVault({
-    spanW: 18,
-    peakH: 15.5,
-    depthD: 20,
+  const sideB_out = makeSideLouvreShell(14, 17, 18, 1, shellMatDay, ridgeMat, archRimMat, mullionMat);
+  sideB_out.position.set(-15, 0, -12);
+  hallB.add(sideB_out);
+  group.add(hallB);
+
+  // ==========================================
+  // 4. 西南前庭：贝尼朗餐厅双壳组群 (Bennelong Restaurant - Hall C，对向菱形双帆，x = +38, z = -56)
+  // ==========================================
+  const restGroup = new THREE.Group();
+  restGroup.position.set(38, PODIUM_H, -56);
+  restGroup.rotation.y = 0.08;
+
+  const vC_n = makeUtzonSphericalVault({
+    spanW: 22,
+    peakH: 20,
+    depthD: 22,
     facing: 1,
     hasGlass: true,
-    glassCantilever: 5.5,
-    glassBaseY: 8.5,
+    glassCantilever: 6,
+    glassBaseY: 0,
     tileMat: shellMatDay,
     ridgeMat,
     archRimMat,
     glassMat: amberGlassMatDay,
     mullionMat,
   });
-  vC1.position.set(0, 0, -8);
-  restGroup.add(vC1);
+  vC_n.position.set(0, 0, 5);
+  restGroup.add(vC_n);
+
+  const vC_s = makeUtzonSphericalVault({
+    spanW: 20,
+    peakH: 17,
+    depthD: 20,
+    facing: -1,
+    hasGlass: true,
+    glassCantilever: 5,
+    glassBaseY: 0,
+    tileMat: shellMatDay,
+    ridgeMat,
+    archRimMat,
+    glassMat: amberGlassMatDay,
+    mullionMat,
+  });
+  vC_s.position.set(0, 0, -5);
+  restGroup.add(vC_s);
 
   group.add(restGroup);
 
+  // 柔和悉尼港夜间建筑仰射灯光（Three.js r184 自然物理光强）
+  const harborLightW = new THREE.PointLight(0xfff1d6, 0, 220, 1.65);
+  harborLightW.position.set(42, 34, 24);
+  const harborLightE = new THREE.PointLight(0xfff1d6, 0, 220, 1.65);
+  harborLightE.position.set(-48, 32, 12);
+  group.add(harborLightW, harborLightE);
+
   // 夜间模式联动
   group.userData.setNightMode = (night: boolean) => {
+    harborLightW.intensity = night ? 950 : 0;
+    harborLightE.intensity = night ? 850 : 0;
+    stepLightMat.emissiveIntensity = night ? 1.6 : 0.0;
     group.traverse((c) => {
       if ((c as THREE.Mesh).userData?.isGlass) {
         (c as THREE.Mesh).material = night ? amberGlassMatNight : amberGlassMatDay;
@@ -745,5 +838,3 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
 
   return group;
 }
-
-// --- 14. 成都新世纪环球中心 (Chengdu Global Center) ---

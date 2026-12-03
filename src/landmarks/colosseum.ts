@@ -236,8 +236,8 @@ export function createColosseum(kit: SurfaceKit) {
     }
     brickSpurMat.emissive.setHex(brickGlow);
     brickSpurMat.emissiveIntensity = night ? 0.2 : 0;
-    nightArenaLight.intensity = night ? 3.2 : 0;
-    nightNorthLight.intensity = night ? 2.6 : 0;
+    nightArenaLight.intensity = night ? 1024 : 0;
+    nightNorthLight.intensity = night ? 832 : 0;
   };
 
   return root;

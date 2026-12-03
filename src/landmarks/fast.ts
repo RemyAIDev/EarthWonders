@@ -186,7 +186,7 @@ export function createFastTelescope(_kit: SurfaceKit): THREE.Group {
     cabinMat.emissive.setHex(night ? 0x38bdf8 : 0x000000);
     cabinMat.emissiveIntensity = night ? 0.85 : 0;
     beaconMat.emissiveIntensity = night ? 2.1 : 0.25;
-    cabinNightLight.intensity = night ? 1.1 : 0;
+    cabinNightLight.intensity = night ? 1760 : 0;
   };
 
   return group;

@@ -296,7 +296,7 @@ export function createGreatWall(kit: SurfaceKit) {
 
   root.userData.setNightMode = (isNight: boolean) => {
     for (const pl of wallLights) {
-      pl.intensity = isNight ? 14000 : 0.0;
+      pl.intensity = isNight ? 5880 : 0.0;
     }
     lanternMat.emissiveIntensity = isNight ? 2.4 : 0.0;
     towerWarmMat.emissiveIntensity = isNight ? 1.85 : 0.0;

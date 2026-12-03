@@ -141,7 +141,7 @@ export function createSphereLasVegas(_kit: SurfaceKit): THREE.Group {
   root.userData.setNightMode = (isNight: boolean) => {
     sphereMat.emissiveIntensity = isNight ? 1.38 : 0.38;
     rimGlowMat.emissiveIntensity = isNight ? 1.9 : 0.35;
-    nightLight.intensity = isNight ? 2.4 : 0.0;
+    nightLight.intensity = isNight ? 840 : 0.0;
   };
 
   return root;

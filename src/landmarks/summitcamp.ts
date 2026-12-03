@@ -224,7 +224,7 @@ export function createSummitCamp(_kit: SurfaceKit): THREE.Group {
   root.userData.setNightMode = (isNight: boolean) => {
     winMat.emissiveIntensity = isNight ? 2.4 : 0.0;
     beaconMat.emissiveIntensity = isNight ? 3.2 : 0.4;
-    campGlow.intensity = isNight ? 3.6 : 0.0;
+    campGlow.intensity = isNight ? 324 : 0.0;
     snowMat.color.setHex(isNight ? 0x94a3b8 : 0xeff6ff);
   };
 

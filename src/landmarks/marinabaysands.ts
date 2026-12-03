@@ -407,9 +407,9 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
   root.add(poolNightLight, bowNightLight, facadeNightLight);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    poolNightLight.intensity = isNight ? 16000 : 0.0;
-    bowNightLight.intensity = isNight ? 11000 : 0.0;
-    facadeNightLight.intensity = isNight ? 12000 : 0.0;
+    poolNightLight.intensity = isNight ? 6720 : 0.0;
+    bowNightLight.intensity = isNight ? 4620 : 0.0;
+    facadeNightLight.intensity = isNight ? 5040 : 0.0;
     for (const fm of [upperFacadeMat, lowerFacadeMat]) {
       fm.emissive.setHex(isNight ? 0xffffff : 0x000000);
       fm.emissiveIntensity = isNight ? 0.85 : 0.0;

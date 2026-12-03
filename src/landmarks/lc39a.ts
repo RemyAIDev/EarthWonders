@@ -250,8 +250,8 @@ export function createLaunchComplex39A(_kit: SurfaceKit): THREE.Group {
   root.add(padSpot, padSpot2);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    padSpot.intensity = isNight ? 5.6 : 0.0;
-    padSpot2.intensity = isNight ? 2.4 : 0.0;
+    padSpot.intensity = isNight ? 1456 : 0.0;
+    padSpot2.intensity = isNight ? 624 : 0.0;
     armMat.emissiveIntensity = isNight ? 1.5 : 0.0;
     rocketWhite.emissive.setHex(isNight ? 0x383226 : 0x000000);
     rocketWhite.emissiveIntensity = isNight ? 0.35 : 0.0;

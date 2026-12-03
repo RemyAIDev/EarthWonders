@@ -26,19 +26,8 @@ export function createChichenItza(kit: SurfaceKit) {
   const accent = mapped(kit.chichen, { color: 0xe6c48c, roughness: 0.86, metersPerTile: 3.4, bumpScale: 0.38 });
   const comb = mapped(kit.chichen, { color: 0xd4a060, roughness: 0.88, metersPerTile: 3.0 });
   const chamberMat = stone(0x231a12, 0.96, 0.02);
-  const turfMat = mapped(kit.grass, { color: 0x4b6e35, roughness: 0.96, metersPerTile: 12, bumpScale: 0.25 });
-  const plazaMat = mapped(kit.chichen, { color: 0xcab895, roughness: 0.94, metersPerTile: 8, bumpScale: 0.25 });
 
-  // 1. 犹加敦大广场草坪与石灰岩仪仗地面
-  const lawn = new THREE.Mesh(new THREE.CylinderGeometry(165, 175, 0.8, 36), turfMat);
-  lawn.position.set(-22, -0.45, -10);
-  lawn.userData.skipLines = true;
-  root.add(lawn);
-
-  const plaza = new THREE.Mesh(new THREE.BoxGeometry(82, 0.35, 82), plazaMat);
-  plaza.position.set(0, -0.05, 0);
-  plaza.userData.skipLines = true;
-  root.add(plaza);
+  // 1. 玛雅神庙群直接贴合犹加敦卫星底图（y = 0），去除外围多余巨型草盘与方板
 
   // 2. 库库尔坎金字塔主体（9 层收分梯台 + 凹入玛雅矩形镶板 + 檐口线脚）
   let y = 0;
@@ -265,9 +254,9 @@ export function createChichenItza(kit: SurfaceKit) {
   root.add(northLight, westLight, crownLight);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    northLight.intensity = isNight ? 4.4 : 0.0;
-    westLight.intensity = isNight ? 3.2 : 0.0;
-    crownLight.intensity = isNight ? 2.6 : 0.0;
+    northLight.intensity = isNight ? 704 : 0.0;
+    westLight.intensity = isNight ? 512 : 0.0;
+    crownLight.intensity = isNight ? 416 : 0.0;
 
     lime.emissive.setHex(isNight ? 0x422a10 : 0x000000);
     lime.emissiveIntensity = isNight ? 0.28 : 0.0;

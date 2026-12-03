@@ -1460,7 +1460,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     for (let i = 0; i < nightLights.length; i++) {
       nightLights[i].intensity = night ? (i < 4 ? 3.2 : 2.5) : 0;
     }
-    flameLight.intensity = night ? 5.2 : 2.2;
+    flameLight.intensity = night ? 650 : 2.2;
     flameOuterMat.emissiveIntensity = night ? 2.6 : 1.8;
   };
 

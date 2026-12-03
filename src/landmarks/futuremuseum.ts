@@ -723,8 +723,8 @@ export function createMuseumOfTheFuture(kit: SurfaceKit): THREE.Group {
         m.material = night ? lobbyGlassNight : lobbyGlassDay;
       }
     });
-    voidLight.intensity = night ? 1.8 : 0.25;
-    hillSpot.intensity = night ? 1.25 : 0;
+    voidLight.intensity = night ? 756 : 0.25;
+    hillSpot.intensity = night ? 525 : 0;
   };
 
   return root;

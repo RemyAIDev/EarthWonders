@@ -338,9 +338,9 @@ export function createStatueOfLiberty(kit: SurfaceKit) {
   root.userData.setNightMode = (night: boolean) => {
     flameMesh.material = night ? torchGoldNight : torchGoldDay;
     flameCore.visible = night;
-    torchLight.intensity = night ? 3.5 : 0.8;
+    torchLight.intensity = night ? 630 : 0.8;
     for (const spot of floodlights) {
-      spot.intensity = night ? 2.4 : 0;
+      spot.intensity = night ? 432 : 0;
     }
   };
 

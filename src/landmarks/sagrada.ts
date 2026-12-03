@@ -803,10 +803,10 @@ export function createSagradaFamilia(_kit: SurfaceKit): THREE.Group {
     for (const gm of glassWestMeshes) {
       gm.material = night ? glassWestNight : glassWestDay;
     }
-    spotNativity.intensity = night ? 3.8 : 0;
-    spotPassion.intensity = night ? 3.8 : 0;
-    spotChristCross.intensity = night ? 3.2 : 0;
-    spotMaryStar.intensity = night ? 2.8 : 0;
+    spotNativity.intensity = night ? 1444 : 0;
+    spotPassion.intensity = night ? 1444 : 0;
+    spotChristCross.intensity = night ? 1216 : 0;
+    spotMaryStar.intensity = night ? 1064 : 0;
   };
 
   return root;

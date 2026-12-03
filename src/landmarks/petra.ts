@@ -159,14 +159,6 @@ export function createPetra(_kit: SurfaceKit): THREE.Group {
     emissive: 0x000000,
     emissiveIntensity: 0.0,
   });
-  const sandFloorMat = new THREE.MeshStandardMaterial({
-    map: rockTex,
-    color: 0xd8a888,
-    roughness: 0.95,
-    metalness: 0.01,
-    emissive: 0x000000,
-    emissiveIntensity: 0.0,
-  });
   const darkChamberMat = new THREE.MeshStandardMaterial({
     color: 0x26110b,
     roughness: 0.96,
@@ -215,11 +207,7 @@ export function createPetra(_kit: SurfaceKit): THREE.Group {
   // =========================================================================
   // 1. 峡谷砂石地面与前庭广场（向 -Z 方向展开，承接正面视线）
   // =========================================================================
-  const floor = new THREE.Mesh(new THREE.CylinderGeometry(54, 62, 1.4, 28), sandFloorMat);
-  floor.position.set(0, 0.2, -12);
-  floor.userData.skipLines = true;
-  floor.userData.keepUv = true;
-  root.add(floor);
+  // 去除外围大圆形沙盘底板，玫瑰砂岩峡谷直接落位地表（y = 0）
 
   // =========================================================================
   // 2. 宝库背后与两侧的玫瑰砂岩绝壁（位于 +Z 后方及左右翼，绝不遮挡 -Z 正面）
@@ -520,9 +508,9 @@ export function createPetra(_kit: SurfaceKit): THREE.Group {
     bagInst.visible = isNight;
     haloInst.visible = isNight;
     bagMat.emissiveIntensity = isNight ? 2.2 : 0.0;
-    facadeWarmLight.intensity = isNight ? 4.2 : 0.0;
-    upperWarmLight.intensity = isNight ? 2.6 : 0.0;
-    siqWarmLight.intensity = isNight ? 1.9 : 0.0;
+    facadeWarmLight.intensity = isNight ? 462 : 0.0;
+    upperWarmLight.intensity = isNight ? 286 : 0.0;
+    siqWarmLight.intensity = isNight ? 209 : 0.0;
 
     facadeLightMat.emissive.setHex(isNight ? 0x7c381a : 0x000000);
     facadeLightMat.emissiveIntensity = isNight ? 0.48 : 0.0;
@@ -534,8 +522,6 @@ export function createPetra(_kit: SurfaceKit): THREE.Group {
     cliffMat.emissiveIntensity = isNight ? 0.28 : 0.0;
     cliffDeepMat.emissive.setHex(isNight ? 0x33150b : 0x000000);
     cliffDeepMat.emissiveIntensity = isNight ? 0.24 : 0.0;
-    sandFloorMat.emissive.setHex(isNight ? 0x4a2210 : 0x000000);
-    sandFloorMat.emissiveIntensity = isNight ? 0.25 : 0.0;
   };
 
   return root;

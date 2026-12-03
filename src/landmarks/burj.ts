@@ -240,15 +240,6 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
     roughness: 0.22,
   });
 
-  const podiumStoneMat = new THREE.MeshStandardMaterial({
-    color: 0xd6cfc4,
-    roughness: 0.82,
-    metalness: 0.06,
-  });
-  const parkGrassMat = new THREE.MeshStandardMaterial({
-    color: 0x4b7a38,
-    roughness: 0.9,
-  });
   const beaconMat = new THREE.MeshStandardMaterial({
     color: 0xff204e,
     emissive: new THREE.Color(0xff1744),
@@ -264,25 +255,16 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
   // =========================================================================
   // 1. 哈利法塔底层多层次裙楼与扇形湖滨景观基座
   // =========================================================================
-  const basePlaza = new THREE.Mesh(new THREE.CylinderGeometry(86, 94, 4.5, 36), podiumStoneMat);
-  basePlaza.position.y = 2.25;
-  basePlaza.userData.skipLines = true;
-  group.add(basePlaza);
-
-  // 环绕裙楼的绿色生态公园扇区
-  const parkRing = new THREE.Mesh(new THREE.CylinderGeometry(82, 84, 0.8, 36), parkGrassMat);
-  parkRing.position.y = 4.6;
-  parkRing.userData.skipLines = true;
-  group.add(parkRing);
+  // 去除外围多余大圆盘基座，三叶玻璃裙楼直接落位地表（y = 0）
 
   // 标志性三叶裙楼玻璃展厅（贴合三翼方向展开）
   const wingAngles = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
   for (const ang of wingAngles) {
     const pavShape = createWingLobeShape(64, 17);
-    const pavGeo = new THREE.ExtrudeGeometry(pavShape, { depth: 12, bevelEnabled: false });
+    const pavGeo = new THREE.ExtrudeGeometry(pavShape, { depth: 16.5, bevelEnabled: false });
     pavGeo.rotateX(-Math.PI / 2);
     const pav = new THREE.Mesh(pavGeo, glassMatDay);
-    pav.position.y = 4.5;
+    pav.position.y = 0.0;
     pav.rotation.y = ang;
     wallMeshes.push(pav);
     group.add(pav);

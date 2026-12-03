@@ -409,6 +409,14 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
     });
   };
 
+  // 保护自定义 CanvasTexture 网格不被 finishSurfaces() 默认 7m UV 覆盖
+  group.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (mesh.isMesh && (mesh.material as THREE.MeshStandardMaterial)?.map instanceof THREE.CanvasTexture) {
+      mesh.userData.keepUv = true;
+    }
+  });
+
   return group;
 }
 

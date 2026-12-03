@@ -270,7 +270,7 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
   root.add(axisBar);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    nightLamp.intensity = isNight ? 3.2 : 0.0;
+    nightLamp.intensity = isNight ? 320 : 0.0;
     axisBar.visible = isNight;
     axisMarkerMat.emissiveIntensity = isNight ? 1.6 : 0.0;
     sarsenMat.emissive.setHex(isNight ? 0x3b2c1a : 0x000000);

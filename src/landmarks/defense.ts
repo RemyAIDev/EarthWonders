@@ -888,11 +888,11 @@ export function createGrandeArche(kit: SurfaceKit) {
         mesh.material = night ? cloudMatNight : cloudMatDay;
       }
     });
-    frontChamferSpot.intensity = night ? 3.2 : 0;
-    cloudSpot.intensity = night ? 3.5 : 0;
-    voidSpot.intensity = night ? 2.0 : 0;
+    frontChamferSpot.intensity = night ? 1024 : 0;
+    cloudSpot.intensity = night ? 1120 : 0;
+    voidSpot.intensity = night ? 640 : 0;
     for (const el of elevatorLights) {
-      el.intensity = night ? 1.8 : 0;
+      el.intensity = night ? 576 : 0;
     }
   };
 

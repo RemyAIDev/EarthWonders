@@ -57,11 +57,6 @@ export function createGreatMosqueOfDjenne(_kit: SurfaceKit): THREE.Group {
   const bancoTex = makeBancoMudTexture();
 
   // 基础材质
-  const desertSandMat = new THREE.MeshStandardMaterial({
-    color: 0xd4b287,
-    roughness: 0.96,
-    metalness: 0.01,
-  });
   const bancoMat = new THREE.MeshStandardMaterial({
     map: bancoTex,
     color: 0xc59563,
@@ -102,15 +97,11 @@ export function createGreatMosqueOfDjenne(_kit: SurfaceKit): THREE.Group {
   // =========================================================================
   // 1. 萨赫勒沙土广场基底与 74m × 74m 高架防洪泥砖台基（高 2.8m）
   // =========================================================================
-  const plaza = new THREE.Mesh(new THREE.CylinderGeometry(54, 58, 0.5, 28), desertSandMat);
-  plaza.position.set(0, -0.25, 0);
-  plaza.userData.skipLines = true;
-  group.add(plaza);
+  // 去除外围大圆形土盘，高架泥砖台基直接贴合杰内卫星底图（y = 0）
 
   const plinthH = 2.8;
   // 略带收分的高架台基
   const plinth = new THREE.Mesh(new THREE.BoxGeometry(72, plinthH, 72), bancoDarkMat);
-  plaza.receiveShadow = true;
   plinth.position.set(0, plinthH / 2, 0);
   group.add(plinth);
 

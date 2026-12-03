@@ -97,13 +97,6 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   const pvTex = makeSolarPvTexture();
 
   // 基础材质
-  const snowMat = new THREE.MeshStandardMaterial({
-    color: 0xeef4fa,
-    roughness: 0.9,
-    metalness: 0.02,
-    emissive: new THREE.Color(0x162236),
-    emissiveIntensity: 0.25,
-  });
   const graniteMat = new THREE.MeshStandardMaterial({
     color: 0x3b3735,
     roughness: 0.92,
@@ -180,12 +173,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   // =========================================================================
   // 1. 乌茨泰宁冰原岛峰（Utsteinen Nunatak）雪原台地与裸露花岗岩山脊
   // =========================================================================
-  const snowBaseGeo = new THREE.CylinderGeometry(42, 48, 1.4, 24);
-  const snowBase = new THREE.Mesh(snowBaseGeo, snowMat);
-  snowBase.position.set(0, -0.5, 2);
-  snowBase.scale.set(1.15, 1, 0.95);
-  snowBase.userData.skipLines = true;
-  group.add(snowBase);
+  // 去除外围大圆形雪盘，花岗岩冰原岛峰基岩直接植根南极雪原卫星底图（y = 0）
 
   // 主楼下方隆起的花岗岩脊基岩（锚固钢支柱）
   const ridgeRocks: Array<[number, number, number, number, number, number, number]> = [
@@ -596,8 +584,6 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
       beaconMat.emissive.setHex(0xff2222);
       beaconMat.emissiveIntensity = 2.6;
 
-      snowMat.emissive.setHex(0x0c1b33);
-      snowMat.emissiveIntensity = 0.48;
     } else {
       windowMat.color.setHex(0x1e3a5f);
       windowMat.emissive.setHex(0x000000);
@@ -614,10 +600,16 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
       beaconMat.emissive.setHex(0x7f1d1d);
       beaconMat.emissiveIntensity = 0.4;
 
-      snowMat.emissive.setHex(0x162236);
-      snowMat.emissiveIntensity = 0.25;
     }
   };
+
+  // 保护自定义 CanvasTexture 网格不被 finishSurfaces() 默认 7m UV 覆盖
+  group.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (mesh.isMesh && (mesh.material as THREE.MeshStandardMaterial)?.map instanceof THREE.CanvasTexture) {
+      mesh.userData.keepUv = true;
+    }
+  });
 
   return group;
 }
