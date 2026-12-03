@@ -227,39 +227,39 @@ export function createGiza(kit: SurfaceKit) {
     root.add(pod);
   }
 
-  const khufuLight = new THREE.PointLight(0xffb44c, 0, 520, 1.35);
-  khufuLight.position.set(-140, 75, -135);
-  const khafreLight = new THREE.PointLight(0xffdf9e, 0, 500, 1.35);
-  khafreLight.position.set(khafreX - 125, 82, khafreZ - 110);
-  const sphinxLight = new THREE.PointLight(0xff9f40, 0, 280, 1.35);
-  sphinxLight.position.set(-305, 44, -410);
-  const templeCyanLight = new THREE.PointLight(0x38bdf8, 0, 210, 1.4);
-  templeCyanLight.position.set(-415, 24, -436);
-  root.add(khufuLight, khafreLight, sphinxLight, templeCyanLight);
+  const khufuLight = new THREE.PointLight(0xe8c796, 0, 360, 1.65);
+  khufuLight.position.set(-140, 68, -135);
+  const khafreLight = new THREE.PointLight(0xdccaa8, 0, 340, 1.65);
+  khafreLight.position.set(khafreX - 125, 74, khafreZ - 110);
+  const sphinxLight = new THREE.PointLight(0xdeb47c, 0, 180, 1.65);
+  sphinxLight.position.set(-305, 40, -410);
+  const templeMoonLight = new THREE.PointLight(0x7c98b6, 0, 150, 1.7);
+  templeMoonLight.position.set(-415, 24, -436);
+  root.add(khufuLight, khafreLight, sphinxLight, templeMoonLight);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    khufuLight.intensity = isNight ? 13680 : 0.0;
-    khafreLight.intensity = isNight ? 10640 : 0.0;
-    sphinxLight.intensity = isNight ? 6840 : 0.0;
-    templeCyanLight.intensity = isNight ? 2850 : 0.0;
-    floodPodMat.emissiveIntensity = isNight ? 2.5 : 0.0;
+    khufuLight.intensity = isNight ? 1250 : 0.0;
+    khafreLight.intensity = isNight ? 950 : 0.0;
+    sphinxLight.intensity = isNight ? 580 : 0.0;
+    templeMoonLight.intensity = isNight ? 240 : 0.0;
+    floodPodMat.emissiveIntensity = isNight ? 1.2 : 0.0;
 
-    lime.emissive.setHex(isNight ? 0x663d12 : 0x000000);
-    lime.emissiveIntensity = isNight ? 0.36 : 0.0;
-    khafreMat.emissive.setHex(isNight ? 0x5c3712 : 0x000000);
-    khafreMat.emissiveIntensity = isNight ? 0.34 : 0.0;
-    menkaureMat.emissive.setHex(isNight ? 0x4f2e0e : 0x000000);
-    menkaureMat.emissiveIntensity = isNight ? 0.3 : 0.0;
-    aged.emissive.setHex(isNight ? 0x4c2d10 : 0x000000);
-    aged.emissiveIntensity = isNight ? 0.28 : 0.0;
-    pale.emissive.setHex(isNight ? 0x70624a : 0x000000);
-    pale.emissiveIntensity = isNight ? 0.44 : 0.0;
-    sphinxMat.emissive.setHex(isNight ? 0x754518 : 0x000000);
-    sphinxMat.emissiveIntensity = isNight ? 0.42 : 0.0;
-    templeMat.emissive.setHex(isNight ? 0x1d3b54 : 0x000000);
-    templeMat.emissiveIntensity = isNight ? 0.28 : 0.0;
-    sand.emissive.setHex(isNight ? 0x1c150e : 0x000000);
-    sand.emissiveIntensity = isNight ? 0.14 : 0.0;
+    lime.emissive.setHex(isNight ? 0x2b2319 : 0x000000);
+    lime.emissiveIntensity = isNight ? 0.14 : 0.0;
+    khafreMat.emissive.setHex(isNight ? 0x292218 : 0x000000);
+    khafreMat.emissiveIntensity = isNight ? 0.13 : 0.0;
+    menkaureMat.emissive.setHex(isNight ? 0x241e16 : 0x000000);
+    menkaureMat.emissiveIntensity = isNight ? 0.11 : 0.0;
+    aged.emissive.setHex(isNight ? 0x221c14 : 0x000000);
+    aged.emissiveIntensity = isNight ? 0.10 : 0.0;
+    pale.emissive.setHex(isNight ? 0x3a362e : 0x000000);
+    pale.emissiveIntensity = isNight ? 0.16 : 0.0;
+    sphinxMat.emissive.setHex(isNight ? 0x30261a : 0x000000);
+    sphinxMat.emissiveIntensity = isNight ? 0.15 : 0.0;
+    templeMat.emissive.setHex(isNight ? 0x1c2530 : 0x000000);
+    templeMat.emissiveIntensity = isNight ? 0.10 : 0.0;
+    sand.emissive.setHex(isNight ? 0x141210 : 0x000000);
+    sand.emissiveIntensity = isNight ? 0.06 : 0.0;
   };
 
   return root;

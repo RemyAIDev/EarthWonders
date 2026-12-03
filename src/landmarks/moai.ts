@@ -297,31 +297,31 @@ export function createMoaiTongariki(_kit: SurfaceKit): THREE.Group {
     root.add(pod);
   }
 
-  const warmSouth = new THREE.PointLight(0xffb454, 0, 85, 1.4);
+  const warmSouth = new THREE.PointLight(0xd9b88c, 0, 65, 1.75);
   warmSouth.position.set(14, 8, -20);
-  const warmCenter = new THREE.PointLight(0xffc26b, 0, 85, 1.4);
+  const warmCenter = new THREE.PointLight(0xe0c49a, 0, 65, 1.75);
   warmCenter.position.set(14, 9, 0);
-  const warmNorth = new THREE.PointLight(0xffb454, 0, 85, 1.4);
+  const warmNorth = new THREE.PointLight(0xd9b88c, 0, 65, 1.75);
   warmNorth.position.set(14, 8, 20);
-  const oceanMoonRim = new THREE.PointLight(0x7dd3fc, 0, 110, 1.4);
+  const oceanMoonRim = new THREE.PointLight(0x8eaac7, 0, 90, 1.75);
   oceanMoonRim.position.set(-18, 15, 0);
   root.add(warmSouth, warmCenter, warmNorth, oceanMoonRim);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    warmSouth.intensity = isNight ? 880 : 0.0;
-    warmCenter.intensity = isNight ? 1050 : 0.0;
-    warmNorth.intensity = isNight ? 880 : 0.0;
-    oceanMoonRim.intensity = isNight ? 680 : 0.0;
-    uplightPodMat.emissiveIntensity = isNight ? 2.3 : 0.0;
+    warmSouth.intensity = isNight ? 135 : 0.0;
+    warmCenter.intensity = isNight ? 160 : 0.0;
+    warmNorth.intensity = isNight ? 135 : 0.0;
+    oceanMoonRim.intensity = isNight ? 110 : 0.0;
+    uplightPodMat.emissiveIntensity = isNight ? 1.1 : 0.0;
 
-    tuffMat.emissive.setHex(isNight ? 0x4b351e : 0x000000);
-    tuffMat.emissiveIntensity = isNight ? 0.24 : 0.0;
-    tuffWarmMat.emissive.setHex(isNight ? 0x573e23 : 0x000000);
-    tuffWarmMat.emissiveIntensity = isNight ? 0.26 : 0.0;
-    scoriaRedMat.emissive.setHex(isNight ? 0x5e2314 : 0x000000);
-    scoriaRedMat.emissiveIntensity = isNight ? 0.42 : 0.0;
-    basaltMat.emissive.setHex(isNight ? 0x261f18 : 0x000000);
-    basaltMat.emissiveIntensity = isNight ? 0.2 : 0.0;
+    tuffMat.emissive.setHex(isNight ? 0x1e1d1c : 0x000000);
+    tuffMat.emissiveIntensity = isNight ? 0.08 : 0.0;
+    tuffWarmMat.emissive.setHex(isNight ? 0x221e1a : 0x000000);
+    tuffWarmMat.emissiveIntensity = isNight ? 0.09 : 0.0;
+    scoriaRedMat.emissive.setHex(isNight ? 0x291712 : 0x000000);
+    scoriaRedMat.emissiveIntensity = isNight ? 0.12 : 0.0;
+    basaltMat.emissive.setHex(isNight ? 0x161617 : 0x000000);
+    basaltMat.emissiveIntensity = isNight ? 0.06 : 0.0;
   };
 
   return root;

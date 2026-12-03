@@ -10,30 +10,26 @@ import { box, cyl, stone } from "./_shared";
 function eyeOuterPoint(u: number): [number, number] {
   const cu = Math.cos(u);
   const su = Math.sin(u);
-  // 左侧 (+Z) 收尖略窄，右侧 (-Z) 饱满浑圆并略向上方扬起
-  const asymY = 1.0 - 0.14 * cu; // cu=+1(左端) 纵向更收紧，cu=-1(右端) 更饱满
-  const tilt = -7.5 * cu; // 整体略向右侧微抬
-  const z = 2.0 + 55.5 * cu + 5.8 * su * (1.0 - 0.2 * cu);
-  const y = 41.5 + 34.5 * su * asymY + 2.6 * Math.sin(2 * u) - 0.08 * tilt;
+  // 实景“未来之眼”流线轮廓：左右两端均呈优雅收尖的杏仁椭圆弧（左端更纤细尖锐，右端略丰满但同样利落收尖）
+  const asymY = 1.0 - 0.17 * cu;
+  const sharpZ = Math.sign(cu) * Math.pow(Math.abs(cu), 0.86);
+  const z = 57.5 * sharpZ;
+  const y = 42.5 + 30.5 * su * asymY;
   return [z, y];
 }
 
 /**
- * 中央非对称“未知未来”椭圆泪滴孔洞采样：
- * 明显向左 (+Z) 偏移，令左侧拱桥纤细优雅（~11m），右侧腹壁厚重雄浑（~36m）以承载巨幅书法
+ * 中央“未知未来”椭圆孔洞采样：
+ * 与外环同心于 y = 42.5 m（不再下沉），保持匀称光滑的水平椭圆，并略向左偏以衬托左侧细尖鼻端与右侧厚实书法面
  */
 function eyeHolePoint(u: number): [number, number] {
   const cu = Math.cos(u);
   const su = Math.sin(u);
-  const tearPinch = 1.0 - 0.18 * cu; // 左端微收，右端更圆润
-  const z = 14.5 + 28.5 * cu + 3.2 * su;
-  const y = 39.2 + 16.2 * su * tearPinch - 2.2 * cu;
+  const z = 11.5 + 29.5 * cu;
+  const y = 42.5 + 16.5 * su;
   return [z, y];
 }
 
-/**
- * 构建高精度非对称环形环面几何体（带三维真实弧长 UV 映射与法线平滑）
- */
 function createFutureTorusGeometry(
   radialSegments = 160,
   tubularSegments = 72,
@@ -49,7 +45,6 @@ function createFutureTorusGeometry(
   for (let i = 0; i <= radialSegments; i++) {
     const u = (i / radialSegments) * Math.PI * 2;
     const cu = Math.cos(u);
-    const su = Math.sin(u);
     const [zOut, yOut] = eyeOuterPoint(u);
     const [zIn, yIn] = eyeHolePoint(u);
 
@@ -59,7 +54,7 @@ function createFutureTorusGeometry(
     const hy = (yOut - yIn) * 0.5;
 
     // 右侧腹壁更厚实（约 36m），左侧细拱略收薄（约 25m），呈现雕塑级流线过渡
-    const halfD = 15.8 - 2.8 * cu - 1.6 * su;
+    const halfD = 18.2 - 6.8 * cu;
 
     const mid = new THREE.Vector3(0, my, mz);
     if (i > 0) {
@@ -193,13 +188,9 @@ function drawMonumentalArabicCalligraphy(
         ctx.lineWidth = 6.5;
         ctx.strokeText(text, xPos, cy);
       } else if (isEmissive) {
-        // 实景标志性 14km 轮廓暖白/冷白 LED 描边光晕
-        ctx.shadowColor = "#bae6fd";
-        ctx.shadowBlur = 14;
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 4.2;
-        ctx.strokeText(text, xPos, cy);
-        ctx.shadowBlur = 0;
+        // 夜间仅从阿拉伯书法窗内透出温润香槟暖光，不外溢刺眼白边
+        ctx.shadowColor = "rgba(255, 224, 150, 0.45)";
+        ctx.shadowBlur = 6;
       }
 
       ctx.fillStyle = glassFill;
@@ -227,10 +218,10 @@ function drawMonumentalArabicCalligraphy(
         ctx.quadraticCurveTo(mx, my - 10, x1 + shiftX, y1);
         ctx.stroke();
       } else if (isEmissive) {
-        ctx.strokeStyle = "#e0f2fe";
-        ctx.lineWidth = lw * 0.92;
-        ctx.shadowColor = "#7dd3fc";
-        ctx.shadowBlur = 10;
+        ctx.strokeStyle = "rgba(255, 226, 165, 0.72)";
+        ctx.lineWidth = lw * 0.88;
+        ctx.shadowColor = "rgba(255, 214, 130, 0.4)";
+        ctx.shadowBlur = 5;
         ctx.beginPath();
         ctx.moveTo(x0 + shiftX, y0);
         ctx.quadraticCurveTo(mx, my - 10, x1 + shiftX, y1);
@@ -238,8 +229,8 @@ function drawMonumentalArabicCalligraphy(
         ctx.shadowBlur = 0;
       }
 
-      ctx.strokeStyle = isEmissive ? "#ffffff" : glassFill;
-      ctx.lineWidth = isEmissive ? lw * 0.55 : lw;
+      ctx.strokeStyle = isEmissive ? "#ffe8b6" : glassFill;
+      ctx.lineWidth = isEmissive ? lw * 0.68 : lw;
       ctx.beginPath();
       ctx.moveTo(x0 + shiftX, y0);
       ctx.quadraticCurveTo(mx, my - 10, x1 + shiftX, y1);
@@ -289,7 +280,7 @@ function drawMonumentalArabicCalligraphy(
           ctx.arc(lx, ly, r, 0.15 * Math.PI, 1.72 * Math.PI);
           ctx.stroke();
         }
-        ctx.strokeStyle = isEmissive ? "#f0f9ff" : glassFill;
+        ctx.strokeStyle = isEmissive ? "#ffe8b6" : glassFill;
         ctx.lineWidth = isEmissive ? 11 : 14;
         ctx.beginPath();
         ctx.arc(lx, ly, r, 0.15 * Math.PI, 1.72 * Math.PI);
@@ -301,7 +292,7 @@ function drawMonumentalArabicCalligraphy(
           const dx = ox + clusterW * 0.5 + d * 24 + wrapX;
           const dy = baseY + ((c + b) % 2 === 0 ? -68 : 74);
           const dr = 10.5;
-          ctx.fillStyle = isEmissive ? "#ffffff" : glassFill;
+          ctx.fillStyle = isEmissive ? "#ffe8b6" : glassFill;
           ctx.beginPath();
           ctx.moveTo(dx, dy - dr);
           ctx.lineTo(dx + dr * 1.15, dy);
@@ -558,6 +549,57 @@ function addDubaiDatePalm(
   parent.add(palm);
 }
 
+
+/**
+ * 程序化生成迪拜晴空-地平线-暖沙地景等距柱状反射贴图（Equirectangular EnvMap），
+ * 让高金属度（metalness: 0.88）拉丝不锈钢环面在无全局 HDRI 时也能呈现真实镜面金属光泽与天际反射带
+ */
+function makeDubaiStainlessEnvMap(): THREE.CanvasTexture {
+  const w = 512;
+  const h = 256;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d")!;
+
+  // 上半球：迪拜晴空淡蓝至地平线高亮银白反射带；下半球：暖灰沙色与绿丘漫反射
+  const grad = g.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0.0, "#7ea6d0");
+  grad.addColorStop(0.28, "#b9d4ec");
+  grad.addColorStop(0.45, "#eef5fc");
+  grad.addColorStop(0.50, "#ffffff"); // 锐利地平线高光反射带
+  grad.addColorStop(0.54, "#d8d2c6");
+  grad.addColorStop(0.70, "#8f8a7d");
+  grad.addColorStop(0.86, "#5b694f"); // 绿丘柔和反光
+  grad.addColorStop(1.0, "#3b4238");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, w, h);
+
+  // 叠加迪拜烈日高光斑与两侧都市玻璃大厦柔和反射柱，强化曲面金属流动光泽
+  const sun = g.createRadialGradient(w * 0.28, h * 0.26, 4, w * 0.28, h * 0.26, 72);
+  sun.addColorStop(0, "rgba(255, 253, 245, 1.0)");
+  sun.addColorStop(0.35, "rgba(255, 248, 232, 0.65)");
+  sun.addColorStop(1, "rgba(255, 248, 232, 0.0)");
+  g.fillStyle = sun;
+  g.fillRect(0, 0, w, h);
+
+  for (const [bx, bw, alpha] of [
+    [0.12, 0.04, 0.22],
+    [0.58, 0.05, 0.26],
+    [0.74, 0.03, 0.20],
+    [0.86, 0.06, 0.24],
+  ]) {
+    g.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+    g.fillRect(w * bx, h * 0.34, w * bw, h * 0.22);
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 export function createMuseumOfTheFuture(kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
   root.name = "futuremuseum";
@@ -571,29 +613,37 @@ export function createMuseumOfTheFuture(kit: SurfaceKit): THREE.Group {
 
   const texPack = makeMuseumTexturePack();
 
-  // 主体高光拉丝不锈钢 + 巨幅凹凸阿拉伯书法镂空玻璃窗材质
-  const eggMatDay = new THREE.MeshStandardMaterial({
+  // 主体拉丝不锈钢 + 巨幅凹凸阿拉伯书法窗材质（清漆高光呈现真实金属反光，夜间自然柔和）
+  const dubaiEnvMap = makeDubaiStainlessEnvMap();
+
+  const eggMatDay = new THREE.MeshPhysicalMaterial({
     map: texPack.diffDay,
     roughnessMap: texPack.roughnessMap,
     bumpMap: texPack.bumpMap,
-    bumpScale: 0.45,
-    color: 0xffffff,
-    roughness: 0.24,
-    metalness: 0.36,
-    emissive: new THREE.Color(0x4a5568),
-    emissiveIntensity: 0.42,
+    bumpScale: 0.28,
+    envMap: dubaiEnvMap,
+    envMapIntensity: 1.55,
+    color: 0xf8fafc,
+    roughness: 0.26,
+    metalness: 0.88,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.12,
   });
-  const eggMatNight = new THREE.MeshStandardMaterial({
+  const eggMatNight = new THREE.MeshPhysicalMaterial({
     map: texPack.diffNight,
     roughnessMap: texPack.roughnessMap,
     bumpMap: texPack.bumpMap,
-    bumpScale: 0.35,
-    color: 0xdbeafe,
-    roughness: 0.34,
-    metalness: 0.6,
+    bumpScale: 0.28,
+    color: 0x64748b,
+    roughness: 0.24,
+    envMap: dubaiEnvMap,
+    envMapIntensity: 0.28,
+    metalness: 0.72,
+    clearcoat: 0.5,
+    clearcoatRoughness: 0.14,
     emissiveMap: texPack.emissiveNight,
-    emissive: 0xffffff,
-    emissiveIntensity: 2.1,
+    emissive: new THREE.Color(0xffdfa0),
+    emissiveIntensity: 1.05,
   });
 
   const lobbyGlassDay = new THREE.MeshStandardMaterial({
@@ -704,13 +754,13 @@ export function createMuseumOfTheFuture(kit: SurfaceKit): THREE.Group {
   pedGlass.userData.isLobbyGlass = true;
   pedGlass.userData.skipLines = true;
 
-  // 6. 昼夜灯光联动（夜间冷白/冰蓝空洞光晕 + 绿丘入口暖金洗墙光）
-  const voidLight = new THREE.PointLight(0xe0f2fe, 0.25, 110, 1.4);
-  voidLight.position.set(0, 40.0, 14.5);
+  // 6. 昼夜灯光联动（夜间柔和暖金洗墙仰射金属外壳 + 淡月光勾勒曲面轮廓）
+  const voidLight = new THREE.PointLight(0xdbe8ff, 0, 130, 1.65);
+  voidLight.position.set(-18, 52.0, 18.0);
   root.add(voidLight);
 
-  const hillSpot = new THREE.PointLight(0xfbbf24, 0, 75, 1.6);
-  hillSpot.position.set(36.0, 12.0, 16.0);
+  const hillSpot = new THREE.PointLight(0xffd28a, 0, 120, 1.65);
+  hillSpot.position.set(42.0, 14.0, 12.0);
   root.add(hillSpot);
 
   void kit;
@@ -723,8 +773,8 @@ export function createMuseumOfTheFuture(kit: SurfaceKit): THREE.Group {
         m.material = night ? lobbyGlassNight : lobbyGlassDay;
       }
     });
-    voidLight.intensity = night ? 756 : 0.25;
-    hillSpot.intensity = night ? 525 : 0;
+    voidLight.intensity = night ? 340 : 0.0;
+    hillSpot.intensity = night ? 460 : 0.0;
   };
 
   return root;

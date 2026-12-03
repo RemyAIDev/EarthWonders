@@ -81,7 +81,6 @@ export function createTajMahal(kit: SurfaceKit) {
   });
   const dark = mapped(kit.marble, { color: 0x6a5a50, roughness: 0.88, metersPerTile: 4 });
   const red = mapped(kit.redSandstone, { roughness: 0.86, metersPerTile: 5, bumpScale: 0.28 });
-  const redTrim = mapped(kit.redSandstone, { color: 0xc97b5d, roughness: 0.8, metersPerTile: 4 });
   const poolWaterMat = new THREE.MeshPhysicalMaterial({
     color: 0x1d465c,
     roughness: 0.04,
@@ -90,17 +89,13 @@ export function createTajMahal(kit: SurfaceKit) {
     clearcoatRoughness: 0.05,
   });
 
-  // 1. 河畔红砂岩大露台（Chameli Farsh：真实尺度 300 m × 112 m，高 2.0 m 贴合卫星底图）
-  const terraceH = 2.0;
-  box(root, red, 300, terraceH, 112, 0, 0, 0);
-  // 露台边缘浅色石栏压顶线脚
-  box(root, redTrim, 300.6, 0.35, 1.2, 0, terraceH, 55.6);
-  box(root, redTrim, 300.6, 0.35, 1.2, 0, terraceH, -55.6);
+  // 1. 直接贴合亚穆纳河畔卫星底图（y = 0），去除外围橙红砂岩大底座
+  const terraceH = 0.0;
 
-  // 2. 纯白马克拉纳大理石方台基（真实尺度 95 m × 95 m，高 5.0 m -> 顶面 y = 7.0 m）
+  // 2. 纯白马克拉纳大理石方台基（真实尺度 95 m × 95 m，高 5.0 m -> 顶面 y = 5.0 m）
   const plinthSize = 95;
   const plinthH = 5.0;
-  const plinthTopY = terraceH + plinthH; // 7.0 m
+  const plinthTopY = terraceH + plinthH; // 5.0 m
   box(root, marble, plinthSize, plinthH, plinthSize, 0, terraceH, 0);
   // 台基腰线装饰边沿
   box(root, inlay, plinthSize + 1.2, 0.45, plinthSize + 1.2, 0, plinthTopY - 0.45, 0);

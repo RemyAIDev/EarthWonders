@@ -245,9 +245,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
   const upperAcc = new IronTrussAccumulator();
   const detailAcc = new IronTrussAccumulator();
 
-  // 1. 战神广场绿荫台基 (真实塔基占宽 ~125x125m)
-  const parkBase = box(root, stone(0x27361b, 0.95, 0.0), 190, 1.2, 190, 0, 0, 0);
-  parkBase.userData.skipLines = true;
+  // 1. 直接贴合战神广场卫星底图（y = 0），去除外围多余绿荫大底座
 
   // 2. 四足大型花岗岩减震基墩 + 四条弯曲线格构空间桁架巨柱 (y = 3 ~ 55m)
   const signs: Array<[number, number]> = [
@@ -263,7 +261,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
     const pz = sz * p0.center;
 
     // 阶梯式花岗岩基墩（贴合脚掌外廓）
-    const ped1 = box(root, masonryMat, 27, 2.5, 27, px, 0.6, pz);
+    const ped1 = box(root, masonryMat, 27, 3.1, 27, px, 0, pz);
     ped1.userData.skipLines = true;
     const ped2 = box(root, masonryMat, 23.5, 2.2, 23.5, px, 3.1, pz);
     ped2.userData.skipLines = true;

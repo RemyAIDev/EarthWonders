@@ -12,7 +12,6 @@ export function createStatueOfLiberty(kit: SurfaceKit) {
 
   // 材质体系
   const fortStone = mapped(kit.colosseum, { color: 0xa69f93, roughness: 0.86, bumpScale: 0.28, metersPerTile: 3.5 });
-  const fortPaving = mapped(kit.arena, { color: 0x9e9284, roughness: 0.9, metersPerTile: 5 });
   const pedestalBase = mapped(kit.colosseum, { color: 0xbdb09e, roughness: 0.78, bumpScale: 0.25, metersPerTile: 3 });
   const pedestalTrim = stone(0xcbc1b2, 0.68);
   const pedestalShadow = stone(0x42382e, 0.92);
@@ -66,7 +65,7 @@ export function createStatueOfLiberty(kit: SurfaceKit) {
     else starShape.lineTo(px, pz);
   }
   const fortGeo = new THREE.ExtrudeGeometry(starShape, {
-    depth: 8.1,
+    depth: 8.7,
     bevelEnabled: true,
     bevelSegments: 2,
     steps: 1,
@@ -75,11 +74,8 @@ export function createStatueOfLiberty(kit: SurfaceKit) {
   });
   fortGeo.rotateX(Math.PI / 2);
   const fortMesh = new THREE.Mesh(fortGeo, fortStone);
-  fortMesh.position.set(0, 8.1, 0);
+  fortMesh.position.set(0, 8.7, 0);
   root.add(fortMesh);
-
-  // 堡垒内部铺砌平台 (y = 8.7m)
-  cyl(root, fortPaving, 28, 28, 0.6, 0, 8.7, 0, 24);
 
   // 伍德堡角堡夜间仰射投光灯 (Bastion Architectural Floodlights)
   const floodlights: THREE.SpotLight[] = [];
