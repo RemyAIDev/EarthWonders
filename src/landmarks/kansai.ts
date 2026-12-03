@@ -525,19 +525,19 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
   }
 
   // 跨海双人工岛滑行联络桥（连接一期岛与二期岛，跨度 240m）
-  box(root, concreteMat, 96, 1.4, 280, -560, 0.4, 670);
-  box(root, taxiwayMat, 72, 0.3, 280, -560, 1.8, 670);
+  box(root, concreteMat, 96, 1.4, 280, -560, 0.4, -560);
+  box(root, taxiwayMat, 72, 0.3, 280, -560, 1.8, -560);
 
   // 二期人工岛：2 号航站楼（LCC 航站楼，z = +940）与 4,000m B 跑道（z = +1,340）
-  box(root, silverSteelMat, 320, 12.5, 58, -120, 0, 940);
+  box(root, silverSteelMat, 320, 12.5, 58, -120, 0, -880);
   const t2Glass = new THREE.Mesh(new THREE.BoxGeometry(312, 7.5, 59.2), glassMatDay);
-  t2Glass.position.set(-120, 6.2, 940);
+  t2Glass.position.set(-120, 6.2, -880);
   t2Glass.userData.keepUv = true;
   glassMeshes.push(t2Glass);
   root.add(t2Glass);
 
   const runwayB = new THREE.Mesh(new THREE.BoxGeometry(4000, 0.28, 60), runwayMat);
-  runwayB.position.set(-180, 0.14, 1340);
+  runwayB.position.set(-180, 0.14, -1280);
   runwayB.userData.keepUv = true;
   runwayB.userData.skipLines = true;
   root.add(runwayB);
@@ -545,11 +545,11 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
   // =========================================================================
   // 6. 关西国际机场联络桥（Sky Gate Bridge R · 双层公铁两用钢桁架大桥，向东南大陆延伸）
   // =========================================================================
-  const bridgeX = 1080;
-  const bridgeStartZ = -210;
-  const bridgeLen = 1920; // 向大阪临空城方向延伸 1.92 km 完整呈现跨海雄姿
+  const bridgeX = 1180;
+  const bridgeStartZ = 560;
+  const bridgeLen = 2200; // 自一期岛东北-东南岸向大阪临空城方向（+Z 东南）延伸跨海雄姿
   const bridgeDeckY = 20.5;
-  const bridgeCenterZ = bridgeStartZ - bridgeLen / 2;
+  const bridgeCenterZ = bridgeStartZ + bridgeLen / 2;
 
   // 上层 6 车道高速公路桥面（宽 29.5m）与下层双线铁路桥面
   box(root, taxiwayMat, 29.5, 1.4, bridgeLen, bridgeX, bridgeDeckY, bridgeCenterZ);
@@ -566,7 +566,7 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
   const diagInst = new THREE.InstancedMesh(diagGeo, bridgeBlueSteelMat, trussCount * 4);
   let dIdx = 0;
   for (let b = 0; b < trussCount; b++) {
-    const bz = bridgeStartZ - (b + 0.5) * trussBay;
+    const bz = bridgeStartZ + (b + 0.5) * trussBay;
     for (const sx of [-13.8, 13.8]) {
       for (const dir of [-1, 1] as const) {
         dummy.position.set(bridgeX + sx, bridgeDeckY - 5.2, bz + dir * 6.0);
@@ -583,7 +583,7 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
 
   // 跨海钢筋混凝土桥墩与防撞沉箱（每 150m 一座）
   for (let p = 0; p <= 12; p++) {
-    const pz = bridgeStartZ - p * 150 - 60;
+    const pz = bridgeStartZ + p * 150 + 60;
     cyl(root, concreteMat, 5.2, 6.2, 4.0, bridgeX, 0, pz, 12);
     box(root, concreteMat, 4.6, bridgeDeckY - 10.0, 12.0, bridgeX - 9.5, 2.0, pz);
     box(root, concreteMat, 4.6, bridgeDeckY - 10.0, 12.0, bridgeX + 9.5, 2.0, pz);
@@ -634,7 +634,7 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
   // A 跑道（3,500m）与 B 跑道（4,000m）边灯、入口绿灯、端头红灯
   for (const [cx, cz, len] of [
     [0, 435, 3500],
-    [-180, 1340, 4000],
+    [-180, -1280, 4000],
   ] as const) {
     const half = len / 2;
     for (let x = -half + 60; x <= half - 60; x += 120) {
@@ -652,7 +652,7 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
     blueCoords.push([x, 1.1, 308]);
   }
   // 联络桥高速路灯珠
-  for (let z = bridgeStartZ - 40; z > bridgeStartZ - bridgeLen + 40; z -= 80) {
+  for (let z = bridgeStartZ + 40; z < bridgeStartZ + bridgeLen - 40; z += 80) {
     bridgeLampCoords.push([bridgeX - 13.2, bridgeDeckY + 4.2, z]);
     bridgeLampCoords.push([bridgeX + 13.2, bridgeDeckY + 4.2, z]);
   }

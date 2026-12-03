@@ -2294,7 +2294,7 @@ export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
       nameZh: "3,750 米双层钢桁架跨海联络桥",
       nameEn: "Sky Gate Bridge R (3,750 m Double-Deck Truss Bridge)",
       category: "工程智慧",
-      position: [1080, 26, -650],
+      position: [1180, 26, 1150],
       focusDistance: 620,
       focusHeading: 215,
       focusPitch: -24,

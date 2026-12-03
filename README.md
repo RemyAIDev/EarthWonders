@@ -223,3 +223,7 @@ EarthWonders/
 3. 打开仓库 **Settings → Pages**，在 **Build and deployment** 下将 Source 切换为 **GitHub Actions**。
 4. 推送至 `main` 后，官方 CI 自动完成依赖安装、构建并一键发布至 GitHub Pages。
 5. 站点访问地址为：`https://<你的用户名>.github.io/EarthWonders/`
+
+## 设计与验收标准
+
+详见 [`docs/DESIGN_AND_ACCEPTANCE_STANDARDS.md`](docs/DESIGN_AND_ACCEPTANCE_STANDARDS.md)。
