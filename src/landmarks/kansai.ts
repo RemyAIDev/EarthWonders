@@ -98,57 +98,6 @@ function makeKixGlassTexture(isNight: boolean): THREE.CanvasTexture {
 }
 
 /**
- * 国际民航标准沥青跑道纹理（含端头钢琴键标线、中线虚线、接地带标志与轮胎摩擦痕）
- */
-function makeRunwayTexture(): THREE.CanvasTexture {
-  const w = 1024;
-  const h = 128;
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  const g = c.getContext("2d")!;
-
-  // 深灰沥青道面
-  g.fillStyle = "#2b313a";
-  g.fillRect(0, 0, w, h);
-
-  // 边缘白色实线
-  g.fillStyle = "rgba(235, 241, 248, 0.86)";
-  g.fillRect(0, 6, w, 3);
-  g.fillRect(0, h - 9, w, 3);
-
-  // 两端钢琴键入口标线（Threshold Piano Keys）
-  for (const baseX of [14, w - 58]) {
-    for (let k = 0; k < 10; k++) {
-      const py = 14 + k * 10.2;
-      if (Math.abs(py - h / 2) < 6) continue;
-      g.fillRect(baseX, py, 44, 5.5);
-    }
-  }
-
-  // 接地带标志与橡胶摩擦黑痕（Touchdown Zones）
-  for (const tx of [125, w - 205]) {
-    g.fillStyle = "rgba(18, 22, 28, 0.48)";
-    g.fillRect(tx - 16, 24, 110, h - 48);
-    g.fillStyle = "rgba(235, 241, 248, 0.82)";
-    for (const ox of [0, 32, 62]) {
-      g.fillRect(tx + ox, 26, 20, 7);
-      g.fillRect(tx + ox, h - 33, 20, 7);
-    }
-  }
-
-  // 跑道中心白色虚线
-  g.fillStyle = "rgba(241, 245, 249, 0.9)";
-  for (let x = 84; x < w - 84; x += 38) {
-    g.fillRect(x, h / 2 - 2, 20, 4);
-  }
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-/**
  * 构建伦佐·皮亚诺主楼经典流线型波浪翼面屋顶截面（沿 Z 轴宽度 140m，最高 38m）
  */
 function createMainRoofProfileShape(): THREE.Shape {
@@ -192,7 +141,6 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
   const roofTex = makeKixRoofTexture();
   const glassDayTex = makeKixGlassTexture(false);
   const glassNightTex = makeKixGlassTexture(true);
-  const runwayTex = makeRunwayTexture();
 
   const roofMat = new THREE.MeshPhysicalMaterial({
     map: roofTex,
@@ -212,18 +160,7 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
     metalness: 0.5,
     roughness: 0.42,
   });
-  const bridgeBlueSteelMat = new THREE.MeshStandardMaterial({
-    color: 0x8ea8c3,
-    metalness: 0.42,
-    roughness: 0.36,
-  });
   const concreteMat = stone(0xc8ccd0, 0.86, 0.04);
-  const taxiwayMat = stone(0x3a424d, 0.92, 0.03);
-  const runwayMat = new THREE.MeshStandardMaterial({
-    map: runwayTex,
-    roughness: 0.88,
-    metalness: 0.04,
-  });
 
   const glassMatDay = new THREE.MeshPhysicalMaterial({
     map: glassDayTex,
@@ -505,183 +442,8 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
   box(root, concreteMat, 130, 18, 68, 220, 0, -240);
 
   // =========================================================================
-  // 5. 一期 A 跑道（06R/24L · 3,500m × 60m）与二期 B 跑道（06L/24R · 4,000m × 60m）+ 2 号航站楼
-  //    所有道面超薄贴地（0.25m），与 ArcGIS 人工岛卫星影像严丝合缝
+  // 5. 夜间航站楼停机坪照明与柔和建筑泛光（仅聚焦核心航站楼建筑群，底图跑道与联络桥由卫星影像呈现）
   // =========================================================================
-  const runwayA = new THREE.Mesh(new THREE.BoxGeometry(3500, 0.28, 60), runwayMat);
-  runwayA.position.set(0, 0.14, 435);
-  runwayA.userData.keepUv = true;
-  runwayA.userData.skipLines = true;
-  root.add(runwayA);
-
-  // 平行主滑行道与 6 条快速脱离滑行道
-  box(root, taxiwayMat, 3420, 0.18, 24, 0, 0, 295);
-  for (const ex of [-1420, -860, -320, 320, 860, 1420]) {
-    const exit = new THREE.Mesh(new THREE.BoxGeometry(22, 0.2, 146), taxiwayMat);
-    exit.position.set(ex, 0.1, 365);
-    exit.rotation.y = ex < 0 ? 0.35 : -0.35;
-    exit.userData.skipLines = true;
-    root.add(exit);
-  }
-
-  // 跨海双人工岛滑行联络桥（连接一期岛与二期岛，跨度 240m）
-  box(root, concreteMat, 96, 1.4, 280, -560, 0.4, -560);
-  box(root, taxiwayMat, 72, 0.3, 280, -560, 1.8, -560);
-
-  // 二期人工岛：2 号航站楼（LCC 航站楼，z = +940）与 4,000m B 跑道（z = +1,340）
-  box(root, silverSteelMat, 320, 12.5, 58, -120, 0, -880);
-  const t2Glass = new THREE.Mesh(new THREE.BoxGeometry(312, 7.5, 59.2), glassMatDay);
-  t2Glass.position.set(-120, 6.2, -880);
-  t2Glass.userData.keepUv = true;
-  glassMeshes.push(t2Glass);
-  root.add(t2Glass);
-
-  const runwayB = new THREE.Mesh(new THREE.BoxGeometry(4000, 0.28, 60), runwayMat);
-  runwayB.position.set(-180, 0.14, -1280);
-  runwayB.userData.keepUv = true;
-  runwayB.userData.skipLines = true;
-  root.add(runwayB);
-
-  // =========================================================================
-  // 6. 关西国际机场联络桥（Sky Gate Bridge R · 双层公铁两用钢桁架大桥，向东南大陆延伸）
-  // =========================================================================
-  const bridgeX = 1180;
-  const bridgeStartZ = 560;
-  const bridgeLen = 2200; // 自一期岛东北-东南岸向大阪临空城方向（+Z 东南）延伸跨海雄姿
-  const bridgeDeckY = 20.5;
-  const bridgeCenterZ = bridgeStartZ + bridgeLen / 2;
-
-  // 上层 6 车道高速公路桥面（宽 29.5m）与下层双线铁路桥面
-  box(root, taxiwayMat, 29.5, 1.4, bridgeLen, bridgeX, bridgeDeckY, bridgeCenterZ);
-  box(root, concreteMat, 14.5, 1.2, bridgeLen, bridgeX, bridgeDeckY - 9.5, bridgeCenterZ);
-
-  // 标志性淡蓝灰钢桁架上下弦杆与沃伦斜腹杆（InstancedMesh）
-  for (const sx of [-13.8, 13.8]) {
-    box(root, bridgeBlueSteelMat, 1.3, 1.4, bridgeLen, bridgeX + sx, bridgeDeckY - 0.6, bridgeCenterZ);
-    box(root, bridgeBlueSteelMat, 1.3, 1.4, bridgeLen, bridgeX + sx, bridgeDeckY - 9.8, bridgeCenterZ);
-  }
-  const trussBay = 24;
-  const trussCount = Math.floor(bridgeLen / trussBay);
-  const diagGeo = new THREE.BoxGeometry(0.9, 13.8, 0.9);
-  const diagInst = new THREE.InstancedMesh(diagGeo, bridgeBlueSteelMat, trussCount * 4);
-  let dIdx = 0;
-  for (let b = 0; b < trussCount; b++) {
-    const bz = bridgeStartZ + (b + 0.5) * trussBay;
-    for (const sx of [-13.8, 13.8]) {
-      for (const dir of [-1, 1] as const) {
-        dummy.position.set(bridgeX + sx, bridgeDeckY - 5.2, bz + dir * 6.0);
-        dummy.rotation.set(dir * 0.68, 0, 0);
-        dummy.scale.set(1, 1, 1);
-        dummy.updateMatrix();
-        diagInst.setMatrixAt(dIdx++, dummy.matrix);
-      }
-    }
-  }
-  diagInst.instanceMatrix.needsUpdate = true;
-  diagInst.userData.skipLines = true;
-  root.add(diagInst);
-
-  // 跨海钢筋混凝土桥墩与防撞沉箱（每 150m 一座）
-  for (let p = 0; p <= 12; p++) {
-    const pz = bridgeStartZ + p * 150 + 60;
-    cyl(root, concreteMat, 5.2, 6.2, 4.0, bridgeX, 0, pz, 12);
-    box(root, concreteMat, 4.6, bridgeDeckY - 10.0, 12.0, bridgeX - 9.5, 2.0, pz);
-    box(root, concreteMat, 4.6, bridgeDeckY - 10.0, 12.0, bridgeX + 9.5, 2.0, pz);
-    box(root, concreteMat, 25.0, 2.2, 10.0, bridgeX, bridgeDeckY - 11.2, pz);
-  }
-
-  // =========================================================================
-  // 7. 航空跑道、滑行道与联络桥夜间灯光系统（InstancedMesh 发光灯珠 + 柔和泛光）
-  // =========================================================================
-  const whiteLightMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    emissive: 0xfff8e7,
-    emissiveIntensity: 0.0,
-    roughness: 0.2,
-  });
-  const greenLightMat = new THREE.MeshStandardMaterial({
-    color: 0x4ade80,
-    emissive: 0x22c55e,
-    emissiveIntensity: 0.0,
-    roughness: 0.2,
-  });
-  const redLightMat = new THREE.MeshStandardMaterial({
-    color: 0xf87171,
-    emissive: 0xef4444,
-    emissiveIntensity: 0.0,
-    roughness: 0.2,
-  });
-  const blueLightMat = new THREE.MeshStandardMaterial({
-    color: 0x60a5fa,
-    emissive: 0x2563eb,
-    emissiveIntensity: 0.0,
-    roughness: 0.2,
-  });
-  const bridgeLampMat = new THREE.MeshStandardMaterial({
-    color: 0xfde68a,
-    emissive: 0xf59e0b,
-    emissiveIntensity: 0.0,
-    roughness: 0.2,
-  });
-
-  const bulbGeo = new THREE.SphereGeometry(1.15, 6, 5);
-  const whiteCoords: Array<[number, number, number]> = [];
-  const greenCoords: Array<[number, number, number]> = [];
-  const redCoords: Array<[number, number, number]> = [];
-  const blueCoords: Array<[number, number, number]> = [];
-  const bridgeLampCoords: Array<[number, number, number]> = [];
-
-  // A 跑道（3,500m）与 B 跑道（4,000m）边灯、入口绿灯、端头红灯
-  for (const [cx, cz, len] of [
-    [0, 435, 3500],
-    [-180, -1280, 4000],
-  ] as const) {
-    const half = len / 2;
-    for (let x = -half + 60; x <= half - 60; x += 120) {
-      whiteCoords.push([cx + x, 1.2, cz - 32]);
-      whiteCoords.push([cx + x, 1.2, cz + 32]);
-    }
-    for (let z = -26; z <= 26; z += 13) {
-      greenCoords.push([cx - half, 1.2, cz + z]);
-      redCoords.push([cx + half, 1.2, cz + z]);
-    }
-  }
-  // 平行主滑行道钴蓝边灯
-  for (let x = -1650; x <= 1650; x += 110) {
-    blueCoords.push([x, 1.1, 282]);
-    blueCoords.push([x, 1.1, 308]);
-  }
-  // 联络桥高速路灯珠
-  for (let z = bridgeStartZ + 40; z < bridgeStartZ + bridgeLen - 40; z += 80) {
-    bridgeLampCoords.push([bridgeX - 13.2, bridgeDeckY + 4.2, z]);
-    bridgeLampCoords.push([bridgeX + 13.2, bridgeDeckY + 4.2, z]);
-  }
-
-  const buildBulbInst = (coords: Array<[number, number, number]>, mat: THREE.Material) => {
-    const inst = new THREE.InstancedMesh(bulbGeo, mat, coords.length);
-    coords.forEach(([x, y, z], idx) => {
-      dummy.position.set(x, y, z);
-      dummy.rotation.set(0, 0, 0);
-      dummy.scale.set(1, 1, 1);
-      dummy.updateMatrix();
-      inst.setMatrixAt(idx, dummy.matrix);
-    });
-    inst.instanceMatrix.needsUpdate = true;
-    inst.userData.skipLines = true;
-    inst.visible = false;
-    root.add(inst);
-    return inst;
-  };
-
-  const lightGroups = [
-    buildBulbInst(whiteCoords, whiteLightMat),
-    buildBulbInst(greenCoords, greenLightMat),
-    buildBulbInst(redCoords, redLightMat),
-    buildBulbInst(blueCoords, blueLightMat),
-    buildBulbInst(bridgeLampCoords, bridgeLampMat),
-  ];
-
-  // 航站楼屋顶与停机坪柔和夜间高杆泛光
   const apronLightL = new THREE.PointLight(0xfff1d6, 0, 520, 1.6);
   apronLightL.position.set(-280, 68, 95);
   const apronLightR = new THREE.PointLight(0xfff1d6, 0, 520, 1.6);
@@ -695,14 +457,6 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
     for (const m of glassMeshes) {
       m.material = isNight ? glassMatNight : glassMatDay;
     }
-    for (const lg of lightGroups) {
-      lg.visible = isNight;
-    }
-    whiteLightMat.emissiveIntensity = isNight ? 2.8 : 0.0;
-    greenLightMat.emissiveIntensity = isNight ? 3.0 : 0.0;
-    redLightMat.emissiveIntensity = isNight ? 3.0 : 0.0;
-    blueLightMat.emissiveIntensity = isNight ? 2.8 : 0.0;
-    bridgeLampMat.emissiveIntensity = isNight ? 2.6 : 0.0;
     atcCabMat.emissiveIntensity = isNight ? 1.45 : 0.0;
     towerBeaconMat.emissiveIntensity = isNight ? 3.2 : 0.8;
 
