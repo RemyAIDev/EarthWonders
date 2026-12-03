@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { CATEGORIES, WONDERS } from "../src/wonders";
 
 describe("Wonders Metadata Verification", () => {
-  it("should have exactly 39 global landmarks", () => {
-    expect(WONDERS).toHaveLength(39);
+  it("should have exactly 42 global landmarks", () => {
+    expect(WONDERS).toHaveLength(42);
   });
 
   it("should have unique IDs and consecutive 1-based indices", () => {
@@ -18,8 +18,8 @@ describe("Wonders Metadata Verification", () => {
       indices.add(w.index);
     });
 
-    expect(ids.size).toBe(39);
-    expect(indices.size).toBe(39);
+    expect(ids.size).toBe(42);
+    expect(indices.size).toBe(42);
   });
 
   it("should have valid latitude [-90, 90] and longitude [-180, 180]", () => {
@@ -80,6 +80,21 @@ describe("Wonders Metadata Verification", () => {
     expect(millau?.index).toBe(39);
     expect(millau?.category).toBe("infrastructure");
     expect(millau?.hasInspection).toBe(true);
+  });
+
+  it("includes Tower Bridge (#40), Marina Bay Sands (#41), and Ahu Tongariki Moai (#42)", () => {
+    const expected: Array<[string, number, string]> = [
+      ["towerbridge", 40, "infrastructure"],
+      ["marinabaysands", 41, "skyline"],
+      ["moai", 42, "ancient"],
+    ];
+    for (const [id, idx, cat] of expected) {
+      const w = WONDERS.find((item) => item.id === id);
+      expect(w, `Missing wonder ${id}`).toBeDefined();
+      expect(w?.index).toBe(idx);
+      expect(w?.category).toBe(cat);
+      expect(w?.hasInspection).toBe(true);
+    }
   });
 
   it("includes Great Mosque of Djenné (#27) in West Africa", () => {

@@ -304,6 +304,30 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
     credit: "照片：Stefan Krause, Germany / Wikimedia Commons · CC BY-SA 3.0",
     alt: "法国阿韦龙省塔恩河谷米约高架桥 7 座索塔与晨雾全景实景照片 (Millau Viaduct)",
   },
+  towerbridge: {
+    image: "/photos/towerbridge.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/London%2C_Tower_Bridge_--_2016_--_4787.jpg/1280px-London%2C_Tower_Bridge_--_2016_--_4787.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:London,_Tower_Bridge_--_2016_--_4787.jpg",
+    credit: "照片：Dietmar Rabich / Wikimedia Commons · CC BY-SA 4.0",
+    alt: "英国伦敦泰晤士河伦敦塔桥维多利亚哥特双塔与蓝色悬索桥全景实景照片 (Tower Bridge, London)",
+  },
+  marinabaysands: {
+    image: "/photos/marinabaysands.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Marina_Bay_Sands_in_the_evening_-_20101120.jpg/1280px-Marina_Bay_Sands_in_the_evening_-_20101120.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_in_the_evening_-_20101120.jpg",
+    credit: "照片：Someformofhuman / Wikimedia Commons · CC BY-SA 3.0",
+    alt: "新加坡滨海湾金沙三座微倾塔楼与 340 米船形空中花园宽画幅全景实景照片 (Marina Bay Sands, Singapore)",
+  },
+  moai: {
+    image: "/photos/moai.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Ahu_Tongariki_01.jpg/1280px-Ahu_Tongariki_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:Ahu_Tongariki_01.jpg",
+    credit: "照片：LBM1948 / Wikimedia Commons · CC BY-SA 4.0",
+    alt: "智利复活节岛阿胡通加里基 15 座摩艾石像群与南太平洋海岸全景实景照片 (Ahu Tongariki, Easter Island)",
+  },
 };
 
 export function getReferencePhoto(id: string): ReferencePhoto | undefined {
