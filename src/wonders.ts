@@ -1300,6 +1300,34 @@ export const WONDERS: Wonder[] = [
     },
     hasInspection: true,
   },
+  {
+    id: "merdeka118",
+    index: 45,
+    category: "skyline",
+    nameZh: "默迪卡 118",
+    nameEn: "Merdeka 118",
+    place: "马来西亚 · 吉隆坡",
+    completed: "2023 年（2024 年启用）",
+    color: "#60a5fa",
+    longitude: 101.70072,
+    latitude: 3.14167,
+    flyDistance: 1240,
+    flyHeading: 22,
+    flyPitch: -20,
+    flyDuration: 4.8,
+    labelHeight: 715,
+    lookHeight: 335,
+    modelHeading: 22,
+    blurb:
+      "矗立于吉隆坡历史悠久的默迪卡体育场畔，以 678.9 米总高荣膺世界第二高楼与东南亚第一高楼。建筑由 Fender Katsalidis 操刀，118 层多面体钻石玻璃塔身汲取马来传统宋吉锦几何纹样灵感，顶部 160.7 米偏心棱面尖塔则致敬 1957 年首任首相东姑阿都拉曼高举右手宣告独立的经典手势。",
+    specs: {
+      "建筑总高": "678.9 米（屋顶 518.2 米 + 偏心尖塔 160.7 米，世界第二高楼）",
+      "楼层规模": "地上 118 层 · 地下 5 层（总建筑面积约 29.2 万平方米）",
+      "建筑设计": "Fender Katsalidis（钻石三角折面玻璃幕墙 · 宋吉锦纹样）",
+      "核心功能": "甲级办公 + 75–112 层吉隆坡柏悦酒店 + 东南亚最高双层观景台",
+    },
+    hasInspection: true,
+  },
 ];
 
 export const SPACE_VIEW = {

@@ -3,8 +3,8 @@ import { getReferencePhoto, REFERENCE_PHOTOS, resolvePhotoUrl } from "../src/dat
 import { WONDERS } from "../src/wonders";
 
 describe("Reference Photos Catalog & URL Resolver", () => {
-  it("covers all 44 wonders with valid reference photo entries", () => {
-    expect(Object.keys(REFERENCE_PHOTOS).length).toBe(44);
+  it("covers all 45 wonders with valid reference photo entries", () => {
+    expect(Object.keys(REFERENCE_PHOTOS).length).toBe(45);
 
     for (const wonder of WONDERS) {
       const photo = getReferencePhoto(wonder.id);

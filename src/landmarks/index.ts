@@ -65,6 +65,7 @@ export const LANDMARK_LOADERS: Record<string, () => Promise<LandmarkBuilder>> = 
   moai: async () => withMeterUvs("moai", (await import("./moai")).createMoaiTongariki),
   stbasil: async () => withMeterUvs("stbasil", (await import("./stbasil")).createSaintBasilsCathedral),
   kansai: () => import("./kansai").then((m) => m.createKansaiAirport),
+  merdeka118: () => import("./merdeka118").then((m) => m.createMerdeka118),
 };
 
 const _builderCache = new Map<string, LandmarkBuilder>();

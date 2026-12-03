@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { CATEGORIES, WONDERS } from "../src/wonders";
 
 describe("Wonders Metadata Verification", () => {
-  it("should have exactly 44 global landmarks", () => {
-    expect(WONDERS).toHaveLength(44);
+  it("should have exactly 45 global landmarks", () => {
+    expect(WONDERS).toHaveLength(45);
   });
 
   it("should have unique IDs and consecutive 1-based indices", () => {
@@ -18,8 +18,8 @@ describe("Wonders Metadata Verification", () => {
       indices.add(w.index);
     });
 
-    expect(ids.size).toBe(44);
-    expect(indices.size).toBe(44);
+    expect(ids.size).toBe(45);
+    expect(indices.size).toBe(45);
   });
 
   it("should have valid latitude [-90, 90] and longitude [-180, 180]", () => {
@@ -116,5 +116,13 @@ describe("Wonders Metadata Verification", () => {
     expect(djenne?.index).toBe(27);
     expect(djenne?.category).toBe("ancient");
     expect(djenne?.hasInspection).toBe(true);
+  });
+  it("includes Merdeka 118 (#45) in Kuala Lumpur", () => {
+    const m = WONDERS.find((w) => w.id === "merdeka118");
+    expect(m).toBeDefined();
+    expect(m?.index).toBe(45);
+    expect(m?.category).toBe("skyline");
+    expect(m?.longitude).toBeCloseTo(101.70072, 3);
+    expect(m?.latitude).toBeCloseTo(3.14167, 3);
   });
 });

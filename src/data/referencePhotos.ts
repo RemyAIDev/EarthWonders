@@ -344,6 +344,14 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
     credit: "照片：Ankou1192 / Wikimedia Commons · CC BY-SA 4.0",
     alt: "日本大阪湾关西国际机场两座人工岛、双跑道、1.7 公里 1 号航站楼与跨海联络桥宽画幅航拍实景照片 (Kansai International Airport)",
   },
+  merdeka118: {
+    image: "/photos/merdeka118.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/KL_Tower_outlooking_Merdeka_118_20230710_%2853331134637%29.jpg/1280px-KL_Tower_outlooking_Merdeka_118_20230710_%2853331134637%29.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:KL_Tower_outlooking_Merdeka_118_20230710_(53331134637).jpg",
+    credit: "照片：Takeshi Aida / Wikimedia Commons · CC BY-SA 2.0",
+    alt: "马来西亚吉隆坡默迪卡 118（Merdeka 118）678.9 米多面体玻璃摩天大楼与城市天际线宽画幅全景实景照片",
+  },
 };
 
 export function getReferencePhoto(id: string): ReferencePhoto | undefined {
