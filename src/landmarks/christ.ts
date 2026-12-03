@@ -355,22 +355,59 @@ export function createChrist(kit: SurfaceKit) {
   root.add(new THREE.Mesh(new THREE.TubeGeometry(mouthCurve, 8, 0.05, 5, false), shadow));
 
   
-  // 里约驼背山顶基督像标志性夜间投光灯
-  const frontSpot = new THREE.PointLight(0xfff4dc, 0, 140, 1.3);
-  frontSpot.position.set(0, 24, -26);
-  const backRim = new THREE.PointLight(0x93c5fd, 0, 120, 1.4);
-  backRim.position.set(0, 32, 22);
-  root.add(frontSpot, backRim);
+  // 里约驼背山顶基督像标志性夜间投光灯、圣母小堂暖光与露台地灯
+  const chapelGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xfde68a,
+    emissive: 0xf59e0b,
+    emissiveIntensity: 0.0,
+    roughness: 0.3,
+  });
+  for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+    const pane = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.8, 0.25), chapelGlowMat);
+    pane.position.set(Math.sin(yaw) * -6.0, 7.6, Math.cos(yaw) * -6.0);
+    pane.rotation.y = yaw;
+    pane.userData.skipLines = true;
+    root.add(pane);
+  }
+  const uplightLensMat = new THREE.MeshStandardMaterial({
+    color: 0xfffbeb,
+    emissive: 0xffd27d,
+    emissiveIntensity: 0.0,
+    roughness: 0.2,
+  });
+  for (const [ux, uz] of [
+    [-6.5, 5.2],
+    [6.5, 5.2],
+    [-6.5, -5.2],
+    [6.5, -5.2],
+  ] as const) {
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 0.28, 10), uplightLensMat);
+    lens.position.set(ux, 13.35, uz);
+    lens.userData.skipLines = true;
+    root.add(lens);
+  }
+
+  // Three.js r184 物理光强（candela）：强力仰射暖白泛光 + 背面冷蓝月光轮廓 + 基座小堂暖光
+  const frontSpot = new THREE.PointLight(0xfff1d6, 0, 140, 1.4);
+  frontSpot.position.set(0, 22, 20);
+  const backRim = new THREE.PointLight(0x7dd3fc, 0, 130, 1.45);
+  backRim.position.set(0, 30, -22);
+  const chapelLight = new THREE.PointLight(0xffb347, 0, 70, 1.45);
+  chapelLight.position.set(0, 10, 11);
+  root.add(frontSpot, backRim, chapelLight);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    frontSpot.intensity = isNight ? 4.8 : 0.0;
-    backRim.intensity = isNight ? 2.4 : 0.0;
-    root.traverse((obj) => {
-      if (obj instanceof THREE.Mesh && obj.material instanceof THREE.MeshStandardMaterial) {
-        obj.material.emissive.setHex(isNight ? 0x3b352a : 0x000000);
-        obj.material.emissiveIntensity = isNight ? 0.36 : 0.0;
-      }
-    });
+    frontSpot.intensity = isNight ? 2800 : 0.0;
+    backRim.intensity = isNight ? 1400 : 0.0;
+    chapelLight.intensity = isNight ? 650 : 0.0;
+    chapelGlowMat.emissiveIntensity = isNight ? 2.1 : 0.0;
+    uplightLensMat.emissiveIntensity = isNight ? 2.6 : 0.0;
+    soap.emissive.setHex(isNight ? 0x6b5a42 : 0x000000);
+    soap.emissiveIntensity = isNight ? 0.52 : 0.0;
+    soapDark.emissive.setHex(isNight ? 0x4b3d2c : 0x000000);
+    soapDark.emissiveIntensity = isNight ? 0.36 : 0.0;
+    rock.emissive.setHex(isNight ? 0x1a1612 : 0x000000);
+    rock.emissiveIntensity = isNight ? 0.16 : 0.0;
   };
 
   return root;

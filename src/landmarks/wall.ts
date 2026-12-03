@@ -237,20 +237,77 @@ export function createGreatWall(kit: SurfaceKit) {
   merlons.instanceMatrix.needsUpdate = true;
   root.add(merlons);
   
-  // 八达岭夜长城暖金城墙与敌楼景观照明
-  const wallGlowA = new THREE.PointLight(0xffb554, 0, 260, 1.3);
-  wallGlowA.position.set(14, 34, -40);
-  const wallGlowB = new THREE.PointLight(0xffb554, 0, 260, 1.3);
-  wallGlowB.position.set(-14, 38, 55);
-  root.add(wallGlowA, wallGlowB);
+  // 八达岭夜长城景观照明：城墙沿线暖金洗墙灯带、敌楼拱门灯火与烽火台火盆
+  const lanternMat = new THREE.MeshStandardMaterial({
+    color: 0xffedd5,
+    emissive: 0xffa726,
+    emissiveIntensity: 0.0,
+    roughness: 0.25,
+  });
+  const lanternCount = segments * 2;
+  const wallLanterns = new THREE.InstancedMesh(new THREE.SphereGeometry(0.45, 6, 5), lanternMat, lanternCount);
+  let lIdx = 0;
+  for (let i = 0; i < segments; i++) {
+    const p0 = path(i / segments);
+    const p1 = path((i + 1) / segments);
+    const yaw = Math.atan2(p1.x - p0.x, p1.z - p0.z);
+    for (const frac of [0.25, 0.75]) {
+      const lx = p0.x + (p1.x - p0.x) * frac;
+      const ly = p0.y + (p1.y - p0.y) * frac;
+      const lz = p0.z + (p1.z - p0.z) * frac;
+      dummy.position.set(lx + Math.cos(yaw) * 1.9, ly + wallH + 0.5, lz - Math.sin(yaw) * 1.9);
+      dummy.rotation.set(0, 0, 0);
+      dummy.updateMatrix();
+      wallLanterns.setMatrixAt(lIdx++, dummy.matrix);
+    }
+  }
+  wallLanterns.count = lIdx;
+  wallLanterns.instanceMatrix.needsUpdate = true;
+  wallLanterns.userData.skipLines = true;
+  root.add(wallLanterns);
+
+  // 敌楼拱门暖光灯箱（i % 5 === 0 位置）
+  const towerWarmMat = new THREE.MeshStandardMaterial({
+    color: 0xfef08a,
+    emissive: 0xff9f1c,
+    emissiveIntensity: 0.0,
+    roughness: 0.3,
+  });
+  for (let i = 0; i < segments; i += 5) {
+    const p0 = path(i / segments);
+    const p1 = path((i + 1) / segments);
+    const yaw = Math.atan2(p1.x - p0.x, p1.z - p0.z);
+    const glowBox = new THREE.Mesh(new THREE.BoxGeometry(8.5, 4.2, 7.6), towerWarmMat);
+    glowBox.position.set(p0.x, p0.y + 10.6, p0.z);
+    glowBox.rotation.y = yaw;
+    glowBox.userData.skipLines = true;
+    root.add(glowBox);
+  }
+
+  // 沿山脊分布的 4 组高强暖金投光灯（Three.js r184 物理光强）
+  const wallLights: THREE.PointLight[] = [];
+  for (const t of [0.15, 0.4, 0.65, 0.88]) {
+    const pt = path(t);
+    const pl = new THREE.PointLight(0xffad42, 0, 260, 1.4);
+    pl.position.set(pt.x + 12, pt.y + 34, pt.z);
+    root.add(pl);
+    wallLights.push(pl);
+  }
 
   root.userData.setNightMode = (isNight: boolean) => {
-    wallGlowA.intensity = isNight ? 4.4 : 0.0;
-    wallGlowB.intensity = isNight ? 4.4 : 0.0;
-    brick.emissive.setHex(isNight ? 0x4b2b0e : 0x000000);
-    brick.emissiveIntensity = isNight ? 0.34 : 0.0;
-    brickDark.emissive.setHex(isNight ? 0x3a200a : 0x000000);
-    brickDark.emissiveIntensity = isNight ? 0.28 : 0.0;
+    for (const pl of wallLights) {
+      pl.intensity = isNight ? 14000 : 0.0;
+    }
+    lanternMat.emissiveIntensity = isNight ? 2.4 : 0.0;
+    towerWarmMat.emissiveIntensity = isNight ? 1.85 : 0.0;
+    brick.emissive.setHex(isNight ? 0x6b3d14 : 0x000000);
+    brick.emissiveIntensity = isNight ? 0.36 : 0.0;
+    brickDark.emissive.setHex(isNight ? 0x3f220b : 0x000000);
+    brickDark.emissiveIntensity = isNight ? 0.24 : 0.0;
+    tile.emissive.setHex(isNight ? 0x2a1d14 : 0x000000);
+    tile.emissiveIntensity = isNight ? 0.2 : 0.0;
+    earth.emissive.setHex(isNight ? 0x1a140e : 0x000000);
+    earth.emissiveIntensity = isNight ? 0.14 : 0.0;
   };
 
   return root;

@@ -17,7 +17,7 @@ import {
 } from "./solarAndOrbit";
 import { ExplorationState } from "./state/explorationState";
 import { loadSurfaceKit } from "./surfaces";
-import { configureTilesetOptimization } from "./tileOptimization";
+import { configureTilesetOptimization, getSurfaceTileset, triggerTilesetRecovery } from "./tileOptimization";
 import { installTileProvider } from "./tileProvider";
 import { TourManager } from "./tour";
 import { DetailPanelController } from "./ui/detailPanel";
@@ -103,6 +103,7 @@ function setStatus(text: string) {
 
 // 核心应用状态
 let viewer: InstanceType<typeof tellux.Viewer> | null = null;
+let isWebGLContextLost = false;
 const appState = new ExplorationState();
 let zenToastTimeout: number | undefined;
 
@@ -338,8 +339,15 @@ async function visit(wonder: Wonder, initialPreset?: SolarPreset) {
 
   solarController?.setWonder(wonder, initialPreset);
 
-  // 飞行途中并行加载目标地标模型
+  // 飞行前即刻收窄邻近可见性，确保场景中仅激活目标及其 50km 内的地标与灯光
   if (landmarkManager) {
+    try {
+      const targetMat = new THREE.Matrix4();
+      viewer.cartographicToMatrix4([wonder.longitude, wonder.latitude, wonder.lookHeight ?? 24], {}, targetMat);
+      landmarkManager.updateProximityVisibility(new THREE.Vector3().setFromMatrixPosition(targetMat));
+    } catch {
+      // ignore
+    }
     void landmarkManager.loadLandmark(wonder);
   }
   atmosphereManager?.setWonder(wonder, landmarkManager?.getLandmarkGroup(wonder.id));
@@ -444,6 +452,38 @@ function wonderIdFromObject(start: THREE.Object3D | null | undefined): string | 
 
 function bindViewerEvents(current: InstanceType<typeof tellux.Viewer>) {
   const canvasEl = current.renderer?.raw?.domElement;
+  if (canvasEl && typeof canvasEl.addEventListener === "function") {
+    canvasEl.addEventListener(
+      "webglcontextlost",
+      (event) => {
+        event.preventDefault();
+        isWebGLContextLost = true;
+        droneOrbitController?.stop();
+        solarController?.stopTimelapse();
+        setStatus("图形上下文暂时中断，正在自动恢复 3D 场景…");
+      },
+      false,
+    );
+    canvasEl.addEventListener(
+      "webglcontextrestored",
+      () => {
+        isWebGLContextLost = false;
+        try {
+          current.renderer.raw.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        } catch {
+          // ignore
+        }
+        landmarkManager?.updateProximityVisibility(appState.activePivotPos);
+        triggerTilesetRecovery(getSurfaceTileset(current));
+        if (appState.currentWonder) {
+          setStatus(`${appState.currentWonder.nameZh} · ${appState.currentWonder.place}`);
+        } else {
+          setStatus("地球已恢复渲染 · 拖动旋转或点击地标探索");
+        }
+      },
+      false,
+    );
+  }
   const hostEl = canvasEl?.parentElement ?? canvasEl;
   let dragStartPos: { x: number; y: number } | null = null;
   let maxDragDistSq = 0;
@@ -1041,9 +1081,11 @@ async function boot() {
     const dt = (now - lastFrameTime) / 1000;
     lastFrameTime = now;
 
-    if (viewer) {
-      keepCameraTuned(viewer);
-    }
+    if (!isWebGLContextLost) {
+      try {
+        if (viewer) {
+          keepCameraTuned(viewer);
+        }
 
     let rightOcclusionWidth = 0;
     if (landmarkMarkerList.length > 0 && viewer) {
@@ -1076,8 +1118,12 @@ async function boot() {
       }
     }
 
-    hotspotManager?.update(rightOcclusionWidth);
-    atmosphereManager?.update(dt);
+        hotspotManager?.update(rightOcclusionWidth);
+        atmosphereManager?.update(dt);
+      } catch (err) {
+        console.warn("renderLoop recovered from error:", err);
+      }
+    }
 
     requestAnimationFrame(renderLoop);
   };

@@ -9,10 +9,10 @@ const MIN_OVERLAY_PROCESS_JOBS = 16;
 const ORBIT_ERROR_TARGET = 5.5;
 const ORBIT_MAX_TILES_PROCESSED = 180;
 const ORBIT_MAX_DOWNLOAD_JOBS = 10;
-const MIN_LRU_TILE_COUNT = 10_000;
-const MAX_LRU_TILE_COUNT = 15_000;
-const MIN_LRU_BYTES = 512 * 1024 * 1024;
-const MAX_LRU_BYTES = 768 * 1024 * 1024;
+const MIN_LRU_TILE_COUNT = 4_000;
+const MAX_LRU_TILE_COUNT = 6_000;
+const MIN_LRU_BYTES = 256 * 1024 * 1024;
+const MAX_LRU_BYTES = 384 * 1024 * 1024;
 const MAX_CONSECUTIVE_RECOVERY_ROUNDS = 4;
 
 let baseErrorTarget = DEFAULT_BASE_ERROR_TARGET;
@@ -196,10 +196,10 @@ export function configureTilesetOptimization(viewer: InstanceType<typeof tellux.
   }
 
   if (tileset.lruCache) {
-    tileset.lruCache.minSize = Math.max(tileset.lruCache.minSize ?? 6000, MIN_LRU_TILE_COUNT);
-    tileset.lruCache.maxSize = Math.max(tileset.lruCache.maxSize ?? 8000, MAX_LRU_TILE_COUNT);
-    tileset.lruCache.minBytesSize = Math.max(tileset.lruCache.minBytesSize ?? 0, MIN_LRU_BYTES);
-    tileset.lruCache.maxBytesSize = Math.max(tileset.lruCache.maxBytesSize ?? 0, MAX_LRU_BYTES);
+    tileset.lruCache.minSize = Math.min(tileset.lruCache.minSize ?? MIN_LRU_TILE_COUNT, MIN_LRU_TILE_COUNT);
+    tileset.lruCache.maxSize = Math.min(tileset.lruCache.maxSize ?? MAX_LRU_TILE_COUNT, MAX_LRU_TILE_COUNT);
+    tileset.lruCache.minBytesSize = Math.min(tileset.lruCache.minBytesSize ?? MIN_LRU_BYTES, MIN_LRU_BYTES);
+    tileset.lruCache.maxBytesSize = Math.min(tileset.lruCache.maxBytesSize ?? MAX_LRU_BYTES, MAX_LRU_BYTES);
   }
 
   attachFailureRecovery(tileset);
@@ -243,10 +243,10 @@ export function setTilesetOrbitMode(viewer: InstanceType<typeof tellux.Viewer> |
       tileset.downloadQueue.maxJobs = Math.max(ORBIT_MAX_DOWNLOAD_JOBS, Math.min(baseMaxJobs, 12));
     }
     if (tileset.lruCache) {
-      tileset.lruCache.minSize = Math.max(tileset.lruCache.minSize ?? 6000, MIN_LRU_TILE_COUNT);
-      tileset.lruCache.maxSize = Math.max(tileset.lruCache.maxSize ?? 8000, MAX_LRU_TILE_COUNT);
-      tileset.lruCache.minBytesSize = Math.max(tileset.lruCache.minBytesSize ?? 0, MIN_LRU_BYTES);
-      tileset.lruCache.maxBytesSize = Math.max(tileset.lruCache.maxBytesSize ?? 0, MAX_LRU_BYTES);
+      tileset.lruCache.minSize = Math.min(tileset.lruCache.minSize ?? MIN_LRU_TILE_COUNT, MIN_LRU_TILE_COUNT);
+      tileset.lruCache.maxSize = Math.min(tileset.lruCache.maxSize ?? MAX_LRU_TILE_COUNT, MAX_LRU_TILE_COUNT);
+      tileset.lruCache.minBytesSize = Math.min(tileset.lruCache.minBytesSize ?? MIN_LRU_BYTES, MIN_LRU_BYTES);
+      tileset.lruCache.maxBytesSize = Math.min(tileset.lruCache.maxBytesSize ?? MAX_LRU_BYTES, MAX_LRU_BYTES);
     }
   } else {
     tileset.errorTarget = baseErrorTarget;

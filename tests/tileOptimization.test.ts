@@ -92,7 +92,8 @@ describe("tileOptimization queue scheduling and recovery", () => {
     expect(surfaceTileset.maxTilesProcessed).toBeGreaterThanOrEqual(360);
     expect(surfaceTileset.parseQueue.maxJobs).toBeGreaterThanOrEqual(16);
     expect(surfaceTileset.plugins[0].processQueue.maxJobs).toBeGreaterThanOrEqual(16);
-    expect(surfaceTileset.lruCache.maxBytesSize).toBeGreaterThanOrEqual(768 * 1024 * 1024);
+    expect(surfaceTileset.lruCache.maxBytesSize).toBeLessThanOrEqual(384 * 1024 * 1024);
+    expect(surfaceTileset.lruCache.maxBytesSize).toBeGreaterThanOrEqual(256 * 1024 * 1024);
 
     setTilesetOrbitMode(viewer, true);
     expect(surfaceTileset.errorTarget).toBe(5.5);

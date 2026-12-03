@@ -88,8 +88,9 @@ export class LandmarkManager {
   }
 
   private applyGroupProximity(group: THREE.Group, maxDistanceMeters = 50_000): void {
+    // 太空视角（无聚焦地标）下隐藏全部高精度 3D 地标与夜间光源，避免 39 座模型与数十盏 PointLight 同时激活导致 WebGL 着色器过载或上下文丢失
     if (!this.proximityRefPos) {
-      group.visible = true;
+      group.visible = false;
       return;
     }
     this._tempWorldPos.setFromMatrixPosition(group.matrix);

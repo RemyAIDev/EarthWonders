@@ -28,11 +28,11 @@ describe("LandmarkManager Proximity Visibility & Night Sync", () => {
     expect(defense.visible).toBe(true);
     expect(giza.visible).toBe(false);
 
-    // Space view restores all visibility
+    // Space view hides 3D landmark meshes & lights to keep WebGL stable
     manager.updateProximityVisibility(null);
-    expect(eiffel.visible).toBe(true);
-    expect(defense.visible).toBe(true);
-    expect(giza.visible).toBe(true);
+    expect(eiffel.visible).toBe(false);
+    expect(defense.visible).toBe(false);
+    expect(giza.visible).toBe(false);
 
     manager.destroy();
   });

@@ -217,20 +217,68 @@ export function createTajMahal(kit: SurfaceKit) {
   mosque(-82);
   mosque(82);
   
-  // 泰姬陵月夜大理石柔光与倒影水渠景观灯
-  const moonGlow = new THREE.PointLight(0xfff0d4, 0, 240, 1.25);
-  moonGlow.position.set(0, 62, 58);
-  const poolGlow = new THREE.PointLight(0xdbeafe, 0, 180, 1.4);
-  poolGlow.position.set(0, 24, 110);
-  root.add(moonGlow, poolGlow);
+  // 泰姬陵月夜：清冷月华主光 + 四向伊旺拱门内部暖金灯火 + 查尔巴赫水渠两侧庭院灯柱
+  const archGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xfef3c7,
+    emissive: 0xffb347,
+    emissiveIntensity: 0.0,
+    roughness: 0.3,
+  });
+  for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+    const g = new THREE.Group();
+    const coreGlow = new THREE.Mesh(new THREE.BoxGeometry(8.8, 14.5, 0.5), archGlowMat);
+    coreGlow.position.set(0, 13.5, -28.9);
+    coreGlow.userData.skipLines = true;
+    g.add(coreGlow);
+    for (const sx of [-11.5, 11.5]) {
+      const nicheGlow = new THREE.Mesh(new THREE.BoxGeometry(3.4, 5.2, 0.4), archGlowMat);
+      nicheGlow.position.set(sx, 11.0, -27.7);
+      nicheGlow.userData.skipLines = true;
+      g.add(nicheGlow);
+    }
+    g.rotation.y = yaw;
+    root.add(g);
+  }
+  // 查尔巴赫倒影水渠两侧暖金庭院灯柱
+  const poolLanternMat = new THREE.MeshStandardMaterial({
+    color: 0xffedd5,
+    emissive: 0xffbe55,
+    emissiveIntensity: 0.0,
+    roughness: 0.2,
+  });
+  for (const lz of [68, 88, 108, 140, 160, 180]) {
+    for (const lx of [-6.4, 6.4]) {
+      const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.48, 8, 6), poolLanternMat);
+      lantern.position.set(lx, 1.35, lz);
+      lantern.userData.skipLines = true;
+      root.add(lantern);
+    }
+  }
+
+  const moonGlow = new THREE.PointLight(0xdbeafe, 0, 320, 1.38);
+  moonGlow.position.set(-48, 88, 72);
+  const archWarmGlow = new THREE.PointLight(0xffad42, 0, 180, 1.4);
+  archWarmGlow.position.set(0, 24, 48);
+  const poolGlow = new THREE.PointLight(0xffbe6b, 0, 200, 1.4);
+  poolGlow.position.set(0, 22, 124);
+  root.add(moonGlow, archWarmGlow, poolGlow);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    moonGlow.intensity = isNight ? 4.2 : 0.0;
-    poolGlow.intensity = isNight ? 2.4 : 0.0;
-    marble.emissive.setHex(isNight ? 0x3b352c : 0x000000);
-    marble.emissiveIntensity = isNight ? 0.38 : 0.0;
-    red.emissive.setHex(isNight ? 0x3a1c12 : 0x000000);
-    red.emissiveIntensity = isNight ? 0.25 : 0.0;
+    moonGlow.intensity = isNight ? 4200 : 0.0;
+    archWarmGlow.intensity = isNight ? 3600 : 0.0;
+    poolGlow.intensity = isNight ? 2600 : 0.0;
+    archGlowMat.emissiveIntensity = isNight ? 1.85 : 0.0;
+    poolLanternMat.emissiveIntensity = isNight ? 2.4 : 0.0;
+
+    // 保留冷月光下的立体明暗反差，避免全白泛灰
+    marble.emissive.setHex(isNight ? 0x1b2638 : 0x000000);
+    marble.emissiveIntensity = isNight ? 0.10 : 0.0;
+    inlay.emissive.setHex(isNight ? 0x2c241b : 0x000000);
+    inlay.emissiveIntensity = isNight ? 0.22 : 0.0;
+    red.emissive.setHex(isNight ? 0x3b1a0e : 0x000000);
+    red.emissiveIntensity = isNight ? 0.24 : 0.0;
+    poolWaterMat.emissive.setHex(isNight ? 0x0c2438 : 0x000000);
+    poolWaterMat.emissiveIntensity = isNight ? 0.25 : 0.0;
   };
 
   return root;

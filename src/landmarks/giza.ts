@@ -203,20 +203,63 @@ export function createGiza(kit: SurfaceKit) {
   root.add(sphinx);
   templeCourt(root, aged, sand, 36, 28, -410, -436);
   
-  // 吉萨金字塔与狮身人面像夜间声光秀泛光照明
-  const khufuLight = new THREE.PointLight(0xffbe68, 0, 480, 1.25);
-  khufuLight.position.set(-140, 68, -140);
-  const sphinxLight = new THREE.PointLight(0xffaa4c, 0, 260, 1.35);
-  sphinxLight.position.set(-220, 42, -260);
-  root.add(khufuLight, sphinxLight);
+  // 吉萨金字塔夜间声光秀（Sound & Light Show）：金字塔泛光灯阵、卡夫拉白石冠顶月辉与狮身人面像投光
+  const floodPodMat = new THREE.MeshStandardMaterial({
+    color: 0xfef3c7,
+    emissive: 0xffb347,
+    emissiveIntensity: 0.0,
+    roughness: 0.25,
+  });
+  const floodPods: Array<[number, number, number]> = [
+    [-124, 1.2, 55],
+    [-124, 1.2, -55],
+    [55, 1.2, -124],
+    [-55, 1.2, -124],
+    [khafreX - 118, 1.2, khafreZ],
+    [khafreX, 1.2, khafreZ - 118],
+    [-345, 1.2, -372],
+    [-385, 1.2, -436],
+  ];
+  for (const [fx, fy, fz] of floodPods) {
+    const pod = new THREE.Mesh(new THREE.SphereGeometry(1.5, 8, 6), floodPodMat);
+    pod.position.set(fx, fy, fz);
+    pod.userData.skipLines = true;
+    root.add(pod);
+  }
+
+  const khufuLight = new THREE.PointLight(0xffb44c, 0, 520, 1.35);
+  khufuLight.position.set(-140, 75, -135);
+  const khafreLight = new THREE.PointLight(0xffdf9e, 0, 500, 1.35);
+  khafreLight.position.set(khafreX - 125, 82, khafreZ - 110);
+  const sphinxLight = new THREE.PointLight(0xff9f40, 0, 280, 1.35);
+  sphinxLight.position.set(-305, 44, -410);
+  const templeCyanLight = new THREE.PointLight(0x38bdf8, 0, 210, 1.4);
+  templeCyanLight.position.set(-415, 24, -436);
+  root.add(khufuLight, khafreLight, sphinxLight, templeCyanLight);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    khufuLight.intensity = isNight ? 5.2 : 0.0;
-    sphinxLight.intensity = isNight ? 4.0 : 0.0;
-    for (const m of [aged, pale, sphinxMat]) {
-      m.emissive.setHex(isNight ? 0x452b12 : 0x000000);
-      m.emissiveIntensity = isNight ? 0.3 : 0.0;
-    }
+    khufuLight.intensity = isNight ? 36000 : 0.0;
+    khafreLight.intensity = isNight ? 28000 : 0.0;
+    sphinxLight.intensity = isNight ? 18000 : 0.0;
+    templeCyanLight.intensity = isNight ? 7500 : 0.0;
+    floodPodMat.emissiveIntensity = isNight ? 2.5 : 0.0;
+
+    lime.emissive.setHex(isNight ? 0x663d12 : 0x000000);
+    lime.emissiveIntensity = isNight ? 0.36 : 0.0;
+    khafreMat.emissive.setHex(isNight ? 0x5c3712 : 0x000000);
+    khafreMat.emissiveIntensity = isNight ? 0.34 : 0.0;
+    menkaureMat.emissive.setHex(isNight ? 0x4f2e0e : 0x000000);
+    menkaureMat.emissiveIntensity = isNight ? 0.3 : 0.0;
+    aged.emissive.setHex(isNight ? 0x4c2d10 : 0x000000);
+    aged.emissiveIntensity = isNight ? 0.28 : 0.0;
+    pale.emissive.setHex(isNight ? 0x70624a : 0x000000);
+    pale.emissiveIntensity = isNight ? 0.44 : 0.0;
+    sphinxMat.emissive.setHex(isNight ? 0x754518 : 0x000000);
+    sphinxMat.emissiveIntensity = isNight ? 0.42 : 0.0;
+    templeMat.emissive.setHex(isNight ? 0x1d3b54 : 0x000000);
+    templeMat.emissiveIntensity = isNight ? 0.28 : 0.0;
+    sand.emissive.setHex(isNight ? 0x1c150e : 0x000000);
+    sand.emissiveIntensity = isNight ? 0.14 : 0.0;
   };
 
   return root;

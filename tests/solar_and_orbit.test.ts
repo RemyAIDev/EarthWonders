@@ -223,7 +223,7 @@ describe("DroneOrbitController Unit Tests", () => {
     expect(tileset.errorTarget).toBe(5.5);
     expect(tileset.maxTilesProcessed).toBe(240);
     expect(tileset.downloadQueue.maxJobs).toBe(12);
-    expect(tileset.lruCache.maxSize).toBe(15000);
+    expect(tileset.lruCache.maxSize).toBe(6000);
 
     // 退出航拍：恢复极清与初始并发
     orbit.stop();
