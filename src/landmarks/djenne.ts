@@ -152,13 +152,9 @@ export function createGreatMosqueOfDjenne(_kit: SurfaceKit): THREE.Group {
     group.add(sg);
   };
 
-  // 正立面（+Z 朝向市场广场）主台阶及南北侧台阶
-  addStaircase(0, 36.0, 0, 8.2);
-  addStaircase(-22, 36.0, 0, 5.2);
-  addStaircase(22, 36.0, 0, 5.2);
-  addStaircase(0, -36.0, Math.PI, 6.4);
-  addStaircase(36.0, 6.0, Math.PI / 2, 6.0);
-  addStaircase(-36.0, 6.0, -Math.PI / 2, 6.0);
+  // 保留实景主仪式台阶（市场广场正面主入口 + 东侧辅入口），去除外围多余阶梯
+  addStaircase(0, 36.0, 0, 7.6);
+  addStaircase(36.0, 6.0, Math.PI / 2, 5.6);
 
   // =========================================================================
   // 2. 主礼拜大殿（坐落于台基前半部 +Z 侧，面向广场展示三座标志性尖塔）

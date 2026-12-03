@@ -1,244 +1,305 @@
 import * as THREE from "three";
-import { type SurfaceKit } from "../surfaces";
-import {
-  stone,
-  box,
-  cyl,
-} from "./_shared";
+import { mapped, type SurfaceKit } from "../surfaces";
+import { box, cyl, stone } from "./_shared";
 
-export function createParthenon(_kit: SurfaceKit): THREE.Group {
+/**
+ * 雅典帕特农神庙 (Parthenon · Acropolis of Athens) — 实景破损现状高精度重构：
+ * - 去除厚重多余的岩石底座，三阶彭特利库斯大理石台基（Crepidoma）直接贴地（y = 0 ~ 1.65m）
+ * - 还原 1687 年爆炸与两千年风化后的真实遗址现状：
+ *   · 无屋顶（露天开放式遗址）
+ *   · 东西两立面 8 柱立挺，西山花局部残存、东山花仅留两角残片
+ *   · 北侧柱廊大体修复完好（仅中东段局部缺损），南侧柱廊中段多柱折断或仅存柱基，倒塌的凹槽大理石柱鼓散落台面
+ *   · 内殿（Cella / Naos）呈露天高低错落残垣，保留雅典娜神像空基座
+ * - 夜间采用雅典卫城标志性柔和暖金建筑仰射灯光
+ */
+export function createParthenon(kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
-  root.name = "parthenon";
+  root.name = "Parthenon";
 
-  // 彭特利库斯蜜糖色大理石 (Pentelic Honey Marble)
-  const marbleDay = stone(0xeddcc4, 0.88, 0.04);
-  const marbleNight = new THREE.MeshStandardMaterial({
-    color: 0xf59e0b,
-    roughness: 0.75,
-    metalness: 0.08,
-    emissive: 0xb45309,
-    emissiveIntensity: 0.32,
-  });
-  const rockMat = stone(0x78716c, 0.96, 0.02);
-  const goldAthenaMat = new THREE.MeshStandardMaterial({
-    color: 0xfbbf24,
-    roughness: 0.25,
-    metalness: 0.85,
-    emissive: 0x92400e,
-    emissiveIntensity: 0.2,
-  });
-  const darkWaterMat = new THREE.MeshStandardMaterial({
-    color: 0x1e293b,
-    roughness: 0.1,
-    metalness: 0.8,
-  });
+  // 彭特利库斯蜜糖金风化大理石材质体系
+  const marbleMain = mapped(kit.marble, { color: 0xe6d6bc, roughness: 0.72, bumpScale: 0.2, metersPerTile: 3.5 });
+  const marbleWarm = mapped(kit.colosseum, { color: 0xd9c29f, roughness: 0.78, bumpScale: 0.26, metersPerTile: 3.5 });
+  const marbleWeathered = mapped(kit.colosseum, { color: 0xc2ab89, roughness: 0.86, bumpScale: 0.34, metersPerTile: 3.0 });
+  const marbleDark = stone(0x8c7a61, 0.9, 0.04);
+  const triglyphMat = stone(0xb8a383, 0.82, 0.04);
 
-  const marbleMeshes: THREE.Mesh[] = [];
+  // =========================================================================
+  // 1. 三阶大理石柱基台座（Crepidoma，直接贴地 y = 0 ~ 1.65m，真实尺寸 69.5m × 31.0m）
+  // =========================================================================
+  const len = 69.5;
+  const wid = 31.0;
+  box(root, marbleWeathered, len + 3.0, 0.55, wid + 3.0, 0, 0.0, 0);
+  box(root, marbleWarm, len + 1.5, 0.55, wid + 1.5, 0, 0.55, 0);
+  box(root, marbleMain, len, 0.55, wid, 0, 1.1, 0);
+  const stylobateY = 1.65;
 
-  // 1. 雅典卫城石灰岩巨岩台基 (Acropolis Limestone Rock Promontory, y = 0 ~ 5m)
-  const rockHill = box(root, rockMat, 108, 5.0, 62, 0, 0, 0);
-  rockHill.userData.skipLines = true;
-  for (const sx of [-46, 46]) {
-    const rockTier = box(root, rockMat, 16, 2.5, 54, sx, 1.2, 0);
-    rockTier.userData.skipLines = true;
-  }
+  // =========================================================================
+  // 2. 8 × 17 外围多立克柱廊（按真实破损现状区分完整柱、折断残柱与柱基）
+  // =========================================================================
+  const colH = 10.4;
+  const xSpan = 65.4;
+  const zSpan = 27.6;
+  const colsX = 17;
+  const colsZ = 8;
+  const colX = (i: number) => -xSpan / 2 + (i / (colsX - 1)) * xSpan;
+  const colZ = (j: number) => -zSpan / 2 + (j / (colsZ - 1)) * zSpan;
 
-  // 2. 三层大理石基阶 (Three-Tier Crepidoma: Stereobate & Stylobate, y = 5.0 ~ 6.65m)
-  const step1 = box(root, marbleDay, 72.5, 0.55, 33.5, 0, 5.0, 0);
-  marbleMeshes.push(step1);
-  const step2 = box(root, marbleDay, 71.0, 0.55, 32.2, 0, 5.55, 0);
-  marbleMeshes.push(step2);
-  const stylobate = box(root, marbleDay, 69.5, 0.55, 30.9, 0, 6.1, 0);
-  marbleMeshes.push(stylobate);
+  const addDoricColumn = (x: number, z: number, intactRatio: number, isCorner = false) => {
+    const rBot = isCorner ? 0.98 : 0.94;
+    const rTopFull = isCorner ? 0.76 : 0.73;
 
-  // 3. 多立克八柱围柱廊 (Octastyle Peripteral Colonnade, 8 x 17 = 46 主柱, y = 6.65 ~ 17.1m)
-  const colHeight = 10.43;
-  const colBaseY = 6.65;
-  const colGeo = new THREE.CylinderGeometry(0.74, 0.95, colHeight, 20);
-  const abacusGeo = new THREE.BoxGeometry(2.1, 0.3, 2.1);
-  const echinusGeo = new THREE.CylinderGeometry(1.08, 0.74, 0.3, 20);
+    if (intactRatio <= 0.05) {
+      // 仅留轻微风化的圆形柱础痕迹
+      cyl(root, marbleWeathered, rBot * 0.98, rBot * 1.02, 0.25, x, stylobateY, z, 14);
+      return;
+    }
 
-  const colPositions: [number, number][] = [];
-  const spanX = 64.0;
-  const spanZ = 25.6;
-  const numX = 17;
-  const numZ = 8;
+    const actualH = colH * intactRatio;
+    const rTop = rBot + (rTopFull - rBot) * intactRatio;
+    const mat = intactRatio < 0.95 ? marbleWeathered : marbleMain;
 
-  for (let ix = 0; ix < numX; ix++) {
-    const x = -spanX / 2 + (ix / (numX - 1)) * spanX;
-    colPositions.push([x, -spanZ / 2]);
-    colPositions.push([x, spanZ / 2]);
-  }
-  for (let iz = 1; iz < numZ - 1; iz++) {
-    const z = -spanZ / 2 + (iz / (numZ - 1)) * spanZ;
-    colPositions.push([-spanX / 2, z]);
-    colPositions.push([spanX / 2, z]);
-  }
+    // 20 槽多立克收分柱身（16 棱拟合凹槽光影）
+    cyl(root, mat, rTop, rBot, actualH, x, stylobateY, z, 16);
 
-  // 右手系下向中心微倾收敛：+x 倾 -x 需绕 Z 正旋，+z 倾 -z 需绕 X 负旋
-  for (const [cx, cz] of colPositions) {
-    const col = new THREE.Mesh(colGeo, marbleDay);
-    col.position.set(cx, colBaseY + colHeight / 2, cz);
-    col.rotation.z = cx * 0.0006;
-    col.rotation.x = -cz * 0.0006;
-    root.add(col);
-    marbleMeshes.push(col);
-
-    const echinus = new THREE.Mesh(echinusGeo, marbleDay);
-    echinus.position.set(cx, colBaseY + colHeight + 0.15, cz);
-    root.add(echinus);
-    marbleMeshes.push(echinus);
-
-    const abacus = new THREE.Mesh(abacusGeo, marbleDay);
-    abacus.position.set(cx, colBaseY + colHeight + 0.45, cz);
-    root.add(abacus);
-    marbleMeshes.push(abacus);
-  }
-
-  // 4. 楣梁与多立克排档三进饰中楣 (总高控制贴近实景 ~15.5m 以上柱廊台面)
-  box(root, marbleDay, 67.5, 1.05, 2.0, 0, 17.65, -spanZ / 2);
-  box(root, marbleDay, 67.5, 1.05, 2.0, 0, 17.65, spanZ / 2);
-  box(root, marbleDay, 2.0, 1.05, 28.5, -spanX / 2, 17.65, 0);
-  box(root, marbleDay, 2.0, 1.05, 28.5, spanX / 2, 17.65, 0);
-
-  const friezeY = 18.7;
-  const friezeLong = box(root, marbleDay, 67.5, 1.05, 1.8, 0, friezeY, -spanZ / 2);
-  const friezeLong2 = box(root, marbleDay, 67.5, 1.05, 1.8, 0, friezeY, spanZ / 2);
-  const friezeShort1 = box(root, marbleDay, 1.8, 1.05, 28.5, -spanX / 2, friezeY, 0);
-  const friezeShort2 = box(root, marbleDay, 1.8, 1.05, 28.5, spanX / 2, friezeY, 0);
-  marbleMeshes.push(friezeLong, friezeLong2, friezeShort1, friezeShort2);
-
-  // 东西长边 + 南北短边四面完整三进饰排档块 (92 块 Metopes 对应分布)
-  for (let ix = 0; ix < 31; ix++) {
-    const tx = -spanX / 2 + (ix / 30) * spanX;
-    box(root, stone(0x78350f, 0.9, 0.1), 0.52, 1.0, 0.2, tx, friezeY, -spanZ / 2 - 0.95);
-    box(root, stone(0x78350f, 0.9, 0.1), 0.52, 1.0, 0.2, tx, friezeY, spanZ / 2 + 0.95);
-  }
-  for (let iz = 0; iz < 15; iz++) {
-    const tz = -spanZ / 2 + (iz / 14) * spanZ;
-    box(root, stone(0x78350f, 0.9, 0.1), 0.2, 1.0, 0.52, -spanX / 2 - 0.95, friezeY, tz);
-    box(root, stone(0x78350f, 0.9, 0.1), 0.2, 1.0, 0.52, spanX / 2 + 0.95, friezeY, tz);
-  }
-
-  // 5. 东西三角楣山花 (y = 19.75 ~ 23.1m)
-  for (const sx of [-spanX / 2, spanX / 2]) {
-    const pedShape = new THREE.Shape();
-    pedShape.moveTo(-15.4, 0);
-    pedShape.lineTo(15.4, 0);
-    pedShape.lineTo(0, 3.2);
-    pedShape.closePath();
-
-    const pedGeo = new THREE.ExtrudeGeometry(pedShape, {
-      depth: 2.0,
-      bevelEnabled: true,
-      bevelThickness: 0.35,
-      bevelSize: 0.3,
-    });
-    pedGeo.center();
-    const pedMesh = new THREE.Mesh(pedGeo, marbleDay);
-    pedMesh.rotation.y = Math.PI / 2;
-    pedMesh.position.set(sx, 21.35, 0);
-    root.add(pedMesh);
-    marbleMeshes.push(pedMesh);
-
-    for (const oz of [-9, -4.5, 0, 4.5, 9]) {
-      const statueH = 2.7 - Math.abs(oz) * 0.18;
-      const statue = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.32, 0.42, statueH, 8),
-        marbleDay
+    if (intactRatio >= 0.99) {
+      // 完整柱顶：颈环 + 倒圆台柱头（Echinus）+ 方形冠板（Abacus）
+      cyl(root, marbleWarm, rTop * 1.32, rTop * 0.98, 0.42, x, stylobateY + actualH - 0.1, z, 16);
+      box(root, marbleMain, rBot * 2.15, 0.38, rBot * 2.15, x, stylobateY + actualH + 0.3, z);
+    } else {
+      // 折断残柱顶部：不规则斜切风化断口鼓石
+      const fracDrum = new THREE.Mesh(
+        new THREE.CylinderGeometry(rTop * 0.88, rTop * 1.02, 0.55, 12),
+        marbleWeathered,
       );
-      statue.position.set(sx + (sx > 0 ? 0.9 : -0.9), 19.8 + statueH / 2, oz);
-      root.add(statue);
-      marbleMeshes.push(statue);
+      fracDrum.position.set(x, stylobateY + actualH + 0.18, z);
+      fracDrum.rotation.set(0.14, (x + z) * 0.5, -0.1);
+      root.add(fracDrum);
+    }
+  };
+
+  // 南侧（j = 7）真实破损映射：1687年火药库爆炸造成中段大缺口与多根折断残柱
+  const southRatios: Record<number, number> = {
+    6: 0.62,
+    7: 0.18,
+    8: 0.04,
+    9: 0.14,
+    10: 0.46,
+    11: 0.72,
+  };
+  // 北侧（j = 0）大体修复完好，仅中东段 2 根保留残损过渡
+  const northRatios: Record<number, number> = {
+    10: 0.58,
+    11: 0.38,
+  };
+
+  for (let i = 0; i < colsX; i++) {
+    for (let j = 0; j < colsZ; j++) {
+      if (i > 0 && i < colsX - 1 && j > 0 && j < colsZ - 1) continue;
+      const isCorner = (i === 0 || i === colsX - 1) && (j === 0 || j === colsZ - 1);
+      let ratio = 1.0;
+      if (j === colsZ - 1 && i in southRatios) ratio = southRatios[i];
+      if (j === 0 && i in northRatios) ratio = northRatios[i];
+      addDoricColumn(colX(i), colZ(j), ratio, isCorner);
     }
   }
 
-  // 6. 大理石双坡屋顶
-  const roofShape = new THREE.Shape();
-  const eaveZ = 16.0;
-  const ridgeY = 23.2;
-  const eaveY = 19.9;
-  const slabThick = 0.5;
+  // =========================================================================
+  // 3. 残断檐部（过梁 Architrave + 三槽排档檐壁 Frieze + 挑檐 Cornice）
+  // =========================================================================
+  const entabY = stylobateY + colH + 0.68; // 12.73m
 
-  roofShape.moveTo(-eaveZ, eaveY);
-  roofShape.lineTo(0, ridgeY);
-  roofShape.lineTo(eaveZ, eaveY);
-  roofShape.lineTo(eaveZ, eaveY - slabThick);
-  roofShape.lineTo(0, ridgeY - slabThick);
-  roofShape.lineTo(-eaveZ, eaveY - slabThick);
-  roofShape.closePath();
-
-  const roofGeo = new THREE.ExtrudeGeometry(roofShape, {
-    depth: 68.0,
-    bevelEnabled: false,
-  });
-  roofGeo.center();
-  const roofMesh = new THREE.Mesh(roofGeo, marbleDay);
-  roofMesh.rotation.y = Math.PI / 2;
-  roofMesh.position.set(0, 21.45, 0);
-  root.add(roofMesh);
-  marbleMeshes.push(roofMesh);
-
-  const ridgeBeam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.32, 0.32, 68.5, 8),
-    marbleDay,
-  );
-  ridgeBeam.position.set(0, 23.35, 0);
-  ridgeBeam.rotation.z = Math.PI / 2;
-  root.add(ridgeBeam);
-  marbleMeshes.push(ridgeBeam);
-
-  // 7. 内殿主室与黄金雅典娜神像 (Inner Cella / Naos, y = 6.65 ~ 18.0m)
-  const cellaWall1 = box(root, marbleDay, 48.0, 11.2, 1.4, 0, 6.65, -9.2);
-  const cellaWall2 = box(root, marbleDay, 48.0, 11.2, 1.4, 0, 6.65, 9.2);
-  const cellaBack = box(root, marbleDay, 1.4, 11.2, 18.4, -24.0, 6.65, 0);
-  marbleMeshes.push(cellaWall1, cellaWall2, cellaBack);
-
-  box(root, darkWaterMat, 14.0, 0.2, 7.5, 2.0, 6.68, 0);
-
-  const athenaGroup = new THREE.Group();
-  athenaGroup.position.set(-10.0, 6.65, 0);
-  box(athenaGroup, marbleDay, 3.6, 1.2, 3.6, 0, 0, 0);
-  const torso = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.85, 1.15, 8.5, 12),
-    goldAthenaMat
-  );
-  torso.position.set(0, 1.2 + 8.5 / 2, 0);
-  athenaGroup.add(torso);
-  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.75, 10, 10), goldAthenaMat);
-  helm.position.set(0, 10.4, 0);
-  athenaGroup.add(helm);
-  cyl(athenaGroup, goldAthenaMat, 0.08, 0.08, 11.5, -1.2, 0, 0.8, 6);
-  root.add(athenaGroup);
-
-  // 8. 夜间古典泛光照明
-  const spotEast = new THREE.PointLight(0xf59e0b, 0, 50, 1.8);
-  spotEast.position.set(38.0, 8.0, 0);
-  root.add(spotEast);
-
-  const spotWest = new THREE.PointLight(0xf59e0b, 0, 50, 1.8);
-  spotWest.position.set(-38.0, 8.0, 0);
-  root.add(spotWest);
-
-  const spotCella = new THREE.PointLight(0xfbbf24, 0, 35, 1.5);
-  spotCella.position.set(-8.0, 12.0, 0);
-  root.add(spotCella);
-
-  root.userData.hasInspection = true;
-  root.userData.setNightMode = (night: boolean) => {
-    for (const mm of marbleMeshes) {
-      mm.material = night ? marbleNight : marbleDay;
+  const addEntablatureSegmentX = (xStart: number, xEnd: number, z: number, withCornice = true) => {
+    const segLen = xEnd - xStart;
+    const cx = (xStart + xEnd) / 2;
+    // 过梁 Architrave
+    box(root, marbleMain, segLen, 1.35, 1.85, cx, entabY, z);
+    // 三槽排档檐壁 Frieze
+    box(root, marbleWarm, segLen - 0.15, 1.32, 1.72, cx, entabY + 1.35, z);
+    // 三槽雕饰块（Triglyphs）
+    const step = 2.05;
+    for (let tx = xStart + 0.9; tx < xEnd - 0.8; tx += step) {
+      box(root, triglyphMat, 0.55, 1.24, 1.84, tx, entabY + 1.38, z);
     }
-    spotEast.intensity = night ? 2.8 : 0;
-    spotWest.intensity = night ? 2.8 : 0;
-    spotCella.intensity = night ? 2.2 : 0;
+    if (withCornice) {
+      box(root, marbleMain, segLen + 0.4, 0.58, 2.35, cx, entabY + 2.67, z);
+    }
+  };
+
+  const addEntablatureSegmentZ = (zStart: number, zEnd: number, x: number, withCornice = true) => {
+    const segLen = zEnd - zStart;
+    const cz = (zStart + zEnd) / 2;
+    box(root, marbleMain, 1.85, 1.35, segLen, x, entabY, cz);
+    box(root, marbleWarm, 1.72, 1.32, segLen - 0.15, x, entabY + 1.35, cz);
+    const step = 1.98;
+    for (let tz = zStart + 0.9; tz < zEnd - 0.8; tz += step) {
+      box(root, triglyphMat, 1.84, 1.24, 0.55, x, entabY + 1.38, tz);
+    }
+    if (withCornice) {
+      box(root, marbleMain, 2.35, 0.58, segLen + 0.4, x, entabY + 2.67, cz);
+    }
+  };
+
+  // 西立面（x = -32.7）与东立面（x = +32.7）檐部完整保留
+  addEntablatureSegmentZ(-zSpan / 2 - 0.95, zSpan / 2 + 0.95, colX(0), true);
+  addEntablatureSegmentZ(-zSpan / 2 - 0.95, zSpan / 2 + 0.95, colX(colsX - 1), true);
+
+  // 北侧檐部：在 i = 10..11 缺口处断开
+  addEntablatureSegmentX(colX(0) - 0.95, colX(9) + 0.85, colZ(0), true);
+  addEntablatureSegmentX(colX(12) - 0.85, colX(colsX - 1) + 0.95, colZ(0), true);
+
+  // 南侧檐部：在 i = 6..11 爆炸大缺口处完全断开
+  addEntablatureSegmentX(colX(0) - 0.95, colX(5) + 0.8, colZ(colsZ - 1), true);
+  addEntablatureSegmentX(colX(12) - 0.8, colX(colsX - 1) + 0.95, colZ(colsZ - 1), false);
+
+  // =========================================================================
+  // 4. 破损东西山花（Ruined West & East Pediments — 绝无完整屋顶！）
+  // =========================================================================
+  const pedBaseY = entabY + 3.25; // 15.98m
+  const pedHalfW = zSpan / 2 + 1.1; // 14.9m
+  const pedH = 3.65;
+
+  // A. 西山花（x = colX(0)）：左半边与中段大体保存，顶部尖端与最右檐角破损残缺
+  const westPedShape = new THREE.Shape();
+  westPedShape.moveTo(-pedHalfW, 0);
+  westPedShape.lineTo(-1.8, pedH * 0.88);
+  westPedShape.lineTo(0.8, pedH * 0.72);
+  westPedShape.lineTo(3.4, pedH * 0.55);
+  westPedShape.lineTo(7.2, pedH * 0.36);
+  westPedShape.lineTo(11.6, pedH * 0.16);
+  westPedShape.lineTo(pedHalfW - 1.2, 0);
+  westPedShape.closePath();
+
+  const westPedGeo = new THREE.ExtrudeGeometry(westPedShape, { depth: 1.55, bevelEnabled: false });
+  westPedGeo.rotateY(Math.PI / 2);
+  const westPedMesh = new THREE.Mesh(westPedGeo, marbleWarm);
+  westPedMesh.position.set(colX(0) - 0.78, pedBaseY, 0);
+  root.add(westPedMesh);
+
+  // 西山花左侧残存斜挑檐（Raking Cornice）
+  const leftRakeLen = Math.hypot(pedHalfW - 1.6, pedH * 0.88);
+  const leftRakeAng = Math.atan2(pedH * 0.88, pedHalfW - 1.6);
+  const westRake = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.45, leftRakeLen), marbleMain);
+  westRake.position.set(colX(0), pedBaseY + (pedH * 0.88) / 2 + 0.22, -(pedHalfW + 1.6) / 2);
+  westRake.rotation.x = -leftRakeAng;
+  root.add(westRake);
+
+  // B. 东山花（x = colX(16)）：中央山墙早已坍塌，仅保留南北两端标志性残角三角石块
+  for (const side of [-1, 1] as const) {
+    const cornerShape = new THREE.Shape();
+    cornerShape.moveTo(side * pedHalfW, 0);
+    cornerShape.lineTo(side * (pedHalfW - 5.4), pedH * 0.34);
+    cornerShape.lineTo(side * (pedHalfW - 6.8), pedH * 0.12);
+    cornerShape.lineTo(side * (pedHalfW - 7.4), 0);
+    cornerShape.closePath();
+
+    const cGeo = new THREE.ExtrudeGeometry(cornerShape, { depth: 1.55, bevelEnabled: false });
+    cGeo.rotateY(Math.PI / 2);
+    const cMesh = new THREE.Mesh(cGeo, marbleWeathered);
+    cMesh.position.set(colX(colsX - 1) - 0.78, pedBaseY, 0);
+    root.add(cMesh);
+  }
+
+  // =========================================================================
+  // 5. 露天破损内殿残垣（Ruined Open-Air Cella / Naos）与空雅典娜基座
+  // =========================================================================
+  // 西侧前廊（Opisthodomos）内列柱：6 柱中 4 柱较完整、2 柱折断
+  const innerZSpan = 19.6;
+  for (let k = 0; k < 6; k++) {
+    const iz = -innerZSpan / 2 + (k / 5) * innerZSpan;
+    const ratioW = k === 2 ? 0.65 : k === 4 ? 0.5 : 0.94;
+    const hW = 9.2 * ratioW;
+    cyl(root, marbleWarm, 0.64, 0.8, hW, -24.2, stylobateY, iz, 14);
+    if (ratioW > 0.9) {
+      box(root, marbleMain, 1.75, 0.34, 1.75, -24.2, stylobateY + hW, iz);
+    }
+  }
+
+  // 西内殿隔墙残垣（保留较高门框残段，形成阶梯状风化轮廓）
+  box(root, marbleWarm, 1.4, 7.6, 6.2, -19.5, stylobateY, -6.9);
+  box(root, marbleWarm, 1.4, 7.2, 6.2, -19.5, stylobateY, 6.9);
+  box(root, marbleWeathered, 1.35, 3.4, 2.2, -19.5, stylobateY, -2.9);
+  box(root, marbleWeathered, 1.35, 2.8, 2.2, -19.5, stylobateY, 2.9);
+
+  // 北内殿墙残垣（阶梯状破损，高 3.0m ~ 6.4m）
+  box(root, marbleWarm, 12.0, 6.2, 1.35, -13.0, stylobateY, -9.8);
+  box(root, marbleWeathered, 11.5, 4.4, 1.35, -1.2, stylobateY, -9.8);
+  box(root, marbleWeathered, 9.5, 2.6, 1.35, 9.5, stylobateY, -9.8);
+  box(root, marbleWarm, 7.2, 4.8, 1.35, 18.2, stylobateY, -9.8);
+
+  // 南内殿墙残垣（受爆炸影响严重，仅余低矮石墙残段 1.8m ~ 4.2m）
+  box(root, marbleWarm, 10.5, 4.5, 1.35, -13.8, stylobateY, 9.8);
+  box(root, marbleWeathered, 7.5, 1.9, 1.35, -4.6, stylobateY, 9.8);
+  box(root, marbleWeathered, 8.0, 2.2, 1.35, 16.5, stylobateY, 9.8);
+
+  // 东侧内殿门墙残墩
+  box(root, marbleWeathered, 1.4, 4.6, 5.4, 21.8, stylobateY, -7.2);
+  box(root, marbleWeathered, 1.4, 3.8, 5.4, 21.8, stylobateY, 7.2);
+
+  // 雅典娜·帕特农神像空石基座（原 12m 黄金象牙神像已佚，留存石砌台基遗迹）
+  box(root, marbleDark, 7.4, 0.7, 4.8, 2.5, stylobateY, 0);
+  box(root, marbleWeathered, 6.2, 0.55, 3.8, 2.5, stylobateY + 0.7, 0);
+
+  // =========================================================================
+  // 6. 散落台面的倒塌大理石柱鼓与碎石残块（真实考古遗址感）
+  // =========================================================================
+  const fallenDrums: Array<[number, number, number, number, number]> = [
+    // [x, z, radius, height, rotY]
+    [-2.5, 11.4, 0.86, 1.15, 0.45],
+    [0.8, 12.1, 0.82, 1.25, 1.12],
+    [4.4, 11.2, 0.88, 1.05, -0.32],
+    [7.5, 12.6, 0.78, 1.1, 0.82],
+    [2.2, 7.6, 0.76, 0.95, 2.1],
+    [8.2, -11.4, 0.84, 1.15, -0.65],
+    [11.0, -11.8, 0.78, 1.0, 0.38],
+  ];
+  for (const [fx, fz, fr, fh, rotY] of fallenDrums) {
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(fr, fr * 1.04, fh, 14), marbleWeathered);
+    drum.position.set(fx, stylobateY + fr * 0.92, fz);
+    drum.rotation.set(Math.PI / 2 - 0.08, rotY, 0.12);
+    root.add(drum);
+  }
+  // 散落矩形大理石残块
+  const rubbleBlocks: Array<[number, number, number, number, number, number]> = [
+    [-0.8, 8.8, 2.1, 0.75, 1.1, 0.25],
+    [5.8, 8.2, 1.8, 0.65, 1.05, -0.4],
+    [12.2, 6.4, 2.3, 0.8, 1.15, 0.18],
+    [10.2, -8.2, 1.9, 0.7, 0.95, -0.22],
+  ];
+  for (const [rx, rz, rw, rh, rd, ry] of rubbleBlocks) {
+    const blk = new THREE.Mesh(new THREE.BoxGeometry(rw, rh, rd), marbleWeathered);
+    blk.position.set(rx, stylobateY + rh / 2, rz);
+    blk.rotation.y = ry;
+    root.add(blk);
+  }
+
+  // =========================================================================
+  // 7. 夜间雅典卫城暖金建筑仰射灯光（Three.js r184 物理光强自然校准）
+  // =========================================================================
+  const nightLights: THREE.PointLight[] = [];
+  const lightCoords: Array<[number, number, number]> = [
+    [-36, 7.5, 18],
+    [36, 7.5, -18],
+    [0, 6.5, 20],
+    [0, 6.5, -20],
+  ];
+  for (const [lx, ly, lz] of lightCoords) {
+    const pt = new THREE.PointLight(0xffd996, 0, 95, 1.65);
+    pt.position.set(lx, ly, lz);
+    root.add(pt);
+    nightLights.push(pt);
+  }
+
+  root.userData.setNightMode = (isNight: boolean) => {
+    for (const pt of nightLights) {
+      pt.intensity = isNight ? 420 : 0;
+    }
+    marbleMain.emissive.setHex(isNight ? 0x3b2c18 : 0x000000);
+    marbleMain.emissiveIntensity = isNight ? 0.22 : 0.0;
+    marbleWarm.emissive.setHex(isNight ? 0x332412 : 0x000000);
+    marbleWarm.emissiveIntensity = isNight ? 0.2 : 0.0;
+    marbleWeathered.emissive.setHex(isNight ? 0x261c10 : 0x000000);
+    marbleWeathered.emissiveIntensity = isNight ? 0.16 : 0.0;
   };
 
   return root;
 }
-
-// ─────────────────────────────────────────────────────────
-// 迪拜未来博物馆 (Museum of the Future, Dubai)
-// ─────────────────────────────────────────────────────────
-
-// 连续光滑三维非对称环面参数化几何体 (Continuous 3D Asymmetrical Parametric Torus Geometry)

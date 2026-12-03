@@ -11,7 +11,7 @@ export function createStatueOfLiberty(kit: SurfaceKit) {
   root.name = "StatueOfLiberty";
 
   // 材质体系
-  const fortStone = mapped(kit.redSandstone, { color: 0x8a624a, roughness: 0.88, bumpScale: 0.32, metersPerTile: 3.5 });
+  const fortStone = mapped(kit.colosseum, { color: 0xa69f93, roughness: 0.86, bumpScale: 0.28, metersPerTile: 3.5 });
   const fortPaving = mapped(kit.arena, { color: 0x9e9284, roughness: 0.9, metersPerTile: 5 });
   const pedestalBase = mapped(kit.colosseum, { color: 0xbdb09e, roughness: 0.78, bumpScale: 0.25, metersPerTile: 3 });
   const pedestalTrim = stone(0xcbc1b2, 0.68);
@@ -49,47 +49,8 @@ export function createStatueOfLiberty(kit: SurfaceKit) {
     emissiveIntensity: 1.8,
   });
 
-  const seaMat = new THREE.MeshStandardMaterial({ color: 0x1a3340, roughness: 0.25, metalness: 0.35 });
-  const lawnMat = mapped(kit.grass, { color: 0x3d6635, roughness: 0.95, metersPerTile: 10 });
-  const walkMat = mapped(kit.arena, { color: 0xbdb3a4, roughness: 0.85, metersPerTile: 4 });
-  const pierMat = stone(0x64748b, 0.85);
 
-  // 1. 自由岛海堤、滨海步道与渡轮码头 (Liberty Island Pier & Promenades, y = 0 ~ 1.5m)
-  cyl(root, seaMat, 118, 124, 1.2, 0, 0, 0, 32);
-  const islandGround = cyl(root, walkMat, 116, 118, 1.5, 0, 0, 0, 32);
-  islandGround.receiveShadow = true;
-
-  // 西北侧（新泽西湾侧 -Z）渡轮码头栈桥，面向雕像背后广场而非正面航道
-  box(root, pierMat, 14.0, 1.6, 38.0, 0, 0.4, -130.0);
-  box(root, pedestalTrim, 16.0, 0.8, 18.0, 0, 1.6, -142.0); // 码头雨棚候船亭
-  for (const bz of [-118, -128, -138, -146]) {
-    cyl(root, bronzePlinth, 0.4, 0.4, 2.4, -7.5, 0.8, bz, 8); // 缆桩
-    cyl(root, bronzePlinth, 0.4, 0.4, 2.4, +7.5, 0.8, bz, 8);
-  }
-
-  // 绿地草坪分布环与树木带
-  for (const angle of [0.5, 1.1, 1.7, 2.4, 3.8, 4.4, 5.0, 5.6]) {
-    const lx = Math.cos(angle) * 82;
-    const lz = Math.sin(angle) * 82;
-    const lawn = new THREE.Mesh(new THREE.CylinderGeometry(15, 17, 0.4, 8), lawnMat);
-    lawn.position.set(lx, 1.5, lz);
-    root.add(lawn);
-
-    // 几株低多边形小树增加真实生机
-    cyl(root, fortStone, 0.35, 0.45, 3.2, lx + 4, 1.7, lz + 2, 6);
-    const foliage = new THREE.Mesh(new THREE.SphereGeometry(2.4, 6, 6), lawnMat);
-    foliage.position.set(lx + 4, 4.2, lz + 2);
-    root.add(foliage);
-  }
-
-  // 西侧主旗杆广场 (Flagpole Plaza)
-  box(root, fortPaving, 22.0, 0.3, 22.0, 0, 1.6, -72.0);
-  cyl(root, stone(0xe2e8f0, 0.4, 0.6), 0.25, 0.4, 24.0, 0, 1.8, -72.0, 8); // 白漆主旗杆
-  // 星条旗飘扬小网格
-  const flagMesh = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.6, 0.1), new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.6 }));
-  flagMesh.position.set(2.2, 23.5, -72.0);
-  root.add(flagMesh);
-
+  // 1. 伍德堡 11 角星形花岗岩要塞直接贴合自由岛卫星底图（y = 0），去除外围多余大圆盘
   // 2. 伍德堡 11 角星形红垒 (Fort Wood 11-Pointed Star Bastion, y = 1.5 ~ 9.0m)
   const starShape = new THREE.Shape();
   const numPoints = 11;
@@ -105,16 +66,16 @@ export function createStatueOfLiberty(kit: SurfaceKit) {
     else starShape.lineTo(px, pz);
   }
   const fortGeo = new THREE.ExtrudeGeometry(starShape, {
-    depth: 7.2,
+    depth: 8.1,
     bevelEnabled: true,
     bevelSegments: 2,
     steps: 1,
-    bevelSize: 0.8,
+    bevelSize: 0.7,
     bevelThickness: 0.6,
   });
   fortGeo.rotateX(Math.PI / 2);
   const fortMesh = new THREE.Mesh(fortGeo, fortStone);
-  fortMesh.position.set(0, 8.7, 0);
+  fortMesh.position.set(0, 8.1, 0);
   root.add(fortMesh);
 
   // 堡垒内部铺砌平台 (y = 8.7m)

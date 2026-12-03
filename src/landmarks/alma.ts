@@ -48,8 +48,6 @@ function makeDishPanelTexture(): THREE.CanvasTexture {
 export function createAlmaObservatory(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
 
-  const desertMat = stone(0xb67b54, 0.95, 0.02);
-  const gravelMat = stone(0x8d674d, 0.96, 0.02);
   const whiteMat = new THREE.MeshStandardMaterial({
     color: 0xf1f5f9,
     roughness: 0.36,
@@ -69,16 +67,7 @@ export function createAlmaObservatory(_kit: SurfaceKit): THREE.Group {
   });
   const steelDark = stone(0x475569, 0.5, 0.55);
 
-  // 1. 查南托高原红褐荒漠台地与中心作业环道
-  const plateau = new THREE.Mesh(new THREE.CylinderGeometry(135, 148, 3.0, 36), desertMat);
-  plateau.position.set(0, 1.0, 0);
-  plateau.userData.skipLines = true;
-  root.add(plateau);
-
-  const pad = new THREE.Mesh(new THREE.CylinderGeometry(36, 38, 0.6, 32), gravelMat);
-  pad.position.set(0, 2.4, 0);
-  pad.userData.skipLines = true;
-  root.add(pad);
+  // 1. 天线与技术大楼直接坐落于查南托高原卫星地表（y = 0），去除多余大圆形底座
 
   // 2. AOS 技术大楼（世界海拔最高的超级相关器机房，带窗带、设备间与屋顶制冷散热机组）
   const techWinMat = new THREE.MeshStandardMaterial({
@@ -88,15 +77,15 @@ export function createAlmaObservatory(_kit: SurfaceKit): THREE.Group {
     roughness: 0.22,
     metalness: 0.45,
   });
-  box(root, techWallMat, 30, 11.5, 19, -78, 2.5, -52);
-  box(root, steelDark, 31.2, 0.9, 20.2, -78, 13.8, -52);
-  box(root, techWinMat, 25, 2.4, 0.35, -78, 9.2, -42.4);
-  box(root, techWinMat, 25, 2.4, 0.35, -78, 5.2, -42.4);
+  box(root, techWallMat, 30, 11.5, 19, -78, 0.0, -52);
+  box(root, steelDark, 31.2, 0.9, 20.2, -78, 11.3, -52);
+  box(root, techWinMat, 25, 2.4, 0.35, -78, 6.7, -42.4);
+  box(root, techWinMat, 25, 2.4, 0.35, -78, 2.7, -42.4);
   // 屋顶 HVAC 制冷散热机组与通讯锅
   for (let h = 0; h < 3; h++) {
-    box(root, steelDark, 4.2, 2.2, 3.2, -86 + h * 7.5, 14.7, -54);
+    box(root, steelDark, 4.2, 2.2, 3.2, -86 + h * 7.5, 12.2, -54);
   }
-  cyl(root, whiteMat, 1.2, 1.2, 3.6, -66, 14.7, -48, 10);
+  cyl(root, whiteMat, 1.2, 1.2, 3.6, -66, 12.2, -48, 10);
 
   // 3. 66 面高精度射电望远镜天线：真实射电干涉阵采用非规则伪随机基线分布（避免规则排列产生旁瓣伪影）
   // - 中央偏密集的 ACA 紧凑阵（12 面 7m + 4 面 12m，自然错落而非同心圆）
@@ -180,21 +169,21 @@ export function createAlmaObservatory(_kit: SurfaceKit): THREE.Group {
   antennas.forEach((ant, i) => {
     const s = ant.scale;
     // 基座
-    dummy.position.set(ant.x, 2.5 + 2.5 * s, ant.z);
+    dummy.position.set(ant.x, 2.5 * s, ant.z);
     dummy.rotation.set(0, ant.yaw, 0);
     dummy.scale.set(s, s, s);
     dummy.updateMatrix();
     baseInst.setMatrixAt(i, dummy.matrix);
 
     // 俯仰叉臂（Yoke）
-    dummy.position.set(ant.x, 2.5 + 5.8 * s, ant.z);
+    dummy.position.set(ant.x, 5.8 * s, ant.z);
     dummy.rotation.set(0, ant.yaw, 0);
     dummy.scale.set(s, s, s);
     dummy.updateMatrix();
     yokeInst.setMatrixAt(i, dummy.matrix);
 
     // 抛物面反射锅共同局部坐标系
-    dishParent.position.set(ant.x, 2.5 + 6.9 * s, ant.z);
+    dishParent.position.set(ant.x, 6.9 * s, ant.z);
     dishParent.rotation.set(tilt, ant.yaw, 0);
     dishParent.scale.set(s, s, s);
     dishParent.updateMatrix();

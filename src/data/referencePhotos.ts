@@ -328,6 +328,14 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
     credit: "照片：LBM1948 / Wikimedia Commons · CC BY-SA 4.0",
     alt: "智利复活节岛阿胡通加里基 15 座摩艾石像群与南太平洋海岸全景实景照片 (Ahu Tongariki, Easter Island)",
   },
+  stbasil: {
+    image: "/photos/stbasil.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Saint_Basil%27s_Cathedral_and_the_Red_Square.jpg/1280px-Saint_Basil%27s_Cathedral_and_the_Red_Square.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:Saint_Basil%27s_Cathedral_and_the_Red_Square.jpg",
+    credit: "照片：U.S. Department of State / Wikimedia Commons · Public domain",
+    alt: "俄罗斯莫斯科红场圣瓦西里大教堂九座彩色洋葱头穹顶与克里姆林宫全景实景照片 (Saint Basil's Cathedral, Red Square)",
+  },
 };
 
 export function getReferencePhoto(id: string): ReferencePhoto | undefined {

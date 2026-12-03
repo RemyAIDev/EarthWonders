@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { CATEGORIES, WONDERS } from "../src/wonders";
 
 describe("Wonders Metadata Verification", () => {
-  it("should have exactly 42 global landmarks", () => {
-    expect(WONDERS).toHaveLength(42);
+  it("should have exactly 43 global landmarks", () => {
+    expect(WONDERS).toHaveLength(43);
   });
 
   it("should have unique IDs and consecutive 1-based indices", () => {
@@ -18,8 +18,8 @@ describe("Wonders Metadata Verification", () => {
       indices.add(w.index);
     });
 
-    expect(ids.size).toBe(42);
-    expect(indices.size).toBe(42);
+    expect(ids.size).toBe(43);
+    expect(indices.size).toBe(43);
   });
 
   it("should have valid latitude [-90, 90] and longitude [-180, 180]", () => {
@@ -95,6 +95,13 @@ describe("Wonders Metadata Verification", () => {
       expect(w?.category).toBe(cat);
       expect(w?.hasInspection).toBe(true);
     }
+  });
+
+  it("includes Saint Basil's Cathedral (#43) in Moscow Red Square", () => {
+    const sb = WONDERS.find((w) => w.id === "stbasil");
+    expect(sb?.index).toBe(43);
+    expect(sb?.category).toBe("ancient");
+    expect(sb?.hasInspection).toBe(true);
   });
 
   it("includes Great Mosque of Djenné (#27) in West Africa", () => {

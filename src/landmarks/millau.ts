@@ -78,11 +78,7 @@ export function createMillauViaduct(_kit: SurfaceKit): THREE.Group {
   });
   const abutmentMat = stone(0xb7b3a8, 0.9, 0.03);
 
-  const riverMat = new THREE.MeshStandardMaterial({
-    color: 0x2f5d6a,
-    roughness: 0.24,
-    metalness: 0.18,
-  });
+
 
   // 路面 Canvas 纹理（双向四车道 + 中央分隔带 + 白色虚线）
   let roadTexture: THREE.CanvasTexture | null = null;
@@ -130,23 +126,8 @@ export function createMillauViaduct(_kit: SurfaceKit): THREE.Group {
     metalness: 0.08,
   });
 
-  // 1. 塔恩河谷微地形（河道 + 两端高原台地护坡，令各高度桥墩自然落地）
-  // 塔恩河（位于北端 P1–P2 之间谷底，约 z ≈ +820）
-  const riverPts = [
-    new THREE.Vector3(-480, 1.2, 680),
-    new THREE.Vector3(-180, 1.2, 770),
-    new THREE.Vector3(60, 1.2, 835),
-    new THREE.Vector3(280, 1.2, 910),
-    new THREE.Vector3(520, 1.2, 990),
-  ];
-  const riverCurve = new THREE.CatmullRomCurve3(riverPts);
-  const riverGeo = new THREE.TubeGeometry(riverCurve, 28, 22, 6, false);
-  riverGeo.scale(1, 0.06, 1);
-  const riverMesh = new THREE.Mesh(riverGeo, riverMat);
-  riverMesh.userData.skipLines = true;
-  root.add(riverMesh);
+  // 1. 南北两端高原接坡桥台（C0 北岸凯斯鲁日 / C8 南岸拉尔扎克，无落地巨柱，仅保留轻盈桥台盖梁衔接山路）
 
-  // 北桥台（Causse Rouge，z = +1230）与南桥台（Causse du Larzac，z = -1230）混凝土重力式桥台
   for (const [endZ, dir] of [
     [halfLen, 1],
     [-halfLen, -1],
@@ -154,13 +135,15 @@ export function createMillauViaduct(_kit: SurfaceKit): THREE.Group {
     const ey = deckY(endZ);
     const ex = curveX(endZ);
     const yaw = Math.atan(curveSlopeDXDZ(endZ));
+    const pitch = Math.atan(grade);
     const abut = new THREE.Group();
-    abut.position.set(ex, 0, endZ);
+    abut.position.set(ex, ey, endZ);
+    abut.rotation.order = "YXZ";
     abut.rotation.y = yaw;
-    // 落地式阶梯混凝土桥台柱与侧翼挡墙（直接落至卫星地形表面 y=0，无突兀假山锥）
-    box(abut, abutmentMat, deckWidth + 6, ey + 2, 26, 0, (ey + 2) / 2, dir * 13);
-    box(abut, concreteDarkMat, deckWidth + 10, 12, 34, 0, 6, dir * 15);
-    box(abut, roadMat, deckWidth - 2, 1.4, 34, 0, ey + deckDepth + 0.1, dir * 17);
+    abut.rotation.x = pitch;
+    // 贴合高原山路端头的低矮轻盈混凝土桥台盖梁与收边引道（高仅 7.5 m，不向下伸出多余柱状结构）
+    box(abut, abutmentMat, deckWidth + 3.2, 7.5, 18, 0, -3.5, dir * 9);
+    box(abut, roadMat, deckWidth - 1.6, 0.9, 24, 0, deckDepth - 0.1, dir * 12);
     root.add(abut);
   }
 

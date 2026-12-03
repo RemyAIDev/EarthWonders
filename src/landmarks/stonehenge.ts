@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { type SurfaceKit } from "../surfaces";
-import { stone } from "./_shared";
 
 /**
  * 程序化生成索尔兹伯里风化萨森巨石与地衣苔藓纹理（告别纯色方盒积木感）
@@ -108,8 +107,7 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
 
   const sarsenTex = makeSarsenStoneTexture();
-  const turfMat = stone(0x4b6e39, 0.96, 0.02);
-  const ditchMat = stone(0x3f5e30, 0.97, 0.02);
+
   const sarsenMat = new THREE.MeshStandardMaterial({
     map: sarsenTex,
     color: 0xb2aea2,
@@ -135,18 +133,7 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
     emissiveIntensity: 0.0,
   });
 
-  // 1. 索尔兹伯里平原微隆草丘 + 环形土堤与壕沟
-  const baseDisc = new THREE.Mesh(new THREE.CylinderGeometry(52, 56, 1.2, 48), turfMat);
-  baseDisc.position.set(0, 0.4, 0);
-  baseDisc.userData.skipLines = true;
-  root.add(baseDisc);
-
-  const bankRing = new THREE.Mesh(new THREE.TorusGeometry(46, 2.2, 10, 56), ditchMat);
-  bankRing.rotation.x = Math.PI / 2;
-  bankRing.scale.set(1, 1, 0.42);
-  bankRing.position.set(0, 1.0, 0);
-  bankRing.userData.skipLines = true;
-  root.add(bankRing);
+  // 1. 巨石直接植根于实景卫星草坪（y = 0），不铺设多余大圆形底座
 
   // 2. 外圈风化萨森巨石环（半径 16.5m，共 30 个柱位）
   const outerR = 16.5;
@@ -162,7 +149,7 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
       const h = 4.15 + (i % 3) * 0.14;
       const geo = makeWeatheredMonolithGeo(2.15, h, 1.2, 10 + i, 0.1);
       const upright = new THREE.Mesh(geo, i % 3 === 0 ? sarsenDark : sarsenMat);
-      upright.position.set(x, 1.0 + h / 2, z);
+      upright.position.set(x, h / 2, z);
       upright.rotation.y = -a + Math.PI / 2;
       upright.userData.keepUv = true;
       upright.userData.skipLines = true;
@@ -171,7 +158,7 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
       // 倒塌半埋的风化巨石
       const fGeo = makeWeatheredMonolithGeo(2.0, 0.95, 3.8, 50 + i, 0.05);
       const fallen = new THREE.Mesh(fGeo, sarsenDark);
-      fallen.position.set(x * 1.06, 1.2, z * 1.06);
+      fallen.position.set(x * 1.06, 0.35, z * 1.06);
       fallen.rotation.y = -a + 0.35;
       fallen.userData.keepUv = true;
       fallen.userData.skipLines = true;
@@ -186,7 +173,7 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
       // 微弯曲过梁贴合外圆弧线
       const lGeo = makeWeatheredMonolithGeo(3.55, 0.88, 1.28, 90 + i, 0.04);
       const lintel = new THREE.Mesh(lGeo, sarsenMat);
-      lintel.position.set(lx, 1.0 + 4.35 + 0.44, lz);
+      lintel.position.set(lx, 4.35 + 0.44, lz);
       lintel.rotation.y = -aMid + Math.PI / 2;
       lintel.userData.keepUv = true;
       lintel.userData.skipLines = true;
@@ -201,7 +188,7 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
     const h = 1.95 + (i % 4) * 0.24;
     const bGeo = makeWeatheredMonolithGeo(0.95, h, 0.72, 140 + i, 0.16);
     const bs = new THREE.Mesh(bGeo, bluestoneMat);
-    bs.position.set(Math.cos(a) * 12.2, 1.0 + h / 2, Math.sin(a) * 12.2);
+    bs.position.set(Math.cos(a) * 12.2, h / 2, Math.sin(a) * 12.2);
     bs.rotation.y = -a + Math.PI / 2;
     bs.userData.keepUv = true;
     bs.userData.skipLines = true;
@@ -215,7 +202,7 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
     const r = 7.4;
     const h = trilithonHeights[idx];
     const g = new THREE.Group();
-    g.position.set(Math.cos(ang) * r, 1.0, Math.sin(ang) * r);
+    g.position.set(Math.cos(ang) * r, 0.0, Math.sin(ang) * r);
     g.rotation.y = -ang + Math.PI / 2;
 
     const leftU = new THREE.Mesh(makeWeatheredMonolithGeo(2.2, h, 1.4, 200 + idx * 3, 0.1), sarsenMat);
@@ -250,7 +237,7 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
 
   // 中央祭坛石（Altar Stone）
   const altar = new THREE.Mesh(makeWeatheredMonolithGeo(4.6, 0.65, 1.18, 230, 0.04), bluestoneMat);
-  altar.position.set(-1.5, 1.25, 0.4);
+  altar.position.set(-1.5, 0.32, 0.4);
   altar.rotation.y = 0.72;
   altar.userData.keepUv = true;
   altar.userData.skipLines = true;
@@ -259,7 +246,7 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
   // 5. 夏至日出踵石（Heel Stone，距圆心 38m，精确对齐夏至轴线）
   const solsticeAng = Math.PI * 0.25;
   const heel = new THREE.Mesh(makeWeatheredMonolithGeo(2.6, 5.1, 2.3, 250, 0.22), sarsenMat);
-  heel.position.set(Math.cos(solsticeAng) * 38, 3.4, -Math.sin(solsticeAng) * 38);
+  heel.position.set(Math.cos(solsticeAng) * 38, 2.45, -Math.sin(solsticeAng) * 38);
   heel.rotation.z = -0.14;
   heel.userData.keepUv = true;
   heel.userData.skipLines = true;
@@ -277,7 +264,7 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
     roughness: 0.4,
   });
   const axisBar = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, 34), axisMarkerMat);
-  axisBar.position.set(Math.cos(solsticeAng) * 19, 1.08, -Math.sin(solsticeAng) * 19);
+  axisBar.position.set(Math.cos(solsticeAng) * 19, 0.12, -Math.sin(solsticeAng) * 19);
   axisBar.rotation.y = -solsticeAng + Math.PI / 2;
   axisBar.visible = false;
   root.add(axisBar);

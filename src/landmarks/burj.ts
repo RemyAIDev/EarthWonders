@@ -7,6 +7,8 @@ import { type SurfaceKit } from "../surfaces";
  * - 夜间：深邃夜蓝玻璃 + 纵向璀璨白金/冰蓝 LED 灯光矩阵（还原迪拜塔经典灯光秀质感）
  */
 function makeBurjFacadeTexture(isNight: boolean): THREE.CanvasTexture {
+  // 按 finishSurfaces() 默认 7m×7m 世界空间平铺尺度设计：
+  // 1 块纹理 = 2 层楼（每层 3.5m）× 5 扇竖向玻璃单元（每扇 1.4m），彻底消除旧版 48 层挤压噪点，呈现真实玻璃幕墙质感
   const w = 512;
   const h = 512;
   const c = document.createElement("canvas");
@@ -14,78 +16,106 @@ function makeBurjFacadeTexture(isNight: boolean): THREE.CanvasTexture {
   c.height = h;
   const g = c.getContext("2d")!;
 
+  const floorCount = 2;
+  const floorH = h / floorCount;
+  const colCount = 5;
+  const colW = w / colCount;
+
   if (isNight) {
-    const grad = g.createLinearGradient(0, 0, w, 0);
-    grad.addColorStop(0, "#0a1324");
-    grad.addColorStop(0.5, "#111f38");
-    grad.addColorStop(1, "#0a1324");
-    g.fillStyle = grad;
+    // 夜间深邃幽蓝反光玻璃基底
+    const bg = g.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#070e1c");
+    bg.addColorStop(0.5, "#0d1a30");
+    bg.addColorStop(1, "#081122");
+    g.fillStyle = bg;
     g.fillRect(0, 0, w, h);
   } else {
-    // 迪拜晴空下银灰-冰蓝高反光玻璃幕墙基底
-    const grad = g.createLinearGradient(0, 0, w, 0);
-    grad.addColorStop(0, "#8ea9c4");
-    grad.addColorStop(0.35, "#b7cee3");
-    grad.addColorStop(0.65, "#9bb5cf");
-    grad.addColorStop(1, "#839eb9");
-    g.fillStyle = grad;
+    // 日间银蓝高反光中空玻璃基底（带自然天空渐变反射）
+    const bg = g.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, "#9bc2e4");
+    bg.addColorStop(0.35, "#d2eafc");
+    bg.addColorStop(0.68, "#a8cde8");
+    bg.addColorStop(1, "#89b2d6");
+    g.fillStyle = bg;
     g.fillRect(0, 0, w, h);
   }
 
-  const floorCount = 48;
-  const floorH = h / floorCount;
-  const colCount = 24;
-  const colW = w / colCount;
-
-  // 水平楼板层间铝合金横梁（Spandrel bands）
   for (let f = 0; f < floorCount; f++) {
     const y = f * floorH;
-    g.fillStyle = isNight ? "rgba(6, 12, 24, 0.85)" : "rgba(226, 236, 245, 0.72)";
-    g.fillRect(0, y, w, 1.8);
+    const spandrelH = 38;
+    const glassY = y + spandrelH;
+    const glassH = floorH - spandrelH - 8;
 
-    if (isNight) {
-      for (let col = 0; col < colCount; col++) {
-        const hash = (col * 37 + f * 73) % 19;
-        if (hash > 10) {
-          g.fillStyle = hash > 15 ? "#fff1c2" : "#bae6fd";
-          g.fillRect(col * colW + 3, y + 2.4, colW - 6, floorH - 3.6);
+    // 水平楼板层间铝合金百叶窗裙带（Spandrel band）
+    g.fillStyle = isNight ? "#060c18" : "#6c849c";
+    g.fillRect(0, y, w, spandrelH);
+    g.fillStyle = isNight ? "rgba(186, 230, 253, 0.22)" : "rgba(226, 238, 248, 0.72)";
+    g.fillRect(0, y + spandrelH - 5, w, 4);
+
+    for (let col = 0; col < colCount; col++) {
+      const x = col * colW + 9;
+      const paneW = colW - 18;
+
+      if (isNight) {
+        // 真实摩天楼夜景：约 25% 室内窗口零星点亮暖白/冷白灯光，其余保持深暗玻璃反射
+        const hash = (col * 17 + f * 31) % 11;
+        if (hash === 2 || hash === 6 || hash === 9) {
+          const warm = hash === 2;
+          const wg = g.createLinearGradient(x, glassY, x, glassY + glassH);
+          wg.addColorStop(0, warm ? "rgba(255, 236, 179, 0.85)" : "rgba(219, 240, 255, 0.78)");
+          wg.addColorStop(1, warm ? "rgba(251, 191, 108, 0.42)" : "rgba(147, 197, 253, 0.32)");
+          g.fillStyle = wg;
+          g.fillRect(x + 3, glassY + 6, paneW - 6, glassH - 12);
+        } else {
+          // 未亮灯窗格的微弱城市夜空冷反光
+          g.fillStyle = "rgba(30, 58, 95, 0.24)";
+          g.fillRect(x + 2, glassY + 4, paneW - 4, glassH - 8);
         }
+      } else {
+        // 日间玻璃面板：清透斜向天空高光反射 + 细微单片色差
+        const paneGrad = g.createLinearGradient(x, glassY, x + paneW, glassY + glassH);
+        const shift = ((col * 7 + f * 13) % 3) * 0.06;
+        paneGrad.addColorStop(0, `rgba(214, 236, 252, ${0.42 + shift})`);
+        paneGrad.addColorStop(0.45, `rgba(128, 173, 212, ${0.22 + shift})`);
+        paneGrad.addColorStop(1, `rgba(74, 112, 150, ${0.36 + shift})`);
+        g.fillStyle = paneGrad;
+        g.fillRect(x, glassY, paneW, glassH);
+
+        // 玻璃镜面斜切反光高光带
+        g.fillStyle = "rgba(255, 255, 255, 0.42)";
+        g.beginPath();
+        g.moveTo(x, glassY + glassH * 0.22);
+        g.lineTo(x + paneW * 0.65, glassY);
+        g.lineTo(x + paneW, glassY);
+        g.lineTo(x + paneW * 0.35, glassY + glassH * 0.28);
+        g.closePath();
+        g.fill();
       }
-      // 经典横向细密白金 LED 光带（每 4 层一道）
-      if (f % 4 === 0) {
-        g.fillStyle = "rgba(224, 242, 254, 0.72)";
-        g.fillRect(0, y + 0.5, w, 1.2);
-      }
-    } else {
-      // 日间玻璃微弱天空反射深浅变化
-      for (let col = 0; col < colCount; col++) {
-        const shade = ((col * 13 + f * 7) % 5) * 0.04;
-        g.fillStyle = `rgba(255, 255, 255, ${0.06 + shade})`;
-        g.fillRect(col * colW + 2, y + 2, colW - 4, floorH - 3);
-      }
+    }
+
+    // 夜间每两层一道克制精致的银白横向轮廓 LED 细光条
+    if (isNight && f === 0) {
+      g.fillStyle = "rgba(224, 242, 254, 0.72)";
+      g.fillRect(0, y + spandrelH * 0.48, w, 5);
     }
   }
 
-  // 哈利法塔最具辨识度的竖向管状不锈钢立柱（Vertical tubular steel fins）
+  // 哈利法塔标志性竖向管状不锈钢立柱（Tubular stainless steel vertical fins）
   for (let col = 0; col < colCount; col++) {
     const x = col * colW;
-    g.fillStyle = isNight ? "rgba(148, 163, 184, 0.22)" : "rgba(241, 245, 249, 0.78)";
-    g.fillRect(x, 0, 2.0, h);
-    g.fillStyle = isNight ? "rgba(15, 23, 42, 0.6)" : "rgba(51, 65, 85, 0.28)";
-    g.fillRect(x + 2.0, 0, 1.2, h);
+    g.fillStyle = isNight ? "rgba(148, 163, 184, 0.24)" : "rgba(238, 244, 250, 0.92)";
+    g.fillRect(x, 0, 5, h);
+    g.fillStyle = isNight ? "rgba(8, 14, 26, 0.85)" : "rgba(45, 62, 82, 0.42)";
+    g.fillRect(x + 5, 0, 4, h);
   }
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(1.2, 1.0);
   return tex;
 }
 
-/**
- * 机械设备层深色百叶环带纹理（对应实景中清晰可见的 6 道深灰水平机械层环带）
- */
 function makeMechanicalBandTexture(isNight: boolean): THREE.CanvasTexture {
   const w = 256;
   const h = 128;
@@ -147,64 +177,67 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
   const mechDayTex = makeMechanicalBandTexture(false);
   const mechNightTex = makeMechanicalBandTexture(true);
 
-  const glassMatDay = new THREE.MeshStandardMaterial({
+  const glassMatDay = new THREE.MeshPhysicalMaterial({
     map: dayFacadeTex,
-    color: 0xdbeafe,
-    metalness: 0.34,
-    roughness: 0.24,
-    emissive: new THREE.Color(0x28384a),
-    emissiveIntensity: 0.22,
+    color: 0xf0f8ff,
+    metalness: 0.18,
+    roughness: 0.12,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.06,
+    reflectivity: 1.0,
   });
-  const glassMatNight = new THREE.MeshStandardMaterial({
+  const glassMatNight = new THREE.MeshPhysicalMaterial({
     map: nightFacadeTex,
-    color: 0x1e293b,
-    emissive: new THREE.Color(0x7dd3fc),
+    color: 0x2a3e5c,
+    emissive: new THREE.Color(0xf0f7ff),
     emissiveMap: nightFacadeTex,
-    emissiveIntensity: 1.55,
-    metalness: 0.28,
-    roughness: 0.28,
+    emissiveIntensity: 1.05,
+    metalness: 0.16,
+    roughness: 0.16,
+    clearcoat: 0.95,
+    clearcoatRoughness: 0.1,
   });
 
   const mechMatDay = new THREE.MeshStandardMaterial({
     map: mechDayTex,
-    color: 0x64748b,
-    metalness: 0.45,
-    roughness: 0.42,
+    color: 0x526478,
+    metalness: 0.52,
+    roughness: 0.36,
   });
   const mechMatNight = new THREE.MeshStandardMaterial({
     map: mechNightTex,
-    color: 0x1e293b,
-    emissive: new THREE.Color(0x38bdf8),
+    color: 0x162235,
+    emissive: new THREE.Color(0x93c5fd),
     emissiveMap: mechNightTex,
-    emissiveIntensity: 1.2,
-    metalness: 0.35,
-    roughness: 0.35,
+    emissiveIntensity: 0.52,
+    metalness: 0.42,
+    roughness: 0.32,
   });
 
   const trimMatDay = new THREE.MeshStandardMaterial({
-    color: 0xe2e8f0,
-    metalness: 0.55,
-    roughness: 0.22,
+    color: 0xe6edf5,
+    metalness: 0.68,
+    roughness: 0.18,
   });
   const trimMatNight = new THREE.MeshStandardMaterial({
-    color: 0xf0f9ff,
+    color: 0xdbeafe,
     emissive: new THREE.Color(0xe0f2fe),
-    emissiveIntensity: 1.35,
-    metalness: 0.3,
-    roughness: 0.25,
+    emissiveIntensity: 0.68,
+    metalness: 0.45,
+    roughness: 0.22,
   });
 
   const spireMatDay = new THREE.MeshStandardMaterial({
-    color: 0xe8eff7,
-    metalness: 0.62,
-    roughness: 0.2,
+    color: 0xecf2f8,
+    metalness: 0.72,
+    roughness: 0.16,
   });
   const spireMatNight = new THREE.MeshStandardMaterial({
-    color: 0xe0f2fe,
-    emissive: new THREE.Color(0x93c5fd),
-    emissiveIntensity: 1.1,
-    metalness: 0.4,
-    roughness: 0.25,
+    color: 0xdbeafe,
+    emissive: new THREE.Color(0xcbdcf5),
+    emissiveIntensity: 0.62,
+    metalness: 0.5,
+    roughness: 0.22,
   });
 
   const podiumStoneMat = new THREE.MeshStandardMaterial({

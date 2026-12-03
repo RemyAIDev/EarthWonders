@@ -387,27 +387,27 @@ export function createChrist(kit: SurfaceKit) {
     root.add(lens);
   }
 
-  // Three.js r184 物理光强（candela）：强力仰射暖白泛光 + 背面冷蓝月光轮廓 + 基座小堂暖光
-  const frontSpot = new THREE.PointLight(0xfff1d6, 0, 140, 1.4);
-  frontSpot.position.set(0, 22, 20);
-  const backRim = new THREE.PointLight(0x7dd3fc, 0, 130, 1.45);
-  backRim.position.set(0, 30, -22);
-  const chapelLight = new THREE.PointLight(0xffb347, 0, 70, 1.45);
-  chapelLight.position.set(0, 10, 11);
+  // 柔和自然的暖白建筑仰射照明 + 轻微冷灰夜空补光（还原里约夜间静谧庄严的皂石雕像质感）
+  const frontSpot = new THREE.PointLight(0xfff3de, 0, 115, 1.65);
+  frontSpot.position.set(10, 18, 22);
+  const backRim = new THREE.PointLight(0xdce9fa, 0, 105, 1.65);
+  backRim.position.set(-14, 26, -18);
+  const chapelLight = new THREE.PointLight(0xffc980, 0, 52, 1.65);
+  chapelLight.position.set(0, 9.5, 10);
   root.add(frontSpot, backRim, chapelLight);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    frontSpot.intensity = isNight ? 2800 : 0.0;
-    backRim.intensity = isNight ? 1400 : 0.0;
-    chapelLight.intensity = isNight ? 650 : 0.0;
-    chapelGlowMat.emissiveIntensity = isNight ? 2.1 : 0.0;
-    uplightLensMat.emissiveIntensity = isNight ? 2.6 : 0.0;
-    soap.emissive.setHex(isNight ? 0x6b5a42 : 0x000000);
-    soap.emissiveIntensity = isNight ? 0.52 : 0.0;
-    soapDark.emissive.setHex(isNight ? 0x4b3d2c : 0x000000);
-    soapDark.emissiveIntensity = isNight ? 0.36 : 0.0;
-    rock.emissive.setHex(isNight ? 0x1a1612 : 0x000000);
-    rock.emissiveIntensity = isNight ? 0.16 : 0.0;
+    frontSpot.intensity = isNight ? 560 : 0.0;
+    backRim.intensity = isNight ? 280 : 0.0;
+    chapelLight.intensity = isNight ? 160 : 0.0;
+    chapelGlowMat.emissiveIntensity = isNight ? 0.68 : 0.0;
+    uplightLensMat.emissiveIntensity = isNight ? 0.95 : 0.0;
+    soap.emissive.setHex(isNight ? 0x3d352a : 0x000000);
+    soap.emissiveIntensity = isNight ? 0.28 : 0.0;
+    soapDark.emissive.setHex(isNight ? 0x2a241c : 0x000000);
+    soapDark.emissiveIntensity = isNight ? 0.20 : 0.0;
+    rock.emissive.setHex(isNight ? 0x16130f : 0x000000);
+    rock.emissiveIntensity = isNight ? 0.12 : 0.0;
   };
 
   return root;
