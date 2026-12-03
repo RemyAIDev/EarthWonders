@@ -4,7 +4,7 @@
 
 各遗址与巨构按标志性结构做特征精细化建模（石作分层、拱券残垣、五边形同心环、500米抛物面索网、螺旋阶梯退台、蚝贝流线人工岛、贝壳张拉薄壳、海鸥波浪曲面顶棚等）。底图默认采用 **ArcGIS World Imagery** 卫星影像（零密钥即可开箱运行）。
 
-单独查看模型：打开 `/preview.html?id=giza`（支持全部 38 座地标 ID：`giza` / `wall` / `petra` / `colosseum` / `chichen` / `machu` / `taj` / `christ` / `pentagon` / `fast` / `burj` / `apple` / `sydney` / `globalcenter` / `hzmb` / `goldengate` / `svalbard` / `liberty` / `defense` / `eiffel` / `parthenon` / `futuremuseum` / `sagrada` / `himeji` / `triomphe` / `elisabeth` / `djenne` / `akashi` / `neuschwanstein` / `stonehenge` / `alma` / `sphere` / `taipei101` / `shard` / `cntower` / `lc39a` / `summitcamp` / `skytree`）。
+单独查看模型：打开 `/preview.html?id=giza`（支持全部 39 座地标 ID：`giza` / `wall` / `petra` / `colosseum` / `chichen` / `machu` / `taj` / `christ` / `pentagon` / `fast` / `burj` / `apple` / `sydney` / `globalcenter` / `hzmb` / `goldengate` / `svalbard` / `liberty` / `defense` / `eiffel` / `parthenon` / `futuremuseum` / `sagrada` / `himeji` / `triomphe` / `elisabeth` / `djenne` / `akashi` / `neuschwanstein` / `stonehenge` / `alma` / `sphere` / `taipei101` / `shard` / `cntower` / `lc39a` / `summitcamp` / `skytree`, `millau`）。
 
 ---
 
@@ -171,11 +171,11 @@ node scripts/verify_e2e.mjs --dist      # 基于 dist 产物运行无头 Chromiu
 ```
 EarthWonders/
 ├── public/
-│   ├── photos/              # 38 个地标官方高清实景照片与版权清单 (manifest.json)
+│   ├── photos/              # 39 个地标官方高清实景照片与版权清单 (manifest.json)
 │   ├── textures/            # 程序化材质贴图 (砂岩、玄武岩、草皮、大理石等)
 │   └── assets/              # Tellux 天文、星空、大气与地形物理数据
 ├── src/
-│   ├── landmarks/           # 模块化程序化三维建模器 (38 个独立地标构建模块 + 动态按需加载器)
+│   ├── landmarks/           # 模块化程序化三维建模器 (39 个独立地标构建模块 + 动态按需加载器)
 │   │   ├── _shared.ts       # 参数化几何原语、材质与拱券/柱廊工具
 │   │   ├── _lines.ts        # 建筑锐利结构线框拓扑引擎
 │   │   ├── giza.ts ~ skytree.ts # 38 组地标独立参数化建模源码

@@ -173,5 +173,12 @@
     "page": "https://commons.wikimedia.org/wiki/File:Djenne_great_mud_mosque.jpg",
     "credit": "照片：Ruud Zwart / Wikimedia Commons · CC BY-SA 3.0",
     "alt": "马里杰内大清真寺三座生土尖塔、棕榈木横梁与高台台阶实景照片 (Great Mosque of Djenné)"
+  },
+  "millau": {
+    "image": "/photos/millau.jpg",
+    "fallbackImage": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Creissels_et_Viaduct_de_Millau.jpg/1280px-Creissels_et_Viaduct_de_Millau.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Creissels_et_Viaduct_de_Millau.jpg",
+    "credit": "照片：Stefan Krause, Germany / Wikimedia Commons · CC BY-SA 3.0",
+    "alt": "法国阿韦龙省塔恩河谷米约高架桥 7 座索塔与晨雾全景实景照片 (Millau Viaduct)"
   }
 }

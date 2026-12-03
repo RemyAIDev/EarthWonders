@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { CATEGORIES, WONDERS } from "../src/wonders";
 
 describe("Wonders Metadata Verification", () => {
-  it("should have exactly 38 global landmarks", () => {
-    expect(WONDERS).toHaveLength(38);
+  it("should have exactly 39 global landmarks", () => {
+    expect(WONDERS).toHaveLength(39);
   });
 
   it("should have unique IDs and consecutive 1-based indices", () => {
@@ -18,8 +18,8 @@ describe("Wonders Metadata Verification", () => {
       indices.add(w.index);
     });
 
-    expect(ids.size).toBe(38);
-    expect(indices.size).toBe(38);
+    expect(ids.size).toBe(39);
+    expect(indices.size).toBe(39);
   });
 
   it("should have valid latitude [-90, 90] and longitude [-180, 180]", () => {
@@ -73,6 +73,13 @@ describe("Wonders Metadata Verification", () => {
       expect(w?.index).toBe(28 + offset);
       expect(w?.hasInspection).toBe(true);
     });
+  });
+
+  it("includes Millau Viaduct (#39) in Southern France", () => {
+    const millau = WONDERS.find((w) => w.id === "millau");
+    expect(millau?.index).toBe(39);
+    expect(millau?.category).toBe("infrastructure");
+    expect(millau?.hasInspection).toBe(true);
   });
 
   it("includes Great Mosque of Djenné (#27) in West Africa", () => {

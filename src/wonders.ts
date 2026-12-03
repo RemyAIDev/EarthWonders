@@ -1133,6 +1133,34 @@ export const WONDERS: Wonder[] = [
     },
     hasInspection: true,
   },
+  {
+    id: "millau",
+    index: 39,
+    category: "infrastructure",
+    nameZh: "米约高架桥",
+    nameEn: "Millau Viaduct",
+    place: "法国 · 阿韦龙省塔恩河谷",
+    completed: "2004 年",
+    color: "#38bdf8",
+    longitude: 3.023,
+    latitude: 44.0776,
+    flyDistance: 1420,
+    flyHeading: 218,
+    flyPitch: -24,
+    flyDuration: 5.0,
+    labelHeight: 375,
+    lookHeight: 205,
+    modelHeading: 353,
+    blurb:
+      "由法国结构工程师米歇尔·维洛热与英国建筑大师诺曼·福斯特联手设计的现代桥梁杰作，横跨法国南部阿韦龙省塔恩河深谷。全长 2,460 米、呈半径 20 公里微弧与 3.025% 纵坡，由 7 座纤细混凝土分叉桥墩与 87 米白色倒 Y 形钢索塔支撑，最高结构达 343 米，晨雾弥漫谷底时宛若悬浮于云端之上。",
+    specs: {
+      "结构总高": "343 米（P2 桥墩 245 米 + 87 米倒 Y 索塔，高于埃菲尔铁塔）",
+      "全长与跨径": "2,460 米（8 跨：204m + 6×342m + 204m，宽 32.05m）",
+      "桥线几何": "半径 20,000 米微弧平面 + 北低南高 3.025% 恒定纵坡",
+      "拉索系统": "7 座索塔共 154 根中心单索面扇形斜拉索",
+    },
+    hasInspection: true,
+  },
 ];
 
 export const SPACE_VIEW = {

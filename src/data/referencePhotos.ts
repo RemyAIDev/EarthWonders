@@ -296,6 +296,14 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
     credit: "照片：Wikimedia Commons · CC BY-SA 4.0",
     alt: "日本东京晴空塔 634 米完整塔身与隅田川航拍宽画幅全景实景照片 (Aerial View of Tokyo Skytree)",
   },
+  millau: {
+    image: "/photos/millau.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Creissels_et_Viaduct_de_Millau.jpg/1280px-Creissels_et_Viaduct_de_Millau.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    page: "https://commons.wikimedia.org/wiki/File:Creissels_et_Viaduct_de_Millau.jpg",
+    credit: "照片：Stefan Krause, Germany / Wikimedia Commons · CC BY-SA 3.0",
+    alt: "法国阿韦龙省塔恩河谷米约高架桥 7 座索塔与晨雾全景实景照片 (Millau Viaduct)",
+  },
 };
 
 export function getReferencePhoto(id: string): ReferencePhoto | undefined {
