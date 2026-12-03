@@ -4,7 +4,7 @@
 
 各遗址与巨构按标志性结构做特征精细化建模（石作分层、拱券残垣、五边形同心环、500米抛物面索网、螺旋阶梯退台、蚝贝流线人工岛、贝壳张拉薄壳、海鸥波浪曲面顶棚等）。底图默认采用 **ArcGIS World Imagery** 卫星影像（零密钥即可开箱运行）。
 
-单独查看模型：打开 `/preview.html?id=giza`（支持全部 43 座地标 ID：`giza` / `wall` / `petra` / `colosseum` / `chichen` / `machu` / `taj` / `christ` / `pentagon` / `fast` / `burj` / `apple` / `sydney` / `globalcenter` / `hzmb` / `goldengate` / `svalbard` / `liberty` / `defense` / `eiffel` / `parthenon` / `futuremuseum` / `sagrada` / `himeji` / `triomphe` / `elisabeth` / `djenne` / `akashi` / `neuschwanstein` / `stonehenge` / `alma` / `sphere` / `taipei101` / `shard` / `cntower` / `lc39a` / `summitcamp` / `skytree`, `millau`, `towerbridge`, `marinabaysands`, `moai`, `stbasil`）。
+单独查看模型：打开 `/preview.html?id=giza`（支持全部 44 座地标 ID：`giza` / `wall` / `petra` / `colosseum` / `chichen` / `machu` / `taj` / `christ` / `pentagon` / `fast` / `burj` / `apple` / `sydney` / `globalcenter` / `hzmb` / `goldengate` / `svalbard` / `liberty` / `defense` / `eiffel` / `parthenon` / `futuremuseum` / `sagrada` / `himeji` / `triomphe` / `elisabeth` / `djenne` / `akashi` / `neuschwanstein` / `stonehenge` / `alma` / `sphere` / `taipei101` / `shard` / `cntower` / `lc39a` / `summitcamp` / `skytree`, `millau`, `towerbridge`, `marinabaysands`, `moai`, `stbasil`）。
 
 ---
 

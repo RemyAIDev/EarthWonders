@@ -208,5 +208,11 @@
     "page": "https://commons.wikimedia.org/wiki/File:Saint_Basil%27s_Cathedral_and_the_Red_Square.jpg",
     "credit": "照片：U.S. Department of State / Wikimedia Commons · Public domain",
     "alt": "俄罗斯莫斯科红场圣瓦西里大教堂九座彩色洋葱头穹顶与克里姆林宫全景实景照片 (Saint Basil's Cathedral, Red Square)"
+  },
+  "kansai": {
+    "file": "kansai.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:%E9%96%A2%E8%A5%BF%E5%9B%BD%E9%9A%9B%E7%A9%BA%E6%B8%AF%E5%85%A8%E4%BD%93%E5%86%99%E7%9C%9F20220811.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Ankou1192"
   }
 }

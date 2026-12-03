@@ -1272,6 +1272,34 @@ export const WONDERS: Wonder[] = [
     },
     hasInspection: true,
   },
+  {
+    id: "kansai",
+    index: 44,
+    category: "megastructure",
+    nameZh: "关西国际机场",
+    nameEn: "Kansai International Airport",
+    place: "日本 · 大阪湾人工岛",
+    completed: "1994 年（二期 2007 年）",
+    color: "#cbd5e1",
+    longitude: 135.2442,
+    latitude: 34.4352,
+    flyDistance: 960,
+    flyHeading: 195,
+    flyPitch: -24,
+    flyDuration: 4.8,
+    labelHeight: 115,
+    lookHeight: 35,
+    modelHeading: 322,
+    blurb:
+      "矗立于大阪湾两座填海人工岛上的海上航空超级工程，也是全球首座完全填海建成的国际机场。由建筑大师伦佐·皮亚诺操刀的 1 号航站楼长达 1,672 米，以滑翔机展翼般的银钛波浪屋顶成为世界最长单体航站楼，经由 3,750 米双层钢桁架联络桥（Sky Gate Bridge R）连接大阪本土。",
+    specs: {
+      "1 号航站楼": "全长 1,672 米（伦佐·皮亚诺设计，世界最长单体航站楼）",
+      "人工岛规模": "一期 510 公顷 + 二期 545 公顷（总计约 1,055 公顷）",
+      "跑道配置": "A 跑道 3,500 米 × 60 米 · B 跑道 4,000 米 × 60 米",
+      "跨海联络桥": "Sky Gate Bridge R 全长 3,750 米（世界最长双层公铁桁架桥）",
+    },
+    hasInspection: true,
+  },
 ];
 
 export const SPACE_VIEW = {

@@ -254,7 +254,6 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
     roughness: 0.48,
     metalness: 0.65,
   });
-  const cobbleMat = stone(0x5c5956, 0.94, 0.04);
   const warmArchGlowMat = new THREE.MeshStandardMaterial({
     color: 0xfef3c7,
     emissive: 0xffa726,
@@ -263,12 +262,12 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
   });
 
   // 1. 红场玄武岩微基台与圣瓦西里红砖拱廊底层（Podklet，y = 0 ~ 6.4 m）
-  box(root, cobbleMat, 56, 0.4, 54, 0, 0, 2);
+  // 去除外围方形灰石广场底座，教堂红砖底层直接贴合红场卫星底图（y = 0）
 
   // 八角十字形主底座台基（高 6.4 m）
-  box(root, brickSolidMat, 30, 6.4, 30, 0, 0.4, 0);
-  box(root, brickSolidMat, 36, 6.0, 18, 0, 0.4, 0);
-  box(root, brickSolidMat, 18, 6.0, 36, 0, 0.4, 0);
+  box(root, brickSolidMat, 30, 6.8, 30, 0, 0.0, 0);
+  box(root, brickSolidMat, 36, 6.4, 18, 0, 0.0, 0);
+  box(root, brickSolidMat, 18, 6.4, 36, 0, 0.0, 0);
   // 白石基座勒脚与拱廊挑檐
   box(root, whiteStoneMat, 31.2, 0.75, 31.2, 0, 6.4, 0);
   box(root, whiteStoneMat, 37.2, 0.7, 19.2, 0, 6.1, 0);
@@ -295,7 +294,7 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
     [9.5, 16.5],
     [16.5, 8.5],
   ] as const) {
-    box(root, brickSolidMat, 6.2, 7.2, 6.2, px, 0.4, pz);
+    box(root, brickSolidMat, 6.2, 7.6, 6.2, px, 0.0, pz);
     box(root, whiteStoneMat, 6.8, 0.7, 6.8, px, 7.6, pz);
     const tent = new THREE.Mesh(new THREE.ConeGeometry(4.4, 7.2, 4), greenTileMat);
     tent.rotation.y = Math.PI / 4;
@@ -476,7 +475,7 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
 
   // 5. 东南角标志性绿釉八角尖顶钟楼（Bell Tower / Колокольня，高 ~35 m）
   const bellGroup = new THREE.Group();
-  bellGroup.position.set(-15.5, 0.4, -14.8);
+  bellGroup.position.set(-15.5, 0.0, -14.8);
   // 红砖白角方形底层底座（y = 0 ~ 12.2 m）
   box(bellGroup, brickSolidMat, 9.2, 12.2, 9.2, 0, 0, 0);
   box(bellGroup, whiteStoneMat, 9.8, 0.75, 9.8, 0, 11.8, 0);
@@ -510,7 +509,7 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
 
   // 6. 红场前方米宁与波扎尔斯基青铜雕塑纪念碑（+Z 广场入口前）
   const monGroup = new THREE.Group();
-  monGroup.position.set(0, 0.4, 24.5);
+  monGroup.position.set(0, 0.0, 24.5);
   box(monGroup, stone(0x8c7b72, 0.78, 0.08), 4.6, 0.8, 3.6, 0, 0, 0);
   box(monGroup, stone(0x7c665c, 0.72, 0.1), 3.4, 3.2, 2.4, 0, 0.8, 0);
   // 双人青铜雕像简影

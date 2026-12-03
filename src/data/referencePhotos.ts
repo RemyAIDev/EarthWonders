@@ -336,6 +336,14 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
     credit: "照片：U.S. Department of State / Wikimedia Commons · Public domain",
     alt: "俄罗斯莫斯科红场圣瓦西里大教堂九座彩色洋葱头穹顶与克里姆林宫全景实景照片 (Saint Basil's Cathedral, Red Square)",
   },
+  kansai: {
+    image: "/photos/kansai.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/%E9%96%A2%E8%A5%BF%E5%9B%BD%E9%9A%9B%E7%A9%BA%E6%B8%AF%E5%85%A8%E4%BD%93%E5%86%99%E7%9C%9F20220811.jpg/1280px-%E9%96%A2%E8%A5%BF%E5%9B%BD%E9%9A%9B%E7%A9%BA%E6%B8%AF%E5%85%A8%E4%BD%93%E5%86%99%E7%9C%9F20220811.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:%E9%96%A2%E8%A5%BF%E5%9B%BD%E9%9A%9B%E7%A9%BA%E6%B8%AF%E5%85%A8%E4%BD%93%E5%86%99%E7%9C%9F20220811.jpg",
+    credit: "照片：Ankou1192 / Wikimedia Commons · CC BY-SA 4.0",
+    alt: "日本大阪湾关西国际机场两座人工岛、双跑道、1.7 公里 1 号航站楼与跨海联络桥宽画幅航拍实景照片 (Kansai International Airport)",
+  },
 };
 
 export function getReferencePhoto(id: string): ReferencePhoto | undefined {
