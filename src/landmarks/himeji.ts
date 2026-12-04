@@ -593,7 +593,7 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
     roughness: 0.9,
     metalness: 0.05,
     emissive: 0x27241e,
-    emissiveIntensity: 0.28,
+    emissiveIntensity: 0.08,
   });
 
   const plasterTex = makePlasterTexture();
@@ -606,8 +606,8 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
     color: 0xe2e8f0,
     map: plasterTex,
     roughness: 0.82,
-    emissive: 0x64748b,
-    emissiveIntensity: 0.48,
+    emissive: 0x3b4859,
+    emissiveIntensity: 0.16,
   });
 
   const tileTex = makeKawaraTexture();
@@ -623,7 +623,7 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
     roughness: 0.7,
     metalness: 0.08,
     emissive: 0x0f172a,
-    emissiveIntensity: 0.15,
+    emissiveIntensity: 0.04,
   });
 
   const whiteTrimMat = new THREE.MeshStandardMaterial({
@@ -652,7 +652,7 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   const windowMatNight = new THREE.MeshStandardMaterial({
     map: degoshiTex,
     emissive: 0xf59e0b,
-    emissiveIntensity: 0.85,
+    emissiveIntensity: 0.65,
   });
 
   const swappablePlaster: THREE.Mesh[] = [];
@@ -981,10 +981,10 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
     for (const m of swappableTile) m.material = night ? tileMatNight : tileMatDay;
     for (const m of swappableWindow) m.material = night ? windowMatNight : windowMatDay;
 
-    sunBounceLight.intensity = night ? 11 : 0.65;
-    spotSW.intensity = night ? 532 : 0;
-    spotSE.intensity = night ? 476 : 0;
-    spotTop.intensity = night ? 364 : 0;
+    sunBounceLight.intensity = night ? 0.12 : 0.65;
+    spotSW.intensity = night ? 140 : 0;
+    spotSE.intensity = night ? 120 : 0;
+    spotTop.intensity = night ? 90 : 0;
   };
 
   collectTiles(root);

@@ -54,42 +54,47 @@ function makeStarkGlassTextures(): { dayMap: THREE.CanvasTexture; nightMap: THRE
   dg.fillStyle = grad;
   dg.fillRect(0, 0, w, h);
 
-  dg.fillStyle = "rgba(18, 30, 44, 0.65)";
-  for (let y = 0; y < h; y += 16) {
-    dg.fillRect(0, y, w, 3);
+  dg.fillStyle = "rgba(18, 30, 44, 0.58)";
+  for (let y = 0; y < h; y += 24) {
+    dg.fillRect(0, y, w, 3.5);
   }
-  dg.fillStyle = "rgba(190, 228, 252, 0.18)";
-  for (let x = 0; x < w; x += 16) {
-    dg.fillRect(x, 0, 2, h);
+  dg.fillStyle = "rgba(190, 228, 252, 0.16)";
+  for (let x = 0; x < w; x += 24) {
+    dg.fillRect(x, 0, 2.2, h);
   }
 
   const nc = document.createElement("canvas");
   nc.width = w;
   nc.height = h;
   const ng = nc.getContext("2d")!;
-  ng.fillStyle = "#08121f";
+  ng.fillStyle = "#010306";
   ng.fillRect(0, 0, w, h);
-  for (let row = 0; row < h / 16; row++) {
-    const y = row * 16 + 4;
-    const isLitRow = (row * 7 + 3) % 3 === 0 || (row * 5) % 4 === 0;
-    if (!isLitRow) continue;
-    const isCyanLab = row % 3 === 0;
-    for (let col = 0; col < 16; col++) {
-      if ((row * 13 + col * 5) % 4 === 0) continue;
-      ng.fillStyle = isCyanLab ? "rgba(86, 228, 255, 0.85)" : "rgba(255, 224, 168, 0.82)";
-      ng.fillRect(col * 16 + 2, y, 12, 9);
+  const rowCount = Math.floor(h / 24);
+  for (let row = 0; row < rowCount; row++) {
+    const y = row * 24 + 8;
+    for (let col = 0; col < 12; col++) {
+      // 稀疏自然的曼哈顿夜间星点窗灯（约 22% 亮灯率，含零星暖黄办公间与少量冰蓝实验室）
+      const hash = (row * 37 + col * 19 + row * col * 7) % 29;
+      if (hash > 5) continue;
+      const isCyanLab = hash === 0;
+      const alpha = 0.55 + (hash % 3) * 0.16;
+      ng.fillStyle = isCyanLab
+        ? `rgba(92, 232, 255, ${alpha.toFixed(2)})`
+        : `rgba(255, 222, 162, ${alpha.toFixed(2)})`;
+      const winW = hash % 2 === 0 ? 11 : 7;
+      ng.fillRect(col * 21 + 5, y, winW, 6);
     }
   }
 
   const dayMap = new THREE.CanvasTexture(dc);
   dayMap.wrapS = THREE.RepeatWrapping;
   dayMap.wrapT = THREE.RepeatWrapping;
-  dayMap.repeat.set(1.5, 3.0);
+  dayMap.repeat.set(1.0, 1.0);
   dayMap.colorSpace = THREE.SRGBColorSpace;
   const nightMap = new THREE.CanvasTexture(nc);
   nightMap.wrapS = THREE.RepeatWrapping;
   nightMap.wrapT = THREE.RepeatWrapping;
-  nightMap.repeat.set(1.5, 3.0);
+  nightMap.repeat.set(1.0, 1.0);
   nightMap.colorSpace = THREE.SRGBColorSpace;
   return { dayMap, nightMap };
 }
@@ -111,34 +116,34 @@ function makeMetLifePodiumTextures(): { dayMap: THREE.CanvasTexture; nightMap: T
     dg.fillRect(0, y + 3, w, 10);
   }
   dg.fillStyle = "#b8c5d4";
-  for (let x = 0; x < w; x += 12) {
-    dg.fillRect(x, 0, 3.5, h);
+  for (let x = 0; x < w; x += 18) {
+    dg.fillRect(x, 0, 4.5, h);
   }
 
   const nc = document.createElement("canvas");
   nc.width = w;
   nc.height = h;
   const ng = nc.getContext("2d")!;
-  ng.fillStyle = "#0a1320";
+  ng.fillStyle = "#020408";
   ng.fillRect(0, 0, w, h);
   for (let y = 0; y < h; y += 16) {
-    for (let x = 0; x < w; x += 12) {
-      if ((x * 3 + y) % 24 === 0) {
-        ng.fillStyle = (y % 32 === 0) ? "rgba(130, 224, 255, 0.62)" : "rgba(255, 224, 175, 0.65)";
-        ng.fillRect(x + 4, y + 5, 7, 6);
-      }
+    for (let x = 0; x < w; x += 18) {
+      const h2 = (x * 7 + y * 11) % 19;
+      if (h2 > 4) continue;
+      ng.fillStyle = h2 === 0 ? "rgba(120, 226, 255, 0.72)" : "rgba(255, 218, 155, 0.75)";
+      ng.fillRect(x + 5, y + 6, 8, 5);
     }
   }
 
   const dayMap = new THREE.CanvasTexture(dc);
   dayMap.wrapS = THREE.RepeatWrapping;
   dayMap.wrapT = THREE.RepeatWrapping;
-  dayMap.repeat.set(2, 1);
+  dayMap.repeat.set(1.2, 0.85);
   dayMap.colorSpace = THREE.SRGBColorSpace;
   const nightMap = new THREE.CanvasTexture(nc);
   nightMap.wrapS = THREE.RepeatWrapping;
   nightMap.wrapT = THREE.RepeatWrapping;
-  nightMap.repeat.set(2, 1);
+  nightMap.repeat.set(1.2, 0.85);
   nightMap.colorSpace = THREE.SRGBColorSpace;
   return { dayMap, nightMap };
 }
@@ -353,27 +358,45 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
   root.add(wingMesh);
 
   // =========================================================================
-  // 4. 标志性 y = 228 m 向右大幅悬挑的梯形「昆式战机停机坪」（悬挑 48 m，3/4 视角极震撼！）
+  // 4. 标志性 y = 228 m 流线圆弧前端「昆式战机停机坪」（对照 MCU 实景：半圆弧悬挑甲板！）
   // =========================================================================
-  const padShape = new THREE.Shape();
-  padShape.moveTo(-14, -18);
-  padShape.lineTo(54, -13);
-  padShape.lineTo(54, 13);
-  padShape.lineTo(-14, 18);
-  padShape.closePath();
-  const padGeo = new THREE.ExtrudeGeometry(padShape, { depth: 4.5, bevelEnabled: false });
+  const makeCurvedPadShape = (extra = 0) => {
+    const s = new THREE.Shape();
+    const r = 15.2 + extra;
+    s.moveTo(-14, -(17.5 + extra));
+    s.lineTo(39, -r);
+    s.absarc(39, 0, r, -Math.PI / 2, Math.PI / 2, false);
+    s.lineTo(-14, 17.5 + extra);
+    s.closePath();
+    return s;
+  };
+  // 钛银流线圆弧外包边底盘
+  const padRimGeo = new THREE.ExtrudeGeometry(makeCurvedPadShape(1.1), { depth: 3.4, bevelEnabled: false, curveSegments: 32 });
+  padRimGeo.rotateX(Math.PI / 2);
+  const padRimMesh = new THREE.Mesh(padRimGeo, titaniumMat);
+  padRimMesh.position.set(0, 228.8, 0);
+  root.add(padRimMesh);
+
+  // 深灰圆弧飞行甲板主面
+  const padGeo = new THREE.ExtrudeGeometry(makeCurvedPadShape(0), { depth: 1.4, bevelEnabled: false, curveSegments: 32 });
   padGeo.rotateX(Math.PI / 2);
   const padMesh = new THREE.Mesh(padGeo, padDeckMat);
-  padMesh.position.set(0, 229.8, 0);
+  padMesh.position.set(0, 230.0, 0);
   root.add(padMesh);
 
-  // 停机坪外缘青蓝引航灯带与圆形着陆光环
-  box(root, arcCyanMat, 1.3, 1.2, 26, 53.5, 229.9, 0);
-  box(root, arcCyanMat, 66, 1.2, 1.3, 20, 229.9, -15.2);
-  box(root, arcCyanMat, 66, 1.2, 1.3, 20, 229.9, 15.2);
-  const padRing = new THREE.Mesh(new THREE.RingGeometry(8.2, 10.0, 28), arcCyanMat);
+  // 沿圆弧前端外缘的青蓝方舟引航弧光带 + 甲板中央圆形着陆光环
+  const padArcGlow = new THREE.Mesh(
+    new THREE.TorusGeometry(15.6, 0.55, 8, 28, Math.PI),
+    arcCyanMat,
+  );
+  padArcGlow.rotation.x = Math.PI / 2;
+  padArcGlow.rotation.z = -Math.PI / 2;
+  padArcGlow.position.set(39, 229.6, 0);
+  root.add(padArcGlow);
+
+  const padRing = new THREE.Mesh(new THREE.RingGeometry(8.5, 10.2, 32), arcCyanMat);
   padRing.rotation.x = -Math.PI / 2;
-  padRing.position.set(34, 230.1, 0);
+  padRing.position.set(37, 230.15, 0);
   root.add(padRing);
 
   // =========================================================================
@@ -428,12 +451,23 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
   root.add(logoLight, padLight);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    starkGlassMat.emissiveIntensity = isNight ? 1.25 : 0.0;
-    metlifeMat.emissiveIntensity = isNight ? 1.0 : 0.0;
-    loungeWarmMat.emissiveIntensity = isNight ? 1.65 : 0.0;
-    arcCyanMat.emissiveIntensity = isNight ? 3.2 : 0.65;
-    logoLight.intensity = isNight ? 480 : 0.0;
-    padLight.intensity = isNight ? 340 : 0.0;
+    // 白天保持清透蓝银玻璃反射；夜间切为深邃黑曜摩天楼体 + 稀疏星点窗灯 + 醒目青蓝 A 字徽标与弧光槽
+    starkGlassMat.color.setHex(isNight ? 0x101824 : 0xdbeeff);
+    starkGlassMat.envMapIntensity = isNight ? 0.18 : 1.35;
+    starkGlassMat.emissiveIntensity = isNight ? 1.55 : 0.0;
+
+    metlifeMat.color.setHex(isNight ? 0x262d38 : 0xffffff);
+    metlifeMat.emissiveIntensity = isNight ? 1.35 : 0.0;
+
+    titaniumMat.color.setHex(isNight ? 0x455264 : 0xdbe2eb);
+    titaniumMat.envMapIntensity = isNight ? 0.28 : 1.3;
+
+    loungeWarmMat.color.setHex(isNight ? 0x1a2636 : 0x7da6c9);
+    loungeWarmMat.emissiveIntensity = isNight ? 0.55 : 0.0;
+
+    arcCyanMat.emissiveIntensity = isNight ? 3.4 : 0.65;
+    logoLight.intensity = isNight ? 360 : 0.0;
+    padLight.intensity = isNight ? 200 : 0.0;
   };
 
   return root;

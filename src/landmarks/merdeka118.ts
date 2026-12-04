@@ -116,18 +116,21 @@ function makeMerdekaFacadeTextures(): {
 
   for (let f = 0; f < floors; f++) {
     const y0 = f * fh;
-    // 仅约 28% 的楼层有夜间照明，且以连续宽幅办公区段呈现（而非细碎马赛克点）
-    if (rand() > 0.30) continue;
-    const bands = 1 + Math.floor(rand() * 2);
-    for (let b = 0; b < bands; b++) {
-      const bx = Math.floor(rand() * 6) * 80 + 8;
-      const bw = 64 + Math.floor(rand() * 2) * 56;
-      const warm = rand() < 0.72;
-      const alpha = 0.24 + rand() * 0.30;
-      ng.fillStyle = warm
-        ? `rgba(255, 226, 178, ${alpha.toFixed(2)})`
-        : `rgba(196, 224, 255, ${alpha.toFixed(2)})`;
-      ng.fillRect(bx, y0 + 16, Math.min(bw, sz - bx - 4), fh - 26);
+    // 稀疏点状/短段写字楼室内窗光，在黑曜石玻璃幕墙上呈现真实摩天大楼星点内透感
+    for (let col = 0; col < 16; col++) {
+      if (rand() < 0.16) {
+        const span = rand() < 0.68 ? 1 : rand() < 0.85 ? 2 : 3;
+        const warm = rand() < 0.72;
+        const alpha = 0.48 + rand() * 0.46;
+        ng.fillStyle = warm
+          ? `rgba(255, 224, 172, ${alpha.toFixed(2)})`
+          : `rgba(204, 232, 255, ${alpha.toFixed(2)})`;
+        for (let s = 0; s < span && col + s < 16; s++) {
+          const wx = (col + s) * 32 + 4;
+          ng.fillRect(wx, y0 + 15, 24, fh - 24);
+        }
+        col += span - 1;
+      }
     }
   }
 
@@ -539,23 +542,20 @@ export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
   lCapMesh.userData.skipLines = true;
   root.add(lCapMesh);
 
-  // 6. 夜间克制建筑泛光（物理 candela 光强，突出钻石棱面星光而非全塔霓虹过曝）
-  const crownLight = new THREE.PointLight(0xdbeafe, 0, 320, 1.65);
-  crownLight.position.set(0, 525, -45);
-  const midLight = new THREE.PointLight(0xfff1d6, 0, 280, 1.65);
-  midLight.position.set(-48, 260, -48);
-  root.add(crownLight, midLight);
-
+  // 6. 夜间模式：关闭外部泛光灯，纯暗黑玻璃楼体 + 稀疏内部星点窗光 + 顶层观景台内透 + 克制棱脊 LED
   root.userData.setNightMode = (isNight: boolean) => {
-    glassMat.emissiveIntensity = isNight ? 0.78 : 0.0;
-    glassMat.envMapIntensity = isNight ? 0.32 : 1.42;
-    skyDeckMat.emissiveIntensity = isNight ? 0.72 : 0.0;
-    skyDeckMat.envMapIntensity = isNight ? 0.35 : 1.5;
-    spireFacetMat.envMapIntensity = isNight ? 0.38 : 1.35;
-    ridgeMat.emissiveIntensity = isNight ? 1.45 : 0.0;
+    glassMat.color.setHex(isNight ? 0x0e1622 : 0xffffff);
+    glassMat.emissiveIntensity = isNight ? 1.35 : 0.0;
+    glassMat.envMapIntensity = isNight ? 0.10 : 1.42;
+    skyDeckMat.color.setHex(isNight ? 0x121d2b : 0x3b6b99);
+    skyDeckMat.emissiveIntensity = isNight ? 0.65 : 0.0;
+    skyDeckMat.envMapIntensity = isNight ? 0.14 : 1.5;
+    spireFacetMat.color.setHex(isNight ? 0x16202e : 0x4b6a88);
+    spireFacetMat.envMapIntensity = isNight ? 0.14 : 1.35;
+    canopyMat.color.setHex(isNight ? 0x0f1824 : 0x2a4563);
+    canopyMat.envMapIntensity = isNight ? 0.12 : 1.25;
+    ridgeMat.emissiveIntensity = isNight ? 0.85 : 0.0;
     beaconMat.emissiveIntensity = isNight ? 3.5 : 0.35;
-    crownLight.intensity = isNight ? 420 : 0.0;
-    midLight.intensity = isNight ? 280 : 0.0;
   };
 
   return root;

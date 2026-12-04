@@ -185,9 +185,8 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
     roughness: 0.25,
   });
 
-  // 1. 底部滨海广场基座与西侧滨海湾购物中心玻璃裙房
-  box(root, stone(0xb2bac2, 0.84, 0.08), 86, 6, 300, -4, 0, -6);
-  box(root, darkAtriumMat, 62, 14, 274, -2, 6, -6);
+  // 1. 直接植根于地表的底层玻璃大堂与西侧滨海湾购物中心裙房（去除多余底板）
+  box(root, darkAtriumMat, 58, 16, 268, -2, 0, -6);
   for (const pz of [-82, -4, 74]) {
     box(root, concreteChampagneMat, 34, 15, 62, 54, 0, pz);
     box(root, darkAtriumMat, 30, 12, 54, 54, 15, pz);
@@ -407,20 +406,22 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
   root.add(poolNightLight, bowNightLight, facadeNightLight);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    poolNightLight.intensity = isNight ? 6720 : 0.0;
-    bowNightLight.intensity = isNight ? 4620 : 0.0;
-    facadeNightLight.intensity = isNight ? 5040 : 0.0;
+    // 夜间不叠加额外大功率环境泛光，仅保留玻璃客房窗光、无边泳池与空中花园轮廓灯带
+    poolNightLight.intensity = 0.0;
+    bowNightLight.intensity = 0.0;
+    facadeNightLight.intensity = 0.0;
     for (const fm of [upperFacadeMat, lowerFacadeMat]) {
+      fm.color.setHex(isNight ? 0x1d2633 : 0xffffff);
       fm.emissive.setHex(isNight ? 0xffffff : 0x000000);
-      fm.emissiveIntensity = isNight ? 0.85 : 0.0;
+      fm.emissiveIntensity = isNight ? 0.95 : 0.0;
     }
-    poolMat.emissiveIntensity = isNight ? 1.8 : 0.18;
-    rimLedMat.emissiveIntensity = isNight ? 2.2 : 0.0;
-    pavilionGlowMat.emissiveIntensity = isNight ? 2.0 : 0.0;
-    hullSteelMat.emissive.setHex(isNight ? 0x263a52 : 0x000000);
-    hullSteelMat.emissiveIntensity = isNight ? 0.32 : 0.0;
-    concreteChampagneMat.emissive.setHex(isNight ? 0x3b3428 : 0x000000);
-    concreteChampagneMat.emissiveIntensity = isNight ? 0.22 : 0.0;
+    poolMat.emissiveIntensity = isNight ? 1.35 : 0.18;
+    rimLedMat.emissiveIntensity = isNight ? 1.8 : 0.0;
+    pavilionGlowMat.emissiveIntensity = isNight ? 1.6 : 0.0;
+    hullSteelMat.emissive.setHex(0x000000);
+    hullSteelMat.emissiveIntensity = 0.0;
+    concreteChampagneMat.emissive.setHex(0x000000);
+    concreteChampagneMat.emissiveIntensity = 0.0;
   };
 
   return root;

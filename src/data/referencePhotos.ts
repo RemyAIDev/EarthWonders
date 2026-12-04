@@ -395,10 +395,10 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
   avengerstower: {
     image: "/photos/avengerstower.jpg",
     fallbackImage:
-      "https://upload.wikimedia.org/wikipedia/commons/5/52/Met-Life_%28Pan-Am%29_Building_from_Park_Avenue_and_51st_Street.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    page: "https://commons.wikimedia.org/wiki/File:Met-Life_(Pan-Am)_Building_from_Park_Avenue_and_51st_Street.JPG",
-    credit: "现实址照片（200 Park Ave）：Regasterios / Wikimedia Commons",
-    alt: "纽约曼哈顿公园大道 200 号大都会保险大厦（漫威宇宙复仇者大厦现实安放原址）实景照片",
+      "https://www.fancypantshomes.com/wp-content/uploads/2020/10/Avengers_Tower_on_screen.jpg",
+    page: "https://www.fancypantshomes.com/movie-homes/the-real-avengers-tower-on-the-nyc-skyline/",
+    credit: "影视原型图：Avengers Tower · Marvel Studios (MCU)",
+    alt: "漫威电影宇宙中矗立于纽约曼哈顿天际线的复仇者大厦（Avengers Tower）影视原型图",
   },
 };
 

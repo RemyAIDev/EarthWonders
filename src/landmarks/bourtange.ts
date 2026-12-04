@@ -3,13 +3,15 @@ import { mapped, type SurfaceKit } from "../surfaces";
 import { box, cyl, stone } from "./_shared";
 
 /**
- * 局部坐标系约定（modelHeading = 0，北向上 1:1 米制坐标）：
+ * 局部坐标系约定（配合 wonders.ts 中 modelHeading = 180°，与北向上实景卫星图 5.jpg 1:1 严格一致）：
  * - +X = 正东（East），-X = 正西（West），+Z = 正南（South），-Z = 正北（North）
- * 核心几何原则：内城 5 座宽角棱堡（~80° 尖角）与外圈半月堡、皇冠外堡、锯齿外堤之间，
- * 全部通过精确法向等距偏移与直线求交生成，保证内外护城河岸线严格平行、均匀等宽（~22 m）！
+ * 严格对照用户提供的 Google Maps 高清实景卫星图（5.jpg）精修 v6：
+ * 1. 内城 25 顶点宽角沃邦五角星（~81° 饱满尖角）+ 精确平行 +21 m 狭窄主护城河
+ * 2. 忠实还原 5.jpg 中外围不完整星形外堡结构：西北/东北双三角半月堡、东侧双翼皇冠外堡（带东凹口树丛小堡）、
+ *    南侧长屋半月堡与外三角小半月堡，以及西南侧笔直贴合的林荫外堤（去除生硬的 360° 人工外环水圈！）
+ * 3. 还原郭内细节：西北角风车棱堡后方浅色广场、中央广场浓密椴树环、东南棱堡大片深绿树冠、深蓝青色护城河水体
  */
 
-/** 计算 2D 多边形有向面积（> 0 为 CCW，< 0 为 CW） */
 function ensureWinding(pts: Array<[number, number]>, ccw: boolean): Array<[number, number]> {
   let area = 0;
   for (let i = 0; i < pts.length; i++) {
@@ -21,7 +23,6 @@ function ensureWinding(pts: Array<[number, number]>, ccw: boolean): Array<[numbe
   return isCcw === ccw ? pts : [...pts].reverse();
 }
 
-/** 沿每条边的精确法向做等距缩放（正值外扩、负值内缩，保持所有边严格平行） */
 function offsetPolygon(pts: Array<[number, number]>, dist: number): Array<[number, number]> {
   const ordered = ensureWinding(pts, true);
   const n = ordered.length;
@@ -54,10 +55,6 @@ function offsetPolygon(pts: Array<[number, number]>, dist: number): Array<[numbe
   return out;
 }
 
-/**
- * 精确计算两条有向折边 (a->b) 与 (b->c) 各自向右外法向偏移 dist 后的直线交点
- * 保证外岸尖角角度与内堡尖角角度 100% 一致、两条侧边严格平行！
- */
 function offsetCorner(
   a: [number, number],
   b: [number, number],
@@ -81,14 +78,11 @@ function offsetCorner(
   const p2z = b[1] + n2z * dist;
 
   const denom = d1x * d2z - d1z * d2x;
-  if (Math.abs(denom) < 1e-6) {
-    return [b[0] + n1x * dist, b[1] + n1z * dist];
-  }
+  if (Math.abs(denom) < 1e-6) return [b[0] + n1x * dist, b[1] + n1z * dist];
   const t = ((p2x - p1x) * d2z - (p2z - p1z) * d2x) / denom;
   return [p1x + t * d1x, p1z + t * d1z];
 }
 
-/** 两条无限直线 (p1->p2) 与 (p3->p4) 的交点 */
 function intersectLines(
   p1: [number, number],
   p2: [number, number],
@@ -105,11 +99,7 @@ function intersectLines(
   return [p1[0] + t * d1x, p1[1] + t * d1z];
 }
 
-/**
- * 1. 内城 25 顶点沃邦五角星（饱满挺拔的 ~80° 荷兰经典棱堡尖角！）
- * 对照实景航拍图：tipR=152, shoulderR=115, shoulderAng=0.355(~20.3°), neckR=82, neckAng=0.215
- * 尖角全夹角 ≈ 81°，与实景布尔唐厄要塞饱满厚实的五角星形完全吻合
- */
+/** 1. 内城 25 顶点饱满宽角沃邦五角星（~81° 尖角，严格对齐 5.jpg 北偏西 16.5°） */
 function makeInnerStarPoints(): Array<[number, number]> {
   const pts: Array<[number, number]> = [];
   const tipR = 152;
@@ -130,7 +120,6 @@ function makeInnerStarPoints(): Array<[number, number]> {
   return pts;
 }
 
-/** 构造直边实心多边形挤出体（bevel = 0，自动统一 CCW 绕序） */
 function makeSolidPolygon(pts: Array<[number, number]>, height: number): THREE.BufferGeometry {
   const ordered = ensureWinding(pts, true);
   const shape = new THREE.Shape();
@@ -144,7 +133,6 @@ function makeSolidPolygon(pts: Array<[number, number]>, height: number): THREE.B
   return geo;
 }
 
-/** 构造直边中空多边形环（外圈 CCW + 内洞 CW） */
 function makeHollowPolygonWall(
   outerPts: Array<[number, number]>,
   innerPts: Array<[number, number]>,
@@ -170,7 +158,6 @@ function makeHollowPolygonWall(
   return geo;
 }
 
-/** 构造双坡荷兰红瓦人字屋顶建筑 */
 function addDutchHouse(
   parent: THREE.Object3D,
   wallMat: THREE.Material,
@@ -205,7 +192,6 @@ function addDutchHouse(
   parent.add(grp);
 }
 
-/** 构造荷兰经典木质高杆风车（Vestingmolen / Standaardmolen） */
 function addPostWindmill(
   parent: THREE.Object3D,
   darkTimberMat: THREE.Material,
@@ -248,14 +234,6 @@ function addPostWindmill(
   parent.add(mill);
 }
 
-/**
- * 布尔唐厄要塞（Fort Bourtange · 荷兰格罗宁根省 · v5 严格平行等宽精修版）
- * 核心突破：
- * 1. 内城 5 座沃邦棱堡重校为实景饱满的 ~81° 宽角棱堡（告别过尖针刺感）
- * 2. 所有外岸折线与半月堡/皇冠外堡均由内城棱堡面经精确法向偏移（+22 m）+ 直线求交生成，
- *    使每一座尖角的内外护城河岸线 100% 严格平行、均匀等宽贴合包裹！
- * 3. 外层锯齿绿堤（Bedekte Weg）与最外圈狭窄环壕（~14 m）严格等距外扩，呈现完整多层几何嵌套美感
- */
 export function createBourtange(kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
   root.name = "bourtange";
@@ -263,32 +241,32 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
   const fortGrp = new THREE.Group();
   root.add(fortGrp);
 
+  // 对照 5.jpg 调校的浓郁深青护城河水体与自然层次草坡材质
   const moatWaterMat = new THREE.MeshPhysicalMaterial({
-    color: 0x165169,
+    color: 0x11384a,
     roughness: 0.08,
     metalness: 0.12,
     clearcoat: 1.0,
     clearcoatRoughness: 0.06,
   });
-  const timberRevetmentMat = stone(0x3b342b, 0.9, 0.05);
-  const meadowGrassMat = stone(0x6eb43f, 0.88, 0.02);
-  const rampartLowerMat = stone(0x5fa434, 0.9, 0.02);
-  const rampartUpperMat = stone(0x84c94b, 0.85, 0.02);
-  const outerDikeMat = stone(0x69ae3c, 0.89, 0.02);
-  const outerBankMat = stone(0x599833, 0.91, 0.02);
+  const timberRevetmentMat = stone(0x363027, 0.9, 0.05);
+  const meadowGrassMat = stone(0x63a13b, 0.88, 0.02);
+  const rampartLowerMat = stone(0x528d30, 0.9, 0.02);
+  const rampartUpperMat = stone(0x76b546, 0.85, 0.02);
+  const outerDikeMat = stone(0x5c9636, 0.89, 0.02);
   const cobbleMat = mapped(kit.arena, {
-    color: 0xd5cbb8,
+    color: 0xd2c7b4,
     roughness: 0.92,
     metersPerTile: 6,
   });
-  const whiteGravelMat = stone(0xeae4d6, 0.9, 0.02);
+  const whiteGravelMat = stone(0xe6dfd0, 0.9, 0.02);
 
   const brickWallMat = stone(0xb86248, 0.85, 0.04);
-  const creamWallMat = stone(0xf4efe4, 0.82, 0.03);
-  const terracottaMat1 = stone(0xd96436, 0.76, 0.08);
-  const terracottaMat2 = stone(0xc45028, 0.78, 0.08);
-  const terracottaMat3 = stone(0xe27947, 0.76, 0.08);
-  const slateRoofMat = stone(0x3c4450, 0.72, 0.16);
+  const creamWallMat = stone(0xf2ece0, 0.82, 0.03);
+  const terracottaMat1 = stone(0xd66134, 0.76, 0.08);
+  const terracottaMat2 = stone(0xc04d26, 0.78, 0.08);
+  const terracottaMat3 = stone(0xdf7645, 0.76, 0.08);
+  const slateRoofMat = stone(0x3a424e, 0.72, 0.16);
   const redBridgeMat = stone(0xb8352f, 0.74, 0.08);
   const darkTimberMat = stone(0x312822, 0.85, 0.05);
   const sailWhiteMat = stone(0xf6f8fa, 0.5, 0.05);
@@ -307,19 +285,18 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
     roughness: 0.25,
   });
 
-  const treeDarkMat = new THREE.MeshStandardMaterial({ color: 0x356e2d, roughness: 0.88, metalness: 0.02 });
-  const treeMidMat = new THREE.MeshStandardMaterial({ color: 0x528f3a, roughness: 0.86, metalness: 0.02 });
-  const treeBrightMat = new THREE.MeshStandardMaterial({ color: 0x76b047, roughness: 0.84, metalness: 0.02 });
+  // 对照 5.jpg 浓绿层次橡树/椴树树冠
+  const treeDarkMat = new THREE.MeshStandardMaterial({ color: 0x244d21, roughness: 0.89, metalness: 0.02 });
+  const treeMidMat = new THREE.MeshStandardMaterial({ color: 0x35642a, roughness: 0.87, metalness: 0.02 });
+  const treeBrightMat = new THREE.MeshStandardMaterial({ color: 0x4f7f35, roughness: 0.85, metalness: 0.02 });
 
   // =========================================================================
-  // 1. 先构建精确的内城 25 顶点宽角五角星，再以严格 +22 m 法向平行偏移推导所有外堡与护城河外岸！
+  // 1. 内城 25 顶点宽角五角星 + 严格平行 +21 m 偏移推导全部中层外堡与主护城河外岸
   // =========================================================================
   const star0 = makeInnerStarPoints();
-  const M = 22; // 严格统一的护城河道宽度（22 m）
+  const M = 21; // 实测等宽主护城河宽度（21 m）
 
-  // 辅助读取第 i 座棱堡的 5 个顶点：0=左颈, 1=左肩, 2=尖端, 3=右肩, 4=右颈
   const bPt = (i: number, k: number): [number, number] => star0[((i % 5) + 5) % 5 * 5 + k];
-  // 计算第 i 座棱堡的精确平行外岸尖角与双侧平行线点
   const bTipOut = (i: number, d = M) => offsetCorner(bPt(i, 1), bPt(i, 2), bPt(i, 3), d);
   const bLeftFaceOut = (i: number, d = M): [[number, number], [number, number]] => {
     const a = bPt(i, 1);
@@ -347,7 +324,6 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
       [b[0] + nx * d, b[1] + nz * d],
     ];
   };
-  // 任意两点外法向偏移线段
   const edgeOut = (a: [number, number], b: [number, number], d = M): [[number, number], [number, number]] => {
     const dx = b[0] - a[0];
     const dz = b[1] - a[1];
@@ -360,67 +336,60 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
     ];
   };
 
-  // --- 中层外堡 1：西北三角半月堡（位于棱堡 4 与棱堡 0 凹口内，内侧双边与两座棱堡严格平行相距 22 m）---
+  // 西北三角半月堡（5.jpg 左上，紧贴棱堡 4 与棱堡 0 之间）
   const nwInnerApex = intersectLines(...bRightFaceOut(4, M), ...bLeftFaceOut(0, M));
   const nwRavBase: Array<[number, number]> = [
-    [-174, -126], // 尖端
-    [-86, -124],  // 右后角（平行于棱堡 0 左面）
-    nwInnerApex,  // 内凹角（精准贴合内护城河！）
-    [-136, -60],  // 左后角（平行于棱堡 4 右面）
+    [-172, -124],
+    [-86, -122],
+    nwInnerApex,
+    [-136, -58],
   ];
 
-  // --- 中层外堡 2：东北三角半月堡（位于棱堡 0 与棱堡 1 凹口内）---
+  // 东北三角半月堡（5.jpg 右上，紧贴棱堡 0 与棱堡 1 之间）
   const neInnerApex = intersectLines(...bRightFaceOut(0, M), ...bLeftFaceOut(1, M));
   const neRavBase: Array<[number, number]> = [
-    [60, -184],
-    [82, -120],
+    [60, -182],
+    [82, -118],
     neInnerApex,
-    [16, -138],
+    [16, -136],
   ];
 
-  // --- 中层外堡 3：东南三尖「皇冠外堡（Kronwerk）」（内缘严格平行包裹棱堡 2，仅留 22 m 窄河道！）---
+  // 东南三尖皇冠外堡（5.jpg 右侧与底部：严格平行包裹棱堡 2，仅留 21 m 窄河道！）
   const b2TipOut = bTipOut(2, M);
   const b2LeftCorner = intersectLines(...bRightFaceOut(1, M), ...bLeftFaceOut(2, M));
   const b2RightCorner = intersectLines(...bRightFaceOut(2, M), ...bLeftFaceOut(3, M));
   const kronBase: Array<[number, number]> = [
-    [126, -24],      // 北东角
-    [224, 4],        // 东尖角（宽角棱堡）
-    [178, 58],       // 东侧凹口北
-    [176, 114],      // 东侧凹口南
-    [216, 174],      // 东南尖角
-    [120, 172],      // 南凹口东
-    [64, 176],       // 南凹口西
-    [18, 200],       // 南尖角
-    [2, 128],        // 西南内缘
-    b2RightCorner,   // 精确贴合棱堡 2-3 凹口！
-    b2TipOut,        // 精确平行包裹棱堡 2 尖端（严格 22 m 等宽！）
-    b2LeftCorner,    // 精确贴合棱堡 1-2 凹口！
+    [126, -24],
+    [224, 4],
+    [178, 58],
+    [176, 114],
+    [216, 174],
+    [120, 172],
+    [64, 176],
+    [18, 200],
+    [2, 128],
+    b2RightCorner,
+    b2TipOut,
+    b2LeftCorner,
   ];
 
-  // --- 中层外堡 4：东侧林木三角小堡（Redoubt）---
   const eastRedoubt: Array<[number, number]> = [
     [206, 48],
     [258, 70],
     [214, 114],
   ];
 
-  // --- 中层外堡 5：南侧外三角半月堡（South Demilune，内缘平行皇冠堡南凹口 22 m）---
   const southDemilune: Array<[number, number]> = [
     [74, 198],
     [150, 196],
-    [114, 250],
+    [114, 248],
   ];
 
-  // =========================================================================
-  // 2. 精确平行推导出「主护城河外岸（mainMoatOuterPts）」：
-  //    每座外露棱堡尖角与外堡尖角均由 offsetCorner(..., M) + intersectLines 严格计算，
-  //    确保内外线条完全平行、尖角角度完全一致、绝无宽窄不一的湖区！
-  // =========================================================================
+  // 精确平行推导出主护城河外岸（每座外露棱堡与外堡均严格 21 m 等宽平行包裹！）
   const t0 = bTipOut(0, M);
   const t1 = bTipOut(1, M);
   const t3 = bTipOut(3, M);
   const t4 = bTipOut(4, M);
-
   const nwOutTip = offsetCorner(nwRavBase[3], nwRavBase[0], nwRavBase[1], M);
   const neOutTip = offsetCorner(neRavBase[3], neRavBase[0], neRavBase[1], M);
   const kEastTip = offsetCorner(kronBase[0], kronBase[1], kronBase[2], M);
@@ -429,7 +398,6 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
   const redoubtTip = offsetCorner(eastRedoubt[0], eastRedoubt[1], eastRedoubt[2], M);
   const demiluneTip = offsetCorner(southDemilune[1], southDemilune[2], southDemilune[0], M);
 
-  // 各凹口精准交点（保证相邻两条平行外岸边无缝折交）
   const notch_4_nw = intersectLines(...bRightFaceOut(4, M), ...edgeOut(nwRavBase[3], nwRavBase[0], M));
   const notch_nw_0 = intersectLines(...edgeOut(nwRavBase[0], nwRavBase[1], M), ...bLeftFaceOut(0, M));
   const notch_0_ne = intersectLines(...bRightFaceOut(0, M), ...edgeOut(neRavBase[3], neRavBase[0], M));
@@ -467,44 +435,37 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
     notch_nw_0,
   ];
 
-  // 外层锯齿绿堤（宽 25 m）+ 最外圈狭窄环壕（宽 14 m）+ 最外绿岸（宽 12 m）
-  const glacisOuterPts = offsetPolygon(mainMoatOuterPts, 25);
-  const outerRingMoatPts = offsetPolygon(mainMoatOuterPts, 39);
-  const outerParkRimPts = offsetPolygon(mainMoatOuterPts, 51);
+  // 对照 5.jpg：取消生硬的 360° 人工第二圈外河，仅保留干净利落的主护城河 + 宽厚林荫锯齿外堤（Bedekte Weg）！
+  const glacisOuterPts = offsetPolygon(mainMoatOuterPts, 30);
 
-  const waterBed = new THREE.Mesh(makeSolidPolygon(outerRingMoatPts, 0.35), moatWaterMat);
+  const waterBed = new THREE.Mesh(makeSolidPolygon(mainMoatOuterPts, 0.35), moatWaterMat);
   waterBed.position.y = 0.45;
   waterBed.userData.skipLines = true;
   fortGrp.add(waterBed);
 
-  const outerParkRim = new THREE.Mesh(makeHollowPolygonWall(outerParkRimPts, outerRingMoatPts, 1.8), outerBankMat);
-  outerParkRim.position.y = 1.8;
-  outerParkRim.userData.skipLines = true;
-  fortGrp.add(outerParkRim);
-
-  const glacisBase = new THREE.Mesh(makeHollowPolygonWall(glacisOuterPts, mainMoatOuterPts, 2.5), outerDikeMat);
-  glacisBase.position.y = 2.5;
+  const glacisBase = new THREE.Mesh(makeHollowPolygonWall(glacisOuterPts, mainMoatOuterPts, 2.4), outerDikeMat);
+  glacisBase.position.y = 2.4;
   glacisBase.userData.skipLines = true;
   fortGrp.add(glacisBase);
 
   const glacisCrest = new THREE.Mesh(
-    makeHollowPolygonWall(offsetPolygon(mainMoatOuterPts, 19), offsetPolygon(mainMoatOuterPts, 4.5), 4.1),
+    makeHollowPolygonWall(offsetPolygon(mainMoatOuterPts, 22), offsetPolygon(mainMoatOuterPts, 4.5), 4.0),
     rampartUpperMat,
   );
-  glacisCrest.position.y = 4.1;
+  glacisCrest.position.y = 4.0;
   glacisCrest.userData.skipLines = true;
   fortGrp.add(glacisCrest);
 
   const glacisPath = new THREE.Mesh(
-    makeHollowPolygonWall(offsetPolygon(mainMoatOuterPts, 10), offsetPolygon(mainMoatOuterPts, 6), 0.16),
+    makeHollowPolygonWall(offsetPolygon(mainMoatOuterPts, 9.5), offsetPolygon(mainMoatOuterPts, 5.5), 0.16),
     cobbleMat,
   );
-  glacisPath.position.y = 4.28;
+  glacisPath.position.y = 4.18;
   glacisPath.userData.skipLines = true;
   fortGrp.add(glacisPath);
 
   // =========================================================================
-  // 3. 构筑中层不完整星形外堡群（全部精确贴合主护城河！）
+  // 2. 构筑中层不完整星形外堡群（全部精确贴合 21 m 窄主护城河！）
   // =========================================================================
   const addFortIsland = (basePts: Array<[number, number]>, topH = 6.6) => {
     const rev = new THREE.Mesh(makeSolidPolygon(basePts, 1.9), timberRevetmentMat);
@@ -543,7 +504,7 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
   addDutchHouse(fortGrp, creamWallMat, terracottaMat2, windowGlowMat, 50, 6.45, -144, 11, 6.8, 3.2, 2.6, 0.35);
 
   // =========================================================================
-  // 4. 内城 25 顶点宽角沃邦五角星棱堡主岛 + 三级绿草土垒 + 巡逻步道
+  // 3. 内城 25 顶点宽角沃邦五角星棱堡主岛 + 三级绿草土垒 + 巡逻步道
   // =========================================================================
   const innerRevetment = new THREE.Mesh(makeSolidPolygon(star0, 2.2), timberRevetmentMat);
   innerRevetment.position.y = 2.2;
@@ -580,7 +541,7 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
   fortGrp.add(rampartPath);
 
   // =========================================================================
-  // 5. 北偏西棱堡：白色圆环 + 荷兰木质高杆风车（Vestingmolen）+ 古炮 + 水上木厕
+  // 4. 北偏西棱堡：白色圆环 + 荷兰木质高杆风车（Vestingmolen）+ 古炮 + 水上木厕
   // =========================================================================
   const startAngle = (-106.5 * Math.PI) / 180;
   const millX = Math.cos(startAngle) * 112;
@@ -629,12 +590,19 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
   addLatrine(98, -28, 1.05);
 
   // =========================================================================
-  // 6. 内城核心：放射状红瓦荷兰村落与白尖顶教堂
+  // 5. 内城核心：放射状红瓦荷兰村落 + 西北浅色广场（5.jpg 特征）+ 白尖顶教堂
   // =========================================================================
   const innerVillageGround = new THREE.Mesh(makeSolidPolygon(offsetPolygon(star0, -23.5), 0.22), cobbleMat);
   innerVillageGround.position.y = 4.02;
   innerVillageGround.userData.skipLines = true;
   fortGrp.add(innerVillageGround);
+
+  // 5.jpg 西北象限浅色砾石小广场（风车棱堡内侧）
+  const nwYard = new THREE.Mesh(new THREE.BoxGeometry(26, 0.18, 24), whiteGravelMat);
+  nwYard.position.set(-34, 4.16, -42);
+  nwYard.rotation.y = 0.55;
+  nwYard.userData.skipLines = true;
+  fortGrp.add(nwYard);
 
   const squarePts: Array<[number, number]> = [];
   for (let i = 0; i < 5; i++) {
@@ -714,7 +682,7 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
   fortGrp.add(church);
 
   // =========================================================================
-  // 7. 红木吊桥群（精准连接各层窄护城河）
+  // 6. 红木吊桥群
   // =========================================================================
   const addDrawbridge = (x1: number, z1: number, x2: number, z2: number, withPortal = true) => {
     const len = Math.hypot(x2 - x1, z2 - z1);
@@ -738,7 +706,7 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
   addDrawbridge(34, -158, -10, -174, false);
 
   // =========================================================================
-  // 8. 浓郁连绵的锯齿外堤林荫树带 + 广场椴树冠 + 东侧小堡树丛
+  // 7. 浓郁连绵的林荫外堤树带 + 中央广场椴树环 + 东南棱堡浓密绿树（还原 5.jpg 植被分布！）
   // =========================================================================
   const darkTrees: Array<[number, number, number, number, number]> = [];
   const midTrees: Array<[number, number, number, number, number]> = [];
@@ -751,43 +719,46 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
     else brightTrees.push([x, y, z, rXZ, rY]);
   };
 
-  const treeRing1 = offsetPolygon(mainMoatOuterPts, 14);
-  const treeRing2 = offsetPolygon(mainMoatOuterPts, 22);
+  // 外堤浓密双排林荫带（西侧、西南侧与西北侧尤其茂密，贴合 5.jpg）
+  const treeRing1 = offsetPolygon(mainMoatOuterPts, 15);
+  const treeRing2 = offsetPolygon(mainMoatOuterPts, 24);
   for (const [ringIdx, poly] of [treeRing1, treeRing2].entries()) {
     for (let i = 0; i < poly.length; i++) {
       const a = poly[i];
       const b = poly[(i + 1) % poly.length];
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      const steps = Math.max(2, Math.ceil(len / 5.4));
+      const steps = Math.max(2, Math.ceil(len / 5.2));
       for (let s = 0; s < steps; s++) {
         const t = s / steps;
-        const tx = a[0] + (b[0] - a[0]) * t + (((i * 17 + s * 13) % 7) - 3) * 0.65;
-        const tz = a[1] + (b[1] - a[1]) * t + (((i * 23 + s * 11) % 7) - 3) * 0.65;
+        const tx = a[0] + (b[0] - a[0]) * t + (((i * 17 + s * 13) % 7) - 3) * 0.7;
+        const tz = a[1] + (b[1] - a[1]) * t + (((i * 23 + s * 11) % 7) - 3) * 0.7;
         if (Math.hypot(tx - 198, tz - 208) < 12) continue;
-        const sc = 4.8 + ((i * 7 + s * 5 + ringIdx * 3) % 4) * 0.8;
-        pushTree(tx, 4.1, tz, sc, sc * 0.9, i * 19 + s + ringIdx);
+        const isWestLush = tx < -30;
+        const sc = (isWestLush ? 5.8 : 4.8) + ((i * 7 + s * 5 + ringIdx * 3) % 4) * 0.85;
+        pushTree(tx, 3.9, tz, sc, sc * 0.92, i * 19 + s + ringIdx);
       }
     }
   }
 
+  // 中央广场浓郁椴树圈
   for (let i = 0; i < 12; i++) {
     const a = (i * Math.PI * 2) / 12 + 0.1;
     pushTree(Math.cos(a) * 17.5, 4.2, Math.sin(a) * 17.5, 3.8, 4.4, i * 7);
   }
-  for (let i = 1; i < 5; i++) {
-    const a = startAngle + (i * Math.PI * 2) / 5;
-    for (const off of [-0.15, 0, 0.15]) {
-      pushTree(Math.cos(a + off) * 88, 6.4, Math.sin(a + off) * 88, 4.5, 4.8, i * 11 + Math.round(off * 100));
-    }
-  }
+  // 东南棱堡内侧茂密深绿树冠群（对照 5.jpg 右下内堡大片深绿树林！）
   for (const [tx, tz, sc] of [
-    [226, 72, 6.0],
-    [238, 70, 5.5],
-    [220, 88, 5.6],
-    [232, 86, 5.2],
+    [54, 48, 6.2],
+    [66, 56, 5.8],
+    [78, 64, 5.5],
+    [60, 70, 5.4],
+    [44, 62, 5.2],
+    [226, 72, 6.4],
+    [238, 70, 5.8],
+    [220, 88, 6.0],
+    [232, 86, 5.6],
     [186, 142, 5.2],
     [196, 156, 4.8],
-    [-128, -104, 4.6],
+    [-128, -104, 4.8],
     [56, -158, 4.2],
   ]) {
     pushTree(tx, 6.4, tz, sc, sc * 0.95, Math.round(tx + tz));
@@ -814,7 +785,7 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
   buildFoliage(brightTrees, treeBrightMat);
 
   // =========================================================================
-  // 9. 夜间欧洲古堡暖灯系统
+  // 8. 夜间欧洲古堡暖灯系统
   // =========================================================================
   const lampPts: Array<[number, number, number]> = [];
   const lampRing = offsetPolygon(star0, -14.6);

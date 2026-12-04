@@ -160,6 +160,99 @@ function addGoldenRoof(
 }
 
 /**
+ * 构造单段布达拉宫南坡「阶梯状垛口护墙 + 可见石阶通道 + 实心白石挡土基墙」
+ * 从 (x0, y0, z0) 连续攀升至 (x1, y1, z1)，自动生成清晰踏步路径、前侧白色阶梯护墙与深褐压顶
+ */
+function addZigzagStairFlight(
+  parent: THREE.Object3D,
+  whiteWallMat: THREE.Material,
+  copingMat: THREE.Material,
+  pathMat: THREE.Material,
+  x0: number,
+  y0: number,
+  z0: number,
+  x1: number,
+  y1: number,
+  z1: number,
+  width: number,
+  tiers: number,
+) {
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const dz = z1 - z0;
+  const horizLen = Math.hypot(dx, dz);
+  const segLen = horizLen / tiers + 0.55;
+  const yaw = Math.atan2(dx, dz); // local +Z along flight direction, local +X perpendicular
+
+  // Determine which local X side faces outward toward South (-Z in world space)
+  // World vector of local +X is (cos(yaw), 0, -sin(yaw)); we want its Z component < 0
+  const frontSign = -Math.sin(yaw) <= 0 ? 1 : -1;
+
+  for (let i = 0; i < tiers; i++) {
+    const t = (i + 0.5) / tiers;
+    const cx = x0 + dx * t;
+    const cy = y0 + dy * t;
+    const cz = z0 + dz * t;
+
+    const grp = new THREE.Group();
+    grp.position.set(cx, 0, cz);
+    grp.rotation.y = yaw;
+
+    // 1. 实心白色挡土基墙（直落山坡底部 y = 0，杜绝悬空）
+    const baseH = Math.max(2.0, cy);
+    const baseWall = new THREE.Mesh(new THREE.BoxGeometry(width, baseH, segLen), whiteWallMat);
+    baseWall.position.set(0, baseH / 2, 0);
+    grp.add(baseWall);
+
+    // 2. 清晰可见的暖灰褐石砌阶梯通道（带双级微踏步，从俯仰视角可清楚辨识路径走向）
+    const pathW = width - 1.5;
+    const stepH = Math.max(0.35, Math.abs(dy) / (tiers * 2));
+    const stepA = new THREE.Mesh(new THREE.BoxGeometry(pathW, 0.42, segLen * 0.54), pathMat);
+    stepA.position.set(0, cy + 0.21, -segLen * 0.23);
+    const stepB = new THREE.Mesh(new THREE.BoxGeometry(pathW, 0.42 + stepH * 0.5, segLen * 0.54), pathMat);
+    stepB.position.set(0, cy + 0.21 + stepH * 0.25, segLen * 0.23);
+    grp.add(stepA, stepB);
+
+    // 3. 外侧（朝南）标志性阶梯状白色垛口护墙 + 深红褐白玛草压顶
+    const frontX = frontSign * (width / 2 - 0.52);
+    const parapetH = 2.05;
+    const frontParapet = new THREE.Mesh(new THREE.BoxGeometry(1.04, parapetH, segLen), whiteWallMat);
+    frontParapet.position.set(frontX, cy + parapetH / 2, 0);
+    const frontCap = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.46, segLen + 0.04), copingMat);
+    frontCap.position.set(frontX, cy + parapetH + 0.23, 0);
+    grp.add(frontParapet, frontCap);
+
+    // 4. 内侧（靠山）低矮白色护缘，强化通道边界
+    const backX = -frontSign * (width / 2 - 0.38);
+    const backCurb = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.95, segLen), whiteWallMat);
+    backCurb.position.set(backX, cy + 0.475, 0);
+    grp.add(backCurb);
+
+    parent.add(grp);
+  }
+}
+
+/** 构造之字形阶梯折返处的石砌转角平台与白色护墙 */
+function addStairLanding(
+  parent: THREE.Object3D,
+  whiteWallMat: THREE.Material,
+  copingMat: THREE.Material,
+  pathMat: THREE.Material,
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  d: number,
+) {
+  const baseH = Math.max(2.0, y);
+  box(parent, whiteWallMat, w, baseH, d, x, 0, z);
+  box(parent, pathMat, w - 1.4, 0.45, d - 1.4, x, y, z);
+  // 朝南外沿护墙与深褐压顶
+  box(parent, whiteWallMat, w, 2.1, 1.05, x, y, z - d / 2 + 0.52);
+  box(parent, copingMat, w + 0.16, 0.48, 1.18, x, y + 2.1, z - d / 2 + 0.52);
+}
+
+/**
  * 布达拉宫（Potala Palace · 中国西藏拉萨红山）
  * 严格对照药王山正面全景实景重构「西高东低、依崖拔起、层叠倾泻」的真实上下落差（总高 ~122 m）：
  * - 坐标系（modelHeading = 10°）：面向正北主立面时，+X = 西（左高峭壁），-X = 东（右低阶梯跌落），-Z = 南（布达拉宫广场）
@@ -202,8 +295,9 @@ export function createPotalaPalace(kit: SurfaceKit): THREE.Group {
     metalness: 0.03,
   });
 
-  const whiteWallPlain = stone(0xf0ece2, 0.86, 0.02);
-  const redWallPlain = stone(0x7c241e, 0.84, 0.04);
+  const whiteWallPlain = stone(0xf2eee5, 0.86, 0.02);
+  const redWallPlain = stone(0x6e231c, 0.84, 0.04);
+  const stairPathMat = stone(0xb89f82, 0.92, 0.02);
   const rockMat = mapped(kit.colosseum, { color: 0x82705c, roughness: 0.94, bumpScale: 0.48, metersPerTile: 8 });
   const rockDarkMat = mapped(kit.colosseum, { color: 0x5c4f41, roughness: 0.96, bumpScale: 0.5, metersPerTile: 7 });
   const goldRoofMat = new THREE.MeshPhysicalMaterial({
@@ -283,26 +377,35 @@ export function createPotalaPalace(kit: SurfaceKit): THREE.Group {
   addBatteredBlock(root, whiteWallPlain, 30, 14, 22, -134, 10, -14, 0.92);
   addBatteredBlock(root, whitePalaceMat, 26, 10, 18, -134, 22, -13, 0.93);
 
-  // 7. 贯穿南坡陡崖的大落差白色「之字形」仪仗石阶（贴崖斜切，西高东低、阶梯垛口分明）
-  // 第一折（最宏伟的上段斜墙石阶：自东下 x = -96, y = 16 斜切攀升至西上 x = +52, y = 66）
-  for (let i = 0; i < 18; i++) {
-    const t = i / 17;
-    const sx = -96 + t * 148;
-    const sy = 16 + t * 50;
-    const sz = -44 + t * 22;
-    box(root, whiteWallPlain, 11.5, 16, 4.4, sx, sy - 14, sz);
-  }
-  // 第二折（中下段反向折返石阶：自中坡 x = +16, y = 38 向东斜降至山脚 x = -118, y = 10）
-  for (let i = 0; i < 15; i++) {
-    const t = i / 14;
-    const sx = 16 - t * 134;
-    const sy = 38 - t * 28;
-    const sz = -36 - t * 18;
-    box(root, whiteWallPlain, 12.0, 14, 4.2, sx, sy - 12, sz);
-  }
-  // 山腰石阶转折处点缀的明黄与白色小殿群（对应实景南坡腰部建筑层次）
-  addBatteredBlock(root, yellowPalaceMat, 22, 13, 14, -42, 26, -34, 0.92);
-  addBatteredBlock(root, whitePalaceMat, 26, 12, 14, -14, 20, -40, 0.92);
+  // 7. 宫前南坡左右交错的「之字形」仪仗主阶梯群（紧贴红山陡崖，东西两组三折反向交错攀升）
+  // 中轴山脚仪仗汇聚平台（东西两翼主阶梯由此分流交错上山）
+  addStairLanding(root, whiteWallPlain, redWallPlain, stairPathMat, 0, 5.5, -51.5, 18, 8.2);
+
+  // 【东翼（右侧 -X）三折交错之字主阶梯】：左下->右上 折返 右下->左上 再折返 左下->右上 直抵东白宫
+  // 东翼第一折（前景主梯：自中南入口向东上攀升 ↗）
+  addZigzagStairFlight(root, whiteWallPlain, redWallPlain, stairPathMat, -7, 5.5, -51.0, -104, 24.5, -42.5, 5.4, 18);
+  addStairLanding(root, whiteWallPlain, redWallPlain, stairPathMat, -106, 24.5, -39.2, 10.5, 9.2);
+  // 东大门山脚引阶（自最东山脚向西汇入东翼第一折转角平台）
+  addZigzagStairFlight(root, whiteWallPlain, redWallPlain, stairPathMat, -136, 3.5, -35.0, -108, 24.5, -40.5, 4.6, 10);
+  // 东翼第二折（中段反向折返：自东转角向西上攀升 ↖，与第一折形成经典交错之字）
+  addZigzagStairFlight(root, whiteWallPlain, redWallPlain, stairPathMat, -102, 24.5, -35.8, -10, 42.5, -32.2, 5.2, 16);
+  // 东翼第三折（上段再次折返：自中坡汇聚台向东上攀升 ↗，直通东白宫与德央厦平台）
+  addZigzagStairFlight(root, whiteWallPlain, redWallPlain, stairPathMat, -14, 42.5, -26.8, -86, 59.5, -19.5, 4.8, 14);
+
+  // 【西翼（左侧 +X）三折交错之字主阶梯】：右下->左上 折返 左下->右上 再折返 右下->左上 直抵西白宫峭壁
+  // 西翼第一折（前景主梯：自中南入口向西上攀升 ↖）
+  addZigzagStairFlight(root, whiteWallPlain, redWallPlain, stairPathMat, 7, 5.5, -51.0, 86, 24.0, -43.0, 5.4, 16);
+  addStairLanding(root, whiteWallPlain, redWallPlain, stairPathMat, 88, 24.0, -39.8, 10.5, 9.2);
+  // 西翼第二折（中段反向折返：自西转角向东上攀升 ↗，与第一折交错呼应）
+  addZigzagStairFlight(root, whiteWallPlain, redWallPlain, stairPathMat, 84, 24.0, -36.5, 10, 42.5, -32.2, 5.2, 15);
+  // 西翼第三折（上段再次折返：自中坡汇聚台向西上攀升 ↖，沿峭壁直抵高位西白宫）
+  addZigzagStairFlight(root, whiteWallPlain, redWallPlain, stairPathMat, 14, 42.5, -26.8, 92, 62.0, -18.5, 4.8, 15);
+
+  // 中轴半山仪仗汇聚大平台（衔接东西两翼第二折与第三折，消除中缝断层，还原南坡中段庄严石台）
+  addStairLanding(root, whiteWallPlain, redWallPlain, stairPathMat, 0, 42.5, -30.0, 28, 9.5);
+  // 山腰之字阶梯转折内侧点缀的明黄与白色小殿群（对应实景南坡腰部建筑层次，不遮挡主阶梯路径）
+  addBatteredBlock(root, yellowPalaceMat, 22, 13, 12, -38, 24, -36, 0.92);
+  addBatteredBlock(root, whitePalaceMat, 22, 12, 12, 42, 23, -37, 0.92);
 
   // 8. 夜间高原暖金宫墙投光（还原拉萨布达拉宫广场夜景的庄严金白红层次）
   const southMainLight = new THREE.PointLight(0xffdca0, 0, 260, 1.65);
