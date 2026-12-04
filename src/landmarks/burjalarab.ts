@@ -427,7 +427,7 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
     new THREE.QuadraticBezierCurve3(
       new THREE.Vector3(side * 42.5, 0.0, -15.5),
       new THREE.Vector3(side * 38.0, 168.0, -28.0),
-      new THREE.Vector3(side * 1.6, 274.0, 15.4),
+      new THREE.Vector3(side * 1.6, 274.0, 15.0),
     );
   const exoBackPt = (side: number, t: number) =>
     new THREE.Vector3(
@@ -469,16 +469,32 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
     wMesh.userData.skipLines = true;
     root.add(wMesh);
 
-    // 4b. 背部标志性双翼纯白收分巨型背脊墙（严格对应背部实景图：两根厚重纯白斜收巨柱夹持中央深蓝玻璃槽）
+    // 4b. 背部一体化连续纯白收分双立柱（0 -> 276 m 贯通楼顶平台上下，非独立三角形翼片！）
+    const crownTopY = 276.0;
+    const pylonSteps = steps + 12;
     const pPos: number[] = [];
     const pIdx: number[] = [];
-    for (let iy = 0; iy <= steps; iy++) {
-      const t = iy / steps;
-      const y = baseY + t * (bodyTopY - baseY);
-      const xIn = side * slotHalfX(t);
-      const xOut = side * pylonOuterX(t);
-      const zBack = spineZ(t) + 3.2;
-      const zFront = spineZ(t) - 3.0;
+    for (let iy = 0; iy <= pylonSteps; iy++) {
+      let y: number;
+      let xIn: number;
+      let xOut: number;
+      let zBack: number;
+      let zFront: number;
+      if (iy <= steps) {
+        const t = iy / steps;
+        y = baseY + t * (bodyTopY - baseY);
+        xIn = side * slotHalfX(t);
+        xOut = side * pylonOuterX(t);
+        zBack = spineZ(t) + 3.2;
+        zFront = spineZ(t) - 3.0;
+      } else {
+        const u = (iy - steps) / (pylonSteps - steps); // 0 -> 1 对应 y = 210 -> 276 m
+        y = bodyTopY + u * (crownTopY - bodyTopY);
+        xIn = side * (slotHalfX(1.0) * (1 - u));
+        xOut = side * (pylonOuterX(1.0) * (1 - u) + 1.85 * u);
+        zBack = (spineZ(1.0) + 3.2) * (1 - u) + 16.4 * u;
+        zFront = (spineZ(1.0) - 3.0) * (1 - u) + 13.8 * u;
+      }
       pPos.push(
         xIn, y, zBack,
         xOut, y, zBack,
@@ -486,7 +502,7 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
         xIn, y, zFront,
       );
     }
-    for (let iy = 0; iy < steps; iy++) {
+    for (let iy = 0; iy < pylonSteps; iy++) {
       for (let f = 0; f < 4; f++) {
         const fNext = (f + 1) % 4;
         const a = iy * 4 + f;
@@ -496,6 +512,13 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
         if (side > 0) pIdx.push(a, b, c, b, d, c);
         else pIdx.push(a, c, b, b, c, d);
       }
+    }
+    // 封顶立柱顶面（y = 276 m）
+    const topBase = pylonSteps * 4;
+    if (side > 0) {
+      pIdx.push(topBase, topBase + 2, topBase + 1, topBase, topBase + 3, topBase + 2);
+    } else {
+      pIdx.push(topBase, topBase + 1, topBase + 2, topBase, topBase + 2, topBase + 3);
     }
     const pGeo = new THREE.BufferGeometry();
     pGeo.setAttribute("position", new THREE.Float32BufferAttribute(pPos, 3));
@@ -538,24 +561,38 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 5. 背部中央贯通深蓝弧形玻璃竖槽（位于双白背脊墙之间，y = 0 -> 208 m，严格对应背部实景图）
+  // 5. 背部中央贯通深蓝弧形玻璃竖槽（0 -> 276 m 随一体化双白立柱顺滑收尖至塔尖基座）
   const slotPos: number[] = [];
   const slotIdx: number[] = [];
   const slotSegs = 8;
-  for (let iy = 0; iy <= steps; iy++) {
-    const t = iy / steps;
-    const y = baseY + t * (bodyTopY - baseY);
-    const sx = slotHalfX(t);
-    const sz = spineZ(t) + 1.8;
+  const slotTotalSteps = steps + 12;
+  for (let iy = 0; iy <= slotTotalSteps; iy++) {
+    let y: number;
+    let sx: number;
+    let sz: number;
+    let bulge: number;
+    if (iy <= steps) {
+      const t = iy / steps;
+      y = baseY + t * (bodyTopY - baseY);
+      sx = slotHalfX(t);
+      sz = spineZ(t) + 1.8;
+      bulge = 2.2;
+    } else {
+      const u = (iy - steps) / (slotTotalSteps - steps);
+      y = bodyTopY + u * (276.0 - bodyTopY);
+      sx = slotHalfX(1.0) * (1 - u);
+      sz = (spineZ(1.0) + 1.8) * (1 - u) + 15.6 * u;
+      bulge = 2.2 * (1 - u);
+    }
     for (let ix = 0; ix <= slotSegs; ix++) {
       const u = ix / slotSegs;
       const a = (u - 0.5) * Math.PI;
       const px = Math.sin(a) * sx;
-      const pz = sz + Math.cos(a) * 2.2;
+      const pz = sz + Math.cos(a) * bulge;
       slotPos.push(px, y, pz);
     }
   }
-  for (let iy = 0; iy < steps; iy++) {
+  for (let iy = 0; iy < slotTotalSteps; iy++) {
     for (let ix = 0; ix < slotSegs; ix++) {
       const a = iy * (slotSegs + 1) + ix;
       const b = a + 1;
@@ -572,22 +609,8 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
   slotMesh.userData.skipLines = true;
   root.add(slotMesh);
 
-  // 6. 210 m 以上中央白色三角翼片塔冠（沿背部主脊 z = +17.2 竖直拔起至 276 m，rotateY(-PI/2) 使 shape.x 严格映射至 +Z）
-  const finShape = new THREE.Shape();
-  finShape.moveTo(17.4, 208);
-  finShape.lineTo(17.4, 276);
-  finShape.lineTo(13.6, 276);
-  finShape.lineTo(2.0, 210);
-  finShape.closePath();
-  const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 6.0, bevelEnabled: false });
-  finGeo.rotateY(-Math.PI / 2);
-  finGeo.translate(3.0, 0, 0);
-  const finMesh = new THREE.Mesh(finGeo, whiteSteel);
-  finMesh.userData.skipLines = true;
-  root.add(finMesh);
-
-  // 顶部纤细白色钢桅杆（严丝合缝坐落于背部主脊顶端 z = +15.8，直刺 321 m）
-  cyl(root, whiteSteel, 0.35, 1.55, 47, 0, 274, 15.8, 12);
+  // 6. 顶部纤细白色钢桅杆（严丝合缝坐落于一体化背部立柱顶端 z = +15.1，直刺 321 m）
+  cyl(root, whiteSteel, 0.35, 1.55, 47, 0, 274, 15.1, 12);
 
   // 7. 210 m 悬挑圆形停机坪（Helipad：直径 24 m，直接与 y = 210 m 平屋顶齐平向 -Z 悬挑）
   const heliY = bodyTopY;
@@ -620,7 +643,7 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
     roughness: 0.2,
   });
   const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.95, 8, 6), beaconMat);
-  beacon.position.set(0, 321.5, 15.8);
+  beacon.position.set(0, 321.5, 15.1);
   beacon.userData.skipLines = true;
   root.add(beacon);
 
