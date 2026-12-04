@@ -95,8 +95,9 @@ function makePoolWaterTexture(): THREE.CanvasTexture | null {
 }
 
 /**
- * 构造滨海湾金沙弯曲船形空中花园（Sands SkyPark）的 2D 平面轮廓（沿弧线 arcX(z) 优雅弯曲）
- * 注意：ExtrudeGeometry 沿 Z 挤出后 rotateX(Math.PI / 2) 会把 shape.y 映射到世界 +Z
+ * 构造滨海湾金沙弯曲船形空中花园（Sands SkyPark）2D 轮廓：
+ * - 北端 (+Z) 保持 66.5 m 优雅流线尖形悬挑船首
+ * - 南端 (-Z) 严格还原实景平齐微圆角的「方船尾」（非两头尖）
  */
 function buildCurvedSkyParkShape(
   arcX: (z: number) => number,
@@ -104,15 +105,16 @@ function buildCurvedSkyParkShape(
   zMin: number,
   zMax: number,
   maxHalfW: number,
-  segs = 44,
+  segs = 48,
 ): THREE.Shape {
   const widthProfile = (z: number): number => {
-    const t = (z - zMin) / (zMax - zMin); // 0 = 南端船尾 (-146), 1 = 北端悬挑船首 (+194)
-    if (t <= 0 || t >= 1) return 0;
-    if (t < 0.14) {
-      // 南端圆润船尾收束
-      const u = t / 0.14;
-      return maxHalfW * Math.sin(u * Math.PI * 0.5);
+    const t = (z - zMin) / (zMax - zMin); // 0 = 南端平齐方船尾, 1 = 北端尖船首
+    if (t <= 0) return maxHalfW * 0.84;
+    if (t >= 1) return 0;
+    if (t < 0.04) {
+      // 南端微圆角平齐船尾（迅速展开至全宽，呈方正船尾轮廓）
+      const u = t / 0.04;
+      return maxHalfW * (0.84 + 0.16 * Math.sin(u * Math.PI * 0.5));
     }
     if (t > 0.72) {
       // 北端 66.5 m 悬挑船首优雅流线收尖
@@ -130,7 +132,6 @@ function buildCurvedSkyParkShape(
     const cx = arcX(z);
     const slope = arcSlope(z);
     const invLen = 1 / Math.hypot(1, slope);
-    // 垂直于弧线切向 (slope, 1) 的法向：朝向滨海湾 (+X) 侧为 (1, -slope) * invLen
     const nx = invLen;
     const nz = -slope * invLen;
     const hw = widthProfile(z);
@@ -193,26 +194,21 @@ function createLotusPetal(
   skylightMat: THREE.Material,
 ): THREE.Group {
   const g = new THREE.Group();
-  const uSegs = 12; // 沿花瓣根部到瓣尖
-  const vSegs = 8;  // 沿花瓣横截面弧度
-
+  const uSegs = 12;
+  const vSegs = 8;
   const pos: number[] = [];
   const idx: number[] = [];
 
-  // 外壳曲率：从中心环底座 (r = 5.5, y = 7.5) 向外向上优雅舒展，形成雕塑感汤匙状莲瓣
   for (let iu = 0; iu <= uSegs; iu++) {
-    const u = iu / uSegs; // 0 = 根部, 1 = 瓣尖
-    const rCenter = 5.2 + reach * Math.pow(u, 0.88);
-    const yCenter = 7.2 + height * Math.pow(u, 1.38);
-    // 宽度在中部最饱满，根部与瓣尖微收
+    const u = iu / uSegs;
+    const rCenter = 5.8 + reach * Math.pow(u, 0.88);
+    const yCenter = 7.6 + height * Math.pow(u, 1.36);
     const w = maxWidth * (0.34 + 0.66 * Math.sin(u * Math.PI * 0.78));
-    // 莲瓣厚度（背腹弧度）
-    const belly = (2.8 + 3.2 * Math.sin(u * Math.PI * 0.85)) * (1 - u * 0.25);
+    const belly = (3.0 + 3.4 * Math.sin(u * Math.PI * 0.85)) * (1 - u * 0.25);
 
     for (let iv = 0; iv <= vSegs; iv++) {
-      const v = (iv / vSegs) * 2 - 1; // -1..1
+      const v = (iv / vSegs) * 2 - 1;
       const angle = v * Math.PI * 0.5;
-      // 横向弧形截面：两侧微翘、腹部饱满圆润
       const x = Math.sin(angle) * (w * 0.5);
       const cupLift = (1 - Math.cos(angle)) * belly * 0.65;
       const rOut = rCenter + Math.cos(angle) * belly * 0.35;
@@ -238,11 +234,10 @@ function createLotusPetal(
   petalMesh.userData.skipLines = true;
   g.add(petalMesh);
 
-  // 瓣尖标志性斜切采光玻璃天窗（对应实景每个手指尖端的长方玻璃采光面）
-  const tipR = 5.2 + reach;
-  const tipY = 7.2 + height + 1.2;
+  const tipR = 5.8 + reach;
+  const tipY = 7.6 + height + 1.2;
   const tipW = maxWidth * 0.62;
-  const skylight = new THREE.Mesh(new THREE.BoxGeometry(tipW, 2.2, 5.2), skylightMat);
+  const skylight = new THREE.Mesh(new THREE.BoxGeometry(tipW, 2.2, 5.4), skylightMat);
   skylight.position.set(0, tipY, tipR - 2.2);
   skylight.rotation.x = -0.35;
   skylight.userData.skipLines = true;
@@ -252,107 +247,180 @@ function createLotusPetal(
 }
 
 /**
- * 构造滨海湾金沙前方的大型波浪弧顶/斜切玻璃滨水展厅裙房（非方正雕塑体量）
+ * 构造严格对照 17 级卫星底图与实景航拍的「锯齿阶梯边 + 白色大跨度扇形斜坡折板屋面」滨水巨型裙房
+ * - 每一跨（bay）沿临湾侧（+X）呈现标志性的阶梯锯齿退台轮廓
+ * - 屋面由临湾低檐（yLow）向海湾大道高脊（yHigh）优雅单坡/微拱抬升，并饰以显著白色大跨结构折肋
  */
-function createSculptedWaterfrontHall(
-  lengthZ: number,
-  widthX: number,
-  wallH: number,
-  archRise: number,
-  ribCount: number,
-  glassMat: THREE.Material,
-  roofMat: THREE.Material,
-  trimMat: THREE.Material,
-  glowMat: THREE.Material,
-  withMasts = false,
-): THREE.Group {
+function createSawtoothPodiumHall(opts: {
+  // 东侧（临海湾大道）起止点 (xEast0, z0) -> (xEast1, z1)
+  eastStart: [number, number];
+  eastEnd: [number, number];
+  // 西侧（临滨海湾拱廊）起止点 (xWest0, z0) -> (xWest1, z1)
+  westStart: [number, number];
+  westEnd: [number, number];
+  bays: number;
+  sawtoothInset: number; // 临湾侧锯齿退台深度
+  yLow: number;          // 临湾低檐高度
+  yHigh: number;         // 靠塔楼高脊高度
+  glassMat: THREE.Material;
+  whiteRoofMat: THREE.Material;
+  ribMat: THREE.Material;
+  glowMat: THREE.Material;
+}): THREE.Group {
   const g = new THREE.Group();
+  const [ex0, ez0] = opts.eastStart;
+  const [ex1, ez1] = opts.eastEnd;
+  const [wx0, wz0] = opts.westStart;
+  const [wx1, wz1] = opts.westEnd;
 
-  // 1. 梯形外倾雕塑玻璃幕墙主体（顶部宽于底部，告别呆板方盒）
-  const bodyShape = new THREE.Shape();
-  bodyShape.moveTo(-widthX * 0.45, 0);
-  bodyShape.lineTo(widthX * 0.46, 0);
-  bodyShape.lineTo(widthX * 0.52, wallH);
-  bodyShape.lineTo(-widthX * 0.50, wallH);
-  bodyShape.closePath();
-  const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, { depth: lengthZ, bevelEnabled: false });
-  bodyGeo.translate(0, 0, -lengthZ / 2);
-  const bodyMesh = new THREE.Mesh(bodyGeo, glassMat);
-  bodyMesh.userData.skipLines = true;
-  g.add(bodyMesh);
+  // 逐跨构造锯齿退台玻璃主体 + 倾斜白色大屋面 + 醒目白色折肋，精准还原卫星图中的锯齿大白顶
+  for (let i = 0; i < opts.bays; i++) {
+    const t0 = i / opts.bays;
+    const t1 = (i + 1) / opts.bays;
+    const tm = (t0 + t1) * 0.5;
 
-  // 底层通透暖光商业长廊灯带
-  const lobbyBand = new THREE.Mesh(new THREE.BoxGeometry(widthX * 0.96, 5.2, lengthZ - 2), glowMat);
-  lobbyBand.position.set(1.2, 4.0, 0);
-  lobbyBand.userData.skipLines = true;
-  g.add(lobbyBand);
+    const eA = new THREE.Vector2(THREE.MathUtils.lerp(ex0, ex1, t0), THREE.MathUtils.lerp(ez0, ez1, t0));
+    const eB = new THREE.Vector2(THREE.MathUtils.lerp(ex0, ex1, t1), THREE.MathUtils.lerp(ez0, ez1, t1));
+    // 锯齿退台：每跨前端略收、后端外探，形成实景卫星图清晰可见的阶梯锯齿临湾轮廓
+    const sawA = opts.sawtoothInset * ((i % 2 === 0 ? 0.15 : 0.85));
+    const sawB = opts.sawtoothInset * ((i % 2 === 0 ? 0.92 : 0.25));
+    const wA = new THREE.Vector2(THREE.MathUtils.lerp(wx0, wx1, t0) - sawA, THREE.MathUtils.lerp(wz0, wz1, t0));
+    const wB = new THREE.Vector2(THREE.MathUtils.lerp(wx0, wx1, t1) - sawB, THREE.MathUtils.lerp(wz0, wz1, t1));
 
-  // 2. 大跨度弯曲悬挑波浪弧形屋面（带出挑檐口）
-  const roofShape = new THREE.Shape();
-  const rx = widthX * 0.58;
-  const rSegs = 16;
-  roofShape.moveTo(-rx, 0);
-  for (let i = 0; i <= rSegs; i++) {
-    const t = i / rSegs;
-    const x = -rx + t * rx * 2;
-    const y = archRise * Math.sin(t * Math.PI) + 1.8;
-    roofShape.lineTo(x, y);
-  }
-  roofShape.lineTo(rx, 0);
-  roofShape.lineTo(rx * 0.92, -1.2);
-  for (let i = rSegs; i >= 0; i--) {
-    const t = i / rSegs;
-    const x = -rx * 0.92 + t * rx * 1.84;
-    const y = archRise * 0.72 * Math.sin(t * Math.PI);
-    roofShape.lineTo(x, y);
-  }
-  roofShape.closePath();
+    // 1. 玻璃幕墙裙房主体（从地面 y = 0 拔起至屋檐下）
+    const footprint = new THREE.Shape();
+    footprint.moveTo(eA.x, eA.y);
+    footprint.lineTo(wA.x, wA.y);
+    footprint.lineTo(wB.x, wB.y);
+    footprint.lineTo(eB.x, eB.y);
+    footprint.closePath();
 
-  const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: lengthZ + 8, bevelEnabled: false });
-  roofGeo.translate(0, wallH, -(lengthZ + 8) / 2);
-  const roofMesh = new THREE.Mesh(roofGeo, roofMat);
-  roofMesh.userData.skipLines = true;
-  g.add(roofMesh);
+    const bodyH = opts.yLow - 0.8;
+    const bodyGeo = new THREE.ExtrudeGeometry(footprint, { depth: bodyH, bevelEnabled: false });
+    bodyGeo.rotateX(Math.PI / 2);
+    const bodyMesh = new THREE.Mesh(bodyGeo, opts.glassMat);
+    bodyMesh.position.y = bodyH;
+    bodyMesh.userData.skipLines = true;
+    g.add(bodyMesh);
 
-  // 3. 紧贴弧形屋面的白色拱形结构肋骨（沿屋顶弧度贴合，展现流畅曲线建筑结构）
-  const archPts: THREE.Vector3[] = [];
-  for (let s = 0; s <= 12; s++) {
-    const t = s / 12;
-    const ax = -rx + t * rx * 2;
-    const ay = wallH + archRise * Math.sin(t * Math.PI) + 2.2;
-    archPts.push(new THREE.Vector3(ax, ay, 0));
-  }
-  const ribCurve = new THREE.CatmullRomCurve3(archPts);
-  const ribGeo = new THREE.TubeGeometry(ribCurve, 16, 0.52, 6, false);
-  for (let i = 0; i < ribCount; i++) {
-    const tz = -lengthZ / 2 + (i / Math.max(1, ribCount - 1)) * lengthZ;
-    const rib = new THREE.Mesh(ribGeo, trimMat);
-    rib.position.set(0, 0, tz);
-    rib.userData.skipLines = true;
-    g.add(rib);
-  }
+    // 临湾底层暖光玻璃商业橱窗带
+    const bayMidX = (wA.x + wB.x) * 0.5 - 1.0;
+    const bayMidZ = (wA.y + wB.y) * 0.5;
+    const bayLen = wA.distanceTo(wB);
+    const bayYaw = Math.atan2(wB.x - wA.x, wB.y - wA.y);
+    const glowBand = new THREE.Mesh(new THREE.BoxGeometry(2.6, 5.2, bayLen * 0.92), opts.glowMat);
+    glowBand.position.set(bayMidX, 3.6, bayMidZ);
+    glowBand.rotation.y = bayYaw;
+    glowBand.userData.skipLines = true;
+    g.add(glowBand);
 
-  // 4. 可选：标志性白色斜拉桅杆（对应实景购物中心中庭玻璃顶的白色人字形拉索桅杆）
-  if (withMasts) {
-    for (const mz of [-lengthZ * 0.34, lengthZ * 0.34]) {
-      cyl(g, trimMat, 0.55, 0.95, 16, widthX * 0.38, wallH + 1.0, mz, 8);
-      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 22, 6), trimMat);
-      strut.position.set(widthX * 0.14, wallH + 11.5, mz);
-      strut.rotation.z = Math.PI / 3.1;
-      strut.userData.skipLines = true;
-      g.add(strut);
-    }
+    // 2. 白色单坡微拱折板大屋面（沿每跨从临湾低檐 yLow 优雅抬升至东侧高脊 yHigh）
+    const crestLift = Math.sin(tm * Math.PI) * 3.5;
+    const yW = opts.yLow + crestLift * 0.35;
+    const yE = opts.yHigh + crestLift;
+    const thick = 2.0;
+
+    // 顶面与底面 8 顶点构造厚实斜坡大屋顶块
+    const verts = new Float32Array([
+      // top quad (0..3)
+      eA.x, yE, eA.y,
+      wA.x, yW, wA.y,
+      wB.x, yW, wB.y,
+      eB.x, yE, eB.y,
+      // bottom quad (4..7)
+      eA.x, yE - thick, eA.y,
+      wA.x, yW - thick, wA.y,
+      wB.x, yW - thick, wB.y,
+      eB.x, yE - thick, eB.y,
+    ]);
+    const idx = [
+      0, 2, 1, 0, 3, 2, // top
+      4, 5, 6, 4, 6, 7, // bottom
+      0, 1, 5, 0, 5, 4, // side A
+      2, 3, 7, 2, 7, 6, // side B
+      1, 2, 6, 1, 6, 5, // west eave
+      3, 0, 4, 3, 4, 7, // east ridge
+    ];
+    const roofGeo = new THREE.BufferGeometry();
+    roofGeo.setAttribute("position", new THREE.BufferAttribute(verts, 3));
+    roofGeo.setIndex(idx);
+    roofGeo.computeVertexNormals();
+    const roofMesh = new THREE.Mesh(roofGeo, opts.whiteRoofMat);
+    roofMesh.userData.skipLines = true;
+    g.add(roofMesh);
+
+    // 3. 跨间白色结构折肋脊线（清晰呈现卫星图与航拍图上的白色放射肋纹）
+    const pStart = new THREE.Vector3(eA.x, yE + 0.55, eA.y);
+    const pEnd = new THREE.Vector3(wA.x, yW + 0.55, wA.y);
+    const dir = new THREE.Vector3().subVectors(pEnd, pStart);
+    const ribLen = dir.length();
+    const ribMesh = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.95, ribLen), opts.ribMat);
+    ribMesh.position.copy(pStart).addScaledVector(dir, 0.5);
+    ribMesh.lookAt(pEnd);
+    ribMesh.userData.skipLines = true;
+    g.add(ribMesh);
   }
 
   return g;
 }
 
 /**
- * 新加坡滨海湾金沙（Marina Bay Sands）1:1 实景建筑群精修版：
- * - 三座 55 层微倾双腿酒店塔楼沿滨海湾弧线环绕排列（非平行直线）
- * - 340 m 弧形弯曲船形空中花园（Sands SkyPark）与同步弯曲的 150 m 无边际泳池、北端 66.5 m 悬挑船首
- * - 塔楼前方三座大型雕塑感波浪弧顶滨水裙房（滨海湾购物中心、金沙大剧院、金沙会展中心）+ 水岸斜切水晶岛阁
- * - 北端水岸标志性 10 瓣白色莲花造型「艺术科学博物馆」（ArtScience Museum）及倒影莲花池
+ * 构造沿滨海湾水岸绵延 550 m 的「滨海湾购物中心弧形玻璃天窗长廊」（The Shoppes Waterfront Galleria）
+ */
+function createWaterfrontGalleria(
+  spinePts: Array<[number, number]>,
+  width: number,
+  wallH: number,
+  glassMat: THREE.Material,
+  roofMat: THREE.Material,
+  ribMat: THREE.Material,
+  glowMat: THREE.Material,
+): THREE.Group {
+  const g = new THREE.Group();
+  for (let i = 0; i < spinePts.length - 1; i++) {
+    const [x0, z0] = spinePts[i];
+    const [x1, z1] = spinePts[i + 1];
+    const dx = x1 - x0;
+    const dz = z1 - z0;
+    const segLen = Math.hypot(dx, dz) + 2.5;
+    const yaw = Math.atan2(dx, dz);
+
+    const seg = new THREE.Group();
+    seg.position.set((x0 + x1) * 0.5, 0, (z0 + z1) * 0.5);
+    seg.rotation.y = yaw;
+
+    // 玻璃长廊主体 + 底层商业暖光带
+    box(seg, glassMat, width, wallH, segLen, 0, 0, 0);
+    box(seg, glowMat, width + 0.6, 4.2, segLen - 1.0, 0, 1.8, 0);
+
+    // 优雅微拱白色透明天窗顶棚与横向拱肋
+    const archGeo = new THREE.CylinderGeometry(width * 0.52, width * 0.52, segLen, 12, 1, false, 0, Math.PI);
+    archGeo.rotateZ(Math.PI / 2);
+    archGeo.rotateY(Math.PI / 2);
+    const archMesh = new THREE.Mesh(archGeo, roofMat);
+    archMesh.scale.set(1.0, 0.28, 1.0);
+    archMesh.position.set(0, wallH, 0);
+    archMesh.userData.skipLines = true;
+    seg.add(archMesh);
+
+    for (const rz of [-segLen * 0.25, segLen * 0.25]) {
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(width + 1.2, 1.0, 1.1), ribMat);
+      rib.position.set(0, wallH + width * 0.145, rz);
+      rib.userData.skipLines = true;
+      seg.add(rib);
+    }
+
+    g.add(seg);
+  }
+  return g;
+}
+
+/**
+ * 新加坡滨海湾金沙（Marina Bay Sands）1:1 实景建筑群与卫星底图精确对齐版：
+ * - 三座 55 层微倾双腿酒店塔楼与 310 m 弯曲空中花园严格贴合 ArcGIS 17 级卫星底图弧线
+ * - 空中花园北端保留 66.5 m 尖船首悬挑，南端严格还原平齐微圆角方船尾（非两头尖）
+ * - 主体前方严格按卫星底图尺寸与位置重构三座巨型「锯齿阶梯边 + 白色大跨折板斜屋面」裙房（购物中心、大剧院、210 m 金沙会展中心）+ 550 m 临湾弧形玻璃拱廊
+ * - 精准对位水岸两座水晶岛阁（LV 水晶阁与 Apple 银色水岸球体）及西北岬角 76 m 10 瓣白色莲花「艺术科学博物馆」
  */
 export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -390,10 +458,23 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
     metalness: 0.32,
     clearcoat: 0.7,
   });
-  const podiumRoofMat = new THREE.MeshStandardMaterial({
-    color: 0xd8dee6,
+  // 实景卫星图中三座巨型裙房标志性的明快纯白大跨屋面（日间洁白、夜间自然暗影无自发光）
+  const podiumWhiteRoofMat = new THREE.MeshStandardMaterial({
+    color: 0xf7f9fb,
     roughness: 0.42,
-    metalness: 0.32,
+    metalness: 0.08,
+    emissive: new THREE.Color(0xffffff),
+    emissiveIntensity: 0.16,
+  });
+  const podiumRibMat = new THREE.MeshStandardMaterial({
+    color: 0xd0d8e2,
+    roughness: 0.48,
+    metalness: 0.24,
+  });
+  const galleriaRoofMat = new THREE.MeshStandardMaterial({
+    color: 0xdce6f0,
+    roughness: 0.32,
+    metalness: 0.22,
   });
   const hullSteelMat = new THREE.MeshStandardMaterial({
     color: 0xeaf0f6,
@@ -439,7 +520,6 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
     emissiveIntensity: 0.0,
     roughness: 0.25,
   });
-  // 艺术科学博物馆纯白纤维增强复合莲瓣材质（日间洁白雕塑质感，夜间不自发光保持自然暗影）
   const lotusWhiteMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     roughness: 0.36,
@@ -461,21 +541,34 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
     metalness: 0.15,
     clearcoat: 0.9,
   });
+  const appleDomeMat = new THREE.MeshPhysicalMaterial({
+    color: 0xdbe7f2,
+    roughness: 0.12,
+    metalness: 0.45,
+    clearcoat: 1.0,
+    emissive: new THREE.Color(0xffe4b5),
+    emissiveIntensity: 0.0,
+  });
 
   // ─────────────────────────────────────────────────────────────
-  // 0. 滨海湾环绕弧线数学定义（+Z = 北/船首, +X = 西/滨海湾水岸）
-  //    三座塔楼与 340 m 空中花园均沿此凹向滨海湾的优雅弧线排布
+  // 0. 严格贴合 ArcGIS 17 级卫星底图的滨海湾塔楼与空中花园弧线
+  //    (+Z = NNE 船首方向, +X = WNW 滨海湾方向)
+  //    卫星图实测：z=+164 -> x≈-10, z=+80 -> x≈-6, z=0 -> x≈0, z=-84 -> x≈+10, z=-134 -> x≈+18
   // ─────────────────────────────────────────────────────────────
-  const zCenter = -4.0;
-  const arcCoeff = 22.0 / (145.0 * 145.0); // 145 m 处弧线向滨海湾 (+X) 弯曲 22 m
-  const arcX = (z: number) => arcCoeff * (z - zCenter) * (z - zCenter);
-  const arcSlope = (z: number) => 2 * arcCoeff * (z - zCenter);
+  const arcX = (z: number) => {
+    const u = (z - 65.0) / 195.0; // 在北段微直、向南段自然弯向滨海湾 (+X)
+    return -7.5 + 24.5 * u * u;
+  };
+  const arcSlope = (z: number) => {
+    const u = (z - 65.0) / 195.0;
+    return (49.0 * u) / 195.0;
+  };
   const arcYaw = (z: number) => Math.atan(arcSlope(z));
 
   // ─────────────────────────────────────────────────────────────
-  // 1. 三座 55 层微倾双腿酒店塔楼（沿滨海湾弧线呈放射状优雅环绕排列）
+  // 1. 三座 55 层微倾双腿酒店塔楼（沿卫星底图弧线精准定位与切向旋转）
   // ─────────────────────────────────────────────────────────────
-  const towerZList = [84, -4, -92];
+  const towerZList = [78, -6, -90];
   const towerHeight = 194;
   const towerDepthZ = 56;
   const lowerH = 94;
@@ -569,14 +662,13 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
       tGroup.add(upPanel);
     }
 
-    // 塔顶承载弯曲空中花园的深灰钢箱转换支座
     box(tGroup, hullDarkMat, 29, 4.2, towerDepthZ + 4, 0, towerHeight - 1.0, 0);
     root.add(tGroup);
   }
 
-  // 连接三座塔楼底层的弧形通透玻璃中庭连廊（沿弧线分段贴合地面 y = 0）
-  for (const az of [40, -48]) {
-    const atrium = new THREE.Mesh(new THREE.BoxGeometry(46, 17, 44), darkAtriumMat);
+  // 连接三座塔楼底层的弧形通透玻璃中庭连廊
+  for (const az of [36, -48]) {
+    const atrium = new THREE.Mesh(new THREE.BoxGeometry(46, 17, 42), darkAtriumMat);
     atrium.position.set(arcX(az) - 4, 8.5, az);
     atrium.rotation.y = arcYaw(az);
     atrium.userData.skipLines = true;
@@ -584,14 +676,14 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
   }
 
   // ─────────────────────────────────────────────────────────────
-  // 2. 340 m 弧形弯曲船形空中花园（Sands SkyPark，同步沿弧线弯曲，北端 +Z 悬挑 66.5 m）
+  // 2. 弯曲船形空中花园（Sands SkyPark：北端尖船首悬挑 + 南端平齐方船尾）
   // ─────────────────────────────────────────────────────────────
   const skyParkY = 197.0;
-  const zMinHull = -146;
-  const zMaxHull = 194;
-  const hullShape = buildCurvedSkyParkShape(arcX, arcSlope, zMinHull, zMaxHull, 23.0, 48);
+  const zMinHull = -134;
+  const zMaxHull = 172;
+  const hullShape = buildCurvedSkyParkShape(arcX, arcSlope, zMinHull, zMaxHull, 21.5, 48);
 
-  const girderShape = buildCurvedSkyParkShape(arcX, arcSlope, zMinHull + 6, zMaxHull - 8, 19.2, 44);
+  const girderShape = buildCurvedSkyParkShape(arcX, arcSlope, zMinHull + 4, zMaxHull - 8, 18.0, 44);
   const girderGeo = new THREE.ExtrudeGeometry(girderShape, { depth: 3.5, bevelEnabled: false });
   girderGeo.rotateX(Math.PI / 2);
   const girderMesh = new THREE.Mesh(girderGeo, hullDarkMat);
@@ -610,23 +702,22 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
   hullMesh.position.set(0, skyParkY + 9.2, 0);
   root.add(hullMesh);
 
-  // 船舷轮廓发光灯带（紧贴弯曲船舷外缘）
-  const rimShape = buildCurvedSkyParkShape(arcX, arcSlope, zMinHull - 1, zMaxHull + 1, 24.4, 52);
+  const rimShape = buildCurvedSkyParkShape(arcX, arcSlope, zMinHull - 1, zMaxHull + 1, 22.8, 52);
   const rimPts = rimShape.getPoints(64).map((p) => new THREE.Vector3(p.x, skyParkY + 7.2, p.y));
   const rimMesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts, true), 96, 0.65, 6, true), rimLedMat);
   rimMesh.userData.skipLines = true;
   root.add(rimMesh);
 
   const topDeckY = skyParkY + 10.6;
-  const deckShape = buildCurvedSkyParkShape(arcX, arcSlope, zMinHull + 8, zMaxHull - 8, 20.0, 44);
+  const deckShape = buildCurvedSkyParkShape(arcX, arcSlope, zMinHull + 5, zMaxHull - 7, 18.8, 44);
   const deckGeo = new THREE.ExtrudeGeometry(deckShape, { depth: 0.6, bevelEnabled: false });
   deckGeo.rotateX(Math.PI / 2);
   const deckMesh = new THREE.Mesh(deckGeo, deckWoodMat);
   deckMesh.position.set(0, topDeckY + 0.6, 0);
   root.add(deckMesh);
 
-  // 150 m 弯曲无边际泳池（紧贴弯曲船体西侧 +X 临湾边缘）
-  const poolRimShape = buildCurvedPoolShape(arcX, arcSlope, -78, 76, 4.2, 18.6, 30);
+  // 150 m 弯曲无边际泳池
+  const poolRimShape = buildCurvedPoolShape(arcX, arcSlope, -78, 72, 4.0, 17.5, 30);
   const poolRimGeo = new THREE.ExtrudeGeometry(poolRimShape, { depth: 0.9, bevelEnabled: false });
   poolRimGeo.rotateX(Math.PI / 2);
   const poolRimMesh = new THREE.Mesh(poolRimGeo, concreteChampagneMat);
@@ -634,7 +725,7 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
   poolRimMesh.userData.skipLines = true;
   root.add(poolRimMesh);
 
-  const poolWaterShape = buildCurvedPoolShape(arcX, arcSlope, -76, 74, 5.2, 17.6, 30);
+  const poolWaterShape = buildCurvedPoolShape(arcX, arcSlope, -76, 70, 5.0, 16.5, 30);
   const poolWaterGeo = new THREE.ExtrudeGeometry(poolWaterShape, { depth: 0.95, bevelEnabled: false });
   poolWaterGeo.rotateX(Math.PI / 2);
   const poolMesh = new THREE.Mesh(poolWaterGeo, poolMat);
@@ -643,25 +734,24 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
   poolMesh.userData.skipLines = true;
   root.add(poolMesh);
 
-  // 船顶两端观景餐厅亭（随弧线居中排布）
+  // 船顶南端方船尾建筑体（Spago / 观景阁）与北端观景餐厅亭
   for (const [offsetX, pz, pw, pd] of [
-    [-9.0, -106, 15, 22],
-    [-9.0, 96, 14, 18],
+    [-2.5, -110, 22, 24],
+    [-7.5, 92, 15, 20],
   ] as const) {
     const pGrp = new THREE.Group();
     pGrp.position.set(arcX(pz), topDeckY, pz);
     pGrp.rotation.y = arcYaw(pz);
-    box(pGrp, hullDarkMat, pw, 0.7, pd, offsetX, 5.2, 0);
-    const pav = new THREE.Mesh(new THREE.BoxGeometry(pw - 1.6, 4.4, pd - 1.6), pavilionGlowMat);
-    pav.position.set(offsetX, 2.8, 0);
+    box(pGrp, hullDarkMat, pw, 0.8, pd, offsetX, 5.4, 0);
+    const pav = new THREE.Mesh(new THREE.BoxGeometry(pw - 1.6, 4.6, pd - 1.6), pavilionGlowMat);
+    pav.position.set(offsetX, 2.9, 0);
     pav.userData.skipLines = true;
     pGrp.add(pav);
     root.add(pGrp);
   }
 
-  // 船首弯曲透明玻璃观景护栏
   const bowRailPts: THREE.Vector3[] = [];
-  for (const [s, z] of [[-13, 142], [-8, 172], [0, 186], [8, 172], [13, 142]] as const) {
+  for (const [s, z] of [[-12, 128], [-7, 152], [0, 165], [7, 152], [12, 128]] as const) {
     bowRailPts.push(new THREE.Vector3(arcX(z) + s, topDeckY + 1.8, z));
   }
   const bowRail = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bowRailPts), 28, 0.45, 6, false), glassRailMat);
@@ -683,80 +773,146 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
       root.add(frond);
     }
   };
-  for (let pz = -86; pz <= 76; pz += 18) {
-    addPalmTree(-8.5, pz, 7.2 + (Math.abs(pz * 13) % 3) * 0.7);
+  for (let pz = -80; pz <= 66; pz += 18) {
+    addPalmTree(-8.0, pz, 7.2 + (Math.abs(pz * 13) % 3) * 0.7);
   }
-  addPalmTree(-5.5, 118, 6.8);
-  addPalmTree(5.5, 118, 7.4);
-  addPalmTree(0, 142, 6.4);
+  addPalmTree(-5.0, 110, 6.8);
+  addPalmTree(5.0, 110, 7.4);
+  addPalmTree(0, 132, 6.4);
 
   // ─────────────────────────────────────────────────────────────
-  // 3. 主体前方三座大型雕塑感非方正滨水建筑群（购物中心、大剧院、金沙会展中心）
-  //    体量大幅增强，采用起伏波浪弧顶 + 外倾玻璃幕墙 + 白色斜拉桅杆，贴合滨海湾弧线
+  // 3. 主体前方三座按 17 级卫星底图精准对位的巨型「锯齿白顶裙房」与 550 m 临湾弧形拱廊
+  //    尺寸、方位、斜切角度与锯齿折板屋面严格对应卫星底图建筑轮廓
   // ─────────────────────────────────────────────────────────────
-  // 3a. 北翼滨海湾购物中心北馆（正对 1 号塔楼前方，z = +92，独立收分无穿插）
-  const shoppesNorth = createSculptedWaterfrontHall(
-    72, 64, 20, 11.5, 6, darkAtriumMat, podiumRoofMat, hullSteelMat, pavilionGlowMat, true,
+  // 3a. 北翼巨型锯齿白顶展厅（Casino / 购物中心北馆，约 108 m × 96 m）
+  root.add(
+    createSawtoothPodiumHall({
+      eastStart: [122, 108],
+      eastEnd: [130, 212],
+      westStart: [218, 128],
+      westEnd: [198, 224],
+      bays: 6,
+      sawtoothInset: 7.5,
+      yLow: 22,
+      yHigh: 34,
+      glassMat: darkAtriumMat,
+      whiteRoofMat: podiumWhiteRoofMat,
+      ribMat: podiumRibMat,
+      glowMat: pavilionGlowMat,
+    }),
   );
-  shoppesNorth.position.set(arcX(92) + 74, 0, 92);
-  shoppesNorth.rotation.y = arcYaw(92);
-  root.add(shoppesNorth);
 
-  // 3b. 中央金沙大剧院与购物中心中庭（正对 2 号塔楼前方，z = +4）
-  const shoppesCenter = createSculptedWaterfrontHall(
-    76, 68, 22, 13.0, 6, darkAtriumMat, podiumRoofMat, hullSteelMat, pavilionGlowMat, true,
+  // 3b. 中央巨型扇形锯齿白顶大剧院与中庭（Sands Theatre / Casino Center，约 130 m × 125 m）
+  root.add(
+    createSawtoothPodiumHall({
+      eastStart: [126, -42],
+      eastEnd: [124, 84],
+      westStart: [254, -22],
+      westEnd: [228, 98],
+      bays: 7,
+      sawtoothInset: 10.5,
+      yLow: 24,
+      yHigh: 38,
+      glassMat: darkAtriumMat,
+      whiteRoofMat: podiumWhiteRoofMat,
+      ribMat: podiumRibMat,
+      glowMat: pavilionGlowMat,
+    }),
   );
-  shoppesCenter.position.set(arcX(4) + 74, 0, 4);
-  shoppesCenter.rotation.y = arcYaw(4);
-  root.add(shoppesCenter);
 
-  // 3c. 南翼巨型金沙会展中心（Sands Expo & Convention Centre，正对 3 号塔楼并向南延展，z = -110）
-  const expoSouth = createSculptedWaterfrontHall(
-    118, 76, 26, 15.0, 10, darkAtriumMat, podiumRoofMat, hullSteelMat, pavilionGlowMat, false,
+  // 3c. 南翼超大型金沙会展中心（Sands Expo & Convention Centre，长达 215 m × 宽 120 m！）
+  root.add(
+    createSawtoothPodiumHall({
+      eastStart: [145, -274],
+      eastEnd: [144, -60],
+      westStart: [264, -258],
+      westEnd: [262, -62],
+      bays: 10,
+      sawtoothInset: 11.0,
+      yLow: 26,
+      yHigh: 42,
+      glassMat: darkAtriumMat,
+      whiteRoofMat: podiumWhiteRoofMat,
+      ribMat: podiumRibMat,
+      glowMat: pavilionGlowMat,
+    }),
   );
-  expoSouth.position.set(arcX(-110) + 76, 0, -110);
-  expoSouth.rotation.y = arcYaw(-110);
-  root.add(expoSouth);
 
-  // 3d. 滨海湾水岸两座标志性斜切菱形水晶岛阁（Crystal Pavilions，突出于水岸前沿）
-  for (const [cz, yawExtra] of [[18, 0.14], [-136, -0.18]] as const) {
-    const cGrp = new THREE.Group();
-    cGrp.position.set(arcX(cz) + 124, 0, cz);
-    cGrp.rotation.y = arcYaw(cz) + yawExtra;
-    const cShape = new THREE.Shape();
-    cShape.moveTo(-14, 0);
-    cShape.lineTo(15, 0);
-    cShape.lineTo(18, 15);
-    cShape.lineTo(-10, 19);
-    cShape.closePath();
-    const cGeo = new THREE.ExtrudeGeometry(cShape, { depth: 34, bevelEnabled: false });
-    cGeo.translate(0, 0, -17);
-    const cMesh = new THREE.Mesh(cGeo, darkAtriumMat);
-    cMesh.userData.skipLines = true;
-    const cTrim = new THREE.Mesh(new THREE.BoxGeometry(30, 1.0, 35), hullSteelMat);
-    cTrim.position.set(4, 17.5, 0);
-    cTrim.rotation.z = -0.14;
-    cTrim.userData.skipLines = true;
-    cGrp.add(cMesh, cTrim);
-    root.add(cGrp);
+  // 3d. 沿滨海湾水岸全线贯通的 550 m 弧形玻璃拱顶购物长廊（The Shoppes Waterfront Galleria）
+  root.add(
+    createWaterfrontGalleria(
+      [
+        [278, -280],
+        [286, -170],
+        [292, -45],
+        [284, 75],
+        [254, 178],
+        [210, 226],
+        [156, 236],
+      ],
+      30,
+      16.5,
+      darkAtriumMat,
+      galleriaRoofMat,
+      podiumRibMat,
+      pavilionGlowMat,
+    ),
+  );
+
+  // 3e. 水岸两座精准对位的标志性水晶岛阁（北：LV 菱形水上岛阁；南：Apple 滨海湾银色水岸球体）
+  // LV Island Maison (x = +332, z = +92)
+  {
+    const lvGrp = new THREE.Group();
+    lvGrp.position.set(332, 0, 92);
+    lvGrp.rotation.y = 0.24;
+    const lvShape = new THREE.Shape();
+    lvShape.moveTo(-16, 0);
+    lvShape.lineTo(17, 0);
+    lvShape.lineTo(20, 14);
+    lvShape.lineTo(-11, 18);
+    lvShape.closePath();
+    const lvGeo = new THREE.ExtrudeGeometry(lvShape, { depth: 44, bevelEnabled: false });
+    lvGeo.translate(0, 0, -22);
+    const lvMesh = new THREE.Mesh(lvGeo, darkAtriumMat);
+    lvMesh.userData.skipLines = true;
+    const lvRoof = new THREE.Mesh(new THREE.BoxGeometry(34, 1.2, 46), podiumWhiteRoofMat);
+    lvRoof.position.set(4, 16.5, 0);
+    lvRoof.rotation.z = -0.14;
+    lvRoof.userData.skipLines = true;
+    lvGrp.add(lvMesh, lvRoof);
+    root.add(lvGrp);
+  }
+  // Apple Marina Bay Sands 水上银色球体 (x = +348, z = -136)
+  {
+    const appleGrp = new THREE.Group();
+    appleGrp.position.set(348, 0, -136);
+    cyl(appleGrp, concreteChampagneMat, 16.5, 17.5, 1.8, 0, 0, 0, 24);
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(15.2, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.62),
+      appleDomeMat,
+    );
+    dome.position.y = 1.6;
+    dome.userData.skipLines = true;
+    appleGrp.add(dome);
+    // 连接岸边的纤细木栈桥
+    box(appleGrp, deckWoodMat, 34, 1.2, 5.0, -24, 1.0, 0);
+    root.add(appleGrp);
   }
 
   // ─────────────────────────────────────────────────────────────
-  // 4. 新加坡艺术科学博物馆（ArtScience Museum · 标志性 10 瓣白色莲花雕塑）
-  //    位于北端悬挑船首前方的滨海湾水岸岬角，座落于圆形莲花倒影池之上
+  // 4. 新加坡艺术科学博物馆（ArtScience Museum · 10 瓣白色莲花雕塑）
+  //    严格按 17 级卫星底图坐标精准定位在西北岬角 (x = +290, z = +222)，直径 ~76 m
   // ─────────────────────────────────────────────────────────────
   const asmGroup = new THREE.Group();
-  asmGroup.position.set(arcX(182) + 88, 0, 182);
+  asmGroup.position.set(290, 0, 222);
 
-  // 圆形倒影莲花池基座与中央钢构斜交网格底座
-  cyl(asmGroup, concreteChampagneMat, 36, 37.5, 1.6, 0, 0, 0, 32);
-  cyl(asmGroup, lilyPondMat, 34, 34, 0.5, 0, 1.5, 0, 32);
-  cyl(asmGroup, darkAtriumMat, 11.5, 9.0, 9.5, 0, 1.8, 0, 16);
-  // 中央托起 10 片莲瓣的白色底座环柱
+  cyl(asmGroup, concreteChampagneMat, 47, 49, 1.6, 0, 0, 0, 36);
+  cyl(asmGroup, lilyPondMat, 44.5, 44.5, 0.5, 0, 1.5, 0, 36);
+  cyl(asmGroup, darkAtriumMat, 12.5, 9.8, 10.0, 0, 1.8, 0, 16);
   for (let i = 0; i < 10; i++) {
     const ang = (i / 10) * Math.PI * 2;
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 12, 8), lotusWhiteMat);
-    col.position.set(Math.sin(ang) * 11.5, 6.5, Math.cos(ang) * 11.5);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 12.5, 8), lotusWhiteMat);
+    col.position.set(Math.sin(ang) * 12.5, 6.8, Math.cos(ang) * 12.5);
     col.rotation.order = "YXZ";
     col.rotation.y = ang;
     col.rotation.x = 0.28;
@@ -764,18 +920,17 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
     asmGroup.add(col);
   }
 
-  // 10 片高低错落的标志性白色莲花瓣（北/西北侧主花瓣高达 58 m，向四周呈优雅非对称绽放）
   const petalSpecs: Array<{ deg: number; reach: number; height: number; width: number }> = [
-    { deg: 10,  reach: 34, height: 52, width: 17.5 }, // 最高标志性翘起主花瓣
-    { deg: 46,  reach: 31, height: 42, width: 16.5 },
-    { deg: 82,  reach: 28, height: 34, width: 15.5 },
-    { deg: 118, reach: 26, height: 30, width: 15.0 },
-    { deg: 154, reach: 28, height: 35, width: 15.5 },
-    { deg: 190, reach: 30, height: 40, width: 16.5 },
-    { deg: 226, reach: 27, height: 32, width: 15.0 },
-    { deg: 262, reach: 25, height: 28, width: 14.5 },
-    { deg: 298, reach: 29, height: 36, width: 16.0 },
-    { deg: 334, reach: 32, height: 46, width: 17.0 },
+    { deg: 12,  reach: 37, height: 55, width: 19.0 },
+    { deg: 48,  reach: 33, height: 44, width: 17.5 },
+    { deg: 84,  reach: 30, height: 35, width: 16.5 },
+    { deg: 120, reach: 28, height: 31, width: 16.0 },
+    { deg: 156, reach: 30, height: 36, width: 16.5 },
+    { deg: 192, reach: 32, height: 42, width: 17.5 },
+    { deg: 228, reach: 29, height: 34, width: 16.0 },
+    { deg: 264, reach: 27, height: 30, width: 15.5 },
+    { deg: 300, reach: 31, height: 38, width: 17.0 },
+    { deg: 336, reach: 35, height: 48, width: 18.5 },
   ];
   for (const ps of petalSpecs) {
     const petal = createLotusPetal(ps.reach, ps.height, ps.width, lotusWhiteMat, lotusSkylightMat);
@@ -797,8 +952,10 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
     poolMat.emissiveIntensity = isNight ? 1.35 : 0.18;
     rimLedMat.emissiveIntensity = isNight ? 1.8 : 0.0;
     pavilionGlowMat.emissiveIntensity = isNight ? 1.45 : 0.0;
+    podiumWhiteRoofMat.emissiveIntensity = isNight ? 0.0 : 0.16;
     lotusWhiteMat.emissiveIntensity = isNight ? 0.0 : 0.20;
     lotusSkylightMat.emissiveIntensity = isNight ? 0.55 : 0.0;
+    appleDomeMat.emissiveIntensity = isNight ? 0.65 : 0.0;
     hullSteelMat.emissive.setHex(0x000000);
     hullSteelMat.emissiveIntensity = 0.0;
     concreteChampagneMat.emissive.setHex(0x000000);
