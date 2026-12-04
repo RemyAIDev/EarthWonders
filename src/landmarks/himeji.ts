@@ -368,15 +368,15 @@ function createChidoriGable(
   const slopeL = Math.sqrt(hw * hw + height * height) + 0.35;
   const angle = Math.atan2(height, hw);
 
-  const sL = new THREE.Mesh(new THREE.BoxGeometry(0.3, depth, slopeL), tileMat);
+  const sL = new THREE.Mesh(new THREE.BoxGeometry(slopeL, 0.3, depth), tileMat);
   sL.userData.isTile = true;
-  sL.rotation.set(-Math.PI / 2, 0, angle);
+  sL.rotation.set(0, 0, angle);
   sL.position.set(-hw / 2, height / 2, depth / 2);
   g.add(sL);
 
-  const sR = new THREE.Mesh(new THREE.BoxGeometry(0.3, depth, slopeL), tileMat);
+  const sR = new THREE.Mesh(new THREE.BoxGeometry(slopeL, 0.3, depth), tileMat);
   sR.userData.isTile = true;
-  sR.rotation.set(-Math.PI / 2, 0, -angle);
+  sR.rotation.set(0, 0, -angle);
   sR.position.set(hw / 2, height / 2, depth / 2);
   g.add(sR);
 
@@ -386,13 +386,13 @@ function createChidoriGable(
   g.add(ridge);
 
   // 人字破风板纯白外缘
-  const trimL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, slopeL), whiteTrimMat);
-  trimL.rotation.set(-Math.PI / 2, 0, angle);
+  const trimL = new THREE.Mesh(new THREE.BoxGeometry(slopeL, 0.26, 0.24), whiteTrimMat);
+  trimL.rotation.set(0, 0, angle);
   trimL.position.set(-hw / 2, height / 2, depth + 0.06);
   g.add(trimL);
 
-  const trimR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, slopeL), whiteTrimMat);
-  trimR.rotation.set(-Math.PI / 2, 0, -angle);
+  const trimR = new THREE.Mesh(new THREE.BoxGeometry(slopeL, 0.26, 0.24), whiteTrimMat);
+  trimR.rotation.set(0, 0, -angle);
   trimR.position.set(hw / 2, height / 2, depth + 0.06);
   g.add(trimR);
 
@@ -674,50 +674,57 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
 
   // ═════════════════════════════════════════════════════════════
   // A. 扇之勾配高石垣与前沿台地 (Soaring Curved Ishigaki Ramparts)
+  // 严格对照实景连立式天守群平面图（modelHeading = 180°：+X=东, -X=西, +Z=南, -Z=北）：
+  // - 东南角 (+X, +Z)：大天守 (Daitenshu)
+  // - 西南角 (-X, +Z)：西小天守 (Nishi-kotenshu)
+  // - 西北角 (-X, -Z)：乾小天守 (Inui-kotenshu，三座小天守中规模最大)
+  // - 东北角 (+X, -Z)：东小天守 (Higashi-kotenshu，位于大天守正北)
+  // - 四座渡橹（イ・ロ・ハ・ニの渡櫓）围合成封闭「ロ」字形中庭与台所橹
   // ═════════════════════════════════════════════════════════════
   const ishigakiGroup = new THREE.Group();
-
-  // 1. 大天守主台基 (位于右侧 X = 6m, Z = 1m)
   const tiers = 8;
   const tierH = 15.0 / tiers;
-  for (let i = 0; i < tiers; i++) {
-    const t = i / (tiers - 1);
-    const flare = Math.pow(1 - t, 1.85) * 5.8; // 扇之勾配抛物线反曲
-    const layer = regS(box(ishigakiGroup, stoneMatDay, 34 + flare * 2, tierH + 0.15, 30 + flare * 2, 6, i * tierH, 1));
-    layer.userData.skipLines = (i < tiers - 1);
-  }
 
-  // 2. 西小天守台与渡橹石垣 (位于左侧延伸 X = -17m, Z = -9m)
-  for (let i = 0; i < tiers; i++) {
-    const t = i / (tiers - 1);
-    const flare = Math.pow(1 - t, 1.7) * 4.4;
-    regS(box(ishigakiGroup, stoneMatDay, 24 + flare * 2, tierH + 0.15, 22 + flare * 2, -17, i * tierH, -9));
-  }
+  // 辅助：构造扇之勾配抛物线反曲石垣台基
+  const addCurvedBastion = (cx: number, cz: number, topW: number, topD: number, flareMax: number) => {
+    for (let i = 0; i < tiers; i++) {
+      const t = i / (tiers - 1);
+      const flare = Math.pow(1 - t, 1.8) * flareMax;
+      const layer = regS(box(ishigakiGroup, stoneMatDay, topW + flare * 2, tierH + 0.16, topD + flare * 2, cx, i * tierH, cz));
+      layer.userData.skipLines = (i < tiers - 1);
+    }
+  };
 
-  // 3. 渡橹下方连接石垣
-  for (let i = 0; i < tiers; i++) {
-    const t = i / (tiers - 1);
-    const flare = Math.pow(1 - t, 1.7) * 3.6;
-    regS(box(ishigakiGroup, stoneMatDay, 18 + flare * 2, tierH + 0.15, 16 + flare * 2, -6, i * tierH, -6));
-  }
+  // 1. 大天守主台基（东南角 x = +10, z = +10）
+  addCurvedBastion(10, 10, 27.5, 22.5, 5.4);
+  // 2. 西小天守与ニの渡櫓南翼石垣（西南角 x = -19, z = +11 及南连廊）
+  addCurvedBastion(-19, 11, 14.5, 13.5, 4.2);
+  addCurvedBastion(-7.5, 10.5, 14.0, 9.0, 3.6);
+  // 3. 乾小天守与ハの渡櫓西翼石垣（西北角 x = -21, z = -12 及西连廊）
+  addCurvedBastion(-21, -12, 16.5, 15.0, 4.6);
+  addCurvedBastion(-19.5, -0.5, 10.0, 15.0, 3.8);
+  // 4. 东小天守与イ・ロの渡櫓北/东翼石垣（东北角 x = +15.5, z = -15.5 及北/东连廊）
+  addCurvedBastion(15.5, -15.5, 14.5, 13.0, 4.2);
+  addCurvedBastion(-2.5, -15.5, 28.0, 10.5, 3.8);
+  addCurvedBastion(16.0, -4.5, 10.0, 15.0, 3.8);
+  // 5. 四合中庭实心基座台地（填实「ロ」字形内院地面至 y = 15.0m，铺装石面）
+  regS(box(ishigakiGroup, stoneMatDay, 28, 15.0, 24, -1, 0, -2));
 
-  // 4. 前沿二之丸/备前丸梯级石垣台地 (前下方错落石墙与水之门)
-  regS(box(ishigakiGroup, stoneMatDay, 40, 7.5, 14, -2, 0, 16));
-  regS(box(ishigakiGroup, stoneMatDay, 22, 10.5, 12, -9, 0, 10));
-
-  // 水之门白漆喰防御矮墙与射孔
-  regP(box(ishigakiGroup, plasterMatDay, 16, 2.6, 0.9, -9, 10.5, 14.5));
+  // 6. 前沿备前丸与水之门梯级石垣台地（南/西南侧错落石墙与防御矮墙）
+  regS(box(ishigakiGroup, stoneMatDay, 42, 7.2, 13, 2, 0, 25));
+  regS(box(ishigakiGroup, stoneMatDay, 24, 10.2, 11, -12, 0, 20));
+  regP(box(ishigakiGroup, plasterMatDay, 16, 2.5, 0.9, -12, 10.2, 24.5));
   const gateRoof = new THREE.Mesh(new THREE.BoxGeometry(17, 0.45, 1.5), tileMatDay);
-  gateRoof.position.set(-9, 13.3, 14.5);
+  gateRoof.position.set(-12, 13.0, 24.5);
   gateRoof.userData.isTile = true;
   ishigakiGroup.add(gateRoof);
 
   // 台基周遭苍翠日本黑松林
   const pineCoords = [
-    [-24, 0, 18], [-16, 0, 24], [-2, 0, 26], [14, 0, 22], [24, 0, 15],
+    [-28, 0, 24], [-18, 0, 31], [-2, 0, 33], [16, 0, 31], [28, 0, 22], [-30, 0, -4],
   ];
   for (const [px, py, pz] of pineCoords) {
-    const pine = createJapanesePine(7.0 + Math.random() * 2.0);
+    const pine = createJapanesePine(6.8 + ((Math.abs(px * 7 + pz * 3) % 20) / 10));
     pine.position.set(px, py, pz);
     ishigakiGroup.add(pine);
   }
@@ -725,11 +732,10 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   root.add(ishigakiGroup);
 
   // ═════════════════════════════════════════════════════════════
-  // B. 大天守 (Daitenshu - Great Keep)
-  // 严格还原各层破风类型、数量与真实排布：
+  // B. 大天守 (Daitenshu - Great Keep，位于东南角 x = +10, z = +10)
   // ═════════════════════════════════════════════════════════════
   const daitenshu = new THREE.Group();
-  daitenshu.position.set(6, 15.0, 1);
+  daitenshu.position.set(10, 15.0, 10);
 
   // ── 第 1 层 (一阶, y = 0 ~ 6.0m): 基底白壁与转角【石落】 ──
   const t1W = 22.0;
@@ -737,7 +743,6 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   const t1H = 6.0;
   regP(box(daitenshu, plasterMatDay, t1W, t1H, t1D, 0, 0, 0));
 
-  // 转角外挑梯形石落 (Ishi-otoshi chutes)
   for (const cx of [-t1W / 2 + 0.5, t1W / 2 - 0.5]) {
     for (const cz of [-t1D / 2 + 0.5, t1D / 2 - 0.5]) {
       const chute = regP(box(daitenshu, plasterMatDay, 2.5, 2.8, 2.5, cx, 0.1, cz));
@@ -745,7 +750,6 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 第 1 重宽广飞檐 (出挑 2.0m)
   const roof1 = createEavesRoof(t1W, t1D, 2.5, 2.0, t1W * 0.45, t1D * 0.1, tileMatDay, whiteTrimMat);
   roof1.position.y = t1H;
   daitenshu.add(roof1);
@@ -757,21 +761,17 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   const t2Y = 6.0;
   regP(box(daitenshu, plasterMatDay, t2W, t2H, t2D, 0, t2Y, 0));
 
-  // 【南面中央】：1 座【轩唐破风】(Kara-hafu)
   const kara2S = createKaraGable(6.2, 2.4, 2.1, tileMatDay, whiteTrimMat, woodMat);
   kara2S.position.set(0, t2Y + 1.8, t2D / 2 + 0.2);
   daitenshu.add(kara2S);
 
-  // 【南面轩唐破风正下方】：凸出式纯白竖棂【出格子窗】(De-goshi Bay Window)
   regW(box(daitenshu, windowMatDay, 4.8, 2.2, 0.5, 0, t2Y + 1.2, t2D / 2 + 0.38));
 
-  // 【西面】：贯通二重至三重的【大入母屋破风】(Giant Irimoya-hafu)
   const grandIrimoyaW = createChidoriGable(11.2, 3.2, 4.4, tileMatDay, whiteTrimMat, woodMat);
   grandIrimoyaW.rotation.y = -Math.PI / 2;
   grandIrimoyaW.position.set(-t2W / 2 - 0.2, t2Y + 1.2, 0);
   daitenshu.add(grandIrimoyaW);
 
-  // 第 2 重飞檐
   const roof2 = createEavesRoof(t2W, t2D, 2.3, 1.8, t2W * 0.42, t2D * 0.1, tileMatDay, whiteTrimMat);
   roof2.position.y = t2Y + t2H;
   daitenshu.add(roof2);
@@ -783,24 +783,19 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   const t3Y = t2Y + t2H;
   regP(box(daitenshu, plasterMatDay, t3W, t3H, t3D, 0, t3Y, 0));
 
-  // 【南面中央】：1 组【比翼千鸟破风】(Hiyoku Chidori-hafu, 左右紧密相连的双峰连体尖顶！)
-  // 这是姬路城南面最具辨识度、独一无二的破风形态！
   const hiyoku3S = createHiyokuChidoriGable(9.6, 2.6, 3.0, tileMatDay, whiteTrimMat, woodMat);
   hiyoku3S.position.set(0, t3Y + 1.5, t3D / 2 + 0.2);
   daitenshu.add(hiyoku3S);
 
-  // 【西面中央】：1 座雄伟的【大千鸟破风】(Grand Chidori Gable)，双联方窗与白雕悬鱼
   const grandChidoriW = createChidoriGable(8.8, 3.0, 3.8, tileMatDay, whiteTrimMat, woodMat);
   grandChidoriW.rotation.y = -Math.PI / 2;
   grandChidoriW.position.set(-t3W / 2 - 0.2, t3Y + 1.3, 0);
   daitenshu.add(grandChidoriW);
 
-  // 大千鸟山花内的双联方窗
   for (const sz of [-1.3, 1.3]) {
     regW(box(daitenshu, windowMatDay, 0.25, 1.5, 1.3, -t3W / 2 - 0.12, t3Y + 2.2, sz));
   }
 
-  // 第 3 重飞檐
   const roof3 = createEavesRoof(t3W, t3D, 2.2, 1.6, t3W * 0.38, t3D * 0.1, tileMatDay, whiteTrimMat);
   roof3.position.y = t3Y + t3H;
   daitenshu.add(roof3);
@@ -812,8 +807,6 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   const t4Y = t3Y + t3H;
   regP(box(daitenshu, plasterMatDay, t4W, t4H, t4D, 0, t4Y, 0));
 
-  // 【南面】：左右对称配置的【2 座独立千鸟破风】(Twin Chidori Gables, 双三角形尖顶！)
-  // 两个尖锐对称的千鸟三角形将视线向最上层收拢
   const chidori4S_Left = createChidoriGable(4.2, 2.2, 2.4, tileMatDay, whiteTrimMat, woodMat);
   chidori4S_Left.position.set(-2.8, t4Y + 1.3, t4D / 2 + 0.15);
   daitenshu.add(chidori4S_Left);
@@ -822,47 +815,38 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   chidori4S_Right.position.set(2.8, t4Y + 1.3, t4D / 2 + 0.15);
   daitenshu.add(chidori4S_Right);
 
-  // 【西面中央】：1 座挺拔的【千鸟破风】(Chidori-hafu)
   const chidori4W = createChidoriGable(4.8, 2.3, 2.6, tileMatDay, whiteTrimMat, woodMat);
   chidori4W.rotation.y = -Math.PI / 2;
   chidori4W.position.set(-t4W / 2 - 0.15, t4Y + 1.3, 0);
   daitenshu.add(chidori4W);
 
-  // 西立面破风下方 2 扇方窗
   for (const sz of [-1.8, 1.8]) {
     regW(box(daitenshu, windowMatDay, 0.2, 1.4, 1.1, -t4W / 2 - 0.08, t4Y + 1.6, sz));
   }
 
-  // 第 4 重飞檐
   const roof4 = createEavesRoof(t4W, t4D, 2.2, 1.5, t4W * 0.35, t4D * 0.08, tileMatDay, whiteTrimMat);
   roof4.position.y = t4Y + t4H;
   daitenshu.add(roof4);
 
-  // ── 第 5 层 (顶层望楼, y = 22.2 ~ 30.0m): 南面【轩唐破风】；西面【大入母屋破风】与【金鯱】 ──
+  // ── 第 5 层 (顶层望楼, y = 22.2 ~ 30.0m): 南面【轩唐破风】；东西【入母屋山花】与【金鯱】 ──
   const t5W = 9.6;
   const t5D = 7.8;
   const t5H = 4.6;
   const t5Y = t4Y + t4H;
-
   regP(box(daitenshu, plasterMatDay, t5W, t5H, t5D, 0, t5Y, 0));
 
-  // 【南面中央】：最上层屋檐正中央配置的 1 座精巧优雅【轩唐破风】(Kara-hafu)
   const kara5S = createKaraGable(3.8, 1.8, 1.4, tileMatDay, whiteTrimMat, woodMat);
   kara5S.position.set(0, t5Y + 1.7, t5D / 2 + 0.15);
   daitenshu.add(kara5S);
 
-  // 南立面 5 扇连子长方窗
   for (let i = 0; i < 5; i++) {
     const sx = -3.2 + i * 1.6;
     regW(box(daitenshu, windowMatDay, 1.1, 1.7, 0.2, sx, t5Y + 1.4, t5D / 2 + 0.08));
   }
-
-  // 西立面 3 扇深黑竖长方窗
   for (const sz of [-2.4, 0, 2.4]) {
     regW(box(daitenshu, windowMatDay, 0.2, 1.7, 1.2, -t5W / 2 - 0.08, t5Y + 1.4, sz));
   }
 
-  // 顶层主屋顶：入母屋造，大棟主脊沿东西向（±X）贯通，金光鯱瓦立于东西两端
   const roof5 = createEavesRoof(t5W, t5D, 3.4, 2.0, t5W * 0.68, 0.2, tileMatDay, whiteTrimMat);
   roof5.position.y = t5Y + t5H;
   daitenshu.add(roof5);
@@ -872,7 +856,11 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   topGableW.position.set(-t5W / 2 + 0.1, t5Y + t5H + 0.35, 0);
   daitenshu.add(topGableW);
 
-  // 大棟东西两端高耸的【金光鯱瓦】(Golden Shachihoko)
+  const topGableE = createChidoriGable(t5D * 0.85, 0.8, 2.4, tileMatDay, whiteTrimMat, woodMat);
+  topGableE.rotation.y = Math.PI / 2;
+  topGableE.position.set(t5W / 2 - 0.1, t5Y + t5H + 0.35, 0);
+  daitenshu.add(topGableE);
+
   const ridgeHalfLen = (t5W * 0.68) / 2 - 0.2;
   const shachiWest = createShachihoko(0.98, goldMat);
   shachiWest.position.set(-ridgeHalfLen, t5Y + t5H + 3.5, 0);
@@ -887,72 +875,228 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   root.add(daitenshu);
 
   // ═════════════════════════════════════════════════════════════
-  // C. 左侧西小天守与渡橹防御走廊 (West Keep & Connecting Corridor)
+  // C. 三座小天守（西・乾・东）与四座连廊渡橹（イ・ロ・ハ・ニ）+ 台所橹
+  // 完整还原姬路城世界独一无二的「四合连立式天守群」闭环结构
   // ═════════════════════════════════════════════════════════════
-  const westWing = new THREE.Group();
+  const linkedComplex = new THREE.Group();
 
-  // ── 西小天守 (Nishi-kotenshu, 位于 X = -17m, Z = -9m) ──
-  const nishiKeep = new THREE.Group();
-  nishiKeep.position.set(-17, 15.0, -9);
-  {
+  // 辅助：构造三重小天守（支持东西脊或南北脊、指定朝向破风与金鯱）
+  const createSmallKeep = (opts: {
+    x: number;
+    z: number;
+    w1: number;
+    d1: number;
+    h1: number;
+    h2: number;
+    h3: number;
+    ridgeAlongZ?: boolean;
+    gableSouth?: boolean;
+    gableWest?: boolean;
+    gableNorth?: boolean;
+    gableEast?: boolean;
+    karaWest?: boolean;
+  }) => {
+    const keep = new THREE.Group();
+    keep.position.set(opts.x, 15.0, opts.z);
+
     // 1 层
-    regP(box(nishiKeep, plasterMatDay, 12.0, 4.5, 10.0, 0, 0, 0));
-    const r1 = createEavesRoof(12.0, 10.0, 1.9, 1.5, 4.2, 0.1, tileMatDay, whiteTrimMat);
-    r1.position.y = 4.5;
-    nishiKeep.add(r1);
+    regP(box(keep, plasterMatDay, opts.w1, opts.h1, opts.d1, 0, 0, 0));
+    const r1 = createEavesRoof(opts.w1, opts.d1, 1.85, 1.45, opts.w1 * 0.38, opts.d1 * 0.1, tileMatDay, whiteTrimMat);
+    r1.position.y = opts.h1;
+    keep.add(r1);
 
     // 2 层
-    regP(box(nishiKeep, plasterMatDay, 9.4, 4.0, 8.0, 0, 4.5, 0));
-    // 二重南面：正对镜头挺拔的千鸟破风 1 座！
-    const gS = createChidoriGable(4.2, 1.8, 1.8, tileMatDay, whiteTrimMat, woodMat);
-    gS.position.set(0, 5.8, 4.0);
-    nishiKeep.add(gS);
+    const w2 = opts.w1 * 0.79;
+    const d2 = opts.d1 * 0.79;
+    regP(box(keep, plasterMatDay, w2, opts.h2, d2, 0, opts.h1, 0));
+    if (opts.gableSouth) {
+      const gS = createChidoriGable(w2 * 0.48, 1.8, 1.9, tileMatDay, whiteTrimMat, woodMat);
+      gS.position.set(0, opts.h1 + opts.h2 * 0.32, d2 / 2 + 0.08);
+      keep.add(gS);
+    }
+    if (opts.gableWest) {
+      const gW = createChidoriGable(d2 * 0.52, 1.8, 2.0, tileMatDay, whiteTrimMat, woodMat);
+      gW.rotation.y = -Math.PI / 2;
+      gW.position.set(-w2 / 2 - 0.08, opts.h1 + opts.h2 * 0.32, 0);
+      keep.add(gW);
+    }
+    if (opts.karaWest) {
+      const kW = createKaraGable(d2 * 0.48, 1.6, 1.35, tileMatDay, whiteTrimMat, woodMat);
+      kW.rotation.y = -Math.PI / 2;
+      kW.position.set(-w2 / 2 - 0.1, opts.h1 + opts.h2 * 0.25, 0);
+      keep.add(kW);
+    }
+    if (opts.gableNorth) {
+      const gN = createChidoriGable(w2 * 0.48, 1.8, 1.9, tileMatDay, whiteTrimMat, woodMat);
+      gN.rotation.y = Math.PI;
+      gN.position.set(0, opts.h1 + opts.h2 * 0.32, -d2 / 2 - 0.08);
+      keep.add(gN);
+    }
+    if (opts.gableEast) {
+      const gE = createChidoriGable(d2 * 0.48, 1.8, 1.9, tileMatDay, whiteTrimMat, woodMat);
+      gE.rotation.y = Math.PI / 2;
+      gE.position.set(w2 / 2 + 0.08, opts.h1 + opts.h2 * 0.32, 0);
+      keep.add(gE);
+    }
+    const r2 = createEavesRoof(w2, d2, 1.75, 1.35, w2 * 0.36, d2 * 0.1, tileMatDay, whiteTrimMat);
+    r2.position.y = opts.h1 + opts.h2;
+    keep.add(r2);
 
-    const r2 = createEavesRoof(9.4, 8.0, 1.7, 1.3, 3.4, 0.1, tileMatDay, whiteTrimMat);
-    r2.position.y = 8.5;
-    nishiKeep.add(r2);
+    // 3 层顶楼与顶脊金鯱
+    const w3 = opts.w1 * 0.60;
+    const d3 = opts.d1 * 0.60;
+    const y3 = opts.h1 + opts.h2;
+    regP(box(keep, plasterMatDay, w3, opts.h3, d3, 0, y3, 0));
+    // 顶层花头窗/连子窗
+    for (const sx of [-w3 * 0.26, 0, w3 * 0.26]) {
+      regW(box(keep, windowMatDay, 0.9, 1.3, 0.18, sx, y3 + opts.h3 * 0.38, d3 / 2 + 0.06));
+      regW(box(keep, windowMatDay, 0.9, 1.3, 0.18, sx, y3 + opts.h3 * 0.38, -d3 / 2 - 0.06));
+    }
+    for (const sz of [-d3 * 0.24, d3 * 0.24]) {
+      regW(box(keep, windowMatDay, 0.18, 1.3, 0.9, -w3 / 2 - 0.06, y3 + opts.h3 * 0.38, sz));
+      regW(box(keep, windowMatDay, 0.18, 1.3, 0.9, w3 / 2 + 0.06, y3 + opts.h3 * 0.38, sz));
+    }
 
-    // 3 层顶楼与金鯱
-    regP(box(nishiKeep, plasterMatDay, 7.2, 3.4, 6.0, 0, 8.5, 0));
-    const r3 = createEavesRoof(7.2, 6.0, 1.9, 1.4, 4.4, 0.2, tileMatDay, whiteTrimMat);
-    r3.position.y = 11.9;
-    nishiKeep.add(r3);
+    const r3H = 2.05;
+    const ridgeW = opts.ridgeAlongZ ? 0.15 : w3 * 0.62;
+    const ridgeD = opts.ridgeAlongZ ? d3 * 0.62 : 0.15;
+    const r3 = createEavesRoof(w3, d3, r3H, 1.4, ridgeW, ridgeD, tileMatDay, whiteTrimMat);
+    r3.position.y = y3 + opts.h3;
+    keep.add(r3);
 
-    const sW = createShachihoko(0.55, goldMat);
-    sW.position.set(-1.9, 13.9, 0);
-    sW.rotation.y = Math.PI / 2;
-    nishiKeep.add(sW);
-    const sE = createShachihoko(0.55, goldMat);
-    sE.position.set(1.9, 13.9, 0);
-    sE.rotation.y = -Math.PI / 2;
-    nishiKeep.add(sE);
-  }
-  westWing.add(nishiKeep);
+    const shachiY = y3 + opts.h3 + r3H + 0.15;
+    if (opts.ridgeAlongZ) {
+      const half = ridgeD / 2 - 0.15;
+      const sN = createShachihoko(0.56, goldMat);
+      sN.position.set(0, shachiY, -half);
+      keep.add(sN);
+      const sS = createShachihoko(0.56, goldMat);
+      sS.position.set(0, shachiY, half);
+      sS.rotation.y = Math.PI;
+      keep.add(sS);
+    } else {
+      const half = ridgeW / 2 - 0.15;
+      const sW = createShachihoko(0.56, goldMat);
+      sW.position.set(-half, shachiY, 0);
+      sW.rotation.y = Math.PI / 2;
+      keep.add(sW);
+      const sE = createShachihoko(0.56, goldMat);
+      sE.position.set(half, shachiY, 0);
+      sE.rotation.y = -Math.PI / 2;
+      keep.add(sE);
+    }
 
-  // ── 渡橹横向长廊 (Watari-yagura, 连接西小天守与大天守) ──
-  // X 从 -12m 跨越至 +1m，沿 Z = -5m 排布
-  const corridorLen = 14.5;
-  const corridorX = -5.8;
-  const corridorZ = -5.5;
+    linkedComplex.add(keep);
+  };
 
-  regP(box(westWing, plasterMatDay, corridorLen, 5.0, 4.5, corridorX, 15.0, corridorZ));
+  // 辅助：构造二重全封闭防御渡橹连廊（支持东西走向或南北走向）
+  const addWatariCorridor = (opts: {
+    x: number;
+    z: number;
+    w: number;
+    d: number;
+    h: number;
+    alongZ?: boolean;
+    gableDir?: "S" | "W" | "N" | "E";
+  }) => {
+    regP(box(linkedComplex, plasterMatDay, opts.w, opts.h, opts.d, opts.x, 15.0, opts.z));
 
-  // 渡橹窗户与铁炮狭间
-  for (let x = -11; x <= 0; x += 2.8) {
-    regW(box(westWing, windowMatDay, 1.3, 1.4, 0.2, x, 17.2, corridorZ + 2.3));
-  }
+    // 防御连子窗
+    if (opts.alongZ) {
+      const count = Math.max(2, Math.floor(opts.d / 3.2));
+      for (let i = 0; i < count; i++) {
+        const wz = opts.z - opts.d / 2 + 1.8 + (i / Math.max(1, count - 1)) * (opts.d - 3.6);
+        regW(box(linkedComplex, windowMatDay, 0.2, 1.35, 1.2, opts.x - opts.w / 2 - 0.06, 15.0 + opts.h * 0.52, wz));
+        regW(box(linkedComplex, windowMatDay, 0.2, 1.35, 1.2, opts.x + opts.w / 2 + 0.06, 15.0 + opts.h * 0.52, wz));
+      }
+    } else {
+      const count = Math.max(2, Math.floor(opts.w / 3.2));
+      for (let i = 0; i < count; i++) {
+        const wx = opts.x - opts.w / 2 + 1.8 + (i / Math.max(1, count - 1)) * (opts.w - 3.6);
+        regW(box(linkedComplex, windowMatDay, 1.2, 1.35, 0.2, wx, 15.0 + opts.h * 0.52, opts.z + opts.d / 2 + 0.06));
+        regW(box(linkedComplex, windowMatDay, 1.2, 1.35, 0.2, wx, 15.0 + opts.h * 0.52, opts.z - opts.d / 2 - 0.06));
+      }
+    }
 
-  // 渡橹双坡歇山屋顶
-  const corridorRoof = createEavesRoof(corridorLen, 4.5, 1.8, 1.2, corridorLen * 0.85, 0.1, tileMatDay, whiteTrimMat);
-  corridorRoof.position.set(corridorX, 20.0, corridorZ);
-  westWing.add(corridorRoof);
+    const rW = opts.alongZ ? 0.1 : opts.w * 0.85;
+    const rD = opts.alongZ ? opts.d * 0.85 : 0.1;
+    const roof = createEavesRoof(opts.w, opts.d, 1.9, 1.25, rW, rD, tileMatDay, whiteTrimMat);
+    roof.position.set(opts.x, 15.0 + opts.h, opts.z);
+    linkedComplex.add(roof);
 
-  // 渡橹屋顶中央的小千鸟破风
-  const midGable = createChidoriGable(3.2, 2.0, 1.6, tileMatDay, whiteTrimMat, woodMat);
-  midGable.position.set(-5.8, 20.0, corridorZ + 1.4);
-  westWing.add(midGable);
+    if (opts.gableDir) {
+      const g = createChidoriGable(3.6, 1.8, 1.65, tileMatDay, whiteTrimMat, woodMat);
+      if (opts.gableDir === "S") {
+        g.position.set(opts.x, 15.0 + opts.h, opts.z + opts.d / 2 - 0.3);
+      } else if (opts.gableDir === "W") {
+        g.rotation.y = -Math.PI / 2;
+        g.position.set(opts.x - opts.w / 2 + 0.3, 15.0 + opts.h, opts.z);
+      } else if (opts.gableDir === "N") {
+        g.rotation.y = Math.PI;
+        g.position.set(opts.x, 15.0 + opts.h, opts.z - opts.d / 2 + 0.3);
+      } else {
+        g.rotation.y = Math.PI / 2;
+        g.position.set(opts.x + opts.w / 2 - 0.3, 15.0 + opts.h, opts.z);
+      }
+      linkedComplex.add(g);
+    }
+  };
 
-  root.add(westWing);
+  // 1. 西小天守 (Nishi-kotenshu · 西南角 x = -19, z = +11，紧邻大天守西侧)
+  createSmallKeep({
+    x: -19,
+    z: 11,
+    w1: 11.4,
+    d1: 10.2,
+    h1: 4.5,
+    h2: 4.0,
+    h3: 3.4,
+    ridgeAlongZ: false,
+    gableSouth: true,
+    karaWest: true,
+  });
+
+  // 2. 乾小天守 (Inui-kotenshu · 西北角 x = -21, z = -12，三座小天守中最高大雄伟)
+  createSmallKeep({
+    x: -21,
+    z: -12,
+    w1: 13.4,
+    d1: 11.8,
+    h1: 5.2,
+    h2: 4.6,
+    h3: 4.0,
+    ridgeAlongZ: false,
+    gableSouth: true,
+    gableWest: true,
+    gableNorth: true,
+  });
+
+  // 3. 东小天守 (Higashi-kotenshu · 东北角 x = +15.5, z = -15.5，位于大天守正北侧)
+  createSmallKeep({
+    x: 15.5,
+    z: -15.5,
+    w1: 11.2,
+    d1: 9.8,
+    h1: 4.6,
+    h2: 4.1,
+    h3: 3.5,
+    ridgeAlongZ: true,
+    gableNorth: true,
+    gableEast: true,
+  });
+
+  // 4. ニの渡櫓（南侧连廊：连接西小天守 ↔ 大天守）
+  addWatariCorridor({ x: -7.5, z: 10.5, w: 13.0, d: 5.6, h: 5.4, alongZ: false, gableDir: "S" });
+  // 5. ハの渡櫓（西侧连廊：连接西小天守 ↔ 乾小天守）
+  addWatariCorridor({ x: -19.5, z: -0.5, w: 5.8, d: 14.0, h: 5.8, alongZ: true, gableDir: "W" });
+  // 6. ロの渡櫓（北侧大长廊：连接乾小天守 ↔ 东小天守）
+  addWatariCorridor({ x: -2.5, z: -15.5, w: 27.5, d: 6.2, h: 6.0, alongZ: false, gableDir: "N" });
+  // 7. イの渡櫓（东侧连廊：连接大天守 ↔ 东小天守）
+  addWatariCorridor({ x: 16.0, z: -4.5, w: 5.8, d: 14.5, h: 5.6, alongZ: true, gableDir: "E" });
+  // 8. 台所橹（内院西侧附属厨房橹，贴合ロの渡櫓与ハの渡櫓内角，还原实景平面图）
+  addWatariCorridor({ x: -10.5, z: -7.0, w: 7.4, d: 10.5, h: 4.8, alongZ: true });
+
+  root.add(linkedComplex);
 
   // ═════════════════════════════════════════════════════════════
   // D. 白鹭光照增强与夜间投光照明系统
