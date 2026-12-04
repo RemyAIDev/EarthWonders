@@ -257,22 +257,8 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
   nightLamp.position.set(0, 6.5, 0);
   root.add(nightLamp);
 
-  const axisMarkerMat = new THREE.MeshStandardMaterial({
-    color: 0xffd27d,
-    emissive: 0xffb347,
-    emissiveIntensity: 0.0,
-    roughness: 0.4,
-  });
-  const axisBar = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, 34), axisMarkerMat);
-  axisBar.position.set(Math.cos(solsticeAng) * 19, 0.12, -Math.sin(solsticeAng) * 19);
-  axisBar.rotation.y = -solsticeAng + Math.PI / 2;
-  axisBar.visible = false;
-  root.add(axisBar);
-
   root.userData.setNightMode = (isNight: boolean) => {
     nightLamp.intensity = isNight ? 320 : 0.0;
-    axisBar.visible = isNight;
-    axisMarkerMat.emissiveIntensity = isNight ? 1.6 : 0.0;
     sarsenMat.emissive.setHex(isNight ? 0x3b2c1a : 0x000000);
     sarsenMat.emissiveIntensity = isNight ? 0.28 : 0.0;
     sarsenDark.emissive.setHex(isNight ? 0x2c2012 : 0x000000);

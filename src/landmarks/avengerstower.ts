@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { type SurfaceKit } from "../surfaces";
-import { box, cyl, stone } from "./_shared";
+import { box, stone } from "./_shared";
 
 /**
- * 程序化生成曼哈顿晴空天际线反射贴图（供复仇者大厦蓝银玻璃幕墙与钛银大弧脊反射使用）
+ * 程序化生成曼哈顿晴空—天际线环境反射贴图
  */
 function makeManhattanEnvMap(): THREE.CanvasTexture {
   const w = 512;
@@ -13,23 +13,21 @@ function makeManhattanEnvMap(): THREE.CanvasTexture {
   c.height = h;
   const g = c.getContext("2d")!;
   const grad = g.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0.0, "#1c3c6b");
-  grad.addColorStop(0.35, "#4f8ec4");
-  grad.addColorStop(0.52, "#c6e1f5");
-  grad.addColorStop(0.55, "#5a6c7e");
-  grad.addColorStop(0.75, "#283546");
-  grad.addColorStop(1.0, "#141c27");
+  grad.addColorStop(0.0, "#153666");
+  grad.addColorStop(0.32, "#4a89bf");
+  grad.addColorStop(0.49, "#d8edfc");
+  grad.addColorStop(0.54, "#607387");
+  grad.addColorStop(0.76, "#273547");
+  grad.addColorStop(1.0, "#121a24");
   g.fillStyle = grad;
   g.fillRect(0, 0, w, h);
 
-  g.fillStyle = "rgba(255, 255, 255, 0.28)";
-  g.fillRect(0, 118, w, 14);
-  for (let i = 0; i < 36; i++) {
-    const x = (i * 17 + 9) % w;
-    const bh = 24 + ((i * 29) % 48);
-    g.fillStyle = i % 2 === 0 ? "rgba(180, 215, 245, 0.22)" : "rgba(35, 50, 72, 0.34)";
-    g.fillRect(x, 134, 9, bh);
-  }
+  const sun = g.createRadialGradient(w * 0.3, h * 0.24, 6, w * 0.3, h * 0.24, 110);
+  sun.addColorStop(0.0, "rgba(255, 255, 255, 0.94)");
+  sun.addColorStop(0.4, "rgba(210, 236, 255, 0.42)");
+  sun.addColorStop(1.0, "rgba(210, 236, 255, 0.0)");
+  g.fillStyle = sun;
+  g.fillRect(0, 0, w, h);
 
   const tex = new THREE.CanvasTexture(c);
   tex.mapping = THREE.EquirectangularReflectionMapping;
@@ -38,121 +36,187 @@ function makeManhattanEnvMap(): THREE.CanvasTexture {
 }
 
 /**
- * 程序化生成复仇者大厦蓝银玻璃幕墙日/夜贴图（高精度楼层窗格 + 夜间醒目暖金办公层与青蓝实验室光带）
+ * 程序化生成主塔外侧钢蓝玻璃幕墙日/夜贴图（还原参考图清透蓝青色大板幕墙 + 水平铝分格 + 夜间黑曜石星点内透）
  */
-function makeStarkGlassTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE.CanvasTexture } {
+function makeBlueShellTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE.CanvasTexture } {
   const w = 256;
   const h = 512;
   const dc = document.createElement("canvas");
   dc.width = w;
   dc.height = h;
   const dg = dc.getContext("2d")!;
-  const grad = dg.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, "#6397c4");
-  grad.addColorStop(0.5, "#3e6c96");
-  grad.addColorStop(1, "#264766");
+
+  const grad = dg.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0.0, "#6fa0bd");
+  grad.addColorStop(0.48, "#4c7fa0");
+  grad.addColorStop(1.0, "#315b7a");
   dg.fillStyle = grad;
   dg.fillRect(0, 0, w, h);
 
-  dg.fillStyle = "rgba(18, 30, 44, 0.58)";
-  for (let y = 0; y < h; y += 24) {
-    dg.fillRect(0, y, w, 3.5);
+  // 水平楼层幕墙分格带
+  for (let y = 0; y < h; y += 22) {
+    dg.fillStyle = "rgba(18, 36, 52, 0.48)";
+    dg.fillRect(0, y, w, 2.6);
+    dg.fillStyle = "rgba(215, 238, 252, 0.28)";
+    dg.fillRect(0, y + 2.6, w, 1.4);
   }
-  dg.fillStyle = "rgba(190, 228, 252, 0.16)";
-  for (let x = 0; x < w; x += 24) {
-    dg.fillRect(x, 0, 2.2, h);
+  // 竖向幕墙龙骨
+  for (let x = 0; x < w; x += 28) {
+    dg.fillStyle = x % 84 === 0 ? "rgba(225, 240, 252, 0.42)" : "rgba(185, 218, 238, 0.22)";
+    dg.fillRect(x, 0, x % 84 === 0 ? 2.2 : 1.2, h);
   }
 
   const nc = document.createElement("canvas");
   nc.width = w;
   nc.height = h;
   const ng = nc.getContext("2d")!;
-  ng.fillStyle = "#010306";
+  ng.fillStyle = "#000000";
   ng.fillRect(0, 0, w, h);
-  const rowCount = Math.floor(h / 24);
-  for (let row = 0; row < rowCount; row++) {
-    const y = row * 24 + 8;
-    for (let col = 0; col < 12; col++) {
-      // 稀疏自然的曼哈顿夜间星点窗灯（约 22% 亮灯率，含零星暖黄办公间与少量冰蓝实验室）
-      const hash = (row * 37 + col * 19 + row * col * 7) % 29;
+
+  const rows = Math.floor(h / 22);
+  for (let r = 0; r < rows; r++) {
+    const y = r * 22 + 6;
+    for (let c = 0; c < 9; c++) {
+      const hash = (r * 31 + c * 17 + r * c * 5) % 29;
       if (hash > 5) continue;
-      const isCyanLab = hash === 0;
-      const alpha = 0.55 + (hash % 3) * 0.16;
-      ng.fillStyle = isCyanLab
-        ? `rgba(92, 232, 255, ${alpha.toFixed(2)})`
-        : `rgba(255, 222, 162, ${alpha.toFixed(2)})`;
-      const winW = hash % 2 === 0 ? 11 : 7;
-      ng.fillRect(col * 21 + 5, y, winW, 6);
+      const isCyan = hash === 0;
+      const alpha = 0.52 + (hash % 3) * 0.18;
+      ng.fillStyle = isCyan
+        ? `rgba(110, 236, 255, ${alpha.toFixed(2)})`
+        : `rgba(255, 224, 168, ${alpha.toFixed(2)})`;
+      ng.fillRect(c * 28 + 5, y, hash % 2 === 0 ? 16 : 10, 9);
     }
   }
 
   const dayMap = new THREE.CanvasTexture(dc);
   dayMap.wrapS = THREE.RepeatWrapping;
   dayMap.wrapT = THREE.RepeatWrapping;
-  dayMap.repeat.set(1.0, 1.0);
   dayMap.colorSpace = THREE.SRGBColorSpace;
+
   const nightMap = new THREE.CanvasTexture(nc);
   nightMap.wrapS = THREE.RepeatWrapping;
   nightMap.wrapT = THREE.RepeatWrapping;
-  nightMap.repeat.set(1.0, 1.0);
   nightMap.colorSpace = THREE.SRGBColorSpace;
   return { dayMap, nightMap };
 }
 
 /**
- * 程序化生成原大都会保险大厦（200 Park Ave）底层十层现代主义竖向肋条石材幕墙贴图
+ * 程序化生成大弧门内凹银灰网格中庭玻璃幕墙贴图（还原参考图中央弧形区域密集规整的银框深蓝窗格）
  */
-function makeMetLifePodiumTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE.CanvasTexture } {
+function makeAtriumGridTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE.CanvasTexture } {
+  const sz = 512;
+  const dc = document.createElement("canvas");
+  dc.width = sz;
+  dc.height = sz;
+  const dg = dc.getContext("2d")!;
+
+  dg.fillStyle = "#c8d2dc";
+  dg.fillRect(0, 0, sz, sz);
+
+  const rows = 20;
+  const cols = 14;
+  const rh = sz / rows;
+  const cw = sz / cols;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const tone = (r + c * 3) % 5 === 0 ? "#46637c" : "#2b4258";
+      dg.fillStyle = tone;
+      dg.fillRect(c * cw + 4, r * rh + 4, cw - 8, rh - 8);
+    }
+  }
+
+  const nc = document.createElement("canvas");
+  nc.width = sz;
+  nc.height = sz;
+  const ng = nc.getContext("2d")!;
+  ng.fillStyle = "#000000";
+  ng.fillRect(0, 0, sz, sz);
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const hash = (r * 23 + c * 13 + r * c * 7) % 23;
+      if (hash > 4) continue;
+      const isCyan = hash === 0;
+      const alpha = 0.55 + (hash % 3) * 0.16;
+      ng.fillStyle = isCyan
+        ? `rgba(110, 232, 255, ${alpha.toFixed(2)})`
+        : `rgba(255, 222, 160, ${alpha.toFixed(2)})`;
+      ng.fillRect(c * cw + 5, r * rh + 5, cw - 10, rh - 10);
+    }
+  }
+
+  const dayMap = new THREE.CanvasTexture(dc);
+  dayMap.wrapS = THREE.RepeatWrapping;
+  dayMap.wrapT = THREE.RepeatWrapping;
+  dayMap.colorSpace = THREE.SRGBColorSpace;
+
+  const nightMap = new THREE.CanvasTexture(nc);
+  nightMap.wrapS = THREE.RepeatWrapping;
+  nightMap.wrapT = THREE.RepeatWrapping;
+  nightMap.colorSpace = THREE.SRGBColorSpace;
+  return { dayMap, nightMap };
+}
+
+/**
+ * 程序化生成底层三层退台式 200 Park Ave 暖米灰石材裙楼窗格贴图（还原参考图规整浅米石材矩形窗洞）
+ */
+function makePodiumStoneTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE.CanvasTexture } {
   const w = 256;
   const h = 128;
   const dc = document.createElement("canvas");
   dc.width = w;
   dc.height = h;
   const dg = dc.getContext("2d")!;
-  dg.fillStyle = "#95a5b8";
+  dg.fillStyle = "#c9c0b2";
   dg.fillRect(0, 0, w, h);
-  for (let y = 0; y < h; y += 16) {
-    dg.fillStyle = "#25394f";
-    dg.fillRect(0, y + 3, w, 10);
-  }
-  dg.fillStyle = "#b8c5d4";
-  for (let x = 0; x < w; x += 18) {
-    dg.fillRect(x, 0, 4.5, h);
+
+  const rows = 5;
+  const cols = 16;
+  const rh = h / rows;
+  const cw = w / cols;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      dg.fillStyle = "#2b323b";
+      dg.fillRect(c * cw + 3.2, r * rh + 4.5, cw - 6.4, rh - 9.0);
+    }
+    // 水平石材层间线条
+    dg.fillStyle = "rgba(255, 250, 240, 0.35)";
+    dg.fillRect(0, r * rh, w, 1.5);
   }
 
   const nc = document.createElement("canvas");
   nc.width = w;
   nc.height = h;
   const ng = nc.getContext("2d")!;
-  ng.fillStyle = "#020408";
+  ng.fillStyle = "#000000";
   ng.fillRect(0, 0, w, h);
-  for (let y = 0; y < h; y += 16) {
-    for (let x = 0; x < w; x += 18) {
-      const h2 = (x * 7 + y * 11) % 19;
-      if (h2 > 4) continue;
-      ng.fillStyle = h2 === 0 ? "rgba(120, 226, 255, 0.72)" : "rgba(255, 218, 155, 0.75)";
-      ng.fillRect(x + 5, y + 6, 8, 5);
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const hash = (r * 19 + c * 11) % 17;
+      if (hash > 4) continue;
+      ng.fillStyle = "rgba(255, 224, 165, 0.80)";
+      ng.fillRect(c * cw + 3.8, r * rh + 5.2, cw - 7.6, rh - 10.4);
     }
   }
 
   const dayMap = new THREE.CanvasTexture(dc);
   dayMap.wrapS = THREE.RepeatWrapping;
   dayMap.wrapT = THREE.RepeatWrapping;
-  dayMap.repeat.set(1.2, 0.85);
   dayMap.colorSpace = THREE.SRGBColorSpace;
+
   const nightMap = new THREE.CanvasTexture(nc);
   nightMap.wrapS = THREE.RepeatWrapping;
   nightMap.wrapT = THREE.RepeatWrapping;
-  nightMap.repeat.set(1.2, 0.85);
   nightMap.colorSpace = THREE.SRGBColorSpace;
   return { dayMap, nightMap };
 }
 
-/** 构造八角切角棱柱（还原 200 Park Avenue 原大都会保险大厦经典八边形平面，带规范 UV） */
-function makeOctagonPrism(w: number, d: number, h: number, chamfer = 12): THREE.BufferGeometry {
+/** 构造八角切角棱柱（带按米缩放规范 UV） */
+function makeOctagonPrism(w: number, d: number, h: number, chamfer = 10, uvScale = 24): THREE.BufferGeometry {
   const hw = w / 2;
   const hd = d / 2;
-  const c = Math.min(chamfer, hw * 0.4, hd * 0.4);
+  const c = Math.min(chamfer, hw * 0.38, hd * 0.38);
   const shape = new THREE.Shape();
   shape.moveTo(-hw + c, -hd);
   shape.lineTo(hw - c, -hd);
@@ -165,309 +229,546 @@ function makeOctagonPrism(w: number, d: number, h: number, chamfer = 12): THREE.
   shape.closePath();
   const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false });
   geo.rotateX(-Math.PI / 2);
-  // 规范化 UV 至 [0..1] 区间，确保玻璃与石材幕墙窗格清晰锐利
   const uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) {
-    uv.setXY(i, uv.getX(i) / Math.max(w, d), uv.getY(i) / h);
+    uv.setXY(i, uv.getX(i) / uvScale, uv.getY(i) / uvScale);
   }
   uv.needsUpdate = true;
   return geo;
 }
 
-/** 构造标志性 3D 复仇者联盟「A」字发光徽标（金属开口圆环 + 锐利斜切发光 A 字） */
-function buildAvengersLogo(ringMat: THREE.Material, glowMat: THREE.Material): THREE.Group {
+/** 规范化 ExtrudeGeometry 的按米 UV */
+function normalizeMetricUV(geo: THREE.BufferGeometry, tileMeters = 36): void {
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, uv.getX(i) / tileMeters, uv.getY(i) / tileMeters);
+  }
+  uv.needsUpdate = true;
+}
+
+/** 构造带方向与粗细的结构斜撑杆 */
+function addStrut(
+  parent: THREE.Object3D,
+  mat: THREE.Material,
+  a: THREE.Vector3,
+  b: THREE.Vector3,
+  radius: number,
+): void {
+  const dir = new THREE.Vector3().subVectors(b, a);
+  const len = dir.length();
+  if (len < 0.05) return;
+  const mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5);
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 8), mat);
+  mesh.position.copy(mid);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  mesh.userData.skipLines = true;
+  parent.add(mesh);
+}
+
+/**
+ * 构造严格还原参考图的 3D 复仇者联盟「A」字 + 背后发光圆环徽标
+ * 关键要求：夜间「A」字本体与「A」背后的圆环必须同时清晰发光！
+ */
+function buildAvengersLogo(
+  bezelMat: THREE.Material,
+  ringGlowMat: THREE.Material,
+  letterGlowMat: THREE.Material,
+): THREE.Group {
   const g = new THREE.Group();
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(13.5, 1.6, 10, 36, Math.PI * 1.72), ringMat);
-  ring.rotation.z = 0.42;
-  g.add(ring);
 
-  const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(3.8, 32.0, 2.6), glowMat);
-  leftLeg.position.set(-4.8, 0.8, 0.5);
-  leftLeg.rotation.z = -0.34;
-  g.add(leftLeg);
+  // 1. 「A」背后的深色金属背衬环 + 醒目发光圆环（带经典右下小缺口，整体几乎闭合圆环）
+  const ringOuterR = 16.5;
+  const ringInnerR = 12.2;
+  const makeRingShape = (rOut: number, rIn: number) => {
+    const s = new THREE.Shape();
+    // 几乎闭合的圆环（留出经典右下小缺口，与参考图一致）
+    const startA = -0.18;
+    const endA = Math.PI * 2 - 0.52;
+    s.absarc(0, 0, rOut, startA, endA, false);
+    s.absarc(0, 0, rIn, endA, startA, true);
+    s.closePath();
+    return s;
+  };
 
-  const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(3.8, 27.5, 2.6), glowMat);
-  rightLeg.position.set(5.6, -0.5, 0.5);
-  g.add(rightLeg);
+  // 外缘微厚金属包边衬底（z = 0..1.4）
+  const bezelGeo = new THREE.ExtrudeGeometry(makeRingShape(ringOuterR + 1.0, ringInnerR - 0.8), {
+    depth: 1.4,
+    bevelEnabled: false,
+    curveSegments: 40,
+  });
+  const bezelMesh = new THREE.Mesh(bezelGeo, bezelMat);
+  bezelMesh.userData.skipLines = true;
+  g.add(bezelMesh);
 
-  const crossBar = new THREE.Mesh(new THREE.BoxGeometry(13.8, 3.2, 2.6), glowMat);
-  crossBar.position.set(-0.2, -4.0, 0.5);
-  g.add(crossBar);
+  // 「A」背后的明亮发光圆环主体（z = 1.2..2.4，确保夜间圆环整圈璀璨发光！）
+  const ringGlowGeo = new THREE.ExtrudeGeometry(makeRingShape(ringOuterR, ringInnerR), {
+    depth: 1.2,
+    bevelEnabled: false,
+    curveSegments: 40,
+  });
+  const ringGlowMesh = new THREE.Mesh(ringGlowGeo, ringGlowMat);
+  ringGlowMesh.position.z = 1.2;
+  ringGlowMesh.userData.skipLines = true;
+  g.add(ringGlowMesh);
+
+  // 2. 经典斜体带箭簇横杠的 3D 复仇者「A」字（略微前置 z = 2.4..4.4，层次分明）
+  const aShape = new THREE.Shape();
+  // 左斜腿 + 顶部斜切尖峰 + 右竖腿（一体化锐利轮廓，带中央三角形镂空）
+  aShape.moveTo(-14.2, -16.5);
+  aShape.lineTo(-9.2, -16.5);
+  aShape.lineTo(3.2, 11.2);
+  aShape.lineTo(3.2, -13.2);
+  aShape.lineTo(8.2, -13.2);
+  aShape.lineTo(8.2, 18.8);
+  aShape.lineTo(2.4, 18.8);
+  aShape.closePath();
+
+  const aGeo = new THREE.ExtrudeGeometry(aShape, { depth: 2.0, bevelEnabled: false });
+  const aMesh = new THREE.Mesh(aGeo, letterGlowMat);
+  aMesh.position.z = 2.4;
+  aMesh.userData.skipLines = true;
+  g.add(aMesh);
+
+  // 「A」字标志性向右突出的箭头横杠
+  const arrowShape = new THREE.Shape();
+  arrowShape.moveTo(-5.8, -5.6);
+  arrowShape.lineTo(4.2, -5.6);
+  arrowShape.lineTo(4.2, -8.4);
+  arrowShape.lineTo(10.8, -3.4);
+  arrowShape.lineTo(4.2, 1.6);
+  arrowShape.lineTo(4.2, -1.2);
+  arrowShape.lineTo(-4.0, -1.2);
+  arrowShape.closePath();
+
+  const arrowGeo = new THREE.ExtrudeGeometry(arrowShape, { depth: 2.0, bevelEnabled: false });
+  const arrowMesh = new THREE.Mesh(arrowGeo, letterGlowMat);
+  arrowMesh.position.z = 2.4;
+  arrowMesh.userData.skipLines = true;
+  g.add(arrowMesh);
 
   return g;
 }
 
 /**
- * 复仇者大厦 / 斯塔克大厦（Avengers Tower · 美国纽约曼哈顿 200 Park Avenue · v2 精修版）
- * 严格还原 MCU 经典轮廓与标志性大跨度弧形悬挑：
- * 1. 保留 200 Park Ave 原大都会保险大厦底层十层八角石材裙楼（80 × 44 × 46 m）
- * 2. 标志性「巨型斜扫弧形钛银外骨骼拱脊」自基座左翼优雅腾跃至右翼 y = 228 m，
- *    与后退的蓝银玻璃主塔身共同托举大幅悬挑的梯形昆式战机停机坪
- * 3. 顶层阶梯式复仇者玻璃大厅、双面巨型 3D 青蓝发光「A」字徽标与直插 348 m 的单侧流线刀锋塔冠
+ * 复仇者大厦（Avengers Tower · 纽约曼哈顿 200 Park Avenue）
+ * 严格对照实景/模型参考图重构（总高 ~350 m）：
+ * 1. 底层三层阶梯退台式暖米灰石材裙楼（规整矩形窗格 + 深色平屋顶平台，直接贴合卫星地表）
+ * 2. 经典大弧形蓝银玻璃主塔身：左侧挺拔钢蓝玻璃直立面、中央巨幅抛物线大弧内凹银框网格幕墙、右侧斜切拉丝钛银主脊梁
+ * 3. 240 m 悬挑半圆前端昆式战机停机坪 + 上方前倾悬挑复仇者全景大厅与外露 V/X 金属桁架 + 屋顶太阳能网格
+ * 4. 双面巨型 3D 复仇者「A」字 + 背后发光圆环徽标（夜间「A」与圆环同步高亮发光！）
+ * 5. 左侧不对称阶梯刀锋塔冠直插 350 m
  */
 export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
   root.name = "avengerstower";
 
   const envMap = makeManhattanEnvMap();
-  const starkTex = makeStarkGlassTextures();
-  const metlifeTex = makeMetLifePodiumTextures();
+  const blueShellTex = makeBlueShellTextures();
+  const atriumTex = makeAtriumGridTextures();
+  const podiumTex = makePodiumStoneTextures();
 
-  const metlifeMat = new THREE.MeshStandardMaterial({
-    map: metlifeTex.dayMap,
-    emissiveMap: metlifeTex.nightMap,
+  // 材质体系：日间清透金属与玻璃质感，夜间遵循暗黑曜石玻璃内透窗光标准（无外部泛光）
+  const podiumStoneMat = new THREE.MeshStandardMaterial({
+    map: podiumTex.dayMap,
+    emissiveMap: podiumTex.nightMap,
     emissive: new THREE.Color(0xffffff),
     emissiveIntensity: 0.0,
     roughness: 0.78,
-    metalness: 0.12,
+    metalness: 0.08,
   });
-  const starkGlassMat = new THREE.MeshPhysicalMaterial({
-    map: starkTex.dayMap,
-    emissiveMap: starkTex.nightMap,
+  const podiumRoofMat = stone(0x1f242b, 0.88, 0.06);
+  const podiumCorniceMat = stone(0xe6e2d8, 0.65, 0.08);
+
+  const blueGlassMat = new THREE.MeshPhysicalMaterial({
+    map: blueShellTex.dayMap,
+    emissiveMap: blueShellTex.nightMap,
     emissive: new THREE.Color(0xffffff),
     emissiveIntensity: 0.0,
-    envMap,
-    envMapIntensity: 1.35,
-    color: 0xdbeeff,
-    roughness: 0.12,
-    metalness: 0.45,
+    color: 0xffffff,
+    roughness: 0.14,
+    metalness: 0.36,
     clearcoat: 1.0,
     clearcoatRoughness: 0.08,
+    envMap,
+    envMapIntensity: 1.45,
   });
-  const titaniumMat = new THREE.MeshPhysicalMaterial({
-    color: 0xdbe2eb,
+
+  const atriumGlassMat = new THREE.MeshPhysicalMaterial({
+    map: atriumTex.dayMap,
+    emissiveMap: atriumTex.nightMap,
+    emissive: new THREE.Color(0xffffff),
+    emissiveIntensity: 0.0,
+    color: 0xffffff,
+    roughness: 0.18,
+    metalness: 0.32,
+    clearcoat: 0.85,
     envMap,
     envMapIntensity: 1.3,
-    roughness: 0.22,
-    metalness: 0.8,
+  });
+
+  const brushedSilverMat = new THREE.MeshPhysicalMaterial({
+    color: 0xd9e1ea,
+    roughness: 0.24,
+    metalness: 0.78,
     clearcoat: 0.45,
+    envMap,
+    envMapIntensity: 1.35,
   });
-  const darkSteelMat = new THREE.MeshStandardMaterial({
-    color: 0x242c38,
-    roughness: 0.42,
-    metalness: 0.68,
+
+  const darkTrimMat = new THREE.MeshStandardMaterial({
+    color: 0x1b222c,
+    roughness: 0.36,
+    metalness: 0.62,
   });
-  const padDeckMat = stone(0x3a4352, 0.76, 0.22);
-  const arcCyanMat = new THREE.MeshStandardMaterial({
-    color: 0x7be8ff,
-    emissive: new THREE.Color(0x2cd8ff),
-    emissiveIntensity: 0.65,
+
+  const loungeGlassMat = new THREE.MeshPhysicalMaterial({
+    color: 0x20354b,
+    emissive: new THREE.Color(0xffd28a),
+    emissiveIntensity: 0.0,
+    roughness: 0.12,
+    metalness: 0.38,
+    clearcoat: 1.0,
+    envMap,
+    envMapIntensity: 1.4,
+  });
+
+  const padDeckMat = stone(0x2c3440, 0.72, 0.22);
+
+  // 「A」字与背后圆环专用发光材质（日间呈清晰冰蓝金属光泽，夜间同步璀璨自发光！）
+  const logoRingGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xdcebf7,
+    emissive: new THREE.Color(0x38d8ff),
+    emissiveIntensity: 0.25,
     roughness: 0.18,
+    metalness: 0.45,
+  });
+  const logoLetterGlowMat = new THREE.MeshStandardMaterial({
+    color: 0x62b4db,
+    emissive: new THREE.Color(0x5ae4ff),
+    emissiveIntensity: 0.30,
+    roughness: 0.16,
+    metalness: 0.40,
+  });
+  const padGlowMat = new THREE.MeshStandardMaterial({
+    color: 0x8be9ff,
+    emissive: new THREE.Color(0x2cd8ff),
+    emissiveIntensity: 0.35,
+    roughness: 0.2,
     metalness: 0.2,
   });
-  const loungeWarmMat = new THREE.MeshStandardMaterial({
-    color: 0x7da6c9,
-    emissive: new THREE.Color(0xffd088),
-    emissiveIntensity: 0.0,
-    roughness: 0.15,
-    metalness: 0.25,
-  });
 
   // =========================================================================
-  // 1. 与主塔浑然一体的 200 Park Avenue 现代冷银石材-玻璃八角裙楼与阶梯过渡领（y = 0 ~ 50 m）
+  // 1. 底层三层阶梯退台式 200 Park Avenue 暖米灰石材裙楼（y = 0 ~ 52 m，直接贴合地表）
   // =========================================================================
-  const podium = new THREE.Mesh(makeOctagonPrism(74, 42, 38, 11), metlifeMat);
-  podium.userData.keepUv = true;
-  root.add(podium);
+  const addPodiumTier = (w: number, d: number, y0: number, h: number, chamfer: number, xOff = 0) => {
+    const body = new THREE.Mesh(makeOctagonPrism(w, d, h, chamfer, 20), podiumStoneMat);
+    body.position.set(xOff, y0, 0);
+    body.userData.keepUv = true;
+    body.userData.skipLines = true;
+    root.add(body);
 
-  // 钛银金属收边与内收玻璃过渡中庭（让裙楼与上方蓝银玻璃主塔流畅衔接，不再突兀割裂）
-  const podiumRim = new THREE.Mesh(makeOctagonPrism(76, 44, 2.2, 11), titaniumMat);
-  podiumRim.position.y = 38;
-  root.add(podiumRim);
+    // 顶部白色檐口收边 + 深色平屋顶露台
+    const cornice = new THREE.Mesh(makeOctagonPrism(w + 1.2, d + 1.2, 1.1, chamfer, 20), podiumCorniceMat);
+    cornice.position.set(xOff, y0 + h, 0);
+    cornice.userData.skipLines = true;
+    root.add(cornice);
 
-  const transitionAtrium = new THREE.Mesh(makeOctagonPrism(66, 38, 8.2, 9), starkGlassMat);
-  transitionAtrium.position.set(-2, 40.2, 0);
-  transitionAtrium.userData.keepUv = true;
-  root.add(transitionAtrium);
-
-  const transitionCollar = new THREE.Mesh(makeOctagonPrism(68, 39, 1.8, 9), titaniumMat);
-  transitionCollar.position.set(-2, 48.2, 0);
-  root.add(transitionCollar);
-
-  // 精致公园大道玻璃门厅柱廊 + 钛银悬挑雨篷 + 微弱青蓝迎宾灯槽（取代笨重黑块）
-  box(root, starkGlassMat, 34, 11, 2.2, -2, 0, -20.8);
-  for (const px of [-18, -9, 0, 9, 14]) {
-    box(root, titaniumMat, 1.4, 12.2, 2.8, px, 0, -21.6);
-  }
-  box(root, titaniumMat, 38, 1.2, 5.5, -2, 11.4, -22.2);
-  box(root, arcCyanMat, 36, 0.38, 0.5, -2, 11.1, -24.7);
-
-  // =========================================================================
-  // 2. 斯塔克蓝银弧面玻璃主塔身（宽面沿 X 轴展开，向 +X 右侧大幅悬挑停机坪，极富电影雕塑感！）
-  // =========================================================================
-  // 下段八角玻璃主楼（y = 48 ~ 145 m）
-  const shaftLower = new THREE.Mesh(makeOctagonPrism(60, 34, 97, 8), starkGlassMat);
-  shaftLower.position.set(-4, 48, 0);
-  shaftLower.userData.keepUv = true;
-  root.add(shaftLower);
-
-  // 中上段斜收玻璃塔身（y = 145 ~ 230 m，重心略偏左侧 -X，右侧留出巨型弧形悬挑空间！）
-  const shaftUpper = new THREE.Mesh(makeOctagonPrism(48, 30, 85, 7), starkGlassMat);
-  shaftUpper.position.set(-8, 145, 0);
-  shaftUpper.userData.keepUv = true;
-  root.add(shaftUpper);
-
-  // 左侧垂直钛银主骨柱与水平楼层金属腰线
-  for (const sz of [-15.5, 15.5]) {
-    box(root, titaniumMat, 3.4, 192, 3.2, -31.5, 40, sz);
-  }
-  for (const ly of [96, 145, 188, 224]) {
-    const bw = ly < 145 ? 62 : 50;
-    const bx = ly < 145 ? -4 : -8;
-    box(root, titaniumMat, bw, 2.2, 35, bx, ly, 0);
-  }
-
-  // =========================================================================
-  // 3. MCU 标志性「巨型斜扫弧形钛银大拱脊」（从右翼基座向右上腾跃并托举悬挑停机坪！）
-  // =========================================================================
-  const buildHeroArch = (sideZ: number) => {
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(26, 38, sideZ),
-      new THREE.Vector3(16, 118, sideZ * 0.96),
-      new THREE.Vector3(22, 184, sideZ * 0.92),
-      new THREE.Vector3(46, 226, sideZ * 0.85),
-    ]);
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 2.8, 10, false), titaniumMat);
-    root.add(tube);
-
-    // 伴生方舟反应堆青蓝能量光槽
-    const glowCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(22, 52, sideZ * 0.94),
-      new THREE.Vector3(14, 120, sideZ * 0.90),
-      new THREE.Vector3(20, 184, sideZ * 0.86),
-      new THREE.Vector3(43, 224, sideZ * 0.80),
-    ]);
-    const glowTube = new THREE.Mesh(new THREE.TubeGeometry(glowCurve, 26, 0.65, 6, false), arcCyanMat);
-    root.add(glowTube);
+    const roof = new THREE.Mesh(makeOctagonPrism(w - 1.2, d - 1.2, 0.35, chamfer, 20), podiumRoofMat);
+    roof.position.set(xOff, y0 + h + 0.9, 0);
+    roof.userData.skipLines = true;
+    root.add(roof);
   };
-  buildHeroArch(-16.5);
-  buildHeroArch(16.5);
 
-  // 右侧大弧拱下方的斜向玻璃翼面（让弧形悬挑与主塔浑然一体）
-  const wingShape = new THREE.Shape();
-  wingShape.moveTo(14, 48);
-  wingShape.lineTo(24, 48);
-  wingShape.lineTo(18, 130);
-  wingShape.lineTo(24, 186);
-  wingShape.lineTo(44, 226);
-  wingShape.lineTo(14, 226);
-  wingShape.closePath();
-  const wingGeo = new THREE.ExtrudeGeometry(wingShape, { depth: 28, bevelEnabled: false });
-  wingGeo.translate(0, 0, -14);
-  const wingMesh = new THREE.Mesh(wingGeo, darkSteelMat);
-  root.add(wingMesh);
+  // 第 1 层最宽裙楼基座（y = 0 ~ 14 m）
+  addPodiumTier(96, 56, 0, 14, 10, 2);
+  // 第 2 层中阶退台（y = 14 ~ 26 m）
+  addPodiumTier(84, 48, 14, 12, 10, 0);
+  // 第 3 层高挑八角主裙楼（y = 26 ~ 52 m）
+  addPodiumTier(74, 42, 26, 26, 11, -1);
 
   // =========================================================================
-  // 4. 标志性 y = 228 m 流线圆弧前端「昆式战机停机坪」（对照 MCU 实景：半圆弧悬挑甲板！）
+  // 2. 标志性大弧形蓝银玻璃主塔身（y = 52 ~ 244 m）
+  //    还原参考图精髓：左侧挺拔钢蓝玻璃直墙 + 中央巨幅抛物线大弧内凹网格幕墙 + 右侧斜向拉丝钛银大脊梁
   // =========================================================================
-  const makeCurvedPadShape = (extra = 0) => {
+  // 2a. 外层钢蓝玻璃弧形主壳（左侧实体塔身 + 上方顺滑拱起包覆中央大弧中庭，厚 32 m）
+  const shellShape = new THREE.Shape();
+  shellShape.moveTo(-34, 52);
+  shellShape.lineTo(-17, 52);
+  // 中央大弧内凹窗户的优雅左/顶抛物线轮廓（从 y=52, x=-17 攀升至 y=158, x=-15 再弧扫向右上方 x=+22, y=236）
+  shellShape.bezierCurveTo(-18, 138, -14, 212, 20, 236);
+  shellShape.lineTo(34, 240);
+  shellShape.lineTo(34, 244);
+  shellShape.lineTo(-34, 244);
+  shellShape.closePath();
+
+  const shellGeo = new THREE.ExtrudeGeometry(shellShape, {
+    depth: 32,
+    bevelEnabled: false,
+    curveSegments: 36,
+  });
+  shellGeo.translate(0, 0, -16);
+  normalizeMetricUV(shellGeo, 34);
+  const shellMesh = new THREE.Mesh(shellGeo, blueGlassMat);
+  shellMesh.userData.keepUv = true;
+  shellMesh.userData.skipLines = true;
+  root.add(shellMesh);
+
+  // 2b. 中央内凹大弧形银框深蓝网格玻璃中庭（厚 28 m，略微内退 2 m 形成强烈立体阴影层次！）
+  const atriumShape = new THREE.Shape();
+  atriumShape.moveTo(-18.5, 52);
+  atriumShape.lineTo(25.5, 52);
+  // 右侧斜向收分直抵大弧拱顶
+  atriumShape.bezierCurveTo(22, 118, 10, 184, -3, 224);
+  // 沿大弧曲线回落左侧
+  atriumShape.bezierCurveTo(-14, 198, -18.5, 138, -18.5, 52);
+  atriumShape.closePath();
+
+  const atriumGeo = new THREE.ExtrudeGeometry(atriumShape, {
+    depth: 28,
+    bevelEnabled: false,
+    curveSegments: 32,
+  });
+  atriumGeo.translate(0, 0, -14);
+  normalizeMetricUV(atriumGeo, 28);
+  const atriumMesh = new THREE.Mesh(atriumGeo, atriumGlassMat);
+  atriumMesh.userData.keepUv = true;
+  atriumMesh.userData.skipLines = true;
+  root.add(atriumMesh);
+
+  // 2c. 右侧斜扫玻璃翼芯与标志性双侧拉丝钛银大弧脊梁（从右基座 x=31, y=52 斜上直托悬挑甲板！）
+  const rightSpineShape = new THREE.Shape();
+  rightSpineShape.moveTo(23, 52);
+  rightSpineShape.lineTo(31, 52);
+  rightSpineShape.bezierCurveTo(25, 118, 17, 178, 11, 228);
+  rightSpineShape.lineTo(3, 224);
+  rightSpineShape.bezierCurveTo(10, 174, 18, 118, 23, 52);
+  rightSpineShape.closePath();
+
+  const rightSpineGeo = new THREE.ExtrudeGeometry(rightSpineShape, {
+    depth: 30,
+    bevelEnabled: false,
+    curveSegments: 28,
+  });
+  rightSpineGeo.translate(0, 0, -15);
+  normalizeMetricUV(rightSpineGeo, 34);
+  const rightSpineMesh = new THREE.Mesh(rightSpineGeo, blueGlassMat);
+  rightSpineMesh.userData.keepUv = true;
+  rightSpineMesh.userData.skipLines = true;
+  root.add(rightSpineMesh);
+
+  // 勾勒大弧拱与右侧斜脊的醒目拉丝钛银金属包边条（双面，严格贴合参考图光洁银边）
+  for (const sideZ of [-15.8, 15.8]) {
+    const archCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-17.2, 52, sideZ),
+      new THREE.Vector3(-16.8, 128, sideZ),
+      new THREE.Vector3(-10.5, 192, sideZ),
+      new THREE.Vector3(6.0, 228, sideZ),
+      new THREE.Vector3(34.0, 240, sideZ),
+    ]);
+    const archTrim = new THREE.Mesh(new THREE.TubeGeometry(archCurve, 40, 1.45, 10, false), brushedSilverMat);
+    archTrim.userData.skipLines = true;
+    root.add(archTrim);
+
+    // 右侧斜向拉丝钛银主脊梁（底部微喇叭收脚坐落裙楼顶面）
+    const diagCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(29.5, 52, sideZ * 0.96),
+      new THREE.Vector3(23.5, 118, sideZ * 0.96),
+      new THREE.Vector3(15.5, 180, sideZ * 0.96),
+      new THREE.Vector3(9.5, 228, sideZ * 0.96),
+    ]);
+    const diagTrim = new THREE.Mesh(new THREE.TubeGeometry(diagCurve, 32, 1.85, 10, false), brushedSilverMat);
+    diagTrim.userData.skipLines = true;
+    root.add(diagTrim);
+  }
+
+  // 左侧圆角弧面立柱收边与清晰水平分段金属腰线
+  for (const ly of [104, 156, 206, 240]) {
+    box(root, brushedSilverMat, 18, 1.3, 32.8, -25.5, ly, 0);
+  }
+
+  // =========================================================================
+  // 3. 240 m 悬挑半圆前端「昆式战机停机坪」（还原参考图修长纤薄圆弧悬挑甲板！）
+  // =========================================================================
+  const makeLandingPadShape = (extra = 0) => {
     const s = new THREE.Shape();
-    const r = 15.2 + extra;
-    s.moveTo(-14, -(17.5 + extra));
-    s.lineTo(39, -r);
-    s.absarc(39, 0, r, -Math.PI / 2, Math.PI / 2, false);
-    s.lineTo(-14, 17.5 + extra);
+    const r = 13.8 + extra;
+    s.moveTo(-26, -(16.0 + extra));
+    s.lineTo(44, -r);
+    s.absarc(44, 0, r, -Math.PI / 2, Math.PI / 2, false);
+    s.lineTo(-26, 16.0 + extra);
     s.closePath();
     return s;
   };
-  // 钛银流线圆弧外包边底盘
-  const padRimGeo = new THREE.ExtrudeGeometry(makeCurvedPadShape(1.1), { depth: 3.4, bevelEnabled: false, curveSegments: 32 });
+  const padRimGeo = new THREE.ExtrudeGeometry(makeLandingPadShape(1.4), {
+    depth: 2.6,
+    bevelEnabled: false,
+    curveSegments: 36,
+  });
   padRimGeo.rotateX(Math.PI / 2);
-  const padRimMesh = new THREE.Mesh(padRimGeo, titaniumMat);
-  padRimMesh.position.set(0, 228.8, 0);
+  const padRimMesh = new THREE.Mesh(padRimGeo, brushedSilverMat);
+  padRimMesh.position.set(0, 241.6, 0);
+  padRimMesh.userData.skipLines = true;
   root.add(padRimMesh);
 
-  // 深灰圆弧飞行甲板主面
-  const padGeo = new THREE.ExtrudeGeometry(makeCurvedPadShape(0), { depth: 1.4, bevelEnabled: false, curveSegments: 32 });
-  padGeo.rotateX(Math.PI / 2);
-  const padMesh = new THREE.Mesh(padGeo, padDeckMat);
-  padMesh.position.set(0, 230.0, 0);
-  root.add(padMesh);
+  const padDeckGeo = new THREE.ExtrudeGeometry(makeLandingPadShape(0), {
+    depth: 1.0,
+    bevelEnabled: false,
+    curveSegments: 36,
+  });
+  padDeckGeo.rotateX(Math.PI / 2);
+  const padDeckMesh = new THREE.Mesh(padDeckGeo, padDeckMat);
+  padDeckMesh.position.set(0, 242.5, 0);
+  padDeckMesh.userData.skipLines = true;
+  root.add(padDeckMesh);
 
-  // 沿圆弧前端外缘的青蓝方舟引航弧光带 + 甲板中央圆形着陆光环
-  const padArcGlow = new THREE.Mesh(
-    new THREE.TorusGeometry(15.6, 0.55, 8, 28, Math.PI),
-    arcCyanMat,
-  );
-  padArcGlow.rotation.x = Math.PI / 2;
-  padArcGlow.rotation.z = -Math.PI / 2;
-  padArcGlow.position.set(39, 229.6, 0);
-  root.add(padArcGlow);
-
-  const padRing = new THREE.Mesh(new THREE.RingGeometry(8.5, 10.2, 32), arcCyanMat);
+  // 停机坪圆形着陆靶环与外缘微弧引航光带
+  const padRing = new THREE.Mesh(new THREE.RingGeometry(8.6, 10.0, 36), padGlowMat);
   padRing.rotation.x = -Math.PI / 2;
-  padRing.position.set(37, 230.15, 0);
+  padRing.position.set(42, 242.65, 0);
+  padRing.userData.skipLines = true;
   root.add(padRing);
 
-  // =========================================================================
-  // 5. 顶层阶梯式复仇者玻璃大厅 + 不对称流线刀锋塔冠（直抵 348 m！）
-  // =========================================================================
-  // 双层复仇者全景大厅（y = 230 ~ 256 m）
-  box(root, loungeWarmMat, 46, 22, 28, -8, 230, 0);
-  box(root, titaniumMat, 50, 2.8, 31, -8, 252, 0);
-  // 阶梯收分高层实验室（y = 254 ~ 286 m）
-  box(root, starkGlassMat, 40, 30, 25, -11, 254, 0);
-  box(root, titaniumMat, 44, 2.6, 27, -11, 284, 0);
+  const padArcGlow = new THREE.Mesh(new THREE.TorusGeometry(14.8, 0.42, 8, 32, Math.PI), padGlowMat);
+  padArcGlow.rotation.x = Math.PI / 2;
+  padArcGlow.rotation.z = -Math.PI / 2;
+  padArcGlow.position.set(44, 241.2, 0);
+  padArcGlow.userData.skipLines = true;
+  root.add(padArcGlow);
 
-  // 标志性「不对称斜切弧形刀锋塔冠」（左侧优雅直插 348 m，右侧流线斜切收落）
+  // =========================================================================
+  // 4. 244 ~ 282 m 悬挑前倾复仇者全景大厅 + 外露斜撑桁架 + 屋顶太阳能网格板
+  // =========================================================================
+  // 左侧实心主塔段（y = 244 ~ 282 m，承托巨型 A 徽标与上方刀锋塔冠）
+  const upperTowerBase = box(root, blueGlassMat, 36, 38, 31, -16, 244, 0);
+  upperTowerBase.userData.keepUv = true;
+
+  // 右侧前倾悬挑全景休息厅（y = 256 ~ 282 m，底部腾空留出机库/停机坪净高，前端锐利前倾！）
+  const loungeShape = new THREE.Shape();
+  loungeShape.moveTo(0, 256);
+  loungeShape.lineTo(31, 256);
+  loungeShape.lineTo(37, 279);
+  loungeShape.lineTo(35, 282);
+  loungeShape.lineTo(0, 282);
+  loungeShape.closePath();
+  const loungeGeo = new THREE.ExtrudeGeometry(loungeShape, { depth: 28, bevelEnabled: false });
+  loungeGeo.translate(0, 0, -14);
+  const loungeMesh = new THREE.Mesh(loungeGeo, loungeGlassMat);
+  loungeMesh.userData.skipLines = true;
+  root.add(loungeMesh);
+
+  // 悬挑大厅上/下银色水平结构边框与前端深色倾斜玻璃幕面
+  box(root, brushedSilverMat, 72, 2.2, 31.6, 1, 280.8, 0);
+  box(root, brushedSilverMat, 38, 2.0, 29.6, 16, 255.2, 0);
+  box(root, darkTrimMat, 14, 18, 28.6, 27, 260, 0);
+
+  // 大厅与停机坪之间的标志性外露斜撑金属桁架（V/X 钢构，对应参考图 A 字右侧镂空钢结构）
+  for (const sideZ of [-14.2, 14.2]) {
+    addStrut(root, brushedSilverMat, new THREE.Vector3(2, 243, sideZ), new THREE.Vector3(12, 256, sideZ), 0.72);
+    addStrut(root, brushedSilverMat, new THREE.Vector3(12, 243, sideZ), new THREE.Vector3(2, 256, sideZ), 0.72);
+    addStrut(root, brushedSilverMat, new THREE.Vector3(12, 243, sideZ), new THREE.Vector3(24, 256, sideZ), 0.72);
+    addStrut(root, brushedSilverMat, new THREE.Vector3(2, 257, sideZ), new THREE.Vector3(14, 280, sideZ), 0.85);
+    addStrut(root, brushedSilverMat, new THREE.Vector3(14, 257, sideZ), new THREE.Vector3(26, 280, sideZ), 0.85);
+    addStrut(root, brushedSilverMat, new THREE.Vector3(26, 257, sideZ), new THREE.Vector3(34, 279, sideZ), 0.85);
+  }
+
+  // 282 m 悬挑大厅平屋顶黑色太阳能/天窗阵列板
+  box(root, darkTrimMat, 30, 0.9, 23, 17, 283.0, 0);
+
+  // =========================================================================
+  // 5. 282 ~ 352 m 左侧不对称阶梯刀锋塔冠（钢蓝玻璃本体 + 右缘阶梯拉丝钛银背脊）
+  // =========================================================================
   const crownShape = new THREE.Shape();
-  crownShape.moveTo(-31, 0);
-  crownShape.lineTo(10, 0);
-  crownShape.lineTo(4, 22);
-  crownShape.lineTo(-10, 48);
-  crownShape.lineTo(-24, 64); // 284 + 64 = 348 m！
-  crownShape.lineTo(-30, 62);
-  crownShape.lineTo(-31, 30);
+  crownShape.moveTo(-34, 282);
+  crownShape.lineTo(-2, 282);
+  crownShape.lineTo(-8, 298);
+  crownShape.lineTo(-11, 302);
+  crownShape.lineTo(-16, 326);
+  crownShape.lineTo(-21, 352);
+  crownShape.lineTo(-34, 352);
   crownShape.closePath();
-  const crownGeo = new THREE.ExtrudeGeometry(crownShape, { depth: 23, bevelEnabled: false });
-  crownGeo.translate(0, 0, -11.5);
-  const crownGlass = new THREE.Mesh(crownGeo, starkGlassMat);
-  crownGlass.position.set(0, 284, 0);
-  root.add(crownGlass);
 
-  // 刀锋塔冠左侧钛银收边与顶部航空天线
-  const finEdge = new THREE.Mesh(new THREE.BoxGeometry(2.8, 65, 24.5), titaniumMat);
-  finEdge.position.set(-30.6, 315, 0);
-  finEdge.rotation.z = -0.04;
-  root.add(finEdge);
-  cyl(root, titaniumMat, 0.35, 1.1, 14, -27, 346, 0, 8);
+  const crownGeo = new THREE.ExtrudeGeometry(crownShape, { depth: 27, bevelEnabled: false });
+  crownGeo.translate(0, 0, -13.5);
+  normalizeMetricUV(crownGeo, 34);
+  const crownMesh = new THREE.Mesh(crownGeo, blueGlassMat);
+  crownMesh.userData.keepUv = true;
+  crownMesh.userData.skipLines = true;
+  root.add(crownMesh);
+
+  // 刀锋塔冠右侧阶梯斜扫银色金属脊背与顶部收边
+  const crownSpineShape = new THREE.Shape();
+  crownSpineShape.moveTo(-4.5, 282);
+  crownSpineShape.lineTo(0.5, 282);
+  crownSpineShape.lineTo(-6.5, 301);
+  crownSpineShape.lineTo(-13.5, 327);
+  crownSpineShape.lineTo(-18.5, 352);
+  crownSpineShape.lineTo(-22.5, 352);
+  crownSpineShape.lineTo(-17.5, 326);
+  crownSpineShape.lineTo(-10.5, 300);
+  crownSpineShape.closePath();
+
+  const crownSpineGeo = new THREE.ExtrudeGeometry(crownSpineShape, { depth: 28.4, bevelEnabled: false });
+  crownSpineGeo.translate(0, 0, -14.2);
+  const crownSpineMesh = new THREE.Mesh(crownSpineGeo, brushedSilverMat);
+  crownSpineMesh.userData.skipLines = true;
+  root.add(crownSpineMesh);
+
+  // 塔冠顶盖银边与航空障碍红灯
+  box(root, brushedSilverMat, 16, 1.2, 28.2, -26.5, 352, 0);
+  const beaconMat = new THREE.MeshStandardMaterial({
+    color: 0xff3b30,
+    emissive: new THREE.Color(0xff2d20),
+    emissiveIntensity: 0.35,
+    roughness: 0.2,
+  });
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(1.1, 8, 6), beaconMat);
+  beacon.position.set(-28, 354.5, 0);
+  beacon.userData.skipLines = true;
+  root.add(beacon);
 
   // =========================================================================
-  // 6. 双面巨型 3D 青蓝发光「A」字复仇者徽标（安装于南北宽阔主立面，清晰无遮挡！）
+  // 6. 双面巨型 3D 复仇者「A」字 + 背后发光圆环徽标（位于 y = 263 m 标志性高位）
   // =========================================================================
-  const avengersLogoFront = buildAvengersLogo(titaniumMat, arcCyanMat);
-  avengersLogoFront.position.set(-10, 268, -14.2);
-  avengersLogoFront.rotation.y = Math.PI;
-  root.add(avengersLogoFront);
+  const logoFront = buildAvengersLogo(darkTrimMat, logoRingGlowMat, logoLetterGlowMat);
+  logoFront.position.set(-14.5, 263.5, -15.6);
+  logoFront.rotation.y = Math.PI;
+  root.add(logoFront);
 
-  const avengersLogoBack = buildAvengersLogo(titaniumMat, arcCyanMat);
-  avengersLogoBack.position.set(-10, 268, 14.2);
-  root.add(avengersLogoBack);
+  const logoBack = buildAvengersLogo(darkTrimMat, logoRingGlowMat, logoLetterGlowMat);
+  logoBack.position.set(-14.5, 263.5, 15.6);
+  root.add(logoBack);
 
-  const logoLight = new THREE.PointLight(0x38d8ff, 0, 150, 1.5);
-  logoLight.position.set(-10, 268, -32);
-  const padLight = new THREE.PointLight(0xffd288, 0, 130, 1.6);
-  padLight.position.set(28, 244, -22);
-  root.add(logoLight, padLight);
-
+  // =========================================================================
+  // 7. 夜间模式：暗黑曜石玻璃内透窗光 + 复仇者「A」与背后圆环同步高亮发光 + 停机坪引航光环
+  // =========================================================================
   root.userData.setNightMode = (isNight: boolean) => {
-    // 白天保持清透蓝银玻璃反射；夜间切为深邃黑曜摩天楼体 + 稀疏星点窗灯 + 醒目青蓝 A 字徽标与弧光槽
-    starkGlassMat.color.setHex(isNight ? 0x101824 : 0xdbeeff);
-    starkGlassMat.envMapIntensity = isNight ? 0.18 : 1.35;
-    starkGlassMat.emissiveIntensity = isNight ? 1.55 : 0.0;
+    // 玻璃与石材主楼切暗，仅靠内部窗光贴图自发光（无外部泛光）
+    blueGlassMat.color.setHex(isNight ? 0x0d1520 : 0xffffff);
+    blueGlassMat.emissiveIntensity = isNight ? 1.35 : 0.0;
+    blueGlassMat.envMapIntensity = isNight ? 0.12 : 1.45;
 
-    metlifeMat.color.setHex(isNight ? 0x262d38 : 0xffffff);
-    metlifeMat.emissiveIntensity = isNight ? 1.35 : 0.0;
+    atriumGlassMat.color.setHex(isNight ? 0x0c131d : 0xffffff);
+    atriumGlassMat.emissiveIntensity = isNight ? 1.30 : 0.0;
+    atriumGlassMat.envMapIntensity = isNight ? 0.12 : 1.3;
 
-    titaniumMat.color.setHex(isNight ? 0x455264 : 0xdbe2eb);
-    titaniumMat.envMapIntensity = isNight ? 0.28 : 1.3;
+    podiumStoneMat.color.setHex(isNight ? 0x1d2026 : 0xffffff);
+    podiumStoneMat.emissiveIntensity = isNight ? 1.25 : 0.0;
 
-    loungeWarmMat.color.setHex(isNight ? 0x1a2636 : 0x7da6c9);
-    loungeWarmMat.emissiveIntensity = isNight ? 0.55 : 0.0;
+    brushedSilverMat.color.setHex(isNight ? 0x3b4654 : 0xd9e1ea);
+    brushedSilverMat.envMapIntensity = isNight ? 0.16 : 1.35;
 
-    arcCyanMat.emissiveIntensity = isNight ? 3.4 : 0.65;
-    logoLight.intensity = isNight ? 360 : 0.0;
-    padLight.intensity = isNight ? 200 : 0.0;
+    // 悬挑复仇者全景大厅暖金内透
+    loungeGlassMat.color.setHex(isNight ? 0x162230 : 0x20354b);
+    loungeGlassMat.emissiveIntensity = isNight ? 0.95 : 0.0;
+    loungeGlassMat.envMapIntensity = isNight ? 0.15 : 1.4;
+
+    // 核心亮点：夜间「A」字本体与「A」背后圆环同步明亮发光！
+    logoRingGlowMat.emissiveIntensity = isNight ? 2.6 : 0.25;
+    logoLetterGlowMat.emissiveIntensity = isNight ? 2.8 : 0.30;
+
+    // 停机坪引航光环与塔顶航空红灯
+    padGlowMat.emissiveIntensity = isNight ? 2.1 : 0.35;
+    beaconMat.emissiveIntensity = isNight ? 3.5 : 0.35;
   };
 
   return root;
