@@ -166,6 +166,7 @@ let droneOrbitController: DroneOrbitController | null = null;
 let atmosphereManager: AtmosphereManager | null = null;
 let landmarkOrbitManager: LandmarkOrbitManager | null = null;
 let landmarkMarkerList: LandmarkMarkerInfo[] = [];
+let hoveredMarkerId: string | null = null;
 
 let lastSyncedSearch: string | null = null;
 let lastRenderedTimeLabel = "";
@@ -520,11 +521,13 @@ function bindViewerEvents(current: InstanceType<typeof tellux.Viewer>) {
       }
       if (!canvasEl || flightController?.isFlying) return;
       if (e.target !== canvasEl && e.target !== hostEl) {
+        hoveredMarkerId = null;
         if (hostEl.style.cursor === "pointer") hostEl.style.cursor = "";
         return;
       }
       const rect = canvasEl.getBoundingClientRect();
       const hitId = hitTestVisibleMarker(e.clientX - rect.left, e.clientY - rect.top, appState.selectedId);
+      hoveredMarkerId = hitId;
       const wantPointer = Boolean(hitId && hitId !== appState.selectedId);
       hostEl.style.cursor = wantPointer ? "pointer" : "";
     });
@@ -1105,7 +1108,19 @@ async function boot() {
             ent.show = visible;
           }
         },
+        setEntityPixelOffset: (id, dx, dy) => {
+          const ent = viewer?.entities.getById(id);
+          const sym = ent?.symbol;
+          if (sym) {
+            const cur = sym.pixelOffset;
+            if (!cur || cur[0] !== dx || cur[1] !== dy) {
+              sym.pixelOffset = [dx, dy];
+            }
+          }
+        },
         rightOcclusionWidth,
+        nowMs: now,
+        pauseClusterCycle: hoveredMarkerId !== null,
       });
     }
 

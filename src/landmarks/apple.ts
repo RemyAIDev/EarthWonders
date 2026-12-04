@@ -1,6 +1,9 @@
 import * as THREE from "three";
 import { type SurfaceKit } from "../surfaces";
 
+/**
+ * 程序化生成 Apple Park 环形主楼 4 层曲面玻璃幕墙贴图（日景银白通透蓝玻璃 + 夜景暖光办公层）
+ */
 function makeAppleParkWindowTexture(isNight: boolean): THREE.CanvasTexture {
   const floors = 4;
   const cols = 64;
@@ -13,47 +16,46 @@ function makeAppleParkWindowTexture(isNight: boolean): THREE.CanvasTexture {
   c.height = h;
   const g = c.getContext("2d")!;
 
-  g.fillStyle = isNight ? "#090d16" : "#1a2234";
+  g.fillStyle = isNight ? "#0a0f18" : "#c8d9e8";
   g.fillRect(0, 0, w, h);
 
   for (let f = 0; f < floors; f++) {
     const y0 = f * cellH;
 
-    // Spandrel / floor slab (protruding louver line)
-    g.fillStyle = isNight ? "#1e293b" : "#f1f5f9";
-    g.fillRect(0, y0 + cellH - 4, w, 4);
+    // 显著的纯白水平层间檐板
+    g.fillStyle = isNight ? "#1c2638" : "#ffffff";
+    g.fillRect(0, y0 + cellH - 6, w, 6);
 
     for (let i = 0; i < cols; i++) {
       const x0 = i * cellW;
       const wx = x0 + 1;
       const wy = y0 + 2;
       const ww = cellW - 2;
-      const wh = cellH - 6;
+      const wh = cellH - 8;
 
       if (isNight) {
-        const lit = ((f * 13 + i * 7) % 10) > 2;
+        const lit = ((f * 13 + i * 7) % 10) > 4;
         if (lit) {
           const warm = (f * 5 + i * 3) % 2 === 0;
-          g.fillStyle = warm ? "#ffe8b3" : "#fef3c7";
+          g.fillStyle = warm ? "#ffe5a3" : "#fff1cc";
           g.fillRect(wx, wy, ww, wh);
-          // Interior blind / column silhouette
-          g.fillStyle = "rgba(15, 23, 42, 0.4)";
+          g.fillStyle = "rgba(15, 23, 42, 0.35)";
           g.fillRect(wx + ww / 2 - 1, wy, 2, wh);
         } else {
-          g.fillStyle = "#111827";
+          g.fillStyle = "#0e1522";
           g.fillRect(wx, wy, ww, wh);
         }
       } else {
+        // 日景：清透银白蓝玻璃反射天空质感（绝不发黑）
         const grad = g.createLinearGradient(0, wy, 0, wy + wh);
-        grad.addColorStop(0, "#93c5fd");
-        grad.addColorStop(0.3, "#3b82f6");
-        grad.addColorStop(1, "#1d4ed8");
+        grad.addColorStop(0, "#e2f0fc");
+        grad.addColorStop(0.45, "#9ec5e6");
+        grad.addColorStop(1, "#6b99c2");
         g.fillStyle = grad;
         g.fillRect(wx, wy, ww, wh);
 
-        // Vertical mullion line
-        g.fillStyle = "rgba(241, 245, 249, 0.6)";
-        g.fillRect(wx, wy, 1, wh);
+        g.fillStyle = "rgba(255, 255, 255, 0.72)";
+        g.fillRect(wx, wy, 1.5, wh);
       }
     }
   }
@@ -62,59 +64,132 @@ function makeAppleParkWindowTexture(isNight: boolean): THREE.CanvasTexture {
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.repeat.set(12, 1);
+  tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
+/**
+ * 程序化生成 Apple Park 17MW 环形屋顶光伏阵列纹理（极坐标 UV：U 沿圆周、V 沿径向由内向外）
+ * 严格还原实景：内外纯白收边檐带 + 同心银灰维护通道 + 深蓝灰太阳能硅片矩阵与放射分隔线
+ */
 function makeAppleParkSolarTexture(): THREE.CanvasTexture {
-  const w = 512;
-  const h = 512;
+  const w = 1024;
+  const h = 256;
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
   const g = c.getContext("2d")!;
 
-  g.fillStyle = "#060911";
+  // 深蓝灰太阳能光伏基底（清晰可辨蓝灰金属感，而非死黑）
+  g.fillStyle = "#2b3e56";
   g.fillRect(0, 0, w, h);
 
-  const cells = 16;
-  const sz = w / cells;
-  for (let r = 0; r < cells; r++) {
-    for (let col = 0; col < cells; col++) {
-      const x = col * sz + 1;
-      const y = r * sz + 1;
-      const s = sz - 2;
-
-      g.fillStyle = "#0f172a";
-      g.fillRect(x, y, s, s);
-
-      // Fine cyan busbars
-      g.strokeStyle = "rgba(56, 189, 248, 0.28)";
-      g.lineWidth = 1;
-      g.beginPath();
-      g.moveTo(x + s * 0.33, y);
-      g.lineTo(x + s * 0.33, y + s);
-      g.moveTo(x + s * 0.66, y);
-      g.lineTo(x + s * 0.66, y + s);
-      g.stroke();
-    }
+  // 同心光伏板阵列条带（沿 V 方向）
+  const bands = 8;
+  const padTop = 26;
+  const padBot = 26;
+  const innerH = h - padTop - padBot;
+  const bh = innerH / bands;
+  for (let b = 0; b < bands; b++) {
+    const y = padTop + b * bh;
+    g.fillStyle = b % 2 === 0 ? "#314866" : "#253850";
+    g.fillRect(0, y + 2, w, bh - 4);
+    // 银灰色同心组件边框与细密汇流条
+    g.fillStyle = "rgba(186, 214, 240, 0.42)";
+    g.fillRect(0, y, w, 2);
   }
+
+  // 中央同心银白维修步道与天窗带（还原实景屋顶中圈银白环形线）
+  g.fillStyle = "#cbd8e6";
+  g.fillRect(0, h * 0.5 - 5, w, 10);
+  g.fillStyle = "#64748b";
+  g.fillRect(0, h * 0.5 - 1.5, w, 3);
+
+  // 沿圆周均匀分布的放射状银白结构分隔肋（每 16 px 一道）
+  for (let x = 0; x < w; x += 16) {
+    const major = x % 64 === 0;
+    g.fillStyle = major ? "rgba(226, 238, 248, 0.72)" : "rgba(164, 194, 222, 0.34)";
+    g.fillRect(x, padTop, major ? 3 : 1.5, innerH);
+  }
+
+  // 内外两圈标志性纯白飞船金属收边檐带（使环形屋顶在俯瞰视角下立刻呈现银白飞船质感）
+  g.fillStyle = "#f4f7fa";
+  g.fillRect(0, 0, w, padTop);
+  g.fillRect(0, h - padBot, w, padBot);
+  g.fillStyle = "#cbd5e1";
+  g.fillRect(0, padTop - 2, w, 2);
+  g.fillRect(0, h - padBot, w, 2);
 
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(24, 4);
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.repeat.set(8, 1);
+  tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
+}
+
+/**
+ * 构造带真正极坐标 UV 的环形平面几何体（U 沿圆周 0..1，V 沿径向 0..1），确保光伏阵列与白边清晰同心排布
+ */
+function buildPolarRingGeometry(innerR: number, outerR: number, segs = 128): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const idx: number[] = [];
+
+  for (let i = 0; i <= segs; i++) {
+    const u = i / segs;
+    const ang = u * Math.PI * 2;
+    const ca = Math.cos(ang);
+    const sa = Math.sin(ang);
+    pos.push(ca * innerR, 0, sa * innerR);
+    uv.push(u, 0);
+    pos.push(ca * outerR, 0, sa * outerR);
+    uv.push(u, 1);
+  }
+
+  for (let i = 0; i < segs; i++) {
+    const a = i * 2;
+    const b = a + 1;
+    const c = a + 2;
+    const d = a + 3;
+    idx.push(a, c, b, b, c, d);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * 构造具有真实 3D 厚度与外立面银白封边的环形挑檐（Louver Canopy），从高空远眺清晰呈现层叠银白飞船线条
+ */
+function buildSolidCanopyRing(innerR: number, outerR: number, thickness: number, segs = 128): THREE.BufferGeometry {
+  const shape = new THREE.Shape();
+  shape.absarc(0, 0, outerR, 0, Math.PI * 2, false);
+  const hole = new THREE.Path();
+  hole.absarc(0, 0, innerR, 0, Math.PI * 2, true);
+  shape.holes.push(hole);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: thickness,
+    bevelEnabled: false,
+    curveSegments: segs,
+  });
+  geo.rotateX(Math.PI / 2);
+  return geo;
 }
 
 export function createApplePark(_kit: SurfaceKit): THREE.Group {
   const group = new THREE.Group();
   group.name = "ApplePark";
 
-  const OUTER_R = 230.5; // ~461m outer diameter
-  const INNER_R = 177.0; // ~354m inner diameter
-  const BUILDING_H = 22.0; // 4 stories
+  const OUTER_R = 230.5; // ~461m 外径
+  const INNER_R = 177.0; // ~354m 内径
+  const BUILDING_H = 22.0; // 4 层
   const FLOORS = 4;
-  const FLOOR_H = BUILDING_H / FLOORS; // 5.5m per floor
+  const FLOOR_H = BUILDING_H / FLOORS;
 
   const dayTex = makeAppleParkWindowTexture(false);
   const nightTex = makeAppleParkWindowTexture(true);
@@ -122,14 +197,17 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
 
   const wallMatDay = new THREE.MeshStandardMaterial({
     map: dayTex,
-    color: 0xeef7ff,
-    roughness: 0.28,
-    metalness: 0.16,
+    color: 0xffffff,
+    roughness: 0.24,
+    metalness: 0.14,
+    emissive: new THREE.Color(0xcbdff2),
+    emissiveIntensity: 0.14,
     side: THREE.DoubleSide,
   });
 
   const wallMatNight = new THREE.MeshStandardMaterial({
     map: nightTex,
+    color: 0x162030,
     emissive: new THREE.Color(0xffe6a3),
     emissiveMap: nightTex,
     emissiveIntensity: 1.15,
@@ -138,22 +216,27 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
     side: THREE.DoubleSide,
   });
 
+  // 标志性纯白悬挑遮阳板（日间明亮纯白无发灰，夜间归零无自发光）
   const louverMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    roughness: 0.22,
-    metalness: 0.08,
-    side: THREE.DoubleSide,
+    roughness: 0.28,
+    metalness: 0.06,
+    emissive: new THREE.Color(0xffffff),
+    emissiveIntensity: 0.22,
   });
 
+  // 环形屋顶 17MW 光伏阵列（极坐标纹理 + 清晰蓝灰硅片与内外白檐）
   const solarRoofMat = new THREE.MeshStandardMaterial({
     map: solarTex,
-    roughness: 0.32,
-    metalness: 0.25,
+    color: 0xffffff,
+    roughness: 0.36,
+    metalness: 0.22,
+    emissive: new THREE.Color(0xdbeafe),
+    emissiveIntensity: 0.10,
     side: THREE.DoubleSide,
   });
 
-
-  // 1. 主环形飞船外圈与内圈玻璃立面
+  // 1. 主环形飞船外圈与内圈银白曲面玻璃立面
   const outerCylGeo = new THREE.CylinderGeometry(OUTER_R, OUTER_R, BUILDING_H, 128, 1, true);
   const outerWall = new THREE.Mesh(outerCylGeo, wallMatDay);
   outerWall.position.y = BUILDING_H / 2;
@@ -168,38 +251,31 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
   innerWall.userData.keepUv = true;
   group.add(innerWall);
 
-  // 2. 每层的纯白悬挑遮阳板与檐口 (Louvers & Canopies)
-  for (let f = 0; f <= FLOORS; f++) {
-    const y = f * FLOOR_H;
-    const outLouverGeo = new THREE.RingGeometry(OUTER_R - 0.4, OUTER_R + 2.5, 128);
-    outLouverGeo.rotateX(-Math.PI / 2);
-    const outLouver = new THREE.Mesh(outLouverGeo, louverMat);
+  // 2. 每层带真实 3D 厚度的纯白悬挑遮阳板（Louvers & Canopies，还原实景 4 层银白飞船环纹）
+  const outCanopyGeo = buildSolidCanopyRing(OUTER_R - 0.5, OUTER_R + 3.4, 0.95, 96);
+  const inCanopyGeo = buildSolidCanopyRing(INNER_R - 3.4, INNER_R + 0.5, 0.95, 96);
+  for (let f = 1; f <= FLOORS; f++) {
+    const y = f * FLOOR_H + 0.45;
+    const outLouver = new THREE.Mesh(outCanopyGeo, louverMat);
     outLouver.position.y = y;
+    outLouver.userData.skipLines = true;
     group.add(outLouver);
 
-    const inLouverGeo = new THREE.RingGeometry(INNER_R - 2.5, INNER_R + 0.4, 128);
-    inLouverGeo.rotateX(-Math.PI / 2);
-    const inLouver = new THREE.Mesh(inLouverGeo, louverMat);
+    const inLouver = new THREE.Mesh(inCanopyGeo, louverMat);
     inLouver.position.y = y;
+    inLouver.userData.skipLines = true;
     group.add(inLouver);
   }
 
-  // 3. 环形屋顶太阳能光伏阵列 (17MW Rooftop Solar Array)
-  const roofGeo = new THREE.RingGeometry(INNER_R, OUTER_R, 128);
-  roofGeo.rotateX(-Math.PI / 2);
+  // 3. 环形屋顶 17MW 太阳能光伏阵列（真正极坐标 UV，同心太阳能板与内外白边清晰锐利）
+  const roofGeo = buildPolarRingGeometry(INNER_R - 0.2, OUTER_R + 0.2, 128);
   const roof = new THREE.Mesh(roofGeo, solarRoofMat);
-  roof.position.y = BUILDING_H + 0.05;
+  roof.position.y = BUILDING_H + 0.52;
   roof.userData.keepUv = true;
+  roof.userData.skipLines = true;
   group.add(roof);
 
-  // 4. 乔布斯剧院丘陵植被材质（移除与地球贴合的 0 厚度庭院薄膜，保留真实卫星庭院步道与水池）
-  const lawnMat = new THREE.MeshStandardMaterial({
-    color: 0x3d6b35,
-    roughness: 0.92,
-    metalness: 0.02,
-  });
-
-  // 标志性彩虹拱门舞台 (The Rainbow Stage / Arches by Jony Ive)
+  // 4. 标志性彩虹拱门舞台 (The Rainbow Stage / Arches by Jony Ive)
   const rainbowColors = [0xef4444, 0xf97316, 0xeab308, 0x22c55e, 0x3b82f6, 0xa855f7];
   const rainbowGroup = new THREE.Group();
   rainbowGroup.position.set(25, 0, 15);
@@ -219,7 +295,7 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
   });
   group.add(rainbowGroup);
 
-  // 庭院加州原生果树群落 (Tree Clusters)
+  // 5. 庭院加州原生果树群落 (Tree Clusters)
   const treeTrunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 });
   const treeColors = [0x2e6128, 0x3f7236, 0x4d7d42, 0x35632d];
   const treeMats = treeColors.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }));
@@ -257,31 +333,35 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
     group.add(tree);
   }
 
-  // 6. 史蒂夫·乔布斯剧院 (实景位于主环东南方向：Tellux heading=0 下 -X 为东，-Z 为南)
+  // 6. 史蒂夫·乔布斯剧院（去除多余的 96 m 绿色漂浮土墩圆盘，直接贴地 y = 0 落位卫星丘陵）
   const theaterGroup = new THREE.Group();
   theaterGroup.position.set(-106, 0, -377);
 
-  const moundGeo = new THREE.CylinderGeometry(38, 48, 3.8, 36);
-  const mound = new THREE.Mesh(moundGeo, lawnMat);
-  mound.position.y = 1.9;
-  theaterGroup.add(mound);
+  // 浅灰石材环形入口广场地坪（紧贴地表，替代突兀的绿色大圆盘）
+  const plazaMat = new THREE.MeshStandardMaterial({ color: 0xd8dce2, roughness: 0.82, metalness: 0.04 });
+  const plaza = new THREE.Mesh(new THREE.CylinderGeometry(28.5, 29.5, 0.45, 48), plazaMat);
+  plaza.position.y = 0.225;
+  plaza.userData.skipLines = true;
+  theaterGroup.add(plaza);
 
   const THEATER_R = 23.5;
-  const THEATER_H = 6.4;
+  const THEATER_H = 7.2;
   const glassPavilionGeo = new THREE.CylinderGeometry(THEATER_R, THEATER_R, THEATER_H, 48, 1, true);
   const theaterGlassMatDay = new THREE.MeshStandardMaterial({
-    color: 0xebf6ff,
-    opacity: 0.55,
+    color: 0xdbeeff,
+    opacity: 0.62,
     transparent: true,
     roughness: 0.12,
-    metalness: 0.14,
+    metalness: 0.18,
+    emissive: new THREE.Color(0x93c5fd),
+    emissiveIntensity: 0.12,
     side: THREE.DoubleSide,
   });
   const theaterGlassMatNight = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     emissive: new THREE.Color(0xffe2a0),
-    emissiveIntensity: 0.95,
-    opacity: 0.85,
+    emissiveIntensity: 1.05,
+    opacity: 0.88,
     transparent: true,
     roughness: 0.2,
     metalness: 0.08,
@@ -289,35 +369,42 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
   });
 
   const glassPavilion = new THREE.Mesh(glassPavilionGeo, theaterGlassMatDay);
-  glassPavilion.position.y = 3.8 + THEATER_H / 2;
+  glassPavilion.position.y = 0.45 + THEATER_H / 2;
   glassPavilion.userData.isTheaterGlass = true;
   theaterGroup.add(glassPavilion);
 
-  const roofDiscGeo = new THREE.CylinderGeometry(THEATER_R + 1.6, THEATER_R + 1.6, 1.2, 48);
-  const carbonRoofMat = new THREE.MeshStandardMaterial({
-    color: 0x1e242b,
-    metalness: 0.32,
-    roughness: 0.28,
+  // 乔布斯剧院标志性银白金属碳纤维悬浮圆盘屋顶（彻底告别黑饼）
+  const roofDiscGeo = new THREE.CylinderGeometry(THEATER_R + 2.4, THEATER_R + 2.0, 1.35, 48);
+  const silverRoofMat = new THREE.MeshStandardMaterial({
+    color: 0xe6ecf2,
+    metalness: 0.35,
+    roughness: 0.26,
+    emissive: new THREE.Color(0xffffff),
+    emissiveIntensity: 0.18,
   });
-  const roofDisc = new THREE.Mesh(roofDiscGeo, carbonRoofMat);
-  roofDisc.position.y = 3.8 + THEATER_H + 0.6;
+  const roofDisc = new THREE.Mesh(roofDiscGeo, silverRoofMat);
+  roofDisc.position.y = 0.45 + THEATER_H + 0.68;
+  roofDisc.userData.skipLines = true;
   theaterGroup.add(roofDisc);
 
-  // 无柱大堂：仅设通往下沉礼堂的地面石材楼梯矮护栏（高 1.0m，屋顶全无中柱支撑）
-  const stairRingGeo = new THREE.CylinderGeometry(6.5, 6.5, 1.0, 24, 1, true);
+  // 无柱大堂下沉楼梯石材矮护栏
+  const stairRingGeo = new THREE.CylinderGeometry(6.8, 6.8, 1.1, 24, 1, true);
   const stairRingMat = new THREE.MeshStandardMaterial({
     color: 0xf1f5f9,
     roughness: 0.45,
     side: THREE.DoubleSide,
   });
   const stairRing = new THREE.Mesh(stairRingGeo, stairRingMat);
-  stairRing.position.y = 3.8 + 0.5;
+  stairRing.position.y = 0.45 + 0.55;
   theaterGroup.add(stairRing);
 
   group.add(theaterGroup);
 
   // 7. 夜景模式切换逻辑
   group.userData.setNightMode = (night: boolean) => {
+    louverMat.emissiveIntensity = night ? 0.0 : 0.22;
+    solarRoofMat.emissiveIntensity = night ? 0.0 : 0.10;
+    silverRoofMat.emissiveIntensity = night ? 0.0 : 0.18;
     group.traverse((c) => {
       if ((c as THREE.Mesh).userData?.isWall) {
         (c as THREE.Mesh).material = night ? wallMatNight : wallMatDay;
@@ -330,5 +417,3 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
 
   return group;
 }
-
-// --- 13. 悉尼歌剧院 (Sydney Opera House) 考证级球面几何与双大厅建筑重构 ---

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { mapped, type SurfaceKit } from "../surfaces";
+import { type SurfaceKit } from "../surfaces";
 import { box, cyl } from "./_shared";
 
 /** 合批矩形结构几何累加器（用于内壁 3D 深凹窗格肋网与顶棚井字梁，减少 Draw Call 并保留锐利轮廓） */
@@ -392,7 +392,7 @@ function createWingCanopyGeometry(
   };
 }
 
-export function createGrandeArche(kit: SurfaceKit) {
+export function createGrandeArche(_kit: SurfaceKit) {
   const root = new THREE.Group();
   root.name = "GrandeArche";
 
@@ -503,21 +503,12 @@ export function createGrandeArche(kit: SurfaceKit) {
     side: THREE.DoubleSide,
   });
 
-  const parvisPaving = mapped(kit.colosseum, { color: 0xcfd5dd, roughness: 0.85, metersPerTile: 10 });
   const stepsMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.44 });
 
-  // 1. 底层广场平台 (Le Parvis de la Défense, y = 0 ~ 2m)
-  const parvis = new THREE.Mesh(new THREE.BoxGeometry(220, 2.0, 250), parvisPaving);
-  parvis.position.set(0, 1.0, 0);
-  parvis.userData.skipLines = true;
-  root.add(parvis);
-
-  // 历史轴线中轴线淡白引导铺装 (Axe Historique Axis Runner)
-  box(root, stepsMat, 16.0, 0.16, 250.0, 0, 2.0, 0);
-
-  // 2. 核心超立方体巨构 (Arche Cube Superstructure，主体实体直落广场地面 y = 2.0m)
+  // 1. 核心超立方体巨构 (Arche Cube Superstructure，移除外围人造广场底座，主体与大台阶直接贴合卫星地表 y = 0)
   const archCore = new THREE.Group();
   archCore.name = "ArcheCubeSuperstructure";
+  archCore.position.y = -2.0;
   root.add(archCore);
 
   // A. 南北两侧实体塔楼核心与四维超立方体实墙边翼 (y = 2.0 ~ 110.9m)

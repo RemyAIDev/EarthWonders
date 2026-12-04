@@ -244,4 +244,117 @@ describe("markerOcclusion - Backface Culling & Screen Collision", () => {
     expect(visibilityMap.get("antipode")).toBe(false);
     expect(getVisibleMarkerBoxes().some((b) => b.id === "burj")).toBe(true);
   });
+
+  it("should cycle overlapping nearby landmarks in space view over time and pause while hovered", () => {
+    const camera = new THREE.PerspectiveCamera(50, 1.5, 0.1, 50000000);
+    camera.position.set(0, 0, 20000000);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld(true);
+
+    const dubaiMarkers: LandmarkMarkerInfo[] = [
+      {
+        id: "burj",
+        index: 11,
+        category: "skyline",
+        nameZh: "哈利法塔",
+        position: new THREE.Vector3(0, 0, 6378137),
+        normal: new THREE.Vector3(0, 0, 1),
+      },
+      {
+        id: "futuremuseum",
+        index: 22,
+        category: "megastructure",
+        nameZh: "迪拜未来博物馆",
+        position: new THREE.Vector3(120, 80, 6378137),
+        normal: new THREE.Vector3(0, 0, 1),
+      },
+      {
+        id: "burjalarab",
+        index: 48,
+        category: "skyline",
+        nameZh: "迪拜帆船酒店",
+        position: new THREE.Vector3(-140, -60, 6378137),
+        normal: new THREE.Vector3(0, 0, 1),
+      },
+    ];
+
+    const vis = new Map<string, boolean>();
+    const runAt = (nowMs: number, pauseClusterCycle = false) => {
+      vis.clear();
+      updateMarkerOcclusion({
+        camera,
+        canvasWidth: 1440,
+        canvasHeight: 900,
+        markers: dubaiMarkers,
+        selectedId: null,
+        activeCategory: "all",
+        setEntityVisibility: (id, v) => vis.set(id, v),
+        nowMs,
+        pauseClusterCycle,
+        clusterCycleIntervalMs: 3000,
+      });
+    };
+
+    runAt(0);
+    expect(vis.get("burj")).toBe(true);
+    expect(vis.get("futuremuseum")).toBe(false);
+
+    runAt(3100);
+    expect(vis.get("futuremuseum")).toBe(true);
+    expect(vis.get("burj")).toBe(false);
+
+    // Pausing on hover holds "futuremuseum" even past the next interval boundary
+    runAt(6500, true);
+    expect(vis.get("futuremuseum")).toBe(true);
+
+    // Unpausing resumes cycling to #48
+    runAt(6500, false);
+    expect(vis.get("burjalarab")).toBe(true);
+  });
+
+  it("should keep nearby landmarks visible and stagger pixel offsets in local low-altitude view", () => {
+    const R = 6378137;
+    const camera = new THREE.PerspectiveCamera(45, 1600 / 1000, 1, 50_000_000);
+    camera.position.set(0, -600, R + 220);
+    camera.lookAt(0, 0, R + 160);
+    camera.updateMatrixWorld(true);
+
+    const markers: LandmarkMarkerInfo[] = [
+      {
+        id: "burjalarab",
+        index: 48,
+        category: "skyline",
+        nameZh: "迪拜帆船酒店",
+        position: new THREE.Vector3(0, 0, R + 350),
+        normal: new THREE.Vector3(0, 0, 1),
+      },
+      {
+        id: "futuremuseum",
+        index: 22,
+        category: "megastructure",
+        nameZh: "迪拜未来博物馆",
+        position: new THREE.Vector3(2, 10, R + 348),
+        normal: new THREE.Vector3(0, 0, 1),
+      },
+    ];
+
+    const vis = new Map<string, boolean>();
+    const offsets = new Map<string, [number, number]>();
+    updateMarkerOcclusion({
+      camera,
+      canvasWidth: 1600,
+      canvasHeight: 1000,
+      markers,
+      selectedId: "burjalarab",
+      activeCategory: "all",
+      setEntityVisibility: (id, v) => vis.set(id, v),
+      setEntityPixelOffset: (id, dx, dy) => offsets.set(id, [dx, dy]),
+    });
+
+    expect(vis.get("burjalarab")).toBe(true);
+    expect(vis.get("futuremuseum")).toBe(true);
+    expect(offsets.get("burjalarab")).toEqual([0, 8]);
+    // Nearby overlapping label must be staggered away from [0, 8]
+    expect(offsets.get("futuremuseum")).not.toEqual([0, 8]);
+  });
 });

@@ -4,7 +4,6 @@ import { box, cyl, stone } from "./_shared";
 
 /**
  * 程序化生成迪拜波斯湾晴空—海面等距柱状环境反射贴图
- * 让帆船酒店的蓝银玻璃幕墙与白色钢骨架在阳光下呈现清透海天光泽
  */
 function makeGulfSkyEnvMap(): THREE.CanvasTexture {
   const w = 512;
@@ -39,7 +38,7 @@ function makeGulfSkyEnvMap(): THREE.CanvasTexture {
 }
 
 /**
- * 程序化生成帆船酒店两侧翼蓝银玻璃幕墙贴图（白色水平层间带 + 蔚蓝镀膜玻璃 + 夜间柔和套房暖光）
+ * 程序化生成帆船酒店两侧翼蓝银玻璃幕墙贴图（真实双层挑高套房疏朗比例，杜绝过密条纹）
  */
 function makeWingGlassTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE.CanvasTexture } {
   const sz = 512;
@@ -48,7 +47,7 @@ function makeWingGlassTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE
   dc.height = sz;
   const dg = dc.getContext("2d")!;
 
-  dg.fillStyle = "#3c73a8";
+  dg.fillStyle = "#265480";
   dg.fillRect(0, 0, sz, sz);
 
   const nc = document.createElement("canvas");
@@ -64,35 +63,37 @@ function makeWingGlassTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE
     return (seed - 1) / 2147483646;
   };
 
-  // 8 层双层挑高豪华套房幕墙节奏（含显著白色铝板水平腰带）
-  const floors = 8;
+  // 每瓦片 6 层双层挑高豪华套房（配合 UV V=2.8 ≈ 全高 17 组清晰疏朗的双层水平白色腰带）
+  const floors = 6;
   const fh = sz / floors;
   for (let f = 0; f < floors; f++) {
     const y0 = f * fh;
-    dg.fillStyle = "#e8eef5";
-    dg.fillRect(0, y0, sz, 11);
-    dg.fillStyle = "rgba(18, 48, 82, 0.42)";
-    dg.fillRect(0, y0 + 11, sz, 5);
-    dg.fillStyle = "rgba(96, 165, 225, 0.28)";
-    dg.fillRect(0, y0 + 16, sz, fh - 16);
+    // 显著洁白的水平套房楼层腰带
+    dg.fillStyle = "#eef3f8";
+    dg.fillRect(0, y0, sz, 15);
+    dg.fillStyle = "rgba(15, 36, 62, 0.48)";
+    dg.fillRect(0, y0 + 15, sz, 6);
+    dg.fillStyle = "rgba(86, 155, 220, 0.30)";
+    dg.fillRect(0, y0 + 21, sz, fh - 21);
 
-    // 夜景：暗色玻璃幕墙内透出的稀疏暖金/柔白套房内景窗光（带竖向窗框分隔）
-    for (let bay = 0; bay < 8; bay++) {
-      if (rand() < 0.32) {
-        const bx = bay * 64 + 6;
-        const bw = rand() < 0.55 ? 52 : 24;
+    // 夜景：暗黑玻璃内透出的稀疏暖金/柔白套房内景窗光
+    for (let bay = 0; bay < 6; bay++) {
+      if (rand() < 0.30) {
+        const bx = bay * 84 + 8;
+        const bw = rand() < 0.55 ? 64 : 32;
         const warm = rand() < 0.78;
         const alpha = 0.55 + rand() * 0.40;
         ng.fillStyle = warm
           ? `rgba(255, 222, 162, ${alpha.toFixed(2)})`
           : `rgba(218, 236, 255, ${alpha.toFixed(2)})`;
-        ng.fillRect(bx, y0 + 19, bw, fh - 27);
+        ng.fillRect(bx, y0 + 24, bw, fh - 34);
       }
     }
   }
-  for (let x = 0; x < sz; x += 32) {
-    dg.fillStyle = "rgba(226, 238, 248, 0.38)";
-    dg.fillRect(x, 0, 2, sz);
+  // 疏朗竖向玻璃幕墙分格龙骨
+  for (let x = 0; x < sz; x += 48) {
+    dg.fillStyle = "rgba(226, 238, 248, 0.42)";
+    dg.fillRect(x, 0, 2.5, sz);
   }
 
   const dayMap = new THREE.CanvasTexture(dc);
@@ -108,8 +109,8 @@ function makeWingGlassTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE
   return { dayMap, nightMap };
 }
 
-/** 程序化生成特氟龙玻璃纤维风帆幕墙（水平张拉横肋 + 夜间经典蓝紫渐变洗墙光） */
-function makeSailTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE.CanvasTexture } {
+/** 程序化生成纯白特氟龙玻璃纤维风帆幕墙（清晰水平加劲肋，夜间不自带发光） */
+function makeSailDayTexture(): THREE.CanvasTexture {
   const w = 256;
   const h = 512;
   const dc = document.createElement("canvas");
@@ -118,37 +119,16 @@ function makeSailTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE.Canv
   const dg = dc.getContext("2d")!;
   dg.fillStyle = "#ffffff";
   dg.fillRect(0, 0, w, h);
-  // 12 道标志性白色水平钢索加劲肋
   for (let i = 0; i < 12; i++) {
     const y = Math.round((i / 12) * h);
-    dg.fillStyle = "rgba(186, 194, 204, 0.42)";
-    dg.fillRect(0, y, w, 3);
+    dg.fillStyle = "rgba(180, 190, 202, 0.48)";
+    dg.fillRect(0, y, w, 4);
     dg.fillStyle = "rgba(255, 255, 255, 0.96)";
-    dg.fillRect(0, y + 3, w, 3);
+    dg.fillRect(0, y + 4, w, 3);
   }
-
-  const nc = document.createElement("canvas");
-  nc.width = w;
-  nc.height = h;
-  const ng = nc.getContext("2d")!;
-  const grad = ng.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0.0, "#38bdf8");
-  grad.addColorStop(0.35, "#2563eb");
-  grad.addColorStop(0.7, "#4f46e5");
-  grad.addColorStop(1.0, "#0284c7");
-  ng.fillStyle = grad;
-  ng.fillRect(0, 0, w, h);
-  for (let i = 0; i < 12; i++) {
-    const y = Math.round((i / 12) * h);
-    ng.fillStyle = "rgba(15, 23, 42, 0.45)";
-    ng.fillRect(0, y, w, 5);
-  }
-
   const dayMap = new THREE.CanvasTexture(dc);
   dayMap.colorSpace = THREE.SRGBColorSpace;
-  const nightMap = new THREE.CanvasTexture(nc);
-  nightMap.colorSpace = THREE.SRGBColorSpace;
-  return { dayMap, nightMap };
+  return dayMap;
 }
 
 /** 构造带方向与外径的白色钢结构斜撑杆 */
@@ -170,12 +150,75 @@ function addStrut(
   parent.add(mesh);
 }
 
+/** 沿单条平滑三维曲线生成无折角、平滑渐变半径的连续管状钢拱 */
+function buildTaperedTube(
+  curve: THREE.Curve<THREE.Vector3>,
+  tubularSegs: number,
+  radialSegs: number,
+  rStart: number,
+  rEnd: number,
+): THREE.BufferGeometry {
+  const frames = curve.computeFrenetFrames(tubularSegs, false);
+  const pos: number[] = [];
+  const idx: number[] = [];
+  const pt = new THREE.Vector3();
+  const n = new THREE.Vector3();
+  const b = new THREE.Vector3();
+
+  for (let i = 0; i <= tubularSegs; i++) {
+    const u = i / tubularSegs;
+    curve.getPointAt(u, pt);
+    const r = rStart + (rEnd - rStart) * u;
+    n.copy(frames.normals[i]);
+    b.copy(frames.binormals[i]);
+    for (let j = 0; j <= radialSegs; j++) {
+      const v = (j / radialSegs) * Math.PI * 2;
+      const cos = Math.cos(v);
+      const sin = Math.sin(v);
+      pos.push(
+        pt.x + r * (cos * n.x + sin * b.x),
+        pt.y + r * (cos * n.y + sin * b.y),
+        pt.z + r * (cos * n.z + sin * b.z),
+      );
+    }
+  }
+
+  for (let i = 0; i < tubularSegs; i++) {
+    for (let j = 0; j < radialSegs; j++) {
+      const a = i * (radialSegs + 1) + j;
+      const bIdx = a + 1;
+      const c = (i + 1) * (radialSegs + 1) + j;
+      const d = c + 1;
+      idx.push(a, c, bIdx, bIdx, c, d);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** 在单调上升的曲线上按高度 y 二分采样精确坐标 */
+function sampleCurveAtY(curve: THREE.Curve<THREE.Vector3>, targetY: number): THREE.Vector3 {
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 20; i++) {
+    const mid = (lo + hi) * 0.5;
+    if (curve.getPointAt(mid).y < targetY) lo = mid;
+    else hi = mid;
+  }
+  return curve.getPointAt((lo + hi) * 0.5);
+}
+
 /**
  * 迪拜帆船酒店（Burj Al Arab · 阿联酋迪拜）
- * 1:1 实测尺度（建筑总高 321 m，210 m 悬挑停机坪，200 m Al Muntaha 空中悬臂餐厅）：
- * - 独立三角形人工岛基座（低矮贴合 17 级卫星底图）+ 跨海弧形引桥（通往朱美拉海滩）
- * - 双弧鼓胀白色特氟龙玻璃纤维风帆幕墙 + 两翼 V 形蓝银镀膜玻璃套房塔身
- * - 极具辨识度的外部白色 V/X 形巨型钢结构外骨骼桁架与直刺 321 m 的中央白色钢桅杆
+ * 严格对照实景航拍与背部仰拍精修版（总高 321 m）：
+ * - 酒店玻璃主体与白色特氟龙风帆止步于 y = 210 m 平屋顶平台，与 210 m 悬挑圆形停机坪、208 m 扁平流线 Al Muntaha 空中餐厅齐平
+ * - 正面帆面按实景比例：中央白色特氟龙中庭帆幕占主体宽度的 ~1/2 以上（s ∈ [-0.66, +0.66]），两侧包覆窄幅蓝银套房玻璃翼
+ * - 背部核心严格还原实景：双翼纯白收分巨型背脊墙夹持中央贯通深蓝玻璃竖槽，顶部衔接扁平翼形空中餐厅与白色三角塔冠桅杆
+ * - 外围脱开式双侧纯白弧形外骨骼钢框架在 210 m 屋顶之上继续镂空飞拱，凌空收合至 274 m 中央钢桅杆
  */
 export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -183,9 +226,9 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
 
   const envMap = makeGulfSkyEnvMap();
   const wingTex = makeWingGlassTextures();
-  const sailTex = makeSailTextures();
+  const sailDayTex = makeSailDayTexture();
 
-  // 纯白建筑钢结构外骨骼：日间加入微弱漫反射白光补偿以消除无 GI 阴影发灰，夜间严格归零无自发光
+  // 纯白建筑钢结构与背脊墙：日间洁白无发灰，夜间严格归零无自发光
   const whiteSteel = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     roughness: 0.34,
@@ -206,24 +249,29 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
     envMapIntensity: 1.45,
     side: THREE.DoubleSide,
   });
-  // 纯白特氟龙玻璃纤维风帆幕墙：日间洁白通透，夜间严格无自发光、不泛蓝
+  // 背部中央贯通深蓝玻璃竖槽（对应背部实景双白柱之间的深色弧形玻璃中轴）
+  const rearSlotGlassMat = new THREE.MeshPhysicalMaterial({
+    color: 0x16324f,
+    roughness: 0.12,
+    metalness: 0.42,
+    clearcoat: 1.0,
+    envMap,
+    envMapIntensity: 1.2,
+  });
   const sailMat = new THREE.MeshStandardMaterial({
-    map: sailTex.dayMap,
+    map: sailDayTex,
     color: 0xffffff,
-    roughness: 0.48,
+    roughness: 0.46,
     metalness: 0.0,
     emissive: new THREE.Color(0xffffff),
     emissiveIntensity: 0.20,
     side: THREE.DoubleSide,
   });
   const islandStone = stone(0xd6cbb8, 0.88, 0.04);
-  const helipadDeckMat = stone(0x526358, 0.78, 0.12);
+  const roofDeckMat = stone(0xd8d3c8, 0.84, 0.04);
+  const helipadDeckMat = stone(0x4b6352, 0.78, 0.10);
 
-  // 坐标系（modelHeading = 315°）：
-  // +Z = 西北（背朝波斯湾，中央白色钢桅杆一侧），-Z = 东南（面向朱美拉海滩与跨海弯桥，鼓胀白帆一侧）
-  // 1. 直接植根于 17 级卫星影像中的真实三角形人工岛（y = 0），去除冗余人工底盘
-
-  // 2. 通往朱美拉海滩的跨海微弯引桥（深灰沥青路面 + 哑光白石两侧护栏 + 桥灯，沿 -Z 东南向延伸 ~255 m）
+  // 1. 跨海微弯引桥（沿 -Z 东南向延伸 ~255 m）
   const asphaltMat = stone(0x373e47, 0.92, 0.04);
   const parapetMat = stone(0xe5e2da, 0.84, 0.04);
   const bridgeLampMat = new THREE.MeshStandardMaterial({
@@ -236,8 +284,8 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
   for (let i = 0; i < bridgeSegs; i++) {
     const t0 = i / bridgeSegs;
     const t1 = (i + 1) / bridgeSegs;
-    const z0 = -32 - t0 * 232;
-    const z1 = -32 - t1 * 232;
+    const z0 = -34 - t0 * 230;
+    const z1 = -34 - t1 * 230;
     const x0 = Math.sin(t0 * Math.PI * 0.85) * 26;
     const x1 = Math.sin(t1 * Math.PI * 0.85) * 26;
     const dx = x1 - x0;
@@ -246,7 +294,6 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
     const segGrp = new THREE.Group();
     segGrp.position.set((x0 + x1) / 2, 3.6, (z0 + z1) / 2);
     segGrp.rotation.y = Math.atan2(dx, dz);
-    // 混凝土桥箱 + 深灰沥青路面 + 中央标线 + 两侧哑光护栏
     const girder = new THREE.Mesh(new THREE.BoxGeometry(11.4, 1.2, len), parapetMat);
     girder.position.y = -0.3;
     const road = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.22, len), asphaltMat);
@@ -270,18 +317,21 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
     root.add(segGrp);
   }
 
-  // 3. 帆船酒店核心形体参数曲线（y = 3.4 ~ 256 m 帆顶，中央钢桅杆直冲 321 m）
+  // 2. 酒店主体高度严格止步于 y = 210 m（与正面停机坪、背部空中餐厅同一水平面！）
   const baseY = 0.0;
-  const sailTopY = 256.0;
-  const steps = 22;
+  const bodyTopY = 210.0;
+  const steps = 32;
 
-  // 风帆前缘（-Z 侧）优雅外鼓曲线，两侧翼半宽（X）随高度优雅收分
-  const sailFrontZ = (t: number) => -28.0 - Math.sin(t * Math.PI * 0.94) * 34.0 + t * 28.0;
-  const wingEdgeX = (t: number) => 33.0 * Math.pow(1 - t * 0.86, 0.72) + 2.8;
-  const wingEdgeZ = (t: number) => -12.0 - Math.sin(t * Math.PI * 0.92) * 18.0 + t * 20.0;
-  const spineZ = (t: number) => 24.0 - t * 14.0;
+  // 参数曲线（t ∈ [0, 1] 对应 y = 0 ~ 210 m）
+  const sailFrontZ = (t: number) => -28.0 - Math.sin(t * Math.PI * 0.92) * 28.0 + t * 18.0;
+  const wingEdgeX = (t: number) => 31.5 * Math.pow(1 - t * 0.68, 0.80) + 4.0;
+  const wingEdgeZ = (t: number) => -12.0 - Math.sin(t * Math.PI * 0.90) * 14.0 + t * 14.0;
+  const spineZ = (t: number) => 22.0 - t * 8.0;
+  // 背部双白脊墙外缘半宽（底部宽厚稳健、向上优雅收束，对应背部实景图）
+  const pylonOuterX = (t: number) => 11.2 * (1 - t * 0.52) + 2.8;
+  const slotHalfX = (t: number) => 3.8 * (1 - t * 0.35);
 
-  // 构造双弧鼓胀风帆正面（-Z 侧）：中央为白色特氟龙中庭帆幕，左右两翼包覆蓝银套房玻璃幕墙（对照实景）
+  // 正面鼓胀风帆曲面：中央白色特氟龙帆幕占 ~66% 弧宽（视觉 >1/2），两侧仅包覆窄幅蓝银套房玻璃翼
   const buildSailBand = (
     sMin: number,
     sMax: number,
@@ -295,7 +345,7 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
     const idx: number[] = [];
     for (let iy = 0; iy <= steps; iy++) {
       const t = iy / steps;
-      const y = baseY + t * (sailTopY - baseY);
+      const y = baseY + t * (bodyTopY - baseY);
       const wx = wingEdgeX(t);
       const wz = wingEdgeZ(t);
       const fz = sailFrontZ(t);
@@ -328,58 +378,78 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
     root.add(mesh);
   };
 
-  // 中央白色特氟龙玻璃纤维风帆幕墙（覆盖 180 m 中庭，s ∈ [-0.48, +0.48]）
-  buildSailBand(-0.48, 0.48, 8, sailMat, 1.0, 1.0);
-  // 船帆正面左右两侧的蓝银套房玻璃翼面（与侧翼套房无缝衔接，日景湛蓝通透、夜景透出内部套房窗光）
-  buildSailBand(-1.0, -0.48, 4, wingGlassMat, 0.85, 4.5);
-  buildSailBand(0.48, 1.0, 4, wingGlassMat, 0.85, 4.5);
+  // 中央纯白特氟龙风帆（s ∈ [-0.66, +0.66]，占据正面绝对视觉主幅）
+  buildSailBand(-0.66, 0.66, 10, sailMat, 1.0, 1.0);
+  // 两侧较窄的正面套房玻璃翼（s ∈ [-1.0, -0.66] 与 [+0.66, +1.0]，疏朗双层窗格 V=2.8）
+  buildSailBand(-1.0, -0.66, 3, wingGlassMat, 0.45, 2.8);
+  buildSailBand(0.66, 1.0, 3, wingGlassMat, 0.45, 2.8);
 
-  // 分隔中央白帆与两侧正面玻璃翼的白色竖向收边肋条
-  for (const sEdge of [-0.48, 0.48]) {
-    for (let iy = 0; iy < steps; iy++) {
-      const t0 = iy / steps;
-      const t1 = (iy + 1) / steps;
-      const p0 = new THREE.Vector3(
-        sEdge * wingEdgeX(t0),
-        baseY + t0 * (sailTopY - baseY),
-        wingEdgeZ(t0) + (sailFrontZ(t0) - wingEdgeZ(t0)) * Math.cos(sEdge * Math.PI * 0.5) - 0.35,
+  // 分隔白帆与两侧窄玻璃翼的连续平滑白色竖向收边肋
+  for (const sEdge of [-0.66, 0.66]) {
+    const ribPts: THREE.Vector3[] = [];
+    for (let iy = 0; iy <= 16; iy++) {
+      const t = iy / 16;
+      ribPts.push(
+        new THREE.Vector3(
+          sEdge * wingEdgeX(t),
+          baseY + t * (bodyTopY - baseY),
+          wingEdgeZ(t) + (sailFrontZ(t) - wingEdgeZ(t)) * Math.cos(sEdge * Math.PI * 0.5) - 0.35,
+        ),
       );
-      const p1 = new THREE.Vector3(
-        sEdge * wingEdgeX(t1),
-        baseY + t1 * (sailTopY - baseY),
-        wingEdgeZ(t1) + (sailFrontZ(t1) - wingEdgeZ(t1)) * Math.cos(sEdge * Math.PI * 0.5) - 0.35,
-      );
-      addStrut(root, whiteSteel, p0, p1, 0.72);
     }
+    const ribCurve = new THREE.CatmullRomCurve3(ribPts, false, "centripetal");
+    const ribMesh = new THREE.Mesh(buildTaperedTube(ribCurve, 40, 10, 0.82, 0.68), whiteSteel);
+    ribMesh.userData.skipLines = true;
+    root.add(ribMesh);
   }
 
-  // 4. 左右两翼 V 形蓝银镀膜玻璃幕墙 + 独立脱开于主楼外围的白色巨型外骨骼钢结构框架
-  const exoFrontPt = (side: number, t: number) =>
-    new THREE.Vector3(
-      side * (wingEdgeX(t) + 6.8 * (1 - t * 0.32)),
-      baseY + t * (sailTopY - baseY),
-      wingEdgeZ(t) - 3.4 * (1 - t * 0.25),
+  // 3. y = 210 m 酒店平屋顶平台（封顶整个 V 形玻璃楼体，与停机坪及背部空中餐厅齐平！）
+  const roofShape = new THREE.Shape();
+  const topWX = wingEdgeX(1.0);
+  const topWZ = wingEdgeZ(1.0);
+  const topFZ = sailFrontZ(1.0);
+  const topSZ = spineZ(1.0);
+  const topPX = pylonOuterX(1.0);
+  roofShape.moveTo(-topPX, topSZ + 2.0);
+  roofShape.lineTo(topPX, topSZ + 2.0);
+  roofShape.lineTo(topWX, topWZ);
+  roofShape.quadraticCurveTo(0, topFZ - 4.0, -topWX, topWZ);
+  roofShape.closePath();
+  const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 2.2, bevelEnabled: false });
+  roofGeo.rotateX(Math.PI / 2);
+  const roofDeck = new THREE.Mesh(roofGeo, roofDeckMat);
+  roofDeck.position.y = bodyTopY;
+  roofDeck.userData.skipLines = true;
+  root.add(roofDeck);
+
+  // 4. 左右两翼 V 形玻璃幕墙（y = 0 ~ 210 m，疏朗双层窗格 V = 2.8）+ 整体一体化纯二次贝塞尔平滑白色弧形外骨骼
+  const makeExoArchCurve = (side: number) =>
+    new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(side * 42.5, 0.0, -15.5),
+      new THREE.Vector3(side * 38.0, 168.0, -28.0),
+      new THREE.Vector3(side * 1.6, 274.0, 15.4),
     );
   const exoBackPt = (side: number, t: number) =>
     new THREE.Vector3(
-      side * (9.6 * (1 - t * 0.30)),
-      baseY + t * (sailTopY - baseY),
-      spineZ(t) + 5.2 * (1 - t * 0.25),
+      side * (pylonOuterX(t) + 2.6),
+      baseY + t * (bodyTopY - baseY),
+      spineZ(t) + 2.4,
     );
 
   for (const side of [-1, 1]) {
+    // 4a. 侧翼蓝银套房玻璃幕墙（连接正面风帆外缘与背部双白脊墙）
     const wPos: number[] = [];
     const wUv: number[] = [];
     const wIdx: number[] = [];
     for (let iy = 0; iy <= steps; iy++) {
       const t = iy / steps;
-      const y = baseY + t * (sailTopY - baseY);
+      const y = baseY + t * (bodyTopY - baseY);
       const ex = side * wingEdgeX(t);
       const ez = wingEdgeZ(t);
-      const sx = side * (4.2 * (1 - t * 0.35));
+      const sx = side * pylonOuterX(t);
       const sz = spineZ(t);
       wPos.push(ex, y, ez, sx, y, sz);
-      wUv.push(0, t * 4.5, 1.5, t * 4.5);
+      wUv.push(0, t * 2.8, 1.35, t * 2.8);
     }
     for (let iy = 0; iy < steps; iy++) {
       const a = iy * 2;
@@ -399,81 +469,150 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
     wMesh.userData.skipLines = true;
     root.add(wMesh);
 
-    // 外围脱开式白色弧形主拱脊（悬挑立于主体玻璃外立面之外 ~5-7 m，顶部优雅收合至中央钢桅杆）
-    for (let iy = 0; iy < steps; iy++) {
-      const t0 = iy / steps;
-      const t1 = (iy + 1) / steps;
-      addStrut(root, whiteSteel, exoFrontPt(side, t0), exoFrontPt(side, t1), 1.55);
-      addStrut(root, whiteSteel, exoBackPt(side, t0), exoBackPt(side, t1), 1.15);
+    // 4b. 背部标志性双翼纯白收分巨型背脊墙（严格对应背部实景图：两根厚重纯白斜收巨柱夹持中央深蓝玻璃槽）
+    const pPos: number[] = [];
+    const pIdx: number[] = [];
+    for (let iy = 0; iy <= steps; iy++) {
+      const t = iy / steps;
+      const y = baseY + t * (bodyTopY - baseY);
+      const xIn = side * slotHalfX(t);
+      const xOut = side * pylonOuterX(t);
+      const zBack = spineZ(t) + 3.2;
+      const zFront = spineZ(t) - 3.0;
+      pPos.push(
+        xIn, y, zBack,
+        xOut, y, zBack,
+        xOut, y, zFront,
+        xIn, y, zFront,
+      );
     }
-    // 弧形主拱脊顶部跨越塔冠汇入中央白色钢桅杆（还原标志性双弧穹顶轮廓）
-    const archTopStart = exoFrontPt(side, 1.0);
-    const archTopMid = new THREE.Vector3(side * 4.2, sailTopY + 18.0, 2.0);
-    const archTopEnd = new THREE.Vector3(0, sailTopY + 30.0, 11.5);
-    addStrut(root, whiteSteel, archTopStart, archTopMid, 1.45);
-    addStrut(root, whiteSteel, archTopMid, archTopEnd, 1.30);
+    for (let iy = 0; iy < steps; iy++) {
+      for (let f = 0; f < 4; f++) {
+        const fNext = (f + 1) % 4;
+        const a = iy * 4 + f;
+        const b = iy * 4 + fNext;
+        const c = (iy + 1) * 4 + f;
+        const d = (iy + 1) * 4 + fNext;
+        if (side > 0) pIdx.push(a, b, c, b, d, c);
+        else pIdx.push(a, c, b, b, c, d);
+      }
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute("position", new THREE.Float32BufferAttribute(pPos, 3));
+    pGeo.setIndex(pIdx);
+    pGeo.computeVertexNormals();
+    const pMesh = new THREE.Mesh(pGeo, whiteSteel);
+    pMesh.userData.skipLines = true;
+    root.add(pMesh);
 
-    // 外围巨型白色 V/X 形钢结构外骨骼斜撑桁架（独立悬浮于玻璃幕墙外围，通过水平拉结杆与主楼相连）
-    const braceLevels = [0.05, 0.34, 0.64, 0.94];
+    // 4c. 整体一体化平滑白色弧形主框架（0 -> 270 m 单条 C² 连续无缝管拱，彻底消除 210 m 处转折）
+    const exoArchCurve = makeExoArchCurve(side);
+    const exoArchMesh = new THREE.Mesh(
+      buildTaperedTube(exoArchCurve, 64, 14, 1.85, 1.25),
+      whiteSteel,
+    );
+    exoArchMesh.userData.skipLines = true;
+    root.add(exoArchMesh);
+
+    // 4d. 外围巨型白色 V/X 斜撑桁架与水平拉结支撑杆（3 大结构层，精准锚定到连续主拱上）
+    const braceLevels = [0.08, 0.38, 0.68, 0.98];
+    const frontNodes = braceLevels.map((tk) =>
+      sampleCurveAtY(exoArchCurve, baseY + tk * (bodyTopY - baseY)),
+    );
     for (let k = 0; k < braceLevels.length; k++) {
       const tk = braceLevels[k];
-      const yk = baseY + tk * (sailTopY - baseY);
+      const yk = baseY + tk * (bodyTopY - baseY);
       const bodyFront = new THREE.Vector3(side * wingEdgeX(tk), yk, wingEdgeZ(tk));
-      const bodyBack = new THREE.Vector3(side * (4.2 * (1 - tk * 0.35)), yk, spineZ(tk));
-      // 水平拉结支撑杆（连接外围外骨骼与酒店主体玻璃幕墙，清晰展现悬空架离层次）
-      addStrut(root, whiteSteel, exoFrontPt(side, tk), bodyFront, 0.85);
-      addStrut(root, whiteSteel, exoBackPt(side, tk), bodyBack, 0.80);
+      addStrut(root, whiteSteel, frontNodes[k], bodyFront, 0.85);
     }
     for (let k = 0; k < braceLevels.length - 1; k++) {
       const ta = braceLevels[k];
       const tb = braceLevels[k + 1];
-      const frontA = exoFrontPt(side, ta);
-      const frontB = exoFrontPt(side, tb);
+      const frontA = frontNodes[k];
+      const frontB = frontNodes[k + 1];
       const backA = exoBackPt(side, ta);
       const backB = exoBackPt(side, tb);
       addStrut(root, whiteSteel, frontA, backB, 1.15);
       addStrut(root, whiteSteel, backA, frontB, 1.15);
-      addStrut(root, whiteSteel, frontB, backB, 0.92);
+      addStrut(root, whiteSteel, frontB, backB, 0.95);
     }
   }
 
-  // 5. 后部中央白色钢桅杆主脊（y = 3.4 ~ 321 m，塔尖直刺 321 m 云霄）
-  const spineCore = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 5.8, sailTopY - baseY, 12), whiteSteel);
-  spineCore.position.set(0, (baseY + sailTopY) / 2, 18.0);
-  root.add(spineCore);
+  // 5. 背部中央贯通深蓝弧形玻璃竖槽（位于双白背脊墙之间，y = 0 -> 208 m，严格对应背部实景图）
+  const slotPos: number[] = [];
+  const slotIdx: number[] = [];
+  const slotSegs = 8;
+  for (let iy = 0; iy <= steps; iy++) {
+    const t = iy / steps;
+    const y = baseY + t * (bodyTopY - baseY);
+    const sx = slotHalfX(t);
+    const sz = spineZ(t) + 1.8;
+    for (let ix = 0; ix <= slotSegs; ix++) {
+      const u = ix / slotSegs;
+      const a = (u - 0.5) * Math.PI;
+      const px = Math.sin(a) * sx;
+      const pz = sz + Math.cos(a) * 2.2;
+      slotPos.push(px, y, pz);
+    }
+  }
+  for (let iy = 0; iy < steps; iy++) {
+    for (let ix = 0; ix < slotSegs; ix++) {
+      const a = iy * (slotSegs + 1) + ix;
+      const b = a + 1;
+      const c = (iy + 1) * (slotSegs + 1) + ix;
+      const d = c + 1;
+      slotIdx.push(a, b, c, b, d, c);
+    }
+  }
+  const slotGeo = new THREE.BufferGeometry();
+  slotGeo.setAttribute("position", new THREE.Float32BufferAttribute(slotPos, 3));
+  slotGeo.setIndex(slotIdx);
+  slotGeo.computeVertexNormals();
+  const slotMesh = new THREE.Mesh(slotGeo, rearSlotGlassMat);
+  slotMesh.userData.skipLines = true;
+  root.add(slotMesh);
 
-  // 顶部 65 m 标志性白色流线帆桅尖塔（y = 256 ~ 321 m）
-  cyl(root, whiteSteel, 1.4, 3.4, 34, 0, 255, 11.5, 12);
-  cyl(root, whiteSteel, 0.32, 1.4, 32, 0, 289, 11.5, 10);
+  // 6. 210 m 以上中央白色三角翼片塔冠（沿背部主脊 z = +17.2 竖直拔起至 276 m，rotateY(-PI/2) 使 shape.x 严格映射至 +Z）
+  const finShape = new THREE.Shape();
+  finShape.moveTo(17.4, 208);
+  finShape.lineTo(17.4, 276);
+  finShape.lineTo(13.6, 276);
+  finShape.lineTo(2.0, 210);
+  finShape.closePath();
+  const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 6.0, bevelEnabled: false });
+  finGeo.rotateY(-Math.PI / 2);
+  finGeo.translate(3.0, 0, 0);
+  const finMesh = new THREE.Mesh(finGeo, whiteSteel);
+  finMesh.userData.skipLines = true;
+  root.add(finMesh);
 
-  // 塔冠顶盖与斜拉拉索
-  const capMesh = new THREE.Mesh(new THREE.BoxGeometry(10, 4.5, 22), whiteSteel);
-  capMesh.position.set(0, sailTopY - 2, 4);
-  root.add(capMesh);
+  // 顶部纤细白色钢桅杆（严丝合缝坐落于背部主脊顶端 z = +15.8，直刺 321 m）
+  cyl(root, whiteSteel, 0.35, 1.55, 47, 0, 274, 15.8, 12);
 
-  // 6. 210 m 悬挑圆形停机坪（Helipad：直径 24 m，悬挑于白色风帆正上方 -Z 侧）
-  const heliY = 210.0;
-  const heliZ = -42.0;
-  cyl(root, whiteSteel, 12.6, 11.8, 1.8, 0, heliY - 1.8, heliZ, 24);
-  cyl(root, helipadDeckMat, 11.4, 11.4, 0.35, 0, heliY, heliZ, 24);
-  // 白色停机坪 "H" 标志
-  box(root, whiteSteel, 1.1, 0.2, 7.6, -2.6, heliY + 0.32, heliZ);
-  box(root, whiteSteel, 1.1, 0.2, 7.6, 2.6, heliY + 0.32, heliZ);
-  box(root, whiteSteel, 5.2, 0.2, 1.1, 0, heliY + 0.32, heliZ);
-  // 停机坪下方斜向钢支柱
-  addStrut(root, whiteSteel, new THREE.Vector3(-6, heliY - 1.4, heliZ + 2), new THREE.Vector3(-8, heliY - 22, -16), 0.78);
-  addStrut(root, whiteSteel, new THREE.Vector3(6, heliY - 1.4, heliZ + 2), new THREE.Vector3(8, heliY - 22, -16), 0.78);
+  // 7. 210 m 悬挑圆形停机坪（Helipad：直径 24 m，直接与 y = 210 m 平屋顶齐平向 -Z 悬挑）
+  const heliY = bodyTopY;
+  const heliZ = -26.0;
+  cyl(root, whiteSteel, 12.6, 11.8, 1.6, 0, heliY - 1.6, heliZ, 28);
+  cyl(root, helipadDeckMat, 11.4, 11.4, 0.35, 0, heliY, heliZ, 28);
+  box(root, whiteSteel, 1.0, 0.2, 7.2, -2.5, heliY + 0.32, heliZ);
+  box(root, whiteSteel, 1.0, 0.2, 7.2, 2.5, heliY + 0.32, heliZ);
+  box(root, whiteSteel, 5.0, 0.2, 1.0, 0, heliY + 0.32, heliZ);
+  addStrut(root, whiteSteel, new THREE.Vector3(-6, heliY - 1.2, heliZ + 2), new THREE.Vector3(-8, heliY - 18, -10), 0.75);
+  addStrut(root, whiteSteel, new THREE.Vector3(6, heliY - 1.2, heliZ + 2), new THREE.Vector3(8, heliY - 18, -10), 0.75);
 
-  // 7. 200 m 悬臂 Al Muntaha 空中餐厅（横向贯通 58 m，双端悬挑于高空之上）
-  const skyPod = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 3.6, 58, 12), wingGlassMat);
-  skyPod.rotation.z = Math.PI / 2;
-  skyPod.scale.set(1.0, 1.0, 1.6);
-  skyPod.position.set(0, 200.0, 12.0);
-  root.add(skyPod);
-  box(root, whiteSteel, 60, 1.2, 10.5, 0, 203.6, 12.0);
-  box(root, whiteSteel, 56, 1.2, 9.6, 0, 195.8, 12.0);
+  // 8. 208 m 扁平流线型 Al Muntaha 空中悬臂餐厅（与 210 m 屋顶及停机坪基本齐平，扁平翼形机身）
+  const skyY = 208.0;
+  const skyZ = 18.0;
+  // 扁平白色翼形顶盖与收分底壳（宽 56 m、总高仅 6.4 m，还原实景轻盈扁平造型）
+  box(root, whiteSteel, 56, 1.4, 12.6, 0, skyY + 2.2, skyZ);
+  const skyGlassBand = new THREE.Mesh(new THREE.BoxGeometry(53.5, 3.2, 11.4), wingGlassMat);
+  skyGlassBand.position.set(0, skyY + 0.6, skyZ);
+  skyGlassBand.userData.keepUv = true;
+  skyGlassBand.userData.skipLines = true;
+  root.add(skyGlassBand);
+  box(root, whiteSteel, 50, 1.6, 10.6, 0, skyY - 2.6, skyZ);
 
-  // 8. 321 m 塔尖航空红灯与停机坪夜间轮廓灯
+  // 9. 321 m 塔尖航空红灯
   const beaconMat = new THREE.MeshStandardMaterial({
     color: 0xff3b30,
     emissive: new THREE.Color(0xff2d20),
@@ -481,17 +620,19 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
     roughness: 0.2,
   });
   const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.95, 8, 6), beaconMat);
-  beacon.position.set(0, 321.5, 11.5);
+  beacon.position.set(0, 321.5, 15.8);
   beacon.userData.skipLines = true;
   root.add(beacon);
 
-  // 9. 夜间模式：纯内透光源（暗黑玻璃幕墙 + 稀疏套房内景窗光 + 航空红灯 + 跨海桥灯），不使用外部泛光灯
+  // 10. 夜间模式：纯内透光源（暗黑玻璃幕墙 + 稀疏套房内景窗光 + 航空红灯 + 跨海桥灯），白帆与白钢严格无自发光
   root.userData.setNightMode = (isNight: boolean) => {
     whiteSteel.emissiveIntensity = isNight ? 0.0 : 0.24;
     sailMat.emissiveIntensity = isNight ? 0.0 : 0.20;
     wingGlassMat.color.setHex(isNight ? 0x0e1520 : 0xffffff);
     wingGlassMat.emissiveIntensity = isNight ? 1.35 : 0.0;
     wingGlassMat.envMapIntensity = isNight ? 0.12 : 1.45;
+    rearSlotGlassMat.color.setHex(isNight ? 0x0a1320 : 0x16324f);
+    rearSlotGlassMat.envMapIntensity = isNight ? 0.12 : 1.2;
     beaconMat.emissiveIntensity = isNight ? 3.5 : 0.35;
     bridgeLampMat.emissiveIntensity = isNight ? 2.4 : 0.0;
   };

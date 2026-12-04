@@ -9,39 +9,39 @@ function makeSvalbardConcreteTexture(): THREE.CanvasTexture {
   c.height = h;
   const g = c.getContext("2d")!;
 
-  // 极地北欧清水混凝土基底色 (Cool Nordic Exposed Architectural Concrete)
-  g.fillStyle = "#cbd5e1";
+  g.fillStyle = "#cfd6df";
   g.fillRect(0, 0, w, h);
 
-  // 细微水泥骨料杂色颗粒
-  for (let i = 0; i < 4000; i++) {
-    const rx = Math.random() * w;
-    const ry = Math.random() * h;
-    const alpha = Math.random() * 0.08;
-    g.fillStyle = Math.random() > 0.5 ? `rgba(255, 255, 255, ${alpha})` : `rgba(30, 41, 59, ${alpha})`;
+  let seed = 782380;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  for (let i = 0; i < 3600; i++) {
+    const rx = rand() * w;
+    const ry = rand() * h;
+    const alpha = rand() * 0.08;
+    g.fillStyle = rand() > 0.5 ? `rgba(255, 255, 255, ${alpha})` : `rgba(30, 41, 59, ${alpha})`;
     g.fillRect(rx, ry, 1.5, 1.5);
   }
 
-  // 8 块主要水平木模板浇筑拼缝 (Horizontal Timber Formwork Lines)
   const rows = 8;
   const rh = h / rows;
   for (let r = 0; r < rows; r++) {
     const y = r * rh;
-    // 阴影与高光缝线
     g.fillStyle = "rgba(71, 85, 105, 0.45)";
     g.fillRect(0, y, w, 2);
     g.fillStyle = "rgba(255, 255, 255, 0.55)";
     g.fillRect(0, y + 2, w, 1);
 
-    // 对拉螺栓孔位锚印 (Tie-Rod Anchor Indents)
     for (let x = 32; x < w; x += 64) {
       g.beginPath();
       g.arc(x, y + rh / 2, 3.5, 0, Math.PI * 2);
-      g.fillStyle = "rgba(51, 65, 85, 0.6)";
+      g.fillStyle = "rgba(51, 65, 85, 0.55)";
       g.fill();
       g.beginPath();
       g.arc(x, y + rh / 2, 1.5, 0, Math.PI * 2);
-      g.fillStyle = "rgba(15, 23, 42, 0.85)";
+      g.fillStyle = "rgba(15, 23, 42, 0.80)";
       g.fill();
     }
   }
@@ -50,72 +50,194 @@ function makeSvalbardConcreteTexture(): THREE.CanvasTexture {
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(1.5, 3.0);
+  tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
-// --- 17. 斯瓦尔巴全球种子库 (Svalbard Seed Vault) 标志性建筑精细化重构 ---
+/** 程序化生成「永久回响」镜面不锈钢与极光折射棱镜艺术立面贴图（日景银蓝晶面 + 夜景青碧极光） */
+function makePerpetualRepercussionTexture(isNight: boolean): THREE.CanvasTexture {
+  const w = 512;
+  const h = 512;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d")!;
+
+  g.fillStyle = isNight ? "#0b2533" : "#b8d6e8";
+  g.fillRect(0, 0, w, h);
+
+  let seed = 20080226;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  const dayPalette = ["#f8fafc", "#e0f2fe", "#7dd3fc", "#38bdf8", "#cbd5e1", "#94a3b8", "#bae6fd", "#ffffff"];
+  const nightPalette = ["#22d3ee", "#34d399", "#38bdf8", "#a5f3fc", "#0ea5e9", "#6ee7b7", "#e0f2fe", "#06b6d4"];
+  const pal = isNight ? nightPalette : dayPalette;
+
+  // 绘制高密度错落三角棱镜晶面（还原 Dyveke Sanne 标志性不锈钢反射艺术装置）
+  const cols = 10;
+  const rows = 10;
+  const cw = w / cols;
+  const ch = h / rows;
+  for (let r = 0; r < rows; r++) {
+    for (let col = 0; col < cols; col++) {
+      const x0 = col * cw;
+      const y0 = r * ch;
+      const x1 = x0 + cw;
+      const y1 = y0 + ch;
+      const xm = x0 + cw * (0.3 + rand() * 0.4);
+      const ym = y0 + ch * (0.3 + rand() * 0.4);
+
+      const tris = [
+        [[x0, y0], [x1, y0], [xm, ym]],
+        [[x1, y0], [x1, y1], [xm, ym]],
+        [[x1, y1], [x0, y1], [xm, ym]],
+        [[x0, y1], [x0, y0], [xm, ym]],
+      ];
+      for (const tri of tris) {
+        g.fillStyle = pal[Math.floor(rand() * pal.length)];
+        g.beginPath();
+        g.moveTo(tri[0][0], tri[0][1]);
+        g.lineTo(tri[1][0], tri[1][1]);
+        g.lineTo(tri[2][0], tri[2][1]);
+        g.closePath();
+        g.fill();
+        g.strokeStyle = isNight ? "rgba(255,255,255,0.45)" : "rgba(51,65,85,0.28)";
+        g.lineWidth = 1.2;
+        g.stroke();
+      }
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** 程序化生成入口中段横向波纹金属百叶格栅贴图（对应实景门上方横向金属通风百叶） */
+function makeCorrugatedLouverTexture(): THREE.CanvasTexture {
+  const w = 256;
+  const h = 256;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d")!;
+
+  for (let y = 0; y < h; y += 8) {
+    g.fillStyle = "#94a3b8";
+    g.fillRect(0, y, w, 3);
+    g.fillStyle = "#e2e8f0";
+    g.fillRect(0, y + 3, w, 2);
+    g.fillStyle = "#334155";
+    g.fillRect(0, y + 5, w, 3);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** 构造带方向与外径的金属斜撑杆（用于入口钢桁架人行栈桥） */
+function addTrussBar(
+  parent: THREE.Object3D,
+  mat: THREE.Material,
+  a: THREE.Vector3,
+  b: THREE.Vector3,
+  r = 0.14,
+) {
+  const dir = new THREE.Vector3().subVectors(b, a);
+  const len = dir.length();
+  if (len < 0.02) return;
+  const mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5);
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 6), mat);
+  mesh.position.copy(mid);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  mesh.userData.skipLines = true;
+  parent.add(mesh);
+}
+
+// --- 17. 斯瓦尔巴全球种子库 (Svalbard Global Seed Vault) 标志性斜面楔形入口精修版 ---
 export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
   const group = new THREE.Group();
   group.name = "SvalbardSeedVault";
 
   const concreteTex = makeSvalbardConcreteTexture();
+  const artDayTex = makePerpetualRepercussionTexture(false);
+  const artNightTex = makePerpetualRepercussionTexture(true);
+  const louverTex = makeCorrugatedLouverTexture();
 
+  // 洁白极地积雪山坡材质（日间明亮洁白，夜间归零保持自然暗雪质感）
   const snowMat = new THREE.MeshStandardMaterial({
-    color: 0xf1f5f9,
-    roughness: 0.88,
+    color: 0xf4f8fc,
+    roughness: 0.86,
     metalness: 0.02,
-    emissive: new THREE.Color(0x1e293b),
-    emissiveIntensity: 0.35,
+    emissive: new THREE.Color(0xffffff),
+    emissiveIntensity: 0.22,
   });
   const rockMat = new THREE.MeshStandardMaterial({
-    color: 0x334155,
+    color: 0x3b4859,
     roughness: 0.88,
     metalness: 0.08,
   });
   const concreteMat = new THREE.MeshStandardMaterial({
     map: concreteTex,
-    color: 0xc8d1dc,
-    roughness: 0.78,
-    metalness: 0.12,
-    emissive: new THREE.Color(0x1e293b),
-    emissiveIntensity: 0.18,
+    color: 0xd5dde6,
+    roughness: 0.72,
+    metalness: 0.10,
+    emissive: new THREE.Color(0xffffff),
+    emissiveIntensity: 0.10,
   });
 
+  // 「永久回响」多面镜面不锈钢与极光棱镜艺术立面材质（日景银蓝闪烁、夜景青碧极光发光）
   const prismMatDay = new THREE.MeshStandardMaterial({
-    color: 0x38e8f8,
+    map: artDayTex,
+    color: 0xffffff,
     roughness: 0.18,
-    metalness: 0.30,
+    metalness: 0.42,
+    emissive: new THREE.Color(0xbae6fd),
+    emissiveIntensity: 0.28,
   });
   const prismMatNight = new THREE.MeshStandardMaterial({
-    color: 0x34d399,
-    emissive: new THREE.Color(0x06b6d4),
-    emissiveIntensity: 2.2,
-    roughness: 0.12,
-    metalness: 0.85,
+    map: artNightTex,
+    color: 0xffffff,
+    emissive: new THREE.Color(0x22d3ee),
+    emissiveMap: artNightTex,
+    emissiveIntensity: 1.85,
+    roughness: 0.15,
+    metalness: 0.35,
   });
 
-  // 1. 标志性破雪而出梯形混凝土入口棱柱（按实景比例校准：宽 4.6m，前高 10.5m）
-  const portalW = 4.6;
-  const halfW = portalW / 2; // 2.3
-  const frontZ = 15.0;
-  const frontTopZ = 13.8;
-  const backZ = -21.0;
-  const frontH = 10.5;
-  const rearH = 5.0;
-  const lengthZ = frontTopZ - backZ; // 34.8
-  const slopeAngle = Math.atan2(frontH - rearH, lengthZ); // 倾斜角
-  const slopeLen = Math.hypot(lengthZ, frontH - rearH);
-  const midY = (frontH + rearH) / 2; // 10.75
-  const midZ = (frontTopZ + backZ) / 2; // -3.6
+  const louverMat = new THREE.MeshStandardMaterial({
+    map: louverTex,
+    color: 0xdbe3ec,
+    roughness: 0.42,
+    metalness: 0.55,
+  });
 
-  // 左右两侧主要厚重混凝土剪力侧墙 (Thick Concrete Flank Walls)
-  const wallThick = 0.65;
+  // 1. 标志性破雪而出斜面混凝土楔形入口棱柱（高耸醒目：宽 6.2 m，前高 14.5 m -> 后高 4.2 m，纵深 38 m）
+  const portalW = 6.2;
+  const halfW = portalW / 2;
+  const frontZ = 16.0;
+  const frontTopZ = 14.4;
+  const backZ = -22.0;
+  const frontH = 14.5;
+  const rearH = 4.2;
+  const lengthZ = frontTopZ - backZ; // 36.4
+  const slopeAngle = Math.atan2(frontH - rearH, lengthZ);
+  const slopeLen = Math.hypot(lengthZ, frontH - rearH);
+  const midY = (frontH + rearH) / 2;
+  const midZ = (frontTopZ + backZ) / 2;
+
+  const wallThick = 0.75;
   const flankShape = new THREE.Shape();
   flankShape.moveTo(frontZ, 0);
   flankShape.lineTo(frontTopZ, frontH);
   flankShape.lineTo(backZ, rearH);
   flankShape.lineTo(backZ, 0);
-  flankShape.lineTo(frontZ, 0);
+  flankShape.closePath();
 
   const flankExtrude: THREE.ExtrudeGeometryOptions = {
     depth: wallThick,
@@ -135,272 +257,230 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
   const rightFlank = new THREE.Mesh(rightFlankGeo, concreteMat);
   group.add(rightFlank);
 
-  // 后部山体穿透封口墙 (Rear Penetration Wall)
-  const rearWall = new THREE.Mesh(new THREE.BoxGeometry(portalW, rearH, wallThick), concreteMat);
-  rearWall.position.set(0, rearH / 2, backZ + wallThick / 2);
-  group.add(rearWall);
+  // 内部混凝土实心封箱（防止侧视角透空）
+  const coreBox = new THREE.Mesh(new THREE.BoxGeometry(portalW - wallThick * 1.8, rearH + 2.5, lengthZ - 4), concreteMat);
+  coreBox.position.set(0, (rearH + 2.5) / 2, midZ - 1.5);
+  group.add(coreBox);
 
-  // 顶部主要倾斜混凝土结构顶板 (Sloping Concrete Roof Slab)
-  const roofSlabGeo = new THREE.BoxGeometry(portalW, 0.45, slopeLen);
+  // 顶部倾斜混凝土结构顶板 + 两侧收边
+  const roofSlabGeo = new THREE.BoxGeometry(portalW, 0.55, slopeLen);
   roofSlabGeo.rotateX(-slopeAngle);
   const roofSlab = new THREE.Mesh(roofSlabGeo, concreteMat);
   roofSlab.position.set(0, midY, midZ);
   group.add(roofSlab);
 
-  // 顶边左右保护封边条 (Parapet Trims)
-  const trimGeo = new THREE.BoxGeometry(0.25, 0.35, slopeLen);
+  const trimGeo = new THREE.BoxGeometry(0.32, 0.42, slopeLen);
   trimGeo.rotateX(-slopeAngle);
-  const trimMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.65, metalness: 0.15 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.55, metalness: 0.22 });
   const leftTrim = new THREE.Mesh(trimGeo, trimMat);
-  leftTrim.position.set(-halfW + wallThick / 2, midY + 0.28, midZ);
+  leftTrim.position.set(-halfW + wallThick / 2, midY + 0.32, midZ);
   const rightTrim = new THREE.Mesh(trimGeo, trimMat);
-  rightTrim.position.set(halfW - wallThick / 2, midY + 0.28, midZ);
+  rightTrim.position.set(halfW - wallThick / 2, midY + 0.32, midZ);
   group.add(leftTrim, rightTrim);
 
-  // 2. 「永久回响」极光反射水晶多面棱镜艺术屋顶 (Dyveke Sanne's Perpetual Repercussion)
-  const artRoofGeo = new THREE.BoxGeometry(portalW - 0.4, 0.35, slopeLen);
+  // 2. 「永久回响」极光棱镜艺术立面（覆盖前立面上半部 8.4~14.3 m + 整个倾斜屋面 + 立体三角晶簇）
+  const artRoofGeo = new THREE.BoxGeometry(portalW - 0.55, 0.38, slopeLen - 0.6);
   artRoofGeo.rotateX(-slopeAngle);
   const artRoof = new THREE.Mesh(artRoofGeo, prismMatDay);
-  artRoof.position.set(0, midY + 0.32, midZ);
+  artRoof.position.set(0, midY + 0.36, midZ);
   artRoof.userData.isAurora = true;
+  artRoof.userData.keepUv = true;
   group.add(artRoof);
 
-  // 前立面上半部艺术棱镜立面 (Upper Facade Prism Cladding, Y from 5.6 to frontH)
-  const alcoveH = 4.5;
-  const facadeArtH = frontH - alcoveH;
-  const facadeArtGeo = new THREE.BoxGeometry(portalW - 0.4, facadeArtH, 0.35);
+  const doorH = 4.2;
+  const louverTopY = 8.4;
   const frontTiltAngle = Math.atan2(frontZ - frontTopZ, frontH);
+  const frontZAtY = (y: number) => frontZ - (y / frontH) * (frontZ - frontTopZ);
+
+  // 2a. 前立面上半部「永久回响」发光艺术晶面面板（y = 8.4 ~ 14.3 m）
+  const facadeArtH = frontH - louverTopY - 0.15;
+  const facadeArtGeo = new THREE.BoxGeometry(portalW - wallThick * 1.6, facadeArtH, 0.42);
   facadeArtGeo.rotateX(-frontTiltAngle);
   const facadeArt = new THREE.Mesh(facadeArtGeo, prismMatDay);
-  const midFacadeY = (alcoveH + frontH) / 2;
-  const midFacadeZ = frontZ - (midFacadeY / frontH) * (frontZ - frontTopZ) - 0.15;
-  facadeArt.position.set(0, midFacadeY, midFacadeZ);
+  const midArtY = (louverTopY + frontH - 0.15) / 2;
+  facadeArt.position.set(0, midArtY, frontZAtY(midArtY) - 0.1);
   facadeArt.userData.isAurora = true;
+  facadeArt.userData.keepUv = true;
   group.add(facadeArt);
 
-  // 屋面立体晶莹高反光三角尖棱晶簇 (Prismatic Facet Crystal Shards)
+  // 前立面与屋面立体凸起三角镜面棱镜晶簇（还原实景闪烁的立体不锈钢三角片）
   const shardMatDay = new THREE.MeshStandardMaterial({
-    color: 0x7dd3fc,
-    roughness: 0.16,
-    metalness: 0.32,
+    color: 0xe0f2fe,
+    roughness: 0.14,
+    metalness: 0.55,
+    emissive: new THREE.Color(0x7dd3fc),
+    emissiveIntensity: 0.25,
   });
-  for (let s = 0; s < 18; s++) {
-    const frac = (s + 0.5) / 18;
+  for (let i = 0; i < 16; i++) {
+    const row = Math.floor(i / 4);
+    const col = i % 4;
+    const fy = louverTopY + 0.8 + row * 1.28;
+    const fx = -1.65 + col * 1.1 + ((row % 2) * 0.25 - 0.12);
+    const shard = new THREE.Mesh(new THREE.ConeGeometry(0.58, 0.85, 3), shardMatDay);
+    shard.position.set(fx, fy, frontZAtY(fy) + 0.18);
+    shard.rotation.set(Math.PI / 2 - frontTiltAngle, (i * 1.7) % Math.PI, (i * 0.9) % Math.PI);
+    shard.userData.isAurora = true;
+    shard.userData.skipLines = true;
+    group.add(shard);
+  }
+  for (let s = 0; s < 16; s++) {
+    const frac = (s + 0.5) / 16;
     const sz = (frontTopZ - 1.2) - frac * (lengthZ - 2.4);
-    const sy = frontH - frac * (frontH - rearH) + 0.45;
-    const sx = ((s % 3) - 1) * 1.8 + ((s % 2) - 0.5) * 0.3;
-    const shard = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.95, 3), shardMatDay);
+    const sy = frontH - frac * (frontH - rearH) + 0.55;
+    const sx = ((s % 3) - 1) * 1.65 + ((s % 2) - 0.5) * 0.25;
+    const shard = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.95, 3), shardMatDay);
     shard.position.set(sx, sy, sz);
     shard.rotation.x = -slopeAngle;
-    shard.rotation.y = s * 1.1;
+    shard.rotation.y = s * 1.2;
+    shard.userData.isAurora = true;
+    shard.userData.skipLines = true;
     group.add(shard);
   }
 
-  // 3. 深入式重型防爆气密安全门斗 (Recessed Airlock Portal, Inset into Front)
-  const alcoveW = portalW - wallThick * 2; // 5.5m
-  const alcoveDepth = 2.2;
-  const doorZ = frontZ - alcoveDepth; // 12.8
+  // 2b. 前立面中段横向波纹金属百叶格栅（y = 4.2 ~ 8.4 m，严格对应实景照）
+  const louverH = louverTopY - doorH;
+  const louverGeo = new THREE.BoxGeometry(portalW - wallThick * 1.7, louverH, 0.35);
+  louverGeo.rotateX(-frontTiltAngle);
+  const louverPanel = new THREE.Mesh(louverGeo, louverMat);
+  const midLouverY = (doorH + louverTopY) / 2;
+  louverPanel.position.set(0, midLouverY, frontZAtY(midLouverY) - 0.18);
+  louverPanel.userData.keepUv = true;
+  group.add(louverPanel);
 
-  // 门斗侧面与顶部金属衬板 (Airlock Metal Lining)
-  const liningMat = new THREE.MeshStandardMaterial({
-    color: 0x1e293b,
-    roughness: 0.4,
-    metalness: 0.8,
-  });
-  const alcoveCeiling = new THREE.Mesh(new THREE.BoxGeometry(alcoveW, 0.35, alcoveDepth), liningMat);
-  alcoveCeiling.position.set(0, alcoveH, frontZ - alcoveDepth / 2);
-  group.add(alcoveCeiling);
-
-  // 重型工业防爆气密双开钢门 (Blast-Proof Double Steel Doors)
+  // 3. 深入式拉丝不锈钢双开气密防爆大门（y = 0 ~ 4.2 m，还原实景银白拉丝不锈钢质感）
+  const alcoveW = portalW - wallThick * 2;
   const doorMat = new THREE.MeshStandardMaterial({
-    color: 0x090d16,
-    metalness: 0.92,
-    roughness: 0.22,
+    color: 0xcbd5e1,
+    metalness: 0.72,
+    roughness: 0.28,
   });
-  const door = new THREE.Mesh(new THREE.BoxGeometry(alcoveW - 0.4, alcoveH - 0.4, 0.4), doorMat);
-  door.position.set(0, alcoveH / 2, doorZ + 0.2);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(alcoveW - 0.2, doorH - 0.15, 0.38), doorMat);
+  door.position.set(0, doorH / 2, frontZ - 0.85);
   group.add(door);
 
-  // 门面中缝密封条与警示黄黑警戒线 (Safety Seal & Hazard Stripes)
-  const sealMat = new THREE.MeshStandardMaterial({
-    color: 0xf59e0b,
-    roughness: 0.35,
-    metalness: 0.2,
-  });
-  const doorSeal = new THREE.Mesh(new THREE.BoxGeometry(0.12, alcoveH - 0.4, 0.45), sealMat);
-  doorSeal.position.set(0, alcoveH / 2, doorZ + 0.2);
-  group.add(doorSeal);
+  // 中缝垂直门线与暖白入口安全照明灯
+  const seamMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
+  const seam = new THREE.Mesh(new THREE.BoxGeometry(0.10, doorH - 0.15, 0.42), seamMat);
+  seam.position.set(0, doorH / 2, frontZ - 0.85);
+  group.add(seam);
 
-  // 门楣"SVALBARD GLOBAL SEED VAULT" 发光铭牌 (Illuminated Signage Plaque)
-  const signPlateMat = new THREE.MeshStandardMaterial({
-    color: 0x0284c7,
-    emissive: new THREE.Color(0x38bdf8),
-    emissiveIntensity: 1.4,
-    roughness: 0.2,
-  });
-  const signPlate = new THREE.Mesh(new THREE.BoxGeometry(alcoveW - 0.8, 0.65, 0.2), signPlateMat);
-  signPlate.position.set(0, alcoveH + 0.45, frontZ - 0.6);
-  group.add(signPlate);
-
-  // 门头大功率极地泛光安全照明灯 (Polar Safety Floodlights)
   const lampMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     emissive: new THREE.Color(0xfef08a),
-    emissiveIntensity: 2.2,
+    emissiveIntensity: 1.8,
     roughness: 0.1,
   });
-  for (const lx of [-1.6, 1.6]) {
-    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.42, 0.35, 12), lampMat);
+  for (const lx of [-1.4, 1.4]) {
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.30, 10), lampMat);
     lamp.rotation.x = Math.PI / 4;
-    lamp.position.set(lx, alcoveH + 1.1, frontZ - 0.5);
+    lamp.position.set(lx, doorH + 0.35, frontZ - 0.45);
     group.add(lamp);
   }
 
-  // 4. 柏拉图山永久冻土山体斜坡与北极雪原地貌 (Platåberget Mountain Slope & Arctic Snow Mantle)
-  // 宽 130m，纵深 140m (Z: +45 到 -95)，真实复现末日方舟嵌入北极极地冻土山脉破雪而出的雄伟全貌
-  const mountainWidth = 130;
-  const mountainDepth = 155;
-  const segsX = 48;
-  const segsZ = 48;
+  // 4. 标志性短小精悍的钢格栅三角桁架入口人行栈桥（长 9.5 m，彻底替代原先冗长碍眼的 42 m 黑平板）
+  const bridgeLen = 9.5;
+  const bridgeW = 3.6;
+  const bridgeZ0 = frontZ - 0.4;
+  const bridgeZ1 = bridgeZ0 + bridgeLen;
+  const deckMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.75, metalness: 0.45 });
+  const trussSteelMat = new THREE.MeshStandardMaterial({ color: 0xdbe3ec, roughness: 0.35, metalness: 0.65 });
 
-  function createMountainSlope() {
-    const geo = new THREE.PlaneGeometry(mountainWidth, mountainDepth, segsX, segsZ);
-    geo.rotateX(-Math.PI / 2);
-    const pos = geo.attributes.position;
-    const v = new THREE.Vector3();
+  const bridgeDeck = new THREE.Mesh(new THREE.BoxGeometry(bridgeW, 0.28, bridgeLen), deckMat);
+  bridgeDeck.position.set(0, 0.22, bridgeZ0 + bridgeLen / 2);
+  bridgeDeck.userData.skipLines = true;
+  group.add(bridgeDeck);
 
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i);
-      const x = v.x;
-      // 沿 Z 平移覆盖 +59 (完整托起 +57m 引道) 到 -96 (柏拉图山平顶台地)
-      const worldZ = v.z - 18.5;
-
-      const isBoundary =
-        Math.abs(x) > mountainWidth / 2 - 0.2 ||
-        worldZ > 58.5 ||
-        worldZ < -95.5;
-
-      if (isBoundary) {
-        v.y = -2.0;
-      } else {
-        let h = 0;
-        if (worldZ >= 14) {
-          // 前方平缓进场北极雪原区 (Flatter polar apron along access road)
-          if (Math.abs(x) < 4.8) {
-            h = 0; // 引道中轴完全平整
-          } else {
-            h = Math.min(1.6, (Math.abs(x) - 4.8) * 0.08);
-          }
-        } else if (worldZ >= 4) {
-          // 门头前部微隆雪坡过渡区，引道与门斗净空开敞
-          if (Math.abs(x) < 4.5) {
-            h = 0;
-          } else {
-            h = Math.min(2.5, (Math.abs(x) - 4.5) * 0.14);
-          }
-        } else if (worldZ >= -21) {
-          // 门厅两侧紧贴混凝土侧壁的平滑积雪护坡 (Smooth Flanking Snow Berms)
-          const bermProgress = (4 - worldZ) / 25; // 0 到 1
-          const maxBermH = 1.0 + bermProgress * 6.2;
-          if (Math.abs(x) <= 3.5) {
-            // 建筑下方与后部自然垫高连续，杜绝网格断崖伪影
-            h = maxBermH * 0.95;
-          } else if (Math.abs(x) <= 12) {
-            const lateral = (Math.abs(x) - 3.5) / 8.5;
-            h = maxBermH * (1.0 - lateral * 0.65);
-          } else {
-            h = 1.8 + bermProgress * 5.2 + Math.min(8, (Math.abs(x) - 12) * 0.16);
-          }
-        } else if (worldZ >= -68) {
-          // 柏拉图山主坡段向后急剧升高切入冻土岩层 (Main Platåberget Ascending Slope)
-          const slopeProgress = (-21 - worldZ) / 47;
-          h = 7.2 + 25.0 * Math.pow(slopeProgress, 0.85);
-          h += (1.0 - Math.pow(x / 65, 2)) * 3.5;
-          h += Math.sin(worldZ * 0.26) * 0.7 + Math.cos(x * 0.16) * 0.5;
-        } else {
-          // 柏拉图山顶标志性平顶高原台地 (Iconic Flat Summit Mesa of Platåberget)
-          h = 32.2 + Math.sin(x * 0.09) * 0.7 + Math.cos(worldZ * 0.14) * 0.4;
-        }
-        v.y = Math.max(0, h);
-      }
-      pos.setXYZ(i, v.x, v.y, worldZ);
+  // 两侧标志性三角锯齿银白钢桁架护栏（严格对应实景照片前景中的三角桁架小桥！）
+  const trussPanels = 3;
+  const trussH = 1.55;
+  for (const side of [-1, 1]) {
+    const sx = side * (bridgeW / 2 - 0.12);
+    // 底部与顶部纵梁
+    addTrussBar(group, trussSteelMat, new THREE.Vector3(sx, 0.32, bridgeZ0), new THREE.Vector3(sx, 0.32, bridgeZ1), 0.12);
+    addTrussBar(group, trussSteelMat, new THREE.Vector3(sx, 0.32 + trussH, bridgeZ0 + 1.4), new THREE.Vector3(sx, 0.32 + trussH, bridgeZ1 - 1.4), 0.12);
+    // 锯齿状三角斜腹杆
+    for (let k = 0; k < trussPanels; k++) {
+      const zA = bridgeZ0 + (k / trussPanels) * bridgeLen;
+      const zB = bridgeZ0 + ((k + 1) / trussPanels) * bridgeLen;
+      const zM = (zA + zB) * 0.5;
+      addTrussBar(group, trussSteelMat, new THREE.Vector3(sx, 0.32, zA), new THREE.Vector3(sx, 0.32 + trussH, zM), 0.11);
+      addTrussBar(group, trussSteelMat, new THREE.Vector3(sx, 0.32 + trussH, zM), new THREE.Vector3(sx, 0.32, zB), 0.11);
     }
-    geo.computeVertexNormals();
-    return geo;
   }
 
-  const mountainGeo = createMountainSlope();
+  // 5. 柏拉图山（Platåberget）洁白北极雪坡地貌（紧贴契形建筑后半段与两侧，破雪而出感强烈）
+  const mountainWidth = 116;
+  const mountainDepth = 128;
+  const segsX = 44;
+  const segsZ = 44;
+
+  const mountainGeo = new THREE.PlaneGeometry(mountainWidth, mountainDepth, segsX, segsZ);
+  mountainGeo.rotateX(-Math.PI / 2);
+  const pos = mountainGeo.attributes.position;
+  const v = new THREE.Vector3();
+
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const x = v.x;
+    const worldZ = v.z - 22.0; // 覆盖 +42 到 -86
+
+    const isBoundary =
+      Math.abs(x) > mountainWidth / 2 - 0.3 ||
+      worldZ > 41.5 ||
+      worldZ < -85.5;
+
+    if (isBoundary) {
+      v.y = -1.6;
+    } else {
+      let h = 0;
+      if (worldZ >= 12) {
+        if (Math.abs(x) < 4.0) {
+          h = 0;
+        } else {
+          h = Math.min(1.8, (Math.abs(x) - 4.0) * 0.08);
+        }
+      } else if (worldZ >= -22) {
+        const bermProgress = (12 - worldZ) / 34;
+        const maxBermH = 1.2 + bermProgress * 7.8;
+        if (Math.abs(x) <= 3.6) {
+          h = maxBermH * 0.82;
+        } else if (Math.abs(x) <= 14) {
+          const lateral = (Math.abs(x) - 3.6) / 10.4;
+          h = maxBermH * (1.0 - lateral * 0.55);
+        } else {
+          h = 2.0 + bermProgress * 6.5 + Math.min(8, (Math.abs(x) - 14) * 0.16);
+        }
+      } else if (worldZ >= -64) {
+        const slopeProgress = (-22 - worldZ) / 42;
+        h = 8.5 + 24.0 * Math.pow(slopeProgress, 0.85);
+        h += (1.0 - Math.pow(x / 58, 2)) * 3.0;
+        h += Math.sin(worldZ * 0.25) * 0.6 + Math.cos(x * 0.16) * 0.4;
+      } else {
+        h = 32.5 + Math.sin(x * 0.09) * 0.6 + Math.cos(worldZ * 0.14) * 0.4;
+      }
+      v.y = Math.max(0, h);
+    }
+    pos.setXYZ(i, v.x, v.y, worldZ);
+  }
+  mountainGeo.computeVertexNormals();
+
   const mountainSnowMesh = new THREE.Mesh(mountainGeo, snowMat);
   mountainSnowMesh.userData.skipLines = true;
   group.add(mountainSnowMesh);
 
-  // 柏拉图山标志性沉积岩层露头阶地 (Sedimentary Rock Strata Bands)
-  const bandMat = new THREE.MeshStandardMaterial({
-    color: 0x334155,
-    roughness: 0.92,
-    metalness: 0.06,
-  });
-  for (const bz of [-38, -62]) {
-    const bandMesh = new THREE.Mesh(new THREE.BoxGeometry(100, 2.2, 4.0), bandMat);
-    const by = bz === -38 ? 14.5 : 26.5;
-    bandMesh.position.set(0, by, bz);
-    bandMesh.userData.skipLines = true;
-    group.add(bandMesh);
-  }
-
-  // 出露的深色玄武岩碎石碎屑 (Basalt Scree Boulders along snow berms)
+  // 少量自然出露的北极深色玄武岩碎石
   for (const side of [-1, 1]) {
-    for (let r = 0; r < 5; r++) {
-      const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(1.3 + (r % 2) * 0.6, 1), rockMat);
-      boulder.position.set(side * (7.2 + r * 2.2), 0.7 + (r % 2) * 0.3, frontZ - 4 - r * 5.2);
+    for (let r = 0; r < 4; r++) {
+      const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(1.1 + (r % 2) * 0.45, 1), rockMat);
+      boulder.position.set(side * (7.5 + r * 2.8), 0.7 + (r % 2) * 0.3, frontZ - 5 - r * 6.0);
       boulder.userData.skipLines = true;
       group.add(boulder);
     }
   }
 
-  // 5. 进场砂石引道与安全护桩 (Raised Access Causeway & Security Bollards)
-  const roadMat = new THREE.MeshStandardMaterial({
-    color: 0x475569,
-    roughness: 0.9,
-    metalness: 0.05,
-  });
-  const causeway = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.6, 42), roadMat);
-  causeway.position.set(0, 0.3, frontZ + 21);
-  causeway.userData.skipLines = true;
-  group.add(causeway);
-
-  // 两侧不锈钢安全护柱与警示指示灯 (Security Bollards with Top LED Rings)
-  const bollardMat = new THREE.MeshStandardMaterial({
-    color: 0x94a3b8,
-    metalness: 0.85,
-    roughness: 0.25,
-  });
-  const ledMat = new THREE.MeshStandardMaterial({
-    color: 0x38bdf8,
-    emissive: new THREE.Color(0x0284c7),
-    emissiveIntensity: 1.5,
-  });
-  for (let bz = frontZ + 4; bz <= frontZ + 40; bz += 8) {
-    for (const side of [-1, 1]) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1.3, 12), bollardMat);
-      post.position.set(side * 4.2, 0.95, bz);
-      const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.18, 12), ledMat);
-      ring.position.set(side * 4.2, 1.45, bz);
-      group.add(post, ring);
-    }
-  }
-
-  // 气象与卫星通信塔 (Polar Telemetry Mast)
-  const mastMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8 });
-  const commMast = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.35, 16, 8), mastMat);
-  commMast.position.set(16, 11, backZ + 8);
-  const dish = new THREE.Mesh(new THREE.SphereGeometry(1.6, 12, 12, 0, Math.PI * 2, 0, Math.PI / 2), mastMat);
-  dish.rotation.x = -Math.PI / 3;
-  dish.position.set(16, 17, backZ + 8);
-  group.add(commMast, dish);
-
-  // 6. 昼夜模式切换 (Dynamic Aurora Repercussion Lighting)
   group.userData.setNightMode = (night: boolean) => {
+    snowMat.emissiveIntensity = night ? 0.0 : 0.22;
+    concreteMat.emissiveIntensity = night ? 0.0 : 0.10;
     group.traverse((c) => {
       const mesh = c as THREE.Mesh;
       if (mesh.userData?.isAurora) {
@@ -409,7 +489,6 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
     });
   };
 
-  // 保护自定义 CanvasTexture 网格不被 finishSurfaces() 默认 7m UV 覆盖
   group.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
     if (mesh.isMesh && (mesh.material as THREE.MeshStandardMaterial)?.map instanceof THREE.CanvasTexture) {
@@ -419,8 +498,3 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
 
   return group;
 }
-
-// ─────────────────────────────────────────────────────────
-// 18. 纽约自由女神像 (Statue of Liberty)
-// 伍德堡十一角星形要塞、亨特花岗岩基座、埃菲尔熟铁弹性骨架与自洁氧化铜绿神像
-// ─────────────────────────────────────────────────────────
