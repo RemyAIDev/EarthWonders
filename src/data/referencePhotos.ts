@@ -392,6 +392,14 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
     credit: "照片：Gebruiker:Bourtange / Wikimedia Commons · CC BY-SA 3.0",
     alt: "荷兰格罗宁根省布尔唐厄要塞多层嵌套星形护城河、皇冠外堡、红瓦村落与高杆风车航拍实景照片 (Fort Bourtange, Netherlands)",
   },
+  avengerstower: {
+    image: "/photos/avengerstower.jpg",
+    fallbackImage:
+      "https://upload.wikimedia.org/wikipedia/commons/5/52/Met-Life_%28Pan-Am%29_Building_from_Park_Avenue_and_51st_Street.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    page: "https://commons.wikimedia.org/wiki/File:Met-Life_(Pan-Am)_Building_from_Park_Avenue_and_51st_Street.JPG",
+    credit: "现实址照片（200 Park Ave）：Regasterios / Wikimedia Commons",
+    alt: "纽约曼哈顿公园大道 200 号大都会保险大厦（漫威宇宙复仇者大厦现实安放原址）实景照片",
+  },
 };
 
 export function getReferencePhoto(id: string): ReferencePhoto | undefined {

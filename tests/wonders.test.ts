@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { CATEGORIES, WONDERS } from "../src/wonders";
 
 describe("Wonders Metadata Verification", () => {
-  it("should have exactly 50 global landmarks", () => {
-    expect(WONDERS).toHaveLength(50);
+  it("should have exactly 51 global landmarks", () => {
+    expect(WONDERS).toHaveLength(51);
   });
 
   it("should have unique IDs and consecutive 1-based indices", () => {
@@ -18,8 +18,8 @@ describe("Wonders Metadata Verification", () => {
       indices.add(w.index);
     });
 
-    expect(ids.size).toBe(50);
-    expect(indices.size).toBe(50);
+    expect(ids.size).toBe(51);
+    expect(indices.size).toBe(51);
   });
 
   it("should have valid latitude [-90, 90] and longitude [-180, 180]", () => {
@@ -147,5 +147,13 @@ describe("Wonders Metadata Verification", () => {
     expect(bt?.category).toBe("ancient");
     expect(bt?.longitude).toBeCloseTo(7.19214, 3);
     expect(bt?.latitude).toBeCloseTo(53.00668, 3);
+  });
+
+  it("includes Avengers Tower (#51) at 200 Park Avenue, New York in scifi category", () => {
+    const av = WONDERS.find((w) => w.id === "avengerstower");
+    expect(av?.index).toBe(51);
+    expect(av?.category).toBe("scifi");
+    expect(av?.longitude).toBeCloseTo(-73.97667, 3);
+    expect(av?.latitude).toBeCloseTo(40.75333, 3);
   });
 });

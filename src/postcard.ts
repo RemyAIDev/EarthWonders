@@ -13,6 +13,7 @@ const CATEGORY_NAMES: Record<string, string> = {
   megastructure: "🚀 现代超级工程",
   skyline: "🏙️ 先锋摩天都市",
   infrastructure: "🌉 跨海超级工程",
+  scifi: "✨ 科幻与幻想世界",
 };
 
 /**

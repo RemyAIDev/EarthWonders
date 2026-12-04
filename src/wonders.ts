@@ -1,4 +1,4 @@
-export type WonderCategory = "ancient" | "megastructure" | "skyline" | "infrastructure";
+export type WonderCategory = "ancient" | "megastructure" | "skyline" | "infrastructure" | "scifi";
 
 export type Wonder = {
   id: string
@@ -34,6 +34,7 @@ export const CATEGORIES = [
   { id: "megastructure", labelZh: "现代巨构", icon: "🚀" },
   { id: "skyline", labelZh: "先锋地标", icon: "🏙️" },
   { id: "infrastructure", labelZh: "跨海工程", icon: "🌉" },
+  { id: "scifi", labelZh: "科幻幻境", icon: "✨" },
 ] as const;
 
 /**
@@ -1452,12 +1453,12 @@ export const WONDERS: Wonder[] = [
     longitude: 7.19214,
     latitude: 53.00668,
     flyDistance: 920,
-    flyHeading: 148,
+    flyHeading: 328,
     flyPitch: -38,
     flyDuration: 4.8,
     labelHeight: 65,
     lookHeight: 15,
-    modelHeading: 0,
+    modelHeading: 180,
     blurb:
       "始建于 1593 年八十年战争期间的荷兰经典多层嵌套星形要塞，由沉默者威廉下令修筑、现按 1742 年鼎盛时期完整复原。五座内城沃邦棱堡外围嵌套三座独立三角半月堡、东南双尖皇冠外堡与双重锯齿星形护城河，环抱中央五边形广场红瓦村落与棱堡木质高杆风车，亦是日本函馆五棱郭所师法的荷兰筑城体系源头之一。",
     specs: {
@@ -1465,6 +1466,34 @@ export const WONDERS: Wonder[] = [
       "水网防线": "双重锯齿星形护城河 + 环绕林荫外堤 + 多座红木吊桥",
       "核心村落": "中央五边形集市广场 + 放射状 18 世纪红砖红瓦兵营与教堂",
       "标志设施": "北棱堡木质高杆风车（Vestingmolen）与凌空水上木厕",
+    },
+    hasInspection: true,
+  },
+  {
+    id: "avengerstower",
+    index: 51,
+    category: "scifi",
+    nameZh: "复仇者大厦",
+    nameEn: "Avengers Tower",
+    place: "美国 · 纽约曼哈顿（200 Park Ave · 漫威宇宙）",
+    completed: "2012 年（漫威宇宙）",
+    color: "#38bdf8",
+    longitude: -73.97667,
+    latitude: 40.75333,
+    flyDistance: 700,
+    flyHeading: 42,
+    flyPitch: -18,
+    flyDuration: 4.8,
+    labelHeight: 375,
+    lookHeight: 170,
+    modelHeading: 29,
+    blurb:
+      "漫威电影宇宙中最具辨识度的纽约天际线科幻地标，坐落于曼哈顿中城公园大道 200 号（大中央车站正后方，原大都会保险大厦址）。建筑完整保留底层十层八角石材裙楼，上方拔地而起 345 米弧形反重力玻璃塔身、悬挑昆式战机停机坪、全景复仇者休息厅与发光「A」字徽标。",
+    specs: {
+      "建筑总高": "约 345 米（93 层，含 345 m 不对称刀锋塔冠）",
+      "现实坐标": "纽约曼哈顿 200 Park Avenue（对齐公园大道 29° 轴线）",
+      "标志构型": "原大都会十层八角基座 + 双弧形钛银外骨骼脊梁",
+      "核心设施": "228 米悬挑昆式战机停机坪 + 方舟反应堆供能 + 发光「A」字徽标",
     },
     hasInspection: true,
   },

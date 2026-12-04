@@ -71,6 +71,7 @@ export const LANDMARK_LOADERS: Record<string, () => Promise<LandmarkBuilder>> = 
   burjalarab: () => import("./burjalarab").then((m) => m.createBurjAlArab),
   goryokaku: () => import("./goryokaku").then((m) => m.createGoryokaku),
   bourtange: () => import("./bourtange").then((m) => m.createBourtange),
+  avengerstower: () => import("./avengerstower").then((m) => m.createAvengersTower),
 };
 
 const _builderCache = new Map<string, LandmarkBuilder>();
