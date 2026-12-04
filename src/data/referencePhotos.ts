@@ -384,6 +384,14 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
     credit: "照片：Keihin nike / Wikimedia Commons · CC BY-SA 3.0",
     alt: "日本北海道函馆五棱郭五角星形棱堡、半月堡、双木桥与中央箱馆奉行所全景实景照片 (Goryōkaku, Hakodate)",
   },
+  bourtange: {
+    image: "/photos/bourtange.jpg",
+    fallbackImage:
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Luchtfoto_bourtange.jpg/1280px-Luchtfoto_bourtange.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Luchtfoto_bourtange.jpg",
+    credit: "照片：Gebruiker:Bourtange / Wikimedia Commons · CC BY-SA 3.0",
+    alt: "荷兰格罗宁根省布尔唐厄要塞多层嵌套星形护城河、皇冠外堡、红瓦村落与高杆风车航拍实景照片 (Fort Bourtange, Netherlands)",
+  },
 };
 
 export function getReferencePhoto(id: string): ReferencePhoto | undefined {

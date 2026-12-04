@@ -1440,6 +1440,34 @@ export const WONDERS: Wonder[] = [
     },
     hasInspection: true,
   },
+  {
+    id: "bourtange",
+    index: 50,
+    category: "ancient",
+    nameZh: "布尔唐厄要塞",
+    nameEn: "Fort Bourtange",
+    place: "荷兰 · 格罗宁根省",
+    completed: "1593 年（1742 年原貌复原）",
+    color: "#22c55e",
+    longitude: 7.19214,
+    latitude: 53.00668,
+    flyDistance: 920,
+    flyHeading: 148,
+    flyPitch: -38,
+    flyDuration: 4.8,
+    labelHeight: 65,
+    lookHeight: 15,
+    modelHeading: 0,
+    blurb:
+      "始建于 1593 年八十年战争期间的荷兰经典多层嵌套星形要塞，由沉默者威廉下令修筑、现按 1742 年鼎盛时期完整复原。五座内城沃邦棱堡外围嵌套三座独立三角半月堡、东南双尖皇冠外堡与双重锯齿星形护城河，环抱中央五边形广场红瓦村落与棱堡木质高杆风车，亦是日本函馆五棱郭所师法的荷兰筑城体系源头之一。",
+    specs: {
+      "多层形制": "内城五角棱堡 + 3 座独立半月堡 + 东南双尖皇冠外堡",
+      "水网防线": "双重锯齿星形护城河 + 环绕林荫外堤 + 多座红木吊桥",
+      "核心村落": "中央五边形集市广场 + 放射状 18 世纪红砖红瓦兵营与教堂",
+      "标志设施": "北棱堡木质高杆风车（Vestingmolen）与凌空水上木厕",
+    },
+    hasInspection: true,
+  },
 ];
 
 export const SPACE_VIEW = {

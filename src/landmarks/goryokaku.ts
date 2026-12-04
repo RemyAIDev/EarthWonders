@@ -710,7 +710,7 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
   // 6. 107 m 纤细修长五棱郭塔（位于西南一之桥入口广场外侧，严格校准真实高宽比）
   // =========================================================================
   const towerGrp = new THREE.Group();
-  towerGrp.position.set(-76, 0, 266);
+  towerGrp.position.set(-48, 0, 326);
   // 现代白色低层中庭裙楼（32 × 28 × 13.5 m）
   box(towerGrp, towerBaseDarkMat, 32, 3.2, 28, 0, 0, 0);
   box(towerGrp, towerWhiteMat, 30.5, 10.5, 26.5, 0, 3.2, 0);
@@ -776,7 +776,7 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
   const officeLight = new THREE.PointLight(0xffd48f, 0, 160, 1.65);
   officeLight.position.set(-4, 26, 6);
   const towerLight = new THREE.PointLight(0xdbeafe, 0, 160, 1.65);
-  towerLight.position.set(-76, 92, 248);
+  towerLight.position.set(-48, 92, 308);
   fortGrp.add(officeLight, towerLight);
 
   root.userData.setNightMode = (isNight: boolean) => {
