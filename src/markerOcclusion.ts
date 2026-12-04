@@ -90,6 +90,7 @@ export interface VisibleMarkerScreenBox {
 }
 
 const _camPos = new THREE.Vector3();
+const _camDir = new THREE.Vector3();
 const _tempDir = new THREE.Vector3();
 const _tempProj = new THREE.Vector3();
 const _placedBoxes: PlacedScreenBox[] = [];
@@ -160,6 +161,11 @@ export function updateMarkerOcclusion(options: MarkerOcclusionUpdateOptions): vo
   camera.getWorldPosition(_camPos);
 
   const camDistToEarth = _camPos.length();
+  if (camDistToEarth > 0.001) {
+    _camDir.copy(_camPos).divideScalar(camDistToEarth);
+  } else {
+    _camDir.set(0, 0, 1);
+  }
   // 当相机距离地心大于 9500km 时认定为太空概览；距离地心大于 6450km（离地 > ~70km，含飞行中）即启用标签防碰撞避让
   const isSpaceOrGlobalView = camDistToEarth > 9500000;
   const shouldCheckCollision = camDistToEarth > 6450000;
@@ -198,11 +204,16 @@ export function updateMarkerOcclusion(options: MarkerOcclusionUpdateOptions): vo
       _tempDir.divideScalar(distToCam); // 归一化视线方向
     }
 
+    // 近地同城/都市圈视角下，若相机海拔低于邻近超高层地标（如从未来博物馆/帆船酒店仰望 850m 哈利法塔），
+    // V = Cam - Pos 会明显向下倾斜导致 normal·V 为负，不能误判为地球背面。
+    // 当地标与相机地心夹角在 ~1.45°（约 160 km 局部地平圈）以内时，豁免背面地平线剔除。
+    const isNearLocalHorizon = !isSpaceOrGlobalView && marker.normal.dot(_camDir) >= 0.99968;
+
     // 地表法线与视线向量的点积
     // 太空概览下提高地平边缘留白阈值（0.18），避免斯瓦尔巴等极高纬标签贴坐在地球顶部轮廓线上
     const horizonThreshold = isSpaceOrGlobalView ? 0.18 : -0.04;
     const cosAngle = marker.normal.dot(_tempDir);
-    if (cosAngle <= horizonThreshold && marker.id !== selectedId) {
+    if (!isNearLocalHorizon && cosAngle <= horizonThreshold && marker.id !== selectedId) {
       setEntityVisibility(marker.id, false);
       continue;
     }

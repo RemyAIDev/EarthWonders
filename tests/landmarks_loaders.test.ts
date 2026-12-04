@@ -64,13 +64,13 @@ function createMockCanvasEnv() {
 }
 
 describe("Dynamic Landmark Loaders", () => {
-  it("should have a loader entry for all 48 wonders", () => {
+  it("should have a loader entry for all 49 wonders", () => {
     for (const w of WONDERS) {
       expect(LANDMARK_LOADERS[w.id], `Missing loader for wonder: ${w.id}`).toBeDefined();
     }
   });
 
-  it("should dynamically import, build, and smoke-test all 48 landmarks without errors", async () => {
+  it("should dynamically import, build, and smoke-test all 49 landmarks without errors", async () => {
     const env = createMockCanvasEnv();
     try {
       for (const w of WONDERS) {

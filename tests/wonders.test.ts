@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { CATEGORIES, WONDERS } from "../src/wonders";
 
 describe("Wonders Metadata Verification", () => {
-  it("should have exactly 48 global landmarks", () => {
-    expect(WONDERS).toHaveLength(48);
+  it("should have exactly 49 global landmarks", () => {
+    expect(WONDERS).toHaveLength(49);
   });
 
   it("should have unique IDs and consecutive 1-based indices", () => {
@@ -18,8 +18,8 @@ describe("Wonders Metadata Verification", () => {
       indices.add(w.index);
     });
 
-    expect(ids.size).toBe(48);
-    expect(indices.size).toBe(48);
+    expect(ids.size).toBe(49);
+    expect(indices.size).toBe(49);
   });
 
   it("should have valid latitude [-90, 90] and longitude [-180, 180]", () => {
@@ -132,5 +132,12 @@ describe("Wonders Metadata Verification", () => {
     expect(aw?.index).toBe(46);
     expect(pt?.index).toBe(47);
     expect(ba?.index).toBe(48);
+  });
+  it("includes Goryōkaku (#49) in Hakodate, Japan", () => {
+    const gk = WONDERS.find((w) => w.id === "goryokaku");
+    expect(gk?.index).toBe(49);
+    expect(gk?.category).toBe("ancient");
+    expect(gk?.longitude).toBeCloseTo(140.75694, 3);
+    expect(gk?.latitude).toBeCloseTo(41.79694, 3);
   });
 });

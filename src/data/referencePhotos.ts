@@ -376,6 +376,14 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
     credit: "照片：Aleksandar Pasaric / Wikimedia Commons · CC0",
     alt: "阿联酋迪拜朱美拉海滩与独立人工岛上的 321 米迪拜帆船酒店宽画幅滨海全景实景照片 (Burj Al Arab, Dubai)",
   },
+  goryokaku: {
+    image: "/photos/goryokaku.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Hakodate_Goryokaku_Panorama_1.JPG/1280px-Hakodate_Goryokaku_Panorama_1.JPG",
+    page: "https://commons.wikimedia.org/wiki/File:Hakodate_Goryokaku_Panorama_1.JPG",
+    credit: "照片：Keihin nike / Wikimedia Commons · CC BY-SA 3.0",
+    alt: "日本北海道函馆五棱郭五角星形棱堡、半月堡、双木桥与中央箱馆奉行所全景实景照片 (Goryōkaku, Hakodate)",
+  },
 };
 
 export function getReferencePhoto(id: string): ReferencePhoto | undefined {

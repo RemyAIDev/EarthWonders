@@ -1412,6 +1412,34 @@ export const WONDERS: Wonder[] = [
     },
     hasInspection: true,
   },
+  {
+    id: "goryokaku",
+    index: 49,
+    category: "ancient",
+    nameZh: "函馆五棱郭",
+    nameEn: "Goryōkaku",
+    place: "日本 · 北海道函馆",
+    completed: "1866 年（江户末期）",
+    color: "#f472b6",
+    longitude: 140.75694,
+    latitude: 41.79694,
+    flyDistance: 930,
+    flyHeading: 24,
+    flyPitch: -38,
+    flyDuration: 4.8,
+    labelHeight: 115,
+    lookHeight: 20,
+    modelHeading: 354,
+    blurb:
+      "日本最具几何美感的江户末期西洋式星形要塞，由兰学者武田斐三郎仿欧洲沃邦棱堡体系设计、于 1866 年建成，曾作为箱馆战争中虾夷共和国的本阵。直径约 410 米的完美五角星石垣与护城河环抱中央和风木构箱馆奉行所，南侧 107 米高的白色五棱郭塔则是俯瞰星形樱花海与冬季「五棱星之梦」彩灯的最佳制高点。",
+    specs: {
+      "星堡形制": "直径约 410 米五角星形沃邦棱堡石垣 + 西南三角形半月堡",
+      "核心建筑": "1:1 复原江户和风「箱馆奉行所」（含中央太鼓橹）与白墙兵粮库",
+      "观景高塔": "南侧 107 米白色五棱郭塔（五角形双层全景玻璃展望台）",
+      "四季奇观": "约 1,600 株环堡樱花带与冬季 2,000 盏「五棱星之梦」星形彩灯",
+    },
+    hasInspection: true,
+  },
 ];
 
 export const SPACE_VIEW = {

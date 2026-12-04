@@ -202,4 +202,46 @@ describe("markerOcclusion - Backface Culling & Screen Collision", () => {
     // Hidden backface marker is never hit
     expect(boxes.some((b) => b.id === "hidden-back")).toBe(false);
   });
+
+  it("should NOT backface-cull nearby tall landmarks when viewed from a lower-altitude camera (e.g. Dubai cluster)", () => {
+    const R = 6378137;
+    const camera = new THREE.PerspectiveCamera(45, 1600 / 1000, 1, 50_000_000);
+    // Camera hovering at ~250m above Future Museum, looking toward Burj Khalifa (2.7km away, 850m tall)
+    camera.position.set(0, 0, R + 250);
+    camera.lookAt(2700, 0, R + 850);
+    camera.updateMatrixWorld(true);
+
+    const burjPos = new THREE.Vector3(2700, 0, R + 850);
+    const burjMarker: LandmarkMarkerInfo = {
+      id: "burj",
+      index: 11,
+      category: "skyline",
+      nameZh: "哈利法塔",
+      position: burjPos,
+      normal: burjPos.clone().normalize(),
+    };
+    const farBackMarker: LandmarkMarkerInfo = {
+      id: "antipode",
+      index: 99,
+      category: "ancient",
+      nameZh: "地球背面地标",
+      position: new THREE.Vector3(0, 0, -R),
+      normal: new THREE.Vector3(0, 0, -1),
+    };
+
+    const visibilityMap = new Map<string, boolean>();
+    updateMarkerOcclusion({
+      camera,
+      canvasWidth: 1600,
+      canvasHeight: 1000,
+      markers: [burjMarker, farBackMarker],
+      selectedId: "futuremuseum",
+      activeCategory: "all",
+      setEntityVisibility: (id, visible) => visibilityMap.set(id, visible),
+    });
+
+    expect(visibilityMap.get("burj")).toBe(true);
+    expect(visibilityMap.get("antipode")).toBe(false);
+    expect(getVisibleMarkerBoxes().some((b) => b.id === "burj")).toBe(true);
+  });
 });
