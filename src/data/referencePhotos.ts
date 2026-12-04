@@ -352,6 +352,30 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
     credit: "照片：Takeshi Aida / Wikimedia Commons · CC BY-SA 2.0",
     alt: "马来西亚吉隆坡默迪卡 118（Merdeka 118）678.9 米多面体玻璃摩天大楼与城市天际线宽画幅全景实景照片",
   },
+  angkorwat: {
+    image: "/photos/angkorwat.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Angkor_Wat.jpg/1280px-Angkor_Wat.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Angkor_Wat.jpg",
+    credit: "照片：Bjørn Christian Tørrissen / Wikimedia Commons · CC BY-SA 4.0",
+    alt: "柬埔寨暹粒吴哥窟五座莲花苞尖塔与莲花池水中倒影宽画幅全景实景照片 (Angkor Wat, Cambodia)",
+  },
+  potala: {
+    image: "/photos/potala.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Potala_Palace_in_Lhasa%2C_Tibet.jpg/1280px-Potala_Palace_in_Lhasa%2C_Tibet.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Potala_Palace_in_Lhasa,_Tibet.jpg",
+    credit: "照片：Jan Kranendonk / Wikimedia Commons · CC BY-SA 4.0",
+    alt: "中国西藏拉萨红山布达拉宫白宫、红宫、之字形石阶与鎏金顶建筑群宽画幅实景照片 (Potala Palace, Lhasa)",
+  },
+  burjalarab: {
+    image: "/photos/burjalarab.jpg",
+    fallbackImage:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Burj_Al_Arab_and_the_beach_%28Pexels_823696%29.jpg/1280px-Burj_Al_Arab_and_the_beach_%28Pexels_823696%29.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Burj_Al_Arab_and_the_beach_(Pexels_823696).jpg",
+    credit: "照片：Aleksandar Pasaric / Wikimedia Commons · CC0",
+    alt: "阿联酋迪拜朱美拉海滩与独立人工岛上的 321 米迪拜帆船酒店宽画幅滨海全景实景照片 (Burj Al Arab, Dubai)",
+  },
 };
 
 export function getReferencePhoto(id: string): ReferencePhoto | undefined {

@@ -220,5 +220,23 @@
     "source": "https://commons.wikimedia.org/wiki/File:KL_Tower_outlooking_Merdeka_118_20230710_(53331134637).jpg",
     "license": "CC BY-SA 2.0",
     "author": "Takeshi Aida"
+  },
+  "angkorwat": {
+    "file": "angkorwat.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Angkor_Wat.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Bjørn Christian Tørrissen"
+  },
+  "potala": {
+    "file": "potala.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Potala_Palace_in_Lhasa,_Tibet.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Jan Kranendonk"
+  },
+  "burjalarab": {
+    "file": "burjalarab.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Burj_Al_Arab_and_the_beach_(Pexels_823696).jpg",
+    "license": "CC0",
+    "author": "Aleksandar Pasaric"
   }
 }
