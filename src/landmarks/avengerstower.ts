@@ -712,10 +712,9 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
   loungeMesh.userData.skipLines = true;
   root.add(loungeMesh);
 
-  // 悬挑大厅上/下银色水平结构边框与前端深色倾斜玻璃幕面
+  // 悬挑大厅上/下银色水平结构边框（移除原穿模实心黑块，保持整座复仇者全景厅落地玻璃完整通透）
   box(root, brushedSilverMat, 72, 2.2, 31.6, 1, 280.8, 0);
   box(root, brushedSilverMat, 38, 2.0, 29.6, 16, 255.2, 0);
-  box(root, darkTrimMat, 14, 18, 28.6, 27, 260, 0);
 
   // 大厅与停机坪之间的标志性外露斜撑金属桁架（V/X 钢构，对应参考图 A 字右侧镂空钢结构）
   for (const sideZ of [-14.2, 14.2]) {

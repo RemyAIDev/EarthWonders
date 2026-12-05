@@ -1459,13 +1459,13 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
       entry.mesh.material = night ? entry.night : entry.day;
     }
     for (let i = 0; i < nightLights.length; i++) {
-      nightLights[i].intensity = night ? (i < 4 ? 260 : 420) : 0;
+      nightLights[i].intensity = night ? (i < 4 ? 115 : 180) : 0;
     }
-    flameLight.intensity = night ? 520 : 2.2;
-    flameOuterMat.emissiveIntensity = night ? 2.5 : 1.8;
+    flameLight.intensity = night ? 230 : 2.2;
+    flameOuterMat.emissiveIntensity = night ? 2.2 : 1.8;
   };
 
-  // 长明圣火轻微摇曳呼吸动画（即使白天也有极柔和微动，夜间伴随暖光轻颤）
+  // 长明圣火轻微摇曳呼吸动画（即使白天也有极柔和微动，夜间伴随克制暖光轻颤）
   root.userData.updateAnimation = (dt: number, isNight: boolean) => {
     flameTime += dt;
     const f1 = Math.sin(flameTime * 7.2) * 0.08 + Math.sin(flameTime * 13.5) * 0.05;
@@ -1474,8 +1474,8 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     flameOuter.rotation.z = f2 * 0.55;
     flameInner.scale.set(1.0 - f2 * 0.4, 1.0 + f1 * 1.1, 1.0 + f2 * 0.4);
     if (isNight) {
-      flameOuterMat.emissiveIntensity = 2.4 + f1 * 3.2;
-      flameLight.intensity = 520 * (1.0 + f1 * 1.6);
+      flameOuterMat.emissiveIntensity = 2.15 + f1 * 2.4;
+      flameLight.intensity = 230 * (1.0 + f1 * 1.4);
     }
   };
 
