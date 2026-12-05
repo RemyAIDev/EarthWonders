@@ -265,29 +265,36 @@ export function createTajMahal(kit: SurfaceKit) {
     }
   }
 
-  const moonGlow = new THREE.PointLight(0xdbe8ff, 0, 360, 1.65);
-  moonGlow.position.set(-60, 115, 85);
-  const archWarmGlow = new THREE.PointLight(0xffc878, 0, 120, 1.65);
-  archWarmGlow.position.set(0, 19, 44);
-  const poolGlow = new THREE.PointLight(0xffd494, 0, 160, 1.7);
-  poolGlow.position.set(0, 18, gardenCenterZ);
-  root.add(moonGlow, archWarmGlow, poolGlow);
+  // 清冷月光斜射主穹顶 + 极克制拱龛烛火与水池月影反光，还原“月光下的泰姬陵”
+  const domeTarget = new THREE.Object3D();
+  domeTarget.position.set(0, 44, 0);
+  root.add(domeTarget);
+
+  const moonSpot = new THREE.SpotLight(0xd8e8ff, 0, 320, 0.58, 0.6, 1.45);
+  moonSpot.position.set(-72, 118, 92);
+  moonSpot.target = domeTarget;
+
+  const archWarmGlow = new THREE.PointLight(0xffcb80, 0, 75, 1.8);
+  archWarmGlow.position.set(0, 16, 36);
+  const poolMoonBounce = new THREE.PointLight(0x9ec5f0, 0, 130, 1.8);
+  poolMoonBounce.position.set(0, 12, gardenCenterZ);
+  root.add(moonSpot, archWarmGlow, poolMoonBounce);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    moonGlow.intensity = isNight ? 1250 : 0.0;
-    archWarmGlow.intensity = isNight ? 380 : 0.0;
-    poolGlow.intensity = isNight ? 320 : 0.0;
-    archGlowMat.emissiveIntensity = isNight ? 0.55 : 0.0;
-    poolLanternMat.emissiveIntensity = isNight ? 1.25 : 0.0;
+    moonSpot.intensity = isNight ? 1950 : 0.0;
+    archWarmGlow.intensity = isNight ? 140 : 0.0;
+    poolMoonBounce.intensity = isNight ? 160 : 0.0;
+    archGlowMat.emissiveIntensity = isNight ? 0.42 : 0.0;
+    poolLanternMat.emissiveIntensity = isNight ? 0.85 : 0.0;
 
-    marble.emissive.setHex(isNight ? 0x1e2a3b : 0x000000);
-    marble.emissiveIntensity = isNight ? 0.14 : 0.0;
-    inlay.emissive.setHex(isNight ? 0x26211a : 0x000000);
-    inlay.emissiveIntensity = isNight ? 0.14 : 0.0;
-    red.emissive.setHex(isNight ? 0x2d160c : 0x000000);
-    red.emissiveIntensity = isNight ? 0.16 : 0.0;
-    poolWaterMat.emissive.setHex(isNight ? 0x0e2236 : 0x000000);
-    poolWaterMat.emissiveIntensity = isNight ? 0.22 : 0.0;
+    marble.emissive.setHex(isNight ? 0x162236 : 0x000000);
+    marble.emissiveIntensity = isNight ? 0.04 : 0.0;
+    inlay.emissive.setHex(0x000000);
+    inlay.emissiveIntensity = 0.0;
+    red.emissive.setHex(0x000000);
+    red.emissiveIntensity = 0.0;
+    poolWaterMat.emissive.setHex(isNight ? 0x183454 : 0x000000);
+    poolWaterMat.emissiveIntensity = isNight ? 0.18 : 0.0;
   };
 
   return root;

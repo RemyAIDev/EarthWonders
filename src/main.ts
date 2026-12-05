@@ -1134,6 +1134,7 @@ async function boot() {
     }
 
         hotspotManager?.update(rightOcclusionWidth);
+        landmarkManager?.updateAnimations(dt);
         atmosphereManager?.update(dt);
       } catch (err) {
         console.warn("renderLoop recovered from error:", err);

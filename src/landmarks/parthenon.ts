@@ -273,32 +273,38 @@ export function createParthenon(kit: SurfaceKit): THREE.Group {
   }
 
   // =========================================================================
-  // 7. 夜间雅典卫城暖金建筑仰射灯光（Three.js r184 物理光强自然校准）
+  // 7. 夜间雅典卫城底部多向暖金擦墙仰射光（雕刻多立克柱廊凹槽与三角山花剪影）
   // =========================================================================
-  const nightLights: THREE.PointLight[] = [];
-  const lightCoords: Array<[number, number, number]> = [
-    [-36, 7.5, 18],
-    [36, 7.5, -18],
-    [0, 6.5, 20],
-    [0, 6.5, -20],
+  const templeTarget = new THREE.Object3D();
+  templeTarget.position.set(0, stylobateY + 8.5, 0);
+  root.add(templeTarget);
+
+  const grazeSpots: THREE.SpotLight[] = [];
+  const spotCoords: Array<[number, number, number]> = [
+    [-40, 2.2, 22],
+    [40, 2.2, 22],
+    [-40, 2.2, -22],
+    [40, 2.2, -22],
   ];
-  for (const [lx, ly, lz] of lightCoords) {
-    const pt = new THREE.PointLight(0xffd996, 0, 95, 1.65);
-    pt.position.set(lx, ly, lz);
-    root.add(pt);
-    nightLights.push(pt);
+  for (const [lx, ly, lz] of spotCoords) {
+    const sp = new THREE.SpotLight(0xffcc7a, 0, 115, 0.65, 0.55, 1.5);
+    sp.position.set(lx, ly, lz);
+    sp.target = templeTarget;
+    root.add(sp);
+    grazeSpots.push(sp);
   }
 
   root.userData.setNightMode = (isNight: boolean) => {
-    for (const pt of nightLights) {
-      pt.intensity = isNight ? 420 : 0;
+    for (const sp of grazeSpots) {
+      sp.intensity = isNight ? 1150 : 0;
     }
-    marbleMain.emissive.setHex(isNight ? 0x3b2c18 : 0x000000);
-    marbleMain.emissiveIntensity = isNight ? 0.22 : 0.0;
-    marbleWarm.emissive.setHex(isNight ? 0x332412 : 0x000000);
-    marbleWarm.emissiveIntensity = isNight ? 0.2 : 0.0;
-    marbleWeathered.emissive.setHex(isNight ? 0x261c10 : 0x000000);
-    marbleWeathered.emissiveIntensity = isNight ? 0.16 : 0.0;
+    // 取消大理石均匀自发光，依靠底部擦墙仰射光塑造经典卫城明暗对比
+    marbleMain.emissive.setHex(isNight ? 0x241a0d : 0x000000);
+    marbleMain.emissiveIntensity = isNight ? 0.03 : 0.0;
+    marbleWarm.emissive.setHex(0x000000);
+    marbleWarm.emissiveIntensity = 0.0;
+    marbleWeathered.emissive.setHex(0x000000);
+    marbleWeathered.emissiveIntensity = 0.0;
   };
 
   return root;

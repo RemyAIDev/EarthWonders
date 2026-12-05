@@ -41,13 +41,13 @@ export function createColosseum(kit: SurfaceKit) {
   const voidMat = stone(0x281a12, 0.98);
   const sand = mapped(kit.arena, { color: 0xe5c898, roughness: 0.94, metersPerTile: 8, bumpScale: 0.2 });
 
-  // 1. 北侧完整三层拱廊 + 第四层阁楼（仅覆盖北半弧 a ∈ [-0.02π, 1.00π]，总高 48.5 m）
+  // 1. 北侧外墙精修：移除旧版实心外环，改为三层真实镂空洞石拱券柱网 + 后退内圈回廊墙
   const a0 = -0.02 * Math.PI;
   const a1 = 1.00 * Math.PI;
-  root.add(new THREE.Mesh(extrudeY(partialRing(96, 80, 88, 73, a0, a1, 56), 38.0), travertine));
-
-  // 北侧内圈高墙（承接北看台与北外墙，保持完整高度 ~32 m）
-  root.add(new THREE.Mesh(extrudeY(partialRing(88, 73, 76, 63, a0, a1, 48), 32.0), travertine));
+  // 底层实心基础台座（0 ~ 1.6 m）
+  root.add(new THREE.Mesh(extrudeY(partialRing(96.5, 80.5, 87.5, 72.5, a0, a1, 56), 1.6), trim));
+  // 后退内圈回廊承重墙（位于外拱廊后方 6m，形成真实深邃拱洞空间）
+  root.add(new THREE.Mesh(extrudeY(partialRing(86.2, 71.5, 76.0, 63.0, a0, a1, 48), 33.5), travertine));
 
   // 2. 南侧坍塌废墟轮廓：外墙完全缺失，仅存参差不齐、高低起伏的残破内圈砖石拱墙（14 m ~ 29 m）
   //    通过 16 段不等高残墙弧段 + 锯齿状残破顶缘，彻底消除「完整体育场」观感
@@ -197,20 +197,32 @@ export function createColosseum(kit: SurfaceKit) {
   floor.position.y = 3.9;
   root.add(floor);
 
-  // 7. 北侧完整的 1~3 层叠柱式拱门与立柱 (Doric, Ionic, Corinthian tiers on North facade)
+  // 7. 北侧精修 1~3 层真实镂空洞石叠柱拱廊（每层 41 孔真通透拱门 + 半露附壁柱 + 拱内暖琥珀内透洗拱光）
   const dummy = new THREE.Object3D();
-  const archGeo = archSlab(4.2, 7.6, 3.2, 1.0);
+  // 每孔拱跨宽 4.2m、高 8.0m、墙厚 3.8m、拱墩与拱肩实石厚 1.7m -> 单块总宽 7.6m 严密拼合椭圆弧面
+  const piercedArchGeo = archSlab(4.2, 8.0, 3.8, 1.7);
+  const archGlowMat = new THREE.MeshStandardMaterial({
+    color: 0x3b2412,
+    emissive: new THREE.Color(0xff9c3b),
+    emissiveIntensity: 0.0,
+    roughness: 0.75,
+  });
+  const archGlowGeo = new THREE.BoxGeometry(3.8, 7.2, 0.45);
+  const pierGeo = new THREE.CylinderGeometry(0.54, 0.62, 11.6, 8);
   const levels = [
-    { y: 1.8, count: 80, rx: 95.5, rz: 79.5 },
-    { y: 13.0, count: 80, rx: 95.5, rz: 79.5 },
-    { y: 24.4, count: 76, rx: 95.3, rz: 79.3 },
+    { y: 1.6, count: 80, rx: 94.0, rz: 78.2 },
+    { y: 13.4, count: 80, rx: 94.0, rz: 78.2 },
+    { y: 25.2, count: 80, rx: 93.8, rz: 78.0 },
   ];
   let total = 0;
   for (const level of levels) {
     for (let i = 0; i < level.count; i++) if (intactOuter(i, level.count)) total += 1;
   }
-  const arches = new THREE.InstancedMesh(archGeo, voidMat, total);
-  const frames = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.48, 0.55, 11.5, 8), trim, total);
+  const piercedWallInst = new THREE.InstancedMesh(piercedArchGeo, travertine, total);
+  const frames = new THREE.InstancedMesh(pierGeo, trim, total);
+  const archGlowInst = new THREE.InstancedMesh(archGlowGeo, archGlowMat, total);
+  archGlowInst.userData.skipLines = true;
+
   let n = 0;
   for (const level of levels) {
     for (let i = 0; i < level.count; i++) {
@@ -218,19 +230,33 @@ export function createColosseum(kit: SurfaceKit) {
       const a = (i / level.count) * Math.PI * 2;
       const x = Math.cos(a) * level.rx;
       const z = -Math.sin(a) * level.rz;
+      // 真实镂空拱券外墙单元（法线严格朝向椭圆外法向）
       dummy.position.set(x, level.y, z);
       dummy.lookAt(0, level.y, 0);
       dummy.updateMatrix();
-      arches.setMatrixAt(n, dummy.matrix);
-      dummy.position.set(x * 0.993, level.y + 4.8, z * 0.993);
+      piercedWallInst.setMatrixAt(n, dummy.matrix);
+
+      // 拱间附壁叠柱（略外凸于洞石拱墩表面）
+      const colA = a + Math.PI / level.count;
+      dummy.position.set(Math.cos(colA) * (level.rx + 1.85), level.y + 5.8, -Math.sin(colA) * (level.rz + 1.85));
       dummy.rotation.set(0, 0, 0);
       dummy.updateMatrix();
       frames.setMatrixAt(n, dummy.matrix);
+
+      // 拱洞内部暖琥珀洗拱光源面（退后 4.2m 紧贴内圈回廊，夜晚从每个真拱洞内透出温暖琥珀光）
+      dummy.position.set(Math.cos(a) * (level.rx - 4.4), level.y + 4.0, -Math.sin(a) * (level.rz - 4.4));
+      dummy.lookAt(0, level.y + 4.0, 0);
+      dummy.updateMatrix();
+      archGlowInst.setMatrixAt(n, dummy.matrix);
       n += 1;
     }
   }
-  root.add(arches);
+  piercedWallInst.instanceMatrix.needsUpdate = true;
+  frames.instanceMatrix.needsUpdate = true;
+  archGlowInst.instanceMatrix.needsUpdate = true;
+  root.add(piercedWallInst);
   root.add(frames);
+  root.add(archGlowInst);
 
   // 8. 第四层遮阳帆布（Velarium）木桅杆石制插座与窗孔（仅北侧完整外墙）
   for (let i = 0; i < 40; i++) {
@@ -255,28 +281,31 @@ export function createColosseum(kit: SurfaceKit) {
     cyl(root, trim, 0.32, 0.38, 5.5, Math.cos(a) * 94, 48.0, -Math.sin(a) * 78, 8);
   }
 
-  // 9. 夜间古罗马遗址暖琥珀探照与拱券内透光
-  const nightArenaLight = new THREE.PointLight(0xff9e3d, 0, 155, 1.55);
-  nightArenaLight.position.set(0, 14, 0);
+  // 9. 夜间照明：北侧真镂空拱洞暖琥珀内透洗拱光 + 角斗场暖光，南侧残垣保持零自发光交由冷月光过渡
+  const nightArenaLight = new THREE.PointLight(0xff9a38, 0, 135, 1.6);
+  nightArenaLight.position.set(0, 14, -8);
   root.add(nightArenaLight);
-  const nightNorthLight = new THREE.PointLight(0xffb45c, 0, 140, 1.55);
-  nightNorthLight.position.set(0, 26, -68);
-  root.add(nightNorthLight);
+  const nightNorthL = new THREE.PointLight(0xffad4d, 0, 130, 1.55);
+  nightNorthL.position.set(-48, 22, -62);
+  const nightNorthR = new THREE.PointLight(0xffad4d, 0, 130, 1.55);
+  nightNorthR.position.set(48, 22, -62);
+  root.add(nightNorthL, nightNorthR);
 
   root.userData.hasInspection = true;
   root.userData.setNightMode = (night: boolean) => {
-    const amber = night ? 0x8f5014 : 0x000000;
-    const brickGlow = night ? 0x7a3214 : 0x000000;
-    for (const mat of [travertine, trim, seatMat, sand]) {
-      mat.emissive.setHex(amber);
-      mat.emissiveIntensity = night ? 0.18 : 0;
+    archGlowMat.emissiveIntensity = night ? 1.55 : 0.0;
+    // 北侧洞石与檐口仅保极克制暖反射，南侧残垣零自发光自然融入冷银蓝月色
+    travertine.emissive.setHex(night ? 0x3b2109 : 0x000000);
+    travertine.emissiveIntensity = night ? 0.05 : 0.0;
+    trim.emissive.setHex(night ? 0x45270b : 0x000000);
+    trim.emissiveIntensity = night ? 0.06 : 0.0;
+    for (const mat of [seatMat, sand, brickSpurMat, ruinBrickMat]) {
+      mat.emissive.setHex(0x000000);
+      mat.emissiveIntensity = 0.0;
     }
-    for (const bmat of [brickSpurMat, ruinBrickMat]) {
-      bmat.emissive.setHex(brickGlow);
-      bmat.emissiveIntensity = night ? 0.16 : 0;
-    }
-    nightArenaLight.intensity = night ? 520 : 0;
-    nightNorthLight.intensity = night ? 460 : 0;
+    nightArenaLight.intensity = night ? 420 : 0;
+    nightNorthL.intensity = night ? 580 : 0;
+    nightNorthR.intensity = night ? 580 : 0;
   };
 
   return root;

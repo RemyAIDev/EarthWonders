@@ -296,16 +296,27 @@ export function createNeuschwansteinCastle(_kit: SurfaceKit): THREE.Group {
   addTurret(19.5, baseY + 6, -11.6, 2.5, 24, 10.5, false); // 东北圆塔
   addTurret(40.5, baseY + 14, -10.5, 1.7, 13, 6.8, false); // 门楼东北悬挑小角塔
 
-  const nightGlow = new THREE.PointLight(0xffcf87, 0, 155, 1.45);
-  nightGlow.position.set(-18, baseY + 26, 24);
-  root.add(nightGlow);
+  // 山崖下方双暖白定向仰射，突出童话白石主宫与 65m 北主圆塔，去除石材平光自发光
+  const palasTarget = new THREE.Object3D();
+  palasTarget.position.set(-16, baseY + 28, -2);
+  root.add(palasTarget);
+
+  const cliffSpotS = new THREE.SpotLight(0xfff1dc, 0, 175, 0.58, 0.55, 1.45);
+  cliffSpotS.position.set(-22, baseY - 2, 42);
+  cliffSpotS.target = palasTarget;
+
+  const cliffSpotN = new THREE.SpotLight(0xffe9c7, 0, 175, 0.55, 0.55, 1.5);
+  cliffSpotN.position.set(-6, baseY - 2, -40);
+  cliffSpotN.target = palasTarget;
+  root.add(cliffSpotS, cliffSpotN);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    windowMat.emissiveIntensity = isNight ? 1.95 : 0.0;
+    windowMat.emissiveIntensity = isNight ? 2.15 : 0.0;
     windowMat.color.setHex(isNight ? 0xffe4a0 : 0x243040);
-    nightGlow.intensity = isNight ? 528 : 0.0;
-    whiteStone.emissive.setHex(isNight ? 0x3b2c1a : 0x000000);
-    whiteStone.emissiveIntensity = isNight ? 0.16 : 0.0;
+    cliffSpotS.intensity = isNight ? 1650 : 0.0;
+    cliffSpotN.intensity = isNight ? 1350 : 0.0;
+    whiteStone.emissive.setHex(0x000000);
+    whiteStone.emissiveIntensity = 0.0;
   };
 
   // 保护自定义 CanvasTexture 网格不被 finishSurfaces() 默认 7m UV 覆盖

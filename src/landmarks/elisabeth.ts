@@ -577,9 +577,9 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
       hangarGlowMat.emissive.setHex(0xf59e0b);
       hangarGlowMat.emissiveIntensity = 1.65;
 
-      floodlightMat.color.setHex(0xfff7ed);
+      floodlightMat.color.setHex(0x94a3b8);
       floodlightMat.emissive.setHex(0xfef3c7);
-      floodlightMat.emissiveIntensity = 2.4;
+      floodlightMat.emissiveIntensity = 0.45;
 
       beaconMat.emissive.setHex(0xff2222);
       beaconMat.emissiveIntensity = 2.6;

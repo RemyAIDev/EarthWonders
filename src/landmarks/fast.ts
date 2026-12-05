@@ -175,18 +175,19 @@ export function createFastTelescope(_kit: SurfaceKit): THREE.Group {
   group.add(cabinNightLight);
 
   group.userData.hasInspection = true;
+  // 射电天文暗夜保护模式：严禁强泛光，反射面与塔架自然承接冷银蓝月光，仅保留六座塔顶红色航标灯
   group.userData.setNightMode = (night: boolean) => {
-    dishMat.color.setHex(night ? 0x475569 : 0xcbd5e1);
-    dishMat.emissive.setHex(night ? 0x091629 : 0x000000);
-    dishMat.emissiveIntensity = night ? 0.08 : 0;
-    beamMat.emissive.setHex(night ? 0x0f2138 : 0x000000);
-    beamMat.emissiveIntensity = night ? 0.1 : 0;
-    towerMat.emissive.setHex(night ? 0x0f172a : 0x000000);
-    towerMat.emissiveIntensity = night ? 0.08 : 0;
-    cabinMat.emissive.setHex(night ? 0x38bdf8 : 0x000000);
-    cabinMat.emissiveIntensity = night ? 0.85 : 0;
-    beaconMat.emissiveIntensity = night ? 2.1 : 0.25;
-    cabinNightLight.intensity = night ? 1760 : 0;
+    dishMat.color.setHex(night ? 0x64748b : 0xcbd5e1);
+    dishMat.emissive.setHex(0x000000);
+    dishMat.emissiveIntensity = 0;
+    beamMat.emissive.setHex(0x000000);
+    beamMat.emissiveIntensity = 0;
+    towerMat.emissive.setHex(0x000000);
+    towerMat.emissiveIntensity = 0;
+    cabinMat.emissive.setHex(night ? 0xff3b30 : 0x000000);
+    cabinMat.emissiveIntensity = night ? 0.22 : 0;
+    beaconMat.emissiveIntensity = night ? 2.6 : 0.25;
+    cabinNightLight.intensity = 0;
   };
 
   return group;

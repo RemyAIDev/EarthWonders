@@ -188,11 +188,11 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
   });
   const glassMatNight = new THREE.MeshPhysicalMaterial({
     map: nightFacadeTex,
-    color: 0x2a3e5c,
+    color: 0x121d2e,
     emissive: new THREE.Color(0xf0f7ff),
     emissiveMap: nightFacadeTex,
-    emissiveIntensity: 1.05,
-    metalness: 0.16,
+    emissiveIntensity: 1.08,
+    metalness: 0.18,
     roughness: 0.16,
     clearcoat: 0.95,
     clearcoatRoughness: 0.1,
@@ -403,13 +403,69 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
     group.add(bMesh);
   }
 
+  // 沿三翼圆弧鼻端中脊布置分层竖向 LED 媒体光条（支持自下而上缓慢脉动）
+  const spineLedBands: Array<{ mat: THREE.MeshStandardMaterial; phase: number }> = [];
+  const spineTrackReach = [56.0, 56.0, 56.0];
+  for (let t = 0; t < totalTiers; t++) {
+    const yBottom = startY + t * stepH;
+    const setbackWing = t % 3;
+    const progress = t / totalTiers;
+    const shrinkFactor = progress < 0.45 ? 4.4 : progress < 0.78 ? 3.5 : 2.2;
+    spineTrackReach[setbackWing] = Math.max(8.2, spineTrackReach[setbackWing] - shrinkFactor);
+
+    const bandMat = new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      emissive: new THREE.Color(0xbae6fd),
+      emissiveIntensity: 0.0,
+      roughness: 0.25,
+      metalness: 0.5,
+    });
+    spineLedBands.push({ mat: bandMat, phase: t / totalTiers });
+
+    for (let w = 0; w < 3; w++) {
+      const ang = wingAngles[w];
+      const noseR = spineTrackReach[w] + 0.35;
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.65, stepH * 0.88, 0.85), bandMat);
+      strip.position.set(Math.cos(ang) * noseR, yBottom + stepH * 0.5, -Math.sin(ang) * noseR);
+      strip.rotation.y = ang;
+      strip.userData.skipLines = true;
+      group.add(strip);
+    }
+  }
+
+  let burjAnimTime = 0;
+  const coolWhite = new THREE.Color(0xf0f9ff);
+  const iceBlue = new THREE.Color(0x38bdf8);
+
+  const updateBurjLeds = () => {
+    for (const band of spineLedBands) {
+      // 自下而上缓慢流动的冰蓝/冷白双波脉动
+      const wave = 0.5 + 0.5 * Math.sin((band.phase * 2.4 - burjAnimTime * 0.42) * Math.PI * 2);
+      const shimmer = 0.5 + 0.5 * Math.sin((band.phase * 5.0 - burjAnimTime * 0.75) * Math.PI * 2);
+      band.mat.emissive.copy(iceBlue).lerp(coolWhite, wave * 0.75);
+      band.mat.emissiveIntensity = 0.35 + wave * 1.45 + shimmer * 0.35;
+    }
+    beaconMat.emissiveIntensity = 2.6 + 1.1 * (0.5 + 0.5 * Math.sin(burjAnimTime * 3.2));
+  };
+
   group.userData.hasInspection = true;
   group.userData.setNightMode = (night: boolean) => {
     for (const m of wallMeshes) m.material = night ? glassMatNight : glassMatDay;
     for (const m of mechMeshes) m.material = night ? mechMatNight : mechMatDay;
     for (const m of trimMeshes) m.material = night ? trimMatNight : trimMatDay;
     for (const m of spireMeshes) m.material = night ? spireMatNight : spireMatDay;
-    beaconMat.emissiveIntensity = night ? 3.2 : 1.6;
+    if (night) {
+      updateBurjLeds();
+    } else {
+      for (const band of spineLedBands) band.mat.emissiveIntensity = 0.0;
+      beaconMat.emissiveIntensity = 1.4;
+    }
+  };
+
+  group.userData.updateAnimation = (dt: number, isNight: boolean) => {
+    if (!isNight) return;
+    burjAnimTime += dt;
+    updateBurjLeds();
   };
 
   return group;

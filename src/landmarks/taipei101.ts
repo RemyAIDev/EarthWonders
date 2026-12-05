@@ -13,11 +13,11 @@ function makeTaipeiDayTexture(floors = 8, cols = 28): THREE.CanvasTexture {
   c.height = h;
   const g = c.getContext("2d")!;
 
-  // 标志性清透翡翠蓝绿低铁玻璃渐变
+  // 提亮标志性清透浅蓝绿低铁玻璃渐变（还原晴空下明亮玉绿质感）
   const grad = g.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, "#68c2bc");
-  grad.addColorStop(0.5, "#4da6a4");
-  grad.addColorStop(1, "#3b8c8e");
+  grad.addColorStop(0, "#86dfd8");
+  grad.addColorStop(0.5, "#64c4c0");
+  grad.addColorStop(1, "#4ea8aa");
   g.fillStyle = grad;
   g.fillRect(0, 0, w, h);
 
@@ -156,7 +156,7 @@ export function createTaipei101(_kit: SurfaceKit): THREE.Group {
   const segNightTex = makeTaipeiNightTexture(8, 28, 101);
   const segGlassMat = new THREE.MeshStandardMaterial({
     map: segDayTex,
-    color: 0xb7ece8,
+    color: 0xd2f8f5,
     roughness: 0.34,
     metalness: 0.22,
     emissive: 0xffffff,
@@ -169,7 +169,7 @@ export function createTaipei101(_kit: SurfaceKit): THREE.Group {
   const baseNightTex = makeTaipeiNightTexture(24, 30, 307);
   const baseGlassMat = new THREE.MeshStandardMaterial({
     map: baseDayTex,
-    color: 0xb7ece8,
+    color: 0xd2f8f5,
     roughness: 0.34,
     metalness: 0.22,
     emissive: 0xffffff,
@@ -182,7 +182,7 @@ export function createTaipei101(_kit: SurfaceKit): THREE.Group {
   const crownNightTex = makeTaipeiNightTexture(6, 22, 509);
   const crownGlassMat = new THREE.MeshStandardMaterial({
     map: crownDayTex,
-    color: 0xb7ece8,
+    color: 0xd2f8f5,
     roughness: 0.34,
     metalness: 0.22,
     emissive: 0xffffff,
@@ -295,15 +295,68 @@ export function createTaipei101(_kit: SurfaceKit): THREE.Group {
   beacon.userData.skipLines = true;
   root.add(beacon);
 
+  // 塔冠每日七彩色系眉灯环（周一红 -> 周日紫慢变循环）
+  const crownGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xd1fae5,
+    emissive: new THREE.Color(0x38bdf8),
+    emissiveIntensity: 0.0,
+    roughness: 0.25,
+    metalness: 0.2,
+  });
+  for (const [cy, cw] of [
+    [415.6, 34.4],
+    [434.2, 24.4],
+    [448.6, 15.6],
+  ]) {
+    const cRing = box(root, crownGlowMat, cw, 1.3, cw, 0, cy, 0);
+    cRing.userData.skipLines = true;
+  }
+
+  // 台北 101 经典七彩每日眉灯色系缓慢循环
+  const taipeiPalette = [
+    new THREE.Color(0xf43f5e), // 红
+    new THREE.Color(0xf97316), // 橙
+    new THREE.Color(0xfacc15), // 黄
+    new THREE.Color(0x34d399), // 绿
+    new THREE.Color(0x38bdf8), // 蓝
+    new THREE.Color(0x6366f1), // 靛
+    new THREE.Color(0xa855f7), // 紫
+  ];
+  const crownColor = new THREE.Color(0x34d399);
+  let tpAnimTime = 0;
+
+  const updateTaipeiCrown = () => {
+    const cycle = (tpAnimTime / 4.5) % taipeiPalette.length;
+    const i0 = Math.floor(cycle);
+    const i1 = (i0 + 1) % taipeiPalette.length;
+    const f = cycle - i0;
+    const smooth = f * f * (3 - 2 * f);
+    crownColor.copy(taipeiPalette[i0]).lerp(taipeiPalette[i1], smooth);
+    crownGlowMat.emissive.copy(crownColor);
+    for (let i = 0; i < rimGlowMats.length; i++) {
+      // 八节竹节斗拱边缘柔和微光，上节呼应塔冠色系
+      const mix = 0.25 + (i / 7) * 0.55;
+      rimGlowMats[i].emissive.setHex(0x6ee7b7).lerp(crownColor, mix);
+    }
+  };
+
   root.userData.setNightMode = (isNight: boolean) => {
     for (const gm of allGlassMats) {
-      gm.emissiveIntensity = isNight ? 1.15 : 0.0;
-      gm.color.setHex(isNight ? 0x1d4248 : 0xb7ece8);
+      gm.emissiveIntensity = isNight ? 1.12 : 0.0;
+      gm.color.setHex(isNight ? 0x132b31 : 0xd2f8f5);
     }
+    if (isNight) updateTaipeiCrown();
     for (const rm of rimGlowMats) {
-      rm.emissiveIntensity = isNight ? 1.45 : 0.04;
+      rm.emissiveIntensity = isNight ? 1.15 : 0.04;
     }
-    peakBeaconMat.emissiveIntensity = isNight ? 2.4 : 0.35;
+    crownGlowMat.emissiveIntensity = isNight ? 1.85 : 0.0;
+    peakBeaconMat.emissiveIntensity = isNight ? 2.8 : 0.35;
+  };
+
+  root.userData.updateAnimation = (dt: number, isNight: boolean) => {
+    if (!isNight) return;
+    tpAnimTime += dt;
+    updateTaipeiCrown();
   };
 
   return root;

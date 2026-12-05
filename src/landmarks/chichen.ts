@@ -244,28 +244,34 @@ export function createChichenItza(kit: SurfaceKit) {
   treeInst.userData.skipLines = true;
   root.add(treeInst);
 
-  // 9. 夜间模式（Kukulkan Nights 玛雅声光秀暖金/翡翠泛光）
-  const northLight = new THREE.PointLight(0xffb454, 0, 140, 1.35);
-  northLight.position.set(0, 14, -44);
-  const westLight = new THREE.PointLight(0xffa040, 0, 130, 1.4);
-  westLight.position.set(42, 16, 0);
-  const crownLight = new THREE.PointLight(0xffe0a6, 0, 95, 1.45);
-  crownLight.position.set(0, topY + 14, -12);
-  root.add(northLight, westLight, crownLight);
+  // 9. 夜间模式：低角度暖金贴面擦光突出 91 级阶梯棱线与羽蛇神护墙，顶庙微光点缀
+  const pyramidTarget = new THREE.Object3D();
+  pyramidTarget.position.set(0, topY * 0.55, 0);
+  root.add(pyramidTarget);
+
+  const northGraze = new THREE.SpotLight(0xffae42, 0, 140, 0.62, 0.5, 1.45);
+  northGraze.position.set(0, 4.5, -42);
+  northGraze.target = pyramidTarget;
+
+  const westGraze = new THREE.SpotLight(0xffa438, 0, 130, 0.60, 0.5, 1.5);
+  westGraze.position.set(42, 4.5, 0);
+  westGraze.target = pyramidTarget;
+
+  const templeSanctuary = new THREE.PointLight(0xffd78a, 0, 38, 1.7);
+  templeSanctuary.position.set(0, topY + 3.8, -3.5);
+  root.add(northGraze, westGraze, templeSanctuary);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    northLight.intensity = isNight ? 704 : 0.0;
-    westLight.intensity = isNight ? 512 : 0.0;
-    crownLight.intensity = isNight ? 416 : 0.0;
+    northGraze.intensity = isNight ? 1450 : 0.0;
+    westGraze.intensity = isNight ? 1150 : 0.0;
+    templeSanctuary.intensity = isNight ? 240 : 0.0;
 
-    lime.emissive.setHex(isNight ? 0x422a10 : 0x000000);
-    lime.emissiveIntensity = isNight ? 0.28 : 0.0;
-    accent.emissive.setHex(isNight ? 0x4c3012 : 0x000000);
-    accent.emissiveIntensity = isNight ? 0.32 : 0.0;
-    limeLight.emissive.setHex(isNight ? 0x5c3c16 : 0x000000);
-    limeLight.emissiveIntensity = isNight ? 0.38 : 0.0;
-    comb.emissive.setHex(isNight ? 0x563510 : 0x000000);
-    comb.emissiveIntensity = isNight ? 0.34 : 0.0;
+    // 去除整体石材自发光，让低角度擦光雕刻阶梯明暗棱线
+    for (const m of [lime, accent, limeLight, comb]) {
+      m.emissive.setHex(0x000000);
+      m.emissiveIntensity = 0.0;
+    }
+    treeMat.color.setHex(isNight ? 0x0e1d10 : 0x274d24);
   };
 
   return root;

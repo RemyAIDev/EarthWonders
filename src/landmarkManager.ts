@@ -139,6 +139,19 @@ export class LandmarkManager {
     }
   }
 
+  /**
+   * 逐帧驱动当前可见地标的动态光效（如晴空塔彩光渐变、铁塔探照光束、明石珍珠彩灯等）
+   */
+  public updateAnimations(dt: number): void {
+    const safeDt = Math.min(Math.max(dt, 0), 0.1);
+    for (const group of this.landmarkGroups.values()) {
+      if (!group.visible) continue;
+      if (typeof group.userData?.updateAnimation === "function") {
+        group.userData.updateAnimation(safeDt, this.desiredNightMode);
+      }
+    }
+  }
+
   public preloadBackground(): void {
     let idx = 0;
     const preloadNext = () => {

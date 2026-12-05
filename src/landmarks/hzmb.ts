@@ -33,10 +33,10 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
     metalness: 0.28,
   });
   const glassNightMat = new THREE.MeshStandardMaterial({
-    color: 0xfffbeb, // 夜间温暖金色/日光灯办公与展厅照明
-    emissive: 0xfde047,
-    emissiveIntensity: 1.8,
-    roughness: 0.25,
+    color: 0x1e293b, // 夜间深色玻璃衬底 + 温暖室内办公/展厅暖白内透
+    emissive: 0xffe4a8,
+    emissiveIntensity: 1.45,
+    roughness: 0.22,
   });
   const lawnMat = new THREE.MeshStandardMaterial({
     color: 0x2d6a4f,
@@ -522,10 +522,45 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
     group.add(boatHull, boatCabin);
   }
 
+  // 8b. 跨海高架桥与隧道敞开段连续暖白路灯带 + 岛头/码头红绿海事航标灯
+  const roadStripMat = new THREE.MeshStandardMaterial({
+    color: 0xfef9c3,
+    emissive: new THREE.Color(0xfff1c1),
+    emissiveIntensity: 0.0,
+    roughness: 0.25,
+  });
+  for (const sx of [-1, 1]) {
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.55, 480), roadStripMat);
+    strip.position.set(sx * 16.5, 8.2, -25);
+    strip.userData.skipLines = true;
+    group.add(strip);
+  }
+  const greenNavMat = new THREE.MeshStandardMaterial({
+    color: 0x22c55e,
+    emissive: new THREE.Color(0x4ade80),
+    emissiveIntensity: 0.4,
+    roughness: 0.2,
+  });
+  const navGeo = new THREE.SphereGeometry(1.15, 8, 8);
+  for (const [nx, ny, nz, isGreen] of [
+    [0, 9.2, 228, true],
+    [0, 9.2, -278, false],
+    [110, 6.8, -12, true],
+    [110, 6.8, 32, false],
+  ] as Array<[number, number, number, boolean]>) {
+    const nav = new THREE.Mesh(navGeo, isGreen ? greenNavMat : beaconMat);
+    nav.position.set(nx, ny, nz);
+    nav.userData.skipLines = true;
+    group.add(nav);
+  }
+
   // 9. 昼夜模式切换联动响应 (Day / Night Mode Handler)
   group.userData.setNightMode = (isNight: boolean) => {
-    lampGlowMat.emissiveIntensity = isNight ? 2.4 : 0.0;
-    beaconMat.emissiveIntensity = isNight ? 3.5 : 0.8;
+    lampGlowMat.emissiveIntensity = isNight ? 2.6 : 0.0;
+    roadStripMat.emissiveIntensity = isNight ? 1.85 : 0.0;
+    beaconMat.emissiveIntensity = isNight ? 3.4 : 0.6;
+    greenNavMat.emissiveIntensity = isNight ? 3.2 : 0.4;
+    islandConcreteMat.color.setHex(isNight ? 0x475569 : 0xe2e8f0);
     nightWindows.forEach((w) => {
       w.material = isNight ? glassNightMat : glassDayMat;
     });

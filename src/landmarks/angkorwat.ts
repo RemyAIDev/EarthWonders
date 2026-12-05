@@ -330,26 +330,33 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
     box(root, roofStone, 19, 2.2, 8.6, 288, 7.2, sz);
   }
 
-  // 7. 夜间克制考古泛光（暖砂金仰射五座莲花塔，保持古迹深邃静谧感）
-  const centralLight = new THREE.PointLight(0xe8c48e, 0, 180, 1.65);
-  centralLight.position.set(42, 44, 0);
-  const eastRimLight = new THREE.PointLight(0x9fb4cc, 0, 160, 1.65);
-  eastRimLight.position.set(-55, 38, 0);
-  const gateLight = new THREE.PointLight(0xdeb378, 0, 120, 1.7);
-  gateLight.position.set(145, 16, 0);
-  root.add(centralLight, eastRimLight, gateLight);
+  // 7. 低位暖琥珀擦墙光聚焦中央须弥山五座莲花塔与西石堤，外围回廊保持暗影剪影
+  const meruTarget = new THREE.Object3D();
+  meruTarget.position.set(0, 38, 0);
+  root.add(meruTarget);
+
+  const meruSpotW = new THREE.SpotLight(0xffa947, 0, 165, 0.56, 0.55, 1.5);
+  meruSpotW.position.set(62, 10, 18);
+  meruSpotW.target = meruTarget;
+
+  const meruSpotS = new THREE.SpotLight(0xffb55a, 0, 155, 0.56, 0.55, 1.55);
+  meruSpotS.position.set(22, 10, -58);
+  meruSpotS.target = meruTarget;
+
+  const causewayLight = new THREE.PointLight(0xffb357, 0, 105, 1.7);
+  causewayLight.position.set(160, 10, 0);
+  root.add(meruSpotW, meruSpotS, causewayLight);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    centralLight.intensity = isNight ? 500 : 0.0;
-    eastRimLight.intensity = isNight ? 220 : 0.0;
-    gateLight.intensity = isNight ? 210 : 0.0;
-    doorGlowMat.emissiveIntensity = isNight ? 1.55 : 0.0;
-    sandstone.emissive.setHex(isNight ? 0x261e15 : 0x000000);
-    sandstone.emissiveIntensity = isNight ? 0.11 : 0.0;
-    roofStone.emissive.setHex(isNight ? 0x1c1712 : 0x000000);
-    roofStone.emissiveIntensity = isNight ? 0.08 : 0.0;
-    galleryWallMat.emissive.setHex(isNight ? 0x211a12 : 0x000000);
-    galleryWallMat.emissiveIntensity = isNight ? 0.09 : 0.0;
+    meruSpotW.intensity = isNight ? 1450 : 0.0;
+    meruSpotS.intensity = isNight ? 1100 : 0.0;
+    causewayLight.intensity = isNight ? 320 : 0.0;
+    doorGlowMat.emissiveIntensity = isNight ? 1.75 : 0.0;
+    // 取消砂岩与外围回廊自发光，确保外围回廊留暗形成神秘剪影
+    for (const m of [sandstone, roofStone, galleryWallMat]) {
+      m.emissive.setHex(0x000000);
+      m.emissiveIntensity = 0.0;
+    }
   };
 
   return root;

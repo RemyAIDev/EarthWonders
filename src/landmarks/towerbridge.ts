@@ -455,20 +455,22 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
   root.add(northTowerLight, southTowerLight, centerBlueLight);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    northTowerLight.intensity = isNight ? 780 : 0.0;
-    southTowerLight.intensity = isNight ? 780 : 0.0;
-    centerBlueLight.intensity = isNight ? 420 : 0.0;
-    towerFacadeMat.emissive.setHex(isNight ? 0xffe2b0 : 0x000000);
-    towerFacadeMat.emissiveIntensity = isNight ? 0.38 : 0.0;
-    walkwayGlowMat.emissiveIntensity = isNight ? 0.72 : 0.0;
-    chainLedMat.emissiveIntensity = isNight ? 1.15 : 0.0;
-    lampGlowMat.emissiveIntensity = isNight ? 1.25 : 0.0;
-    stoneMain.emissive.setHex(isNight ? 0x332516 : 0x000000);
-    stoneMain.emissiveIntensity = isNight ? 0.12 : 0.0;
-    stoneTrim.emissive.setHex(isNight ? 0x3d2c1a : 0x000000);
-    stoneTrim.emissiveIntensity = isNight ? 0.14 : 0.0;
-    towerBlue.emissive.setHex(isNight ? 0x103559 : 0x000000);
-    towerBlue.emissiveIntensity = isNight ? 0.16 : 0.0;
+    northTowerLight.intensity = isNight ? 860 : 0.0;
+    southTowerLight.intensity = isNight ? 860 : 0.0;
+    centerBlueLight.intensity = isNight ? 680 : 0.0;
+    towerFacadeMat.emissive.setHex(isNight ? 0xffdfa8 : 0x000000);
+    towerFacadeMat.emissiveIntensity = isNight ? 0.34 : 0.0;
+    walkwayGlowMat.emissiveIntensity = isNight ? 0.92 : 0.0;
+    // 强化悬链白灯串项链质感与维多利亚路灯对比
+    chainLedMat.emissiveIntensity = isNight ? 1.95 : 0.0;
+    lampGlowMat.emissiveIntensity = isNight ? 1.65 : 0.0;
+    stoneMain.emissive.setHex(isNight ? 0x2b1e10 : 0x000000);
+    stoneMain.emissiveIntensity = isNight ? 0.10 : 0.0;
+    stoneTrim.emissive.setHex(isNight ? 0x362614 : 0x000000);
+    stoneTrim.emissiveIntensity = isNight ? 0.12 : 0.0;
+    // 增强蓝白开启桥面夜间辨识度
+    towerBlue.emissive.setHex(isNight ? 0x1d68a8 : 0x000000);
+    towerBlue.emissiveIntensity = isNight ? 0.34 : 0.0;
   };
 
   return root;

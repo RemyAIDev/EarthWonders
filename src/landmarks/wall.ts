@@ -284,30 +284,29 @@ export function createGreatWall(kit: SurfaceKit) {
     root.add(glowBox);
   }
 
-  // 沿山脊分布的 4 组高强暖金投光灯（Three.js r184 物理光强）
-  const wallLights: THREE.PointLight[] = [];
-  for (const t of [0.15, 0.4, 0.65, 0.88]) {
+  // 沿近中景马道与敌楼垛口布置低位暖黄轮廓洗墙光带（t ∈ [0.06, 0.72]），远端城墙自然融入冷月夜色
+  const wallWashLights: THREE.PointLight[] = [];
+  for (const t of [0.12, 0.30, 0.48, 0.66]) {
     const pt = path(t);
-    const pl = new THREE.PointLight(0xffad42, 0, 260, 1.4);
-    pl.position.set(pt.x + 12, pt.y + 34, pt.z);
+    const pl = new THREE.PointLight(0xffb347, 0, 145, 1.55);
+    pl.position.set(pt.x + 5, pt.y + wallH + 4.5, pt.z);
     root.add(pl);
-    wallLights.push(pl);
+    wallWashLights.push(pl);
   }
 
   root.userData.setNightMode = (isNight: boolean) => {
-    for (const pl of wallLights) {
-      pl.intensity = isNight ? 5880 : 0.0;
+    for (const pl of wallWashLights) {
+      pl.intensity = isNight ? 1350 : 0.0;
     }
-    lanternMat.emissiveIntensity = isNight ? 2.4 : 0.0;
-    towerWarmMat.emissiveIntensity = isNight ? 1.85 : 0.0;
-    brick.emissive.setHex(isNight ? 0x6b3d14 : 0x000000);
-    brick.emissiveIntensity = isNight ? 0.36 : 0.0;
-    brickDark.emissive.setHex(isNight ? 0x3f220b : 0x000000);
-    brickDark.emissiveIntensity = isNight ? 0.24 : 0.0;
-    tile.emissive.setHex(isNight ? 0x2a1d14 : 0x000000);
-    tile.emissiveIntensity = isNight ? 0.2 : 0.0;
-    earth.emissive.setHex(isNight ? 0x1a140e : 0x000000);
-    earth.emissiveIntensity = isNight ? 0.14 : 0.0;
+    lanternMat.emissiveIntensity = isNight ? 2.6 : 0.0;
+    towerWarmMat.emissiveIntensity = isNight ? 1.95 : 0.0;
+    // 取消远近无差别的石砖自发光，让远端城墙依托全局冷月光自然淡入夜色
+    brick.emissive.setHex(isNight ? 0x331d08 : 0x000000);
+    brick.emissiveIntensity = isNight ? 0.07 : 0.0;
+    for (const m of [brickDark, tile, earth]) {
+      m.emissive.setHex(0x000000);
+      m.emissiveIntensity = 0.0;
+    }
   };
 
   return root;

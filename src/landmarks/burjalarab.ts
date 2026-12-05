@@ -647,10 +647,37 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
   beacon.userData.skipLines = true;
   root.add(beacon);
 
-  // 10. 夜间模式：纯内透光源（暗黑玻璃幕墙 + 稀疏套房内景窗光 + 航空红灯 + 跨海桥灯），白帆与白钢严格无自发光
+  // 10. 夜间模式：套房暗黑内透 + 白钢外骨骼零自发光 + 特氟龙白帆实景 148 台洗墙灯克制动态蓝紫-暖金投射光
+  const sailShowColors = [
+    new THREE.Color(0x2563eb), // 深邃波斯湾宝蓝
+    new THREE.Color(0x7c3aed), // 阿拉伯暮紫
+    new THREE.Color(0xd97706), // 柔和香槟暖金
+    new THREE.Color(0x0284c7), // 清透海湾青蓝
+  ];
+  const sailWashCol = new THREE.Color(0x2563eb);
+  let baaAnimTime = 0;
+
+  const updateSailProjection = () => {
+    const cycle = (baaAnimTime / 6.5) % sailShowColors.length;
+    const i0 = Math.floor(cycle);
+    const i1 = (i0 + 1) % sailShowColors.length;
+    const f = cycle - i0;
+    const smooth = f * f * (3 - 2 * f);
+    sailWashCol.copy(sailShowColors[i0]).lerp(sailShowColors[i1], smooth);
+    sailMat.emissive.copy(sailWashCol);
+    sailMat.emissiveIntensity = 0.34;
+  };
+
   root.userData.setNightMode = (isNight: boolean) => {
     whiteSteel.emissiveIntensity = isNight ? 0.0 : 0.24;
-    sailMat.emissiveIntensity = isNight ? 0.0 : 0.20;
+    if (isNight) {
+      sailMat.color.setHex(0x243044);
+      updateSailProjection();
+    } else {
+      sailMat.color.setHex(0xffffff);
+      sailMat.emissive.setHex(0xffffff);
+      sailMat.emissiveIntensity = 0.20;
+    }
     wingGlassMat.color.setHex(isNight ? 0x0e1520 : 0xffffff);
     wingGlassMat.emissiveIntensity = isNight ? 1.35 : 0.0;
     wingGlassMat.envMapIntensity = isNight ? 0.12 : 1.45;
@@ -658,6 +685,12 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
     rearSlotGlassMat.envMapIntensity = isNight ? 0.12 : 1.2;
     beaconMat.emissiveIntensity = isNight ? 3.5 : 0.35;
     bridgeLampMat.emissiveIntensity = isNight ? 2.4 : 0.0;
+  };
+
+  root.userData.updateAnimation = (dt: number, isNight: boolean) => {
+    if (!isNight) return;
+    baaAnimTime += dt;
+    updateSailProjection();
   };
 
   return root;

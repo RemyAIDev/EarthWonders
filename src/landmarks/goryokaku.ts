@@ -773,21 +773,35 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
   bulbInst.userData.skipLines = true;
   fortGrp.add(bulbInst);
 
-  const officeLight = new THREE.PointLight(0xffd48f, 0, 160, 1.65);
-  officeLight.position.set(-4, 26, 6);
-  const towerLight = new THREE.PointLight(0xdbeafe, 0, 160, 1.65);
+  // 护城河岸线柔和低位暖黄连续轮廓灯带（与星形灯珠共同勾勒冬季「五棱星之梦」星形光环）
+  const moatRibbonMat = new THREE.MeshStandardMaterial({
+    color: 0xfef3c7,
+    emissive: new THREE.Color(0xffc966),
+    emissiveIntensity: 0.0,
+    roughness: 0.25,
+  });
+  const moatEdgePts = makeVaubanIslandPoints(1.012).map(([x, z]) => new THREE.Vector3(x, 4.35, z));
+  const moatRibbonGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(moatEdgePts, true, "catmullrom", 0.05), 220, 0.38, 5, true);
+  const moatRibbon = new THREE.Mesh(moatRibbonGeo, moatRibbonMat);
+  moatRibbon.userData.skipLines = true;
+  fortGrp.add(moatRibbon);
+
+  const officeLight = new THREE.PointLight(0xffd48f, 0, 150, 1.65);
+  officeLight.position.set(-4, 24, 6);
+  const towerLight = new THREE.PointLight(0xdbeafe, 0, 155, 1.65);
   towerLight.position.set(-48, 92, 308);
   fortGrp.add(officeLight, towerLight);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    starBulbMat.emissiveIntensity = isNight ? 2.4 : 0.0;
-    shojiGlowMat.emissiveIntensity = isNight ? 1.55 : 0.0;
-    towerGlassMat.emissiveIntensity = isNight ? 1.2 : 0.0;
+    starBulbMat.emissiveIntensity = isNight ? 2.6 : 0.0;
+    moatRibbonMat.emissiveIntensity = isNight ? 1.65 : 0.0;
+    shojiGlowMat.emissiveIntensity = isNight ? 1.65 : 0.0;
+    towerGlassMat.emissiveIntensity = isNight ? 1.25 : 0.0;
     beaconMat.emissiveIntensity = isNight ? 3.5 : 0.35;
     officeLight.intensity = isNight ? 420 : 0.0;
     towerLight.intensity = isNight ? 380 : 0.0;
-    stoneWallMat.emissive.setHex(isNight ? 0x1e2024 : 0x000000);
-    stoneWallMat.emissiveIntensity = isNight ? 0.1 : 0.0;
+    stoneWallMat.emissive.setHex(0x000000);
+    stoneWallMat.emissiveIntensity = 0.0;
   };
 
   return root;

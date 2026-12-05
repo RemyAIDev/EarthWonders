@@ -251,13 +251,42 @@ export function createTokyoSkytree(_kit: SurfaceKit): THREE.Group {
   beacon.userData.skipLines = true;
   root.add(beacon);
 
+  // 东京晴空塔标志性「粹（浅蓝）→ 雅（江户紫）→ 帜（暖橘）」缓慢循环动态投射彩光
+  const themeColors = [
+    new THREE.Color(0x38bdf8), // 粹 Iki：隅田川淡青蓝
+    new THREE.Color(0xa855f7), // 雅 Miyabi：江户雅紫
+    new THREE.Color(0xf97316), // 帜 Nobori：吉祥暖橘
+  ];
+  const blendedColor = new THREE.Color(0x38bdf8);
+  let animTime = 0;
+
+  const applyDynamicTheme = () => {
+    const cycle = (animTime / 6.0) % themeColors.length; // 每主题 6 秒，18 秒优雅循环
+    const i0 = Math.floor(cycle);
+    const i1 = (i0 + 1) % themeColors.length;
+    const f = cycle - i0;
+    const smooth = f * f * (3 - 2 * f);
+    blendedColor.copy(themeColors[i0]).lerp(themeColors[i1], smooth);
+    coreLightMat.emissive.copy(blendedColor);
+    accentRingMat.emissive.copy(blendedColor);
+    skytreeWhite.emissive.copy(blendedColor);
+  };
+
   root.userData.setNightMode = (isNight: boolean) => {
-    coreLightMat.emissiveIntensity = isNight ? 1.65 : 0.04;
-    deckGlassMat.emissiveIntensity = isNight ? 1.45 : 0.04;
-    accentRingMat.emissiveIntensity = isNight ? 1.9 : 0.04;
-    skytreeWhite.emissive.setHex(isNight ? 0x162d47 : 0x000000);
-    skytreeWhite.emissiveIntensity = isNight ? 0.24 : 0.0;
-    beaconMat.emissiveIntensity = isNight ? 2.4 : 0.35;
+    if (isNight) applyDynamicTheme();
+    coreLightMat.emissiveIntensity = isNight ? 1.75 : 0.04;
+    deckGlassMat.emissive.setHex(isNight ? 0xf8fafc : 0x000000);
+    deckGlassMat.emissiveIntensity = isNight ? 1.35 : 0.04;
+    accentRingMat.emissiveIntensity = isNight ? 2.0 : 0.04;
+    skytreeWhite.color.setHex(isNight ? 0x263242 : 0xedf2f7);
+    skytreeWhite.emissiveIntensity = isNight ? 0.28 : 0.0;
+    beaconMat.emissiveIntensity = isNight ? 3.2 : 0.35;
+  };
+
+  root.userData.updateAnimation = (dt: number, isNight: boolean) => {
+    if (!isNight) return;
+    animTime += dt;
+    applyDynamicTheme();
   };
 
   return root;

@@ -257,14 +257,15 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
   nightLamp.position.set(0, 6.5, 0);
   root.add(nightLamp);
 
-  root.userData.setNightMode = (isNight: boolean) => {
-    nightLamp.intensity = isNight ? 320 : 0.0;
-    sarsenMat.emissive.setHex(isNight ? 0x3b2c1a : 0x000000);
-    sarsenMat.emissiveIntensity = isNight ? 0.28 : 0.0;
-    sarsenDark.emissive.setHex(isNight ? 0x2c2012 : 0x000000);
-    sarsenDark.emissiveIntensity = isNight ? 0.22 : 0.0;
-    bluestoneMat.emissive.setHex(isNight ? 0x1c2530 : 0x000000);
-    bluestoneMat.emissiveIntensity = isNight ? 0.22 : 0.0;
+  // 暗夜保护模式：巨石阵无人工泛光灯，完全由全局冷银蓝月光与夜空勾勒史前巨石剪影
+  root.userData.setNightMode = (_isNight: boolean) => {
+    nightLamp.intensity = 0.0;
+    sarsenMat.emissive.setHex(0x000000);
+    sarsenMat.emissiveIntensity = 0.0;
+    sarsenDark.emissive.setHex(0x000000);
+    sarsenDark.emissiveIntensity = 0.0;
+    bluestoneMat.emissive.setHex(0x000000);
+    bluestoneMat.emissiveIntensity = 0.0;
   };
 
   return root;

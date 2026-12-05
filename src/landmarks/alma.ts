@@ -224,9 +224,10 @@ export function createAlmaObservatory(_kit: SurfaceKit): THREE.Group {
 
   root.add(baseInst, yokeInst, dishInst, strutInst, subRefInst, beaconInst);
 
+  // 阿塔卡马高原暗夜星空模式：66 面天线承接全局冷银蓝月光，仅 AOS 技术中心少量暖窗与红灯微亮
   root.userData.setNightMode = (isNight: boolean) => {
-    techWinMat.emissiveIntensity = isNight ? 2.4 : 0.0;
-    beaconMat.emissiveIntensity = isNight ? 3.0 : 0.25;
+    techWinMat.emissiveIntensity = isNight ? 1.55 : 0.0;
+    beaconMat.emissiveIntensity = isNight ? 2.6 : 0.25;
   };
 
   return root;

@@ -24,14 +24,14 @@ function makeGlobalCenterFacadeTexture(isNight: boolean): THREE.CanvasTexture {
 
     for (let x = 0; x < w; x += 16) {
       if (isNight) {
-        // 夜景动态写字楼与商场内部照明灯火
-        const lit = ((f * 17 + x * 11) % 13) > 3;
-        if (lit) {
-          const warm = (f + x) % 3 === 0;
-          g.fillStyle = warm ? "#fef08a" : "#67e8f9";
-          g.fillRect(x + 2, y + 5, 12, fh - 6);
+        // 真实黑曜石商业体夜景：约 24% 稀疏暖白/香槟窗光，其余保持深暗反光玻璃
+        const hash = (f * 37 + x * 13) % 29;
+        if (hash < 7) {
+          const tone = hash % 4 === 0 ? "#e0f2fe" : hash % 2 === 0 ? "#fde68a" : "#fffbeb";
+          g.fillStyle = tone;
+          g.fillRect(x + 2, y + 7, 11, fh - 10);
         } else {
-          g.fillStyle = "#0f172a";
+          g.fillStyle = "#030711";
           g.fillRect(x + 2, y + 5, 12, fh - 6);
         }
       } else {
@@ -53,7 +53,7 @@ function makeGlobalCenterFacadeTexture(isNight: boolean): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(12, 1);
+  tex.repeat.set(1, 1);
   return tex;
 }
 
@@ -81,11 +81,12 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
   });
   const wallMatNight = new THREE.MeshStandardMaterial({
     map: facadeNight,
-    emissive: new THREE.Color(0x38bdf8),
+    color: 0x0c1424,
+    emissive: new THREE.Color(0xffffff),
     emissiveMap: facadeNight,
-    emissiveIntensity: 1.15,
-    roughness: 0.35,
-    metalness: 0.15,
+    emissiveIntensity: 1.05,
+    roughness: 0.28,
+    metalness: 0.28,
   });
 
   const roofMat = new THREE.MeshStandardMaterial({
@@ -99,12 +100,18 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
     roughness: 0.25,
     metalness: 0.08,
   });
+  // 内侧波浪檐口夜间保持深灰金属质感，仅最外缘细光带呈克制冰蓝轮廓光
   const fasciaMatNight = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    emissive: new THREE.Color(0x93c5fd),
-    emissiveIntensity: 0.85,
-    roughness: 0.3,
-    metalness: 0.1,
+    color: 0x1e293b,
+    roughness: 0.35,
+    metalness: 0.25,
+  });
+  const fasciaEdgeGlowMatNight = new THREE.MeshStandardMaterial({
+    color: 0xe0f2fe,
+    emissive: new THREE.Color(0x7dd3fc),
+    emissiveIntensity: 0.72,
+    roughness: 0.25,
+    metalness: 0.15,
   });
 
   // 1. 主楼四角弧形收口 + 中央巨型中庭空腔环形体量 (Perimeter Ring with Rounded Corners & Central Hollow Void)
@@ -147,6 +154,21 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
   };
   const bodyGeo = new THREE.ExtrudeGeometry(outerShape, extrudeSettings);
   bodyGeo.rotateX(-Math.PI / 2);
+  // 归一化 ExtrudeGeometry 侧墙 UV（每 56m 水平重复 1 张 18 层幕墙贴图，竖向 0..1 精准覆盖 72m 层高）
+  const bPos = bodyGeo.attributes.position;
+  const bNorm = bodyGeo.attributes.normal;
+  const bUv = bodyGeo.attributes.uv;
+  for (let i = 0; i < bPos.count; i++) {
+    const x = bPos.getX(i);
+    const y = bPos.getY(i);
+    const z = bPos.getZ(i);
+    const nx = Math.abs(bNorm.getX(i));
+    const nz = Math.abs(bNorm.getZ(i));
+    const uCoord = nx > nz ? z / 56.0 : x / 56.0;
+    const vCoord = y / BASE_H;
+    bUv.setXY(i, uCoord, vCoord);
+  }
+  bUv.needsUpdate = true;
   const body = new THREE.Mesh(bodyGeo, wallMatDay);
   body.userData.isWall = true;
   body.userData.keepUv = true;
@@ -237,6 +259,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
     const tubeGeo = new THREE.TubeGeometry(path, 160, f === 0 || f === 3 ? 1.6 : 1.2, 8, true);
     const fascia = new THREE.Mesh(tubeGeo, fasciaMatDay);
     fascia.userData.isFascia = true;
+    fascia.userData.isOuterFascia = f === 3;
     group.add(fascia);
   }
 
@@ -250,12 +273,12 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
     side: THREE.DoubleSide,
   });
   const glassVaultMatNight = new THREE.MeshStandardMaterial({
-    color: 0x38bdf8,
-    emissive: new THREE.Color(0x0284c7),
-    emissiveIntensity: 1.6,
-    roughness: 0.25,
-    metalness: 0.15,
-    opacity: 0.88,
+    color: 0x102033,
+    emissive: new THREE.Color(0x164e63),
+    emissiveIntensity: 0.22,
+    roughness: 0.22,
+    metalness: 0.32,
+    opacity: 0.72,
     transparent: true,
     side: THREE.DoubleSide,
   });
@@ -383,11 +406,12 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
     side: THREE.DoubleSide,
   });
   const eastCanopyMatNight = new THREE.MeshStandardMaterial({
-    color: 0x38bdf8,
-    emissive: new THREE.Color(0x0284c7),
-    emissiveIntensity: 1.4,
-    roughness: 0.25,
-    opacity: 0.92,
+    color: 0x132438,
+    emissive: new THREE.Color(0x285673),
+    emissiveIntensity: 0.28,
+    roughness: 0.24,
+    metalness: 0.28,
+    opacity: 0.78,
     transparent: true,
     side: THREE.DoubleSide,
   });
@@ -445,6 +469,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
 
   // 8. 昼夜模式切换 (Dynamic Architectural Lighting System)
   group.userData.setNightMode = (night: boolean) => {
+    roofMat.color.setHex(night ? 0x182334 : 0xcfe2fe);
     group.traverse((c) => {
       const mesh = c as THREE.Mesh;
       if (mesh.userData?.isWall) {
@@ -454,7 +479,11 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
         mesh.material = night ? glassVaultMatNight : glassVaultMatDay;
       }
       if (mesh.userData?.isFascia) {
-        mesh.material = night ? fasciaMatNight : fasciaMatDay;
+        mesh.material = night
+          ? mesh.userData?.isOuterFascia
+            ? fasciaEdgeGlowMatNight
+            : fasciaMatNight
+          : fasciaMatDay;
       }
       if (mesh.userData?.isCanopy) {
         mesh.material = night ? eastCanopyMatNight : eastCanopyMatDay;

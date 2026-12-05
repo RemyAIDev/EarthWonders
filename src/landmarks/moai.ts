@@ -307,21 +307,22 @@ export function createMoaiTongariki(_kit: SurfaceKit): THREE.Group {
   oceanMoonRim.position.set(-18, 15, 0);
   root.add(warmSouth, warmCenter, warmNorth, oceanMoonRim);
 
+  // 暗夜保护模式：移除人工景区暖泛光，由太平洋冷银蓝月光侧逆光勾勒 15 座摩艾石像神秘剪影
   root.userData.setNightMode = (isNight: boolean) => {
-    warmSouth.intensity = isNight ? 135 : 0.0;
-    warmCenter.intensity = isNight ? 160 : 0.0;
-    warmNorth.intensity = isNight ? 135 : 0.0;
-    oceanMoonRim.intensity = isNight ? 110 : 0.0;
-    uplightPodMat.emissiveIntensity = isNight ? 1.1 : 0.0;
+    warmSouth.intensity = 0.0;
+    warmCenter.intensity = 0.0;
+    warmNorth.intensity = 0.0;
+    oceanMoonRim.intensity = isNight ? 220 : 0.0;
+    uplightPodMat.emissiveIntensity = 0.0;
 
-    tuffMat.emissive.setHex(isNight ? 0x1e1d1c : 0x000000);
-    tuffMat.emissiveIntensity = isNight ? 0.08 : 0.0;
-    tuffWarmMat.emissive.setHex(isNight ? 0x221e1a : 0x000000);
-    tuffWarmMat.emissiveIntensity = isNight ? 0.09 : 0.0;
-    scoriaRedMat.emissive.setHex(isNight ? 0x291712 : 0x000000);
-    scoriaRedMat.emissiveIntensity = isNight ? 0.12 : 0.0;
-    basaltMat.emissive.setHex(isNight ? 0x161617 : 0x000000);
-    basaltMat.emissiveIntensity = isNight ? 0.06 : 0.0;
+    tuffMat.emissive.setHex(0x000000);
+    tuffMat.emissiveIntensity = 0.0;
+    tuffWarmMat.emissive.setHex(0x000000);
+    tuffWarmMat.emissiveIntensity = 0.0;
+    scoriaRedMat.emissive.setHex(0x000000);
+    scoriaRedMat.emissiveIntensity = 0.0;
+    basaltMat.emissive.setHex(0x000000);
+    basaltMat.emissiveIntensity = 0.0;
   };
 
   return root;

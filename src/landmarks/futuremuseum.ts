@@ -759,22 +759,41 @@ export function createMuseumOfTheFuture(kit: SurfaceKit): THREE.Group {
   voidLight.position.set(-18, 52.0, 18.0);
   root.add(voidLight);
 
-  const hillSpot = new THREE.PointLight(0xffd28a, 0, 120, 1.65);
-  hillSpot.position.set(42.0, 14.0, 12.0);
+  // 绿丘步道极克制暖黄低位地灯，避免绿丘夜间过亮
+  const pathLampMat = new THREE.MeshStandardMaterial({
+    color: 0x334155,
+    emissive: new THREE.Color(0xfbbf24),
+    emissiveIntensity: 0.0,
+    roughness: 0.3,
+  });
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 1.4 - 0.5;
+    const bx = Math.cos(a) * 58;
+    const bz = Math.sin(a) * 44 + 3.0;
+    const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 1.1, 8), pathLampMat);
+    bollard.position.set(bx, 1.2, bz);
+    bollard.userData.skipLines = true;
+    root.add(bollard);
+  }
+
+  const hillSpot = new THREE.PointLight(0xffd28a, 0, 75, 1.8);
+  hillSpot.position.set(42.0, 12.0, 12.0);
   root.add(hillSpot);
 
   void kit;
   root.userData.hasInspection = true;
   root.userData.setNightMode = (night: boolean) => {
     eggMesh.material = night ? eggMatNight : eggMatDay;
+    grassMat.color.setHex(night ? 0x112115 : 0x4a7c32);
+    pathLampMat.emissiveIntensity = night ? 1.4 : 0.0;
     root.traverse((c) => {
       const m = c as THREE.Mesh;
       if (m.userData?.isLobbyGlass) {
         m.material = night ? lobbyGlassNight : lobbyGlassDay;
       }
     });
-    voidLight.intensity = night ? 340 : 0.0;
-    hillSpot.intensity = night ? 460 : 0.0;
+    voidLight.intensity = night ? 260 : 0.0;
+    hillSpot.intensity = night ? 75 : 0.0;
   };
 
   return root;

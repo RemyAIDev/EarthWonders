@@ -493,13 +493,13 @@ export function createGrandeArche(_kit: SurfaceKit) {
   });
   const cloudMatNight = new THREE.MeshStandardMaterial({
     map: cloudTex,
-    color: 0xbae6fd,
-    roughness: 0.30,
-    metalness: 0.06,
-    opacity: 0.96,
+    color: 0xfef3e2,
+    roughness: 0.34,
+    metalness: 0.04,
+    opacity: 0.95,
     transparent: true,
-    emissive: 0x0284c7,
-    emissiveIntensity: 0.85,
+    emissive: 0xffedd5,
+    emissiveIntensity: 0.56,
     side: THREE.DoubleSide,
   });
 
@@ -853,13 +853,13 @@ export function createGrandeArche(_kit: SurfaceKit) {
   archCore.add(frontChamferSpot);
   archCore.add(frontChamferSpot.target);
 
-  const cloudSpot = new THREE.SpotLight(0x38bdf8, 0, 110, 0.72, 0.45, 1.2);
+  const cloudSpot = new THREE.SpotLight(0xfff1dc, 0, 110, 0.72, 0.5, 1.3);
   cloudSpot.position.set(0, 16.0, 0);
   cloudSpot.target.position.set(0, 42.0, 0);
   archCore.add(cloudSpot);
   archCore.add(cloudSpot.target);
 
-  const voidSpot = new THREE.PointLight(0xf8fafc, 0, 100, 1.4);
+  const voidSpot = new THREE.PointLight(0xfef3e2, 0, 95, 1.5);
   voidSpot.position.set(0, 22.0, 0);
   archCore.add(voidSpot);
 
@@ -879,9 +879,10 @@ export function createGrandeArche(_kit: SurfaceKit) {
         mesh.material = night ? cloudMatNight : cloudMatDay;
       }
     });
-    frontChamferSpot.intensity = night ? 1024 : 0;
-    cloudSpot.intensity = night ? 1120 : 0;
-    voidSpot.intensity = night ? 640 : 0;
+    // 外框适度暗夜留黑，突出中性暖白“云朵”天幕与双塔内透
+    frontChamferSpot.intensity = night ? 520 : 0;
+    cloudSpot.intensity = night ? 680 : 0;
+    voidSpot.intensity = night ? 360 : 0;
     for (const el of elevatorLights) {
       el.intensity = night ? 576 : 0;
     }

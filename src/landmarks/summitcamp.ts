@@ -215,10 +215,11 @@ export function createSummitCamp(_kit: SurfaceKit): THREE.Group {
   campGlow.position.set(0, 12, 6);
   root.add(campGlow);
 
+  // 格陵兰极夜暗夜模式：移除铺满雪地的暖泛光，由全局极夜冷月光配高脚主楼/绿楼暖窗与观测塔红灯
   root.userData.setNightMode = (isNight: boolean) => {
-    winMat.emissiveIntensity = isNight ? 2.4 : 0.0;
+    winMat.emissiveIntensity = isNight ? 2.0 : 0.0;
     beaconMat.emissiveIntensity = isNight ? 3.2 : 0.4;
-    campGlow.intensity = isNight ? 324 : 0.0;
+    campGlow.intensity = 0.0;
   };
 
   return root;

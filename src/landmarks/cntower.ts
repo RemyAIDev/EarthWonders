@@ -95,8 +95,8 @@ function buildSmoothButtressGeometry(
       const b = i * ringPts + jNext;
       const c = (i + 1) * ringPts + j;
       const d = (i + 1) * ringPts + jNext;
-      // 外法线朝外绕序
-      idx.push(a, c, b, b, c, d);
+      // 修正为外法线严格朝外绕序（此前顺时针环配 a,c,b 导致法线朝内被背面剔除）
+      idx.push(a, b, c, b, d, c);
     }
   }
 
@@ -308,9 +308,62 @@ export function createCnTower(_kit: SurfaceKit): THREE.Group {
   beacon.userData.skipLines = true;
   root.add(beacon);
 
+  // 观景圆盘外缘动态 LED 环带（346m EdgeWalk 环道上下沿）
+  const podRingLedMat = new THREE.MeshStandardMaterial({
+    color: 0xe2e8f0,
+    emissive: 0x38bdf8,
+    emissiveIntensity: 0.0,
+    roughness: 0.22,
+    metalness: 0.2,
+  });
+  for (const ry of [podY + 14.8, podY + 25.5]) {
+    const rMesh = new THREE.Mesh(new THREE.TorusGeometry(25.3, 0.45, 6, 48), podRingLedMat);
+    rMesh.rotation.x = Math.PI / 2;
+    rMesh.position.y = ry;
+    rMesh.userData.skipLines = true;
+    root.add(rMesh);
+  }
+
+  // CN 塔标志性夜间动态渐变灯效（青蓝 -> 幻紫 -> 翡翠 -> 珊瑚金缓慢流动）
+  const cnPalette = [
+    new THREE.Color(0x38bdf8),
+    new THREE.Color(0xc084fc),
+    new THREE.Color(0x2dd4bf),
+    new THREE.Color(0xf43f5e),
+  ];
+  const cnColA = new THREE.Color();
+  const cnColB = new THREE.Color();
+  let cnAnimTime = 0;
+
+  const updateCnLeds = () => {
+    const sample = (t: number, out: THREE.Color) => {
+      const c = ((t % cnPalette.length) + cnPalette.length) % cnPalette.length;
+      const i0 = Math.floor(c);
+      const i1 = (i0 + 1) % cnPalette.length;
+      const f = c - i0;
+      const smooth = f * f * (3 - 2 * f);
+      return out.copy(cnPalette[i0]).lerp(cnPalette[i1], smooth);
+    };
+    const base = cnAnimTime / 5.0;
+    sample(base, cnColA);
+    sample(base + 0.65, cnColB);
+    ledMat.emissive.copy(cnColA);
+    ledWarmMat.emissive.copy(cnColB);
+    podRingLedMat.emissive.copy(cnColB).lerp(cnColA, 0.35);
+    const pulse = 0.88 + 0.12 * Math.sin(cnAnimTime * 1.4);
+    ledMat.emissiveIntensity = 2.35 * pulse;
+    ledWarmMat.emissiveIntensity = 2.15 * pulse;
+    podRingLedMat.emissiveIntensity = 1.95 * pulse;
+  };
+
   root.userData.setNightMode = (isNight: boolean) => {
-    ledMat.emissiveIntensity = isNight ? 2.4 : 0.0;
-    ledWarmMat.emissiveIntensity = isNight ? 2.1 : 0.0;
+    if (isNight) {
+      updateCnLeds();
+    } else {
+      ledMat.emissiveIntensity = 0.0;
+      ledWarmMat.emissiveIntensity = 0.0;
+      podRingLedMat.emissiveIntensity = 0.0;
+    }
     glassMat.map = isNight ? podWinNightTex : podWinDayTex;
     glassMat.color.setHex(isNight ? 0x162233 : 0xdbeeff);
     glassMat.emissive.setHex(isNight ? 0xffc66d : 0x000000);
@@ -319,6 +372,12 @@ export function createCnTower(_kit: SurfaceKit): THREE.Group {
     shaftGlassMat.emissiveIntensity = isNight ? 0.80 : 0.0;
     cabMat.emissiveIntensity = isNight ? 1.8 : 0.0;
     beaconMat.emissiveIntensity = isNight ? 3.2 : 0.4;
+  };
+
+  root.userData.updateAnimation = (dt: number, isNight: boolean) => {
+    if (!isNight) return;
+    cnAnimTime += dt;
+    updateCnLeds();
   };
 
   return root;

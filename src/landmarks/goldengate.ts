@@ -154,33 +154,82 @@ export function createGoldenGateBridge(_kit: SurfaceKit): THREE.Group {
     emissiveIntensity: 0.2,
     roughness: 0.2,
   });
+  // 主悬索暖白轮廓灯串（InstancedMesh 沿双侧主缆分布）
+  const cableBeadCoords: Array<[number, number, number]> = [];
+  for (const side of [-1, 1]) {
+    const cx = side * 12.5;
+    for (let z = -HALF_TOTAL + 36; z <= HALF_TOTAL - 36; z += 36) {
+      if (Math.abs(Math.abs(z) - HALF_MAIN) < 22) continue;
+      cableBeadCoords.push([cx, cableY(z) + 1.6, z]);
+    }
+  }
+  const cableBeadMat = new THREE.MeshStandardMaterial({
+    color: 0xfffbeb,
+    emissive: new THREE.Color(0xffe4b5),
+    emissiveIntensity: 0.0,
+    roughness: 0.2,
+  });
+  const cableBeadInst = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(1.15, 6, 6),
+    cableBeadMat,
+    cableBeadCoords.length,
+  );
+  const beadDummy = new THREE.Object3D();
+  cableBeadCoords.forEach(([x, y, z], idx) => {
+    beadDummy.position.set(x, y, z);
+    beadDummy.updateMatrix();
+    cableBeadInst.setMatrixAt(idx, beadDummy.matrix);
+  });
+  cableBeadInst.instanceMatrix.needsUpdate = true;
+  cableBeadInst.userData.skipLines = true;
+  group.add(cableBeadInst);
+
+  // 桥面双排暖白路灯与车流线光
+  const deckLightStripMat = new THREE.MeshStandardMaterial({
+    color: 0xfef3c7,
+    emissive: new THREE.Color(0xffca6b),
+    emissiveIntensity: 0.0,
+    roughness: 0.25,
+  });
+  for (const side of [-1, 1]) {
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.85, DECK_LEN * 0.98), deckLightStripMat);
+    strip.position.set(side * 10.5, DECK_Y + 4.8, 0);
+    strip.userData.skipLines = true;
+    group.add(strip);
+  }
+
   const towerLights: THREE.PointLight[] = [];
   for (const tz of towerZs) {
     for (const side of [-1, 1]) {
-      const beacon = new THREE.Mesh(new THREE.SphereGeometry(1.6, 8, 8), towerBeaconMat);
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(1.8, 8, 8), towerBeaconMat);
       beacon.position.set(side * 12.5, TOWER_TOP_Y + 7.2, tz);
       beacon.userData.skipLines = true;
       group.add(beacon);
     }
-    const towerSpot = new THREE.PointLight(0xffb454, 0, 260, 1.35);
-    towerSpot.position.set(0, 138, tz);
-    group.add(towerSpot);
-    towerLights.push(towerSpot);
+    // 底部与中腰双层暖金仰射，凸显 227m 国际橘 Art Deco 钢塔阶梯层次
+    const lowUp = new THREE.PointLight(0xffb347, 0, 220, 1.4);
+    lowUp.position.set(0, 62, tz + (tz > 0 ? -18 : 18));
+    const highUp = new THREE.PointLight(0xffc978, 0, 240, 1.4);
+    highUp.position.set(0, 158, tz);
+    group.add(lowUp, highUp);
+    towerLights.push(lowUp, highUp);
   }
 
   group.userData.hasInspection = true;
   group.userData.setNightMode = (night: boolean) => {
-    towerMat.emissive.setHex(night ? 0x9a2c14 : 0x000000);
-    towerMat.emissiveIntensity = night ? 0.34 : 0;
-    deckMat.emissive.setHex(night ? 0x7c2410 : 0x000000);
-    deckMat.emissiveIntensity = night ? 0.25 : 0;
-    roadSurfaceMat.emissive.setHex(night ? 0xb87624 : 0x000000);
-    roadSurfaceMat.emissiveIntensity = night ? 0.32 : 0;
-    anchorMat.emissive.setHex(night ? 0x453a30 : 0x000000);
-    anchorMat.emissiveIntensity = night ? 0.16 : 0;
-    towerBeaconMat.emissiveIntensity = night ? 1.85 : 0.2;
+    towerMat.emissive.setHex(night ? 0x8f2912 : 0x000000);
+    towerMat.emissiveIntensity = night ? 0.26 : 0;
+    deckMat.emissive.setHex(night ? 0x451408 : 0x000000);
+    deckMat.emissiveIntensity = night ? 0.12 : 0;
+    roadSurfaceMat.emissive.setHex(0x000000);
+    roadSurfaceMat.emissiveIntensity = 0;
+    anchorMat.emissive.setHex(0x000000);
+    anchorMat.emissiveIntensity = 0;
+    cableBeadMat.emissiveIntensity = night ? 2.4 : 0.0;
+    deckLightStripMat.emissiveIntensity = night ? 1.85 : 0.0;
+    towerBeaconMat.emissiveIntensity = night ? 3.2 : 0.2;
     for (const spot of towerLights) {
-      spot.intensity = night ? 2080 : 0;
+      spot.intensity = night ? 1850 : 0;
     }
   };
 

@@ -381,19 +381,19 @@ export function createGreatMosqueOfDjenne(_kit: SurfaceKit): THREE.Group {
   // =========================================================================
   group.userData.setNightMode = (isNight: boolean) => {
     if (isNight) {
-      archShadowMat.color.setHex(0xf59e0b);
-      archShadowMat.emissive.setHex(0xd97706);
-      archShadowMat.emissiveIntensity = 1.65;
+      archShadowMat.color.setHex(0xd97706);
+      archShadowMat.emissive.setHex(0xb45309);
+      archShadowMat.emissiveIntensity = 0.95;
 
       lanternGlowMat.color.setHex(0xfef3c7);
       lanternGlowMat.emissive.setHex(0xf59e0b);
-      lanternGlowMat.emissiveIntensity = 2.6;
+      lanternGlowMat.emissiveIntensity = 1.85;
 
-      bancoMat.emissive.setHex(0x451a03);
-      bancoMat.emissiveIntensity = 0.28;
+      bancoMat.emissive.setHex(0x000000);
+      bancoMat.emissiveIntensity = 0.0;
 
-      ostrichEggMat.emissive.setHex(0xfde68a);
-      ostrichEggMat.emissiveIntensity = 0.65;
+      ostrichEggMat.emissive.setHex(0x000000);
+      ostrichEggMat.emissiveIntensity = 0.0;
     } else {
       archShadowMat.color.setHex(0x2d1e12);
       archShadowMat.emissive.setHex(0x000000);

@@ -273,15 +273,15 @@ function buildAvengersLogo(
   bezelMat: THREE.Material,
   ringGlowMat: THREE.Material,
   letterGlowMat: THREE.Material,
+  contourGlowMat: THREE.Material,
 ): THREE.Group {
   const g = new THREE.Group();
 
-  // 1. 「A」背后的深色金属背衬环 + 醒目发光圆环（带经典右下小缺口，整体几乎闭合圆环）
+  // 1. 「A」背后的深色金属立体倒角外框 + 内嵌青蓝发光环 + 亮青白边缘轮廓线
   const ringOuterR = 16.5;
   const ringInnerR = 12.2;
   const makeRingShape = (rOut: number, rIn: number) => {
     const s = new THREE.Shape();
-    // 几乎闭合的圆环（留出经典右下小缺口，与参考图一致）
     const startA = -0.18;
     const endA = Math.PI * 2 - 0.52;
     s.absarc(0, 0, rOut, startA, endA, false);
@@ -290,30 +290,48 @@ function buildAvengersLogo(
     return s;
   };
 
-  // 外缘微厚金属包边衬底（z = 0..1.4）
-  const bezelGeo = new THREE.ExtrudeGeometry(makeRingShape(ringOuterR + 1.0, ringInnerR - 0.8), {
-    depth: 1.4,
-    bevelEnabled: false,
+  // 深色金属立体倒角外框（z = 0..1.6）
+  const bezelGeo = new THREE.ExtrudeGeometry(makeRingShape(ringOuterR + 1.25, ringInnerR - 1.05), {
+    depth: 1.45,
+    bevelEnabled: true,
+    bevelThickness: 0.35,
+    bevelSize: 0.35,
+    bevelSegments: 2,
     curveSegments: 40,
   });
   const bezelMesh = new THREE.Mesh(bezelGeo, bezelMat);
   bezelMesh.userData.skipLines = true;
   g.add(bezelMesh);
 
-  // 「A」背后的明亮发光圆环主体（z = 1.2..2.4，确保夜间圆环整圈璀璨发光！）
+  // 圆环内嵌发光主体（z = 1.25..2.35，柔和深青蓝面光）
   const ringGlowGeo = new THREE.ExtrudeGeometry(makeRingShape(ringOuterR, ringInnerR), {
-    depth: 1.2,
+    depth: 1.1,
     bevelEnabled: false,
     curveSegments: 40,
   });
   const ringGlowMesh = new THREE.Mesh(ringGlowGeo, ringGlowMat);
-  ringGlowMesh.position.z = 1.2;
+  ringGlowMesh.position.z = 1.25;
   ringGlowMesh.userData.skipLines = true;
   g.add(ringGlowMesh);
 
-  // 2. 经典斜体带箭簇横杠的 3D 复仇者「A」字（略微前置 z = 2.4..4.4，层次分明）
+  // 圆环内外双缘亮青白轮廓发光描边（z = 2.15..2.65）
+  for (const [rOut, rIn] of [
+    [ringOuterR + 0.18, ringOuterR - 0.55],
+    [ringInnerR + 0.55, ringInnerR - 0.18],
+  ]) {
+    const edgeGeo = new THREE.ExtrudeGeometry(makeRingShape(rOut, rIn), {
+      depth: 0.5,
+      bevelEnabled: false,
+      curveSegments: 40,
+    });
+    const edgeMesh = new THREE.Mesh(edgeGeo, contourGlowMat);
+    edgeMesh.position.z = 2.15;
+    edgeMesh.userData.skipLines = true;
+    g.add(edgeMesh);
+  }
+
+  // 2. 经典斜体带箭簇横杠的 3D 复仇者「A」字：深色金属倒角外框 + 内嵌发光面 + 亮青白轮廓描边
   const aShape = new THREE.Shape();
-  // 左斜腿 + 顶部斜切尖峰 + 右竖腿（一体化锐利轮廓，带中央三角形镂空）
   aShape.moveTo(-14.2, -16.5);
   aShape.lineTo(-9.2, -16.5);
   aShape.lineTo(3.2, 11.2);
@@ -323,13 +341,35 @@ function buildAvengersLogo(
   aShape.lineTo(2.4, 18.8);
   aShape.closePath();
 
-  const aGeo = new THREE.ExtrudeGeometry(aShape, { depth: 2.0, bevelEnabled: false });
+  const aBezelGeo = new THREE.ExtrudeGeometry(aShape, {
+    depth: 1.9,
+    bevelEnabled: true,
+    bevelThickness: 0.45,
+    bevelSize: 0.72,
+    bevelSegments: 2,
+  });
+  const aBezelMesh = new THREE.Mesh(aBezelGeo, bezelMat);
+  aBezelMesh.position.z = 2.1;
+  aBezelMesh.userData.skipLines = true;
+  g.add(aBezelMesh);
+
+  const aGeo = new THREE.ExtrudeGeometry(aShape, { depth: 1.6, bevelEnabled: false });
   const aMesh = new THREE.Mesh(aGeo, letterGlowMat);
-  aMesh.position.z = 2.4;
+  aMesh.position.z = 2.75;
   aMesh.userData.skipLines = true;
   g.add(aMesh);
 
-  // 「A」字标志性向右突出的箭头横杠
+  // 「A」字亮青白高光轮廓边线（沿正面外缘微凸 0.35m）
+  const aPts = aShape.getPoints(16).map((pt) => new THREE.Vector3(pt.x, pt.y, 4.48));
+  aPts.push(aPts[0].clone());
+  const aContourMesh = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(aPts, false, "centripetal", 0.05), 48, 0.36, 6, false),
+    contourGlowMat,
+  );
+  aContourMesh.userData.skipLines = true;
+  g.add(aContourMesh);
+
+  // 「A」字标志性向右突出的箭头横杠（同样配备深色倒角外框 + 轮廓亮边）
   const arrowShape = new THREE.Shape();
   arrowShape.moveTo(-5.8, -5.6);
   arrowShape.lineTo(4.2, -5.6);
@@ -340,11 +380,32 @@ function buildAvengersLogo(
   arrowShape.lineTo(-4.0, -1.2);
   arrowShape.closePath();
 
-  const arrowGeo = new THREE.ExtrudeGeometry(arrowShape, { depth: 2.0, bevelEnabled: false });
+  const arrowBezelGeo = new THREE.ExtrudeGeometry(arrowShape, {
+    depth: 1.9,
+    bevelEnabled: true,
+    bevelThickness: 0.42,
+    bevelSize: 0.62,
+    bevelSegments: 2,
+  });
+  const arrowBezelMesh = new THREE.Mesh(arrowBezelGeo, bezelMat);
+  arrowBezelMesh.position.z = 2.15;
+  arrowBezelMesh.userData.skipLines = true;
+  g.add(arrowBezelMesh);
+
+  const arrowGeo = new THREE.ExtrudeGeometry(arrowShape, { depth: 1.6, bevelEnabled: false });
   const arrowMesh = new THREE.Mesh(arrowGeo, letterGlowMat);
-  arrowMesh.position.z = 2.4;
+  arrowMesh.position.z = 2.8;
   arrowMesh.userData.skipLines = true;
   g.add(arrowMesh);
+
+  const arrowPts = arrowShape.getPoints(12).map((pt) => new THREE.Vector3(pt.x, pt.y, 4.52));
+  arrowPts.push(arrowPts[0].clone());
+  const arrowContourMesh = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arrowPts, false, "centripetal", 0.05), 36, 0.32, 6, false),
+    contourGlowMat,
+  );
+  arrowContourMesh.userData.skipLines = true;
+  g.add(arrowContourMesh);
 
   return g;
 }
@@ -443,11 +504,18 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
     metalness: 0.45,
   });
   const logoLetterGlowMat = new THREE.MeshStandardMaterial({
-    color: 0x62b4db,
-    emissive: new THREE.Color(0x5ae4ff),
-    emissiveIntensity: 0.30,
-    roughness: 0.16,
-    metalness: 0.40,
+    color: 0x38bdf8,
+    emissive: new THREE.Color(0x0ea5e9),
+    emissiveIntensity: 0.28,
+    roughness: 0.18,
+    metalness: 0.38,
+  });
+  const logoContourGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xf0fdff,
+    emissive: new THREE.Color(0xa5f3fc),
+    emissiveIntensity: 0.45,
+    roughness: 0.12,
+    metalness: 0.18,
   });
   const padGlowMat = new THREE.MeshStandardMaterial({
     color: 0x8be9ff,
@@ -729,12 +797,12 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
   // =========================================================================
   // 6. 双面巨型 3D 复仇者「A」字 + 背后发光圆环徽标（位于 y = 263 m 标志性高位）
   // =========================================================================
-  const logoFront = buildAvengersLogo(darkTrimMat, logoRingGlowMat, logoLetterGlowMat);
+  const logoFront = buildAvengersLogo(darkTrimMat, logoRingGlowMat, logoLetterGlowMat, logoContourGlowMat);
   logoFront.position.set(-14.5, 263.5, -15.6);
   logoFront.rotation.y = Math.PI;
   root.add(logoFront);
 
-  const logoBack = buildAvengersLogo(darkTrimMat, logoRingGlowMat, logoLetterGlowMat);
+  const logoBack = buildAvengersLogo(darkTrimMat, logoRingGlowMat, logoLetterGlowMat, logoContourGlowMat);
   logoBack.position.set(-14.5, 263.5, 15.6);
   root.add(logoBack);
 
@@ -763,8 +831,10 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
     loungeGlassMat.envMapIntensity = isNight ? 0.15 : 1.4;
 
     // 核心亮点：夜间「A」字本体与「A」背后圆环同步明亮发光！
-    logoRingGlowMat.emissiveIntensity = isNight ? 2.6 : 0.25;
-    logoLetterGlowMat.emissiveIntensity = isNight ? 2.8 : 0.30;
+    // 面光略收、边缘轮廓高光璀璨，凸显深色金属倒角框与立体轮廓感
+    logoRingGlowMat.emissiveIntensity = isNight ? 1.55 : 0.22;
+    logoLetterGlowMat.emissiveIntensity = isNight ? 1.65 : 0.28;
+    logoContourGlowMat.emissiveIntensity = isNight ? 3.2 : 0.45;
 
     // 停机坪引航光环与塔顶航空红灯
     padGlowMat.emissiveIntensity = isNight ? 2.1 : 0.35;

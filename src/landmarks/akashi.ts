@@ -218,14 +218,60 @@ export function createAkashiKaikyoBridge(_kit: SurfaceKit): THREE.Group {
     root.add(strip);
   }
 
-  root.userData.setNightMode = (isNight: boolean) => {
-    pearlMat.emissiveIntensity = isNight ? 1.85 : 0.06;
-    roadGlowMat.emissiveIntensity = isNight ? 1.15 : 0.0;
-    for (const bm of towerBeaconMats) {
-      bm.emissiveIntensity = isNight ? 2.4 : 0.35;
+  // 双 282.8m 主塔底部暖白仰射光
+  const akTowerLights: THREE.PointLight[] = [];
+  for (const sz of [-1, 1]) {
+    const tl = new THREE.PointLight(0xfff1dc, 0, 320, 1.4);
+    tl.position.set(0, 118, sz * halfMain);
+    root.add(tl);
+    akTowerLights.push(tl);
+  }
+
+  // 动态渐变“珍珠”彩灯串（明石海峡大桥标志性季节彩虹珍珠流动灯效）
+  const pearlStops = [
+    new THREE.Color(0x38bdf8), // 濑户内海蓝
+    new THREE.Color(0x34d399), // 翡翠绿
+    new THREE.Color(0xfbbf24), // 珍珠暖金
+    new THREE.Color(0xf472b6), // 樱粉
+    new THREE.Color(0xa78bfa), // 紫罗兰
+  ];
+  const pearlColorA = new THREE.Color();
+  let akAnimTime = 0;
+
+  const updatePearlChain = () => {
+    for (let idx = 0; idx < pearlPositions.length; idx++) {
+      const p = pearlPositions[idx];
+      const u = (p.z + halfTotal) / (halfTotal * 2);
+      const t = (u * 3.0 - akAnimTime * 0.16) % pearlStops.length;
+      const wrapped = (t + pearlStops.length) % pearlStops.length;
+      const i0 = Math.floor(wrapped);
+      const i1 = (i0 + 1) % pearlStops.length;
+      const f = wrapped - i0;
+      const smooth = f * f * (3 - 2 * f);
+      pearlColorA.copy(pearlStops[i0]).lerp(pearlStops[i1], smooth);
+      pearlInst.setColorAt(idx, pearlColorA);
     }
-    towerMat.emissive.setHex(isNight ? 0x1e3a4c : 0x000000);
-    towerMat.emissiveIntensity = isNight ? 0.22 : 0.0;
+    if (pearlInst.instanceColor) pearlInst.instanceColor.needsUpdate = true;
+  };
+
+  root.userData.setNightMode = (isNight: boolean) => {
+    if (isNight) updatePearlChain();
+    pearlMat.emissiveIntensity = isNight ? 2.35 : 0.06;
+    roadGlowMat.emissiveIntensity = isNight ? 1.55 : 0.0;
+    for (const bm of towerBeaconMats) {
+      bm.emissiveIntensity = isNight ? 3.2 : 0.35;
+    }
+    for (const tl of akTowerLights) {
+      tl.intensity = isNight ? 2200 : 0.0;
+    }
+    towerMat.emissive.setHex(isNight ? 0x2a3d4a : 0x000000);
+    towerMat.emissiveIntensity = isNight ? 0.18 : 0.0;
+  };
+
+  root.userData.updateAnimation = (dt: number, isNight: boolean) => {
+    if (!isNight) return;
+    akAnimTime += dt;
+    updatePearlChain();
   };
 
   return root;

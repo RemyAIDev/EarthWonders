@@ -468,15 +468,16 @@ export function createMachuPicchu(kit: SurfaceKit) {
   moonRim.position.set(16, 128, -56);
   root.add(plazaWarm, moonRim);
 
+  // 暗夜保护模式：马丘比丘无人工泛光，交由安第斯冷银蓝月光塑造梯田与圣山剪影
   root.userData.setNightMode = (isNight: boolean) => {
-    plazaWarm.intensity = isNight ? 320 : 0.0;
-    moonRim.intensity = isNight ? 420 : 0.0;
-    graniteLight.emissive.setHex(isNight ? 0x2c261c : 0x000000);
-    graniteLight.emissiveIntensity = isNight ? 0.22 : 0.0;
-    graniteMid.emissive.setHex(isNight ? 0x221d16 : 0x000000);
-    graniteMid.emissiveIntensity = isNight ? 0.16 : 0.0;
-    peakMat.emissive.setHex(isNight ? 0x131d2c : 0x000000);
-    peakMat.emissiveIntensity = isNight ? 0.18 : 0.0;
+    plazaWarm.intensity = 0.0;
+    moonRim.intensity = isNight ? 280 : 0.0;
+    graniteLight.emissive.setHex(0x000000);
+    graniteLight.emissiveIntensity = 0.0;
+    graniteMid.emissive.setHex(0x000000);
+    graniteMid.emissiveIntensity = 0.0;
+    peakMat.emissive.setHex(0x000000);
+    peakMat.emissiveIntensity = 0.0;
   };
 
   return root;

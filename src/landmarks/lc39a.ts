@@ -241,23 +241,80 @@ export function createLaunchComplex39A(_kit: SurfaceKit): THREE.Group {
   waterBulb.position.set(28, padY + 56, -24);
   root.add(waterBulb);
 
-  // 6. 夜间发射场探照灯（克制物理光强，高亮打亮三芯白色火箭与登机廊桥）
-  const padSpot = new THREE.PointLight(0xfff1d6, 0, 220, 1.45);
-  padSpot.position.set(16, padY + 46, 28);
-  const padSpot2 = new THREE.PointLight(0x93c5fd, 0, 180, 1.5);
-  padSpot2.position.set(-24, padY + 34, 26);
-  root.add(padSpot, padSpot2);
+  // 6. 夜间发射场交叉强白光探照灯（聚焦打亮纯白三芯重型猎鹰箭体，箭体自身零自发光）
+  const rocketTarget = new THREE.Object3D();
+  rocketTarget.position.set(0, padY + 40, 0);
+  root.add(rocketTarget);
+
+  const searchSpotL = new THREE.SpotLight(0xf8fafc, 0, 220, 0.42, 0.45, 1.25);
+  searchSpotL.position.set(-34, padY + 8, 34);
+  searchSpotL.target = rocketTarget;
+
+  const searchSpotR = new THREE.SpotLight(0xeef6ff, 0, 220, 0.42, 0.45, 1.25);
+  searchSpotR.position.set(34, padY + 8, 34);
+  searchSpotR.target = rocketTarget;
+
+  // FSS 塔低位暖白工作灯与顶部白/红双航标
+  const workLight = new THREE.PointLight(0xffe4b5, 0, 75, 1.7);
+  workLight.position.set(-18, padY + 18, 8);
+  root.add(searchSpotL, searchSpotR, workLight);
+
+  const fssWhiteBeaconMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    emissive: new THREE.Color(0xf8fafc),
+    emissiveIntensity: 0.3,
+    roughness: 0.2,
+  });
+  for (const [fx, fy, fz, isRed] of [
+    [-20, padY + 82, 0, true],
+    [-20, padY + 62, 6, false],
+    [-20, padY + 38, 6, false],
+  ] as Array<[number, number, number, boolean]>) {
+    const fb = new THREE.Mesh(new THREE.SphereGeometry(0.95, 8, 6), isRed ? beaconMats[0] : fssWhiteBeaconMat);
+    fb.position.set(fx, fy, fz);
+    fb.userData.skipLines = true;
+    root.add(fb);
+  }
+
+  // 交叉探照灯微弱光束视觉引导
+  const beamMat = new THREE.MeshBasicMaterial({
+    color: 0xeef6ff,
+    transparent: true,
+    opacity: 0.14,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+  const beamsGroup = new THREE.Group();
+  beamsGroup.visible = false;
+  for (const sx of [-34, 34]) {
+    const start = new THREE.Vector3(sx, padY + 8, 34);
+    const end = new THREE.Vector3(0, padY + 46, 0);
+    const dir = new THREE.Vector3().subVectors(end, start);
+    const len = dir.length();
+    const bGeo = new THREE.ConeGeometry(8.5, len, 12, 1, true);
+    const bMesh = new THREE.Mesh(bGeo, beamMat);
+    bMesh.position.copy(start).addScaledVector(dir, 0.5);
+    bMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.clone().normalize());
+    bMesh.userData.skipLines = true;
+    beamsGroup.add(bMesh);
+  }
+  root.add(beamsGroup);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    padSpot.intensity = isNight ? 980 : 0.0;
-    padSpot2.intensity = isNight ? 420 : 0.0;
+    searchSpotL.intensity = isNight ? 2400 : 0.0;
+    searchSpotR.intensity = isNight ? 2400 : 0.0;
+    workLight.intensity = isNight ? 320 : 0.0;
+    beamsGroup.visible = isNight;
     fssCoreMat.emissiveIntensity = isNight ? 0.0 : 0.12;
     trussSteelMat.emissiveIntensity = isNight ? 0.0 : 0.14;
     tankWhite.emissiveIntensity = isNight ? 0.0 : 0.14;
     armMat.emissive.setHex(isNight ? 0x38bdf8 : 0xffffff);
-    armMat.emissiveIntensity = isNight ? 1.2 : 0.20;
-    rocketWhite.emissive.setHex(isNight ? 0x3a3428 : 0xffffff);
-    rocketWhite.emissiveIntensity = isNight ? 0.28 : 0.28;
+    armMat.emissiveIntensity = isNight ? 0.95 : 0.20;
+    // 箭体保持纯白物理材质，由交叉强白探照灯打亮，夜间零自发光
+    rocketWhite.emissive.setHex(isNight ? 0x000000 : 0xffffff);
+    rocketWhite.emissiveIntensity = isNight ? 0.0 : 0.28;
+    fssWhiteBeaconMat.emissiveIntensity = isNight ? 2.6 : 0.3;
     for (const bm of beaconMats) {
       bm.emissiveIntensity = isNight ? 3.2 : 0.4;
     }

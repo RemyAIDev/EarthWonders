@@ -13,15 +13,15 @@ function makePentagonWindowTexture(isNight: boolean): THREE.CanvasTexture {
   c.height = h;
   const g = c.getContext("2d")!;
 
-  g.fillStyle = isNight ? "#2c3344" : "#c5bfb0";
+  g.fillStyle = isNight ? "#111622" : "#c5bfb0";
   g.fillRect(0, 0, w, h);
 
   for (let f = 0; f < floors; f++) {
     const y0 = f * cellH;
-    g.fillStyle = isNight ? "#1a2030" : "#a59e8e";
+    g.fillStyle = isNight ? "#0b0f18" : "#a59e8e";
     g.fillRect(0, y0 + cellH - 4, w, 4);
 
-    g.fillStyle = isNight ? "#3a4255" : "#b0a898";
+    g.fillStyle = isNight ? "#182030" : "#b0a898";
     g.fillRect(0, y0 + 2, w, 2);
 
     for (let i = 0; i < cols; i++) {
@@ -33,16 +33,17 @@ function makePentagonWindowTexture(isNight: boolean): THREE.CanvasTexture {
       const ww = cellW - padX * 2;
       const wh = cellH - padY - 8;
 
-      g.fillStyle = isNight ? "#151a24" : "#6a6560";
+      g.fillStyle = isNight ? "#090d14" : "#6a6560";
       g.fillRect(wx - 1, wy - 1, ww + 2, wh + 2);
 
       if (isNight) {
-        const lit = (i * 7 + f * 13) % 10 > 3;
+        // 深夜稀疏化值班办公窗光（约 22% 亮灯率）
+        const lit = (i * 11 + f * 23) % 17 < 4;
         if (lit) {
           const warm = (i + f) % 3 !== 0;
           g.fillStyle = warm ? "#ffd478" : "#d0e4ff";
         } else {
-          g.fillStyle = "#0d121c";
+          g.fillStyle = "#070b12";
         }
       } else {
         const shade = 140 + ((i * 11 + f * 17) % 40);
@@ -270,6 +271,26 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
     group.add(corrMid);
   }
 
+  // 中央庭院低位安全步道暖灯（沿五边形草坪环道与中心亭分布）
+  const courtLampMat = new THREE.MeshStandardMaterial({
+    color: 0x334155,
+    emissive: new THREE.Color(0xffc970),
+    emissiveIntensity: 0.0,
+    roughness: 0.3,
+  });
+  for (let i = 0; i < 15; i++) {
+    const a = ROT0 + (i / 15) * Math.PI * 2;
+    const lx = Math.cos(a) * (COURT_R * 0.52);
+    const lz = Math.sin(a) * (COURT_R * 0.52);
+    const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 2.2, 8), courtLampMat);
+    lamp.position.set(lx, BASE_H + 1.1, lz);
+    lamp.userData.skipLines = true;
+    group.add(lamp);
+  }
+  const courtWarmLight = new THREE.PointLight(0xffcb78, 0, 120, 1.7);
+  courtWarmLight.position.set(0, BASE_H + 12, 0);
+  group.add(courtWarmLight);
+
   group.userData.hasInspection = true;
   group.userData.setNightMode = (night: boolean) => {
     group.traverse((c) => {
@@ -277,6 +298,11 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
         (c as THREE.Mesh).material = night ? wallMatNight : wallMatDay;
       }
     });
+    roofMat.color.setHex(night ? 0x242a34 : 0x6e756c);
+    concreteMat.color.setHex(night ? 0x3b414c : 0xbfb9ac);
+    lawnMat.color.setHex(night ? 0x16291a : 0x3d6635);
+    courtLampMat.emissiveIntensity = night ? 1.85 : 0.0;
+    courtWarmLight.intensity = night ? 190 : 0.0;
   };
 
   return group;

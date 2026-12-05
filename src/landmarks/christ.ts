@@ -387,27 +387,39 @@ export function createChrist(kit: SurfaceKit) {
     root.add(lens);
   }
 
-  // 柔和自然的暖白建筑仰射照明 + 轻微冷灰夜空补光（还原里约夜间静谧庄严的皂石雕像质感）
-  const frontSpot = new THREE.PointLight(0xfff3de, 0, 115, 1.65);
-  frontSpot.position.set(10, 18, 22);
-  const backRim = new THREE.PointLight(0xdce9fa, 0, 105, 1.65);
-  backRim.position.set(-14, 26, -18);
-  const chapelLight = new THREE.PointLight(0xffc980, 0, 52, 1.65);
-  chapelLight.position.set(0, 9.5, 10);
-  root.add(frontSpot, backRim, chapelLight);
+  // 底部对称暖白克制仰射光（精准打亮张臂剪影与面部，严控光强避免皂石过曝惨白；底座与山岩压暗营造悬浮圣像感）
+  const statueTarget = new THREE.Object3D();
+  statueTarget.position.set(0, 32, 0);
+  root.add(statueTarget);
+
+  const upSpotL = new THREE.SpotLight(0xffe9c7, 0, 95, 0.56, 0.6, 1.6);
+  upSpotL.position.set(-11, 14.2, 11);
+  upSpotL.target = statueTarget;
+
+  const upSpotR = new THREE.SpotLight(0xffe9c7, 0, 95, 0.56, 0.6, 1.6);
+  upSpotR.position.set(11, 14.2, 11);
+  upSpotR.target = statueTarget;
+
+  const backRim = new THREE.PointLight(0x9fbce0, 0, 85, 1.75);
+  backRim.position.set(0, 30, -18);
+  const chapelLight = new THREE.PointLight(0xffc980, 0, 36, 1.8);
+  chapelLight.position.set(0, 8.5, 9);
+  root.add(upSpotL, upSpotR, backRim, chapelLight);
 
   root.userData.setNightMode = (isNight: boolean) => {
-    frontSpot.intensity = isNight ? 560 : 0.0;
-    backRim.intensity = isNight ? 280 : 0.0;
-    chapelLight.intensity = isNight ? 160 : 0.0;
-    chapelGlowMat.emissiveIntensity = isNight ? 0.68 : 0.0;
-    uplightLensMat.emissiveIntensity = isNight ? 0.95 : 0.0;
-    soap.emissive.setHex(isNight ? 0x3d352a : 0x000000);
-    soap.emissiveIntensity = isNight ? 0.28 : 0.0;
-    soapDark.emissive.setHex(isNight ? 0x2a241c : 0x000000);
-    soapDark.emissiveIntensity = isNight ? 0.20 : 0.0;
-    rock.emissive.setHex(isNight ? 0x16130f : 0x000000);
-    rock.emissiveIntensity = isNight ? 0.12 : 0.0;
+    upSpotL.intensity = isNight ? 360 : 0.0;
+    upSpotR.intensity = isNight ? 360 : 0.0;
+    backRim.intensity = isNight ? 130 : 0.0;
+    chapelLight.intensity = isNight ? 55 : 0.0;
+    chapelGlowMat.emissiveIntensity = isNight ? 0.55 : 0.0;
+    uplightLensMat.emissiveIntensity = isNight ? 1.15 : 0.0;
+    // 严格克制皂石自发光（仅极微弱暖底防止暗面死黑），底座与科科瓦多山岩完全压暗
+    soap.emissive.setHex(isNight ? 0x262018 : 0x000000);
+    soap.emissiveIntensity = isNight ? 0.06 : 0.0;
+    soapDark.emissive.setHex(0x000000);
+    soapDark.emissiveIntensity = 0.0;
+    rock.emissive.setHex(0x000000);
+    rock.emissiveIntensity = 0.0;
   };
 
   return root;

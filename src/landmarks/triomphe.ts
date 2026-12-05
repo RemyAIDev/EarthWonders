@@ -1437,31 +1437,46 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   flameLight.position.set(0, flameBaseY + 1.4, flameZ);
   root.add(flameLight);
 
-  // ── 16. 夜间金色建筑泛光灯具系统 ────────────────────────────
+  // ── 16. 夜间金色建筑泛光灯具系统 + 拱门内侧玫瑰藻井暖光层次 ──
   const nightLights: THREE.PointLight[] = [];
   for (const [lx, ly, lz, dist] of [
-    [-19.5, 4.5, 13.5, 68],
-    [19.5, 4.5, 13.5, 68],
-    [-19.5, 4.5, -13.5, 68],
-    [19.5, 4.5, -13.5, 68],
-    [0, 44.5, 0, 74],
+    [-19.5, 4.5, 13.5, 72],
+    [19.5, 4.5, 13.5, 72],
+    [-19.5, 4.5, -13.5, 72],
+    [19.5, 4.5, -13.5, 72],
+    [0, 25.5, 0, 56], // 主拱顶玫瑰藻井柔和暖金洗顶光
   ] as [number, number, number, number][]) {
-    const pt = new THREE.PointLight(0xffbe6b, 0, dist, 1.45);
+    const pt = new THREE.PointLight(0xffbe6b, 0, dist, 1.55);
     pt.position.set(lx, y0 + ly, lz);
     root.add(pt);
     nightLights.push(pt);
   }
 
+  let flameTime = 0;
   root.userData.hasInspection = true;
   root.userData.setNightMode = (night: boolean) => {
     for (const entry of swapEntries) {
       entry.mesh.material = night ? entry.night : entry.day;
     }
     for (let i = 0; i < nightLights.length; i++) {
-      nightLights[i].intensity = night ? (i < 4 ? 3.2 : 2.5) : 0;
+      nightLights[i].intensity = night ? (i < 4 ? 260 : 420) : 0;
     }
-    flameLight.intensity = night ? 650 : 2.2;
-    flameOuterMat.emissiveIntensity = night ? 2.6 : 1.8;
+    flameLight.intensity = night ? 520 : 2.2;
+    flameOuterMat.emissiveIntensity = night ? 2.5 : 1.8;
+  };
+
+  // 长明圣火轻微摇曳呼吸动画（即使白天也有极柔和微动，夜间伴随暖光轻颤）
+  root.userData.updateAnimation = (dt: number, isNight: boolean) => {
+    flameTime += dt;
+    const f1 = Math.sin(flameTime * 7.2) * 0.08 + Math.sin(flameTime * 13.5) * 0.05;
+    const f2 = Math.cos(flameTime * 5.8) * 0.06;
+    flameOuter.scale.set(1.0 + f2 * 0.6, 1.0 + f1 * 1.4, 1.0 - f2 * 0.5);
+    flameOuter.rotation.z = f2 * 0.55;
+    flameInner.scale.set(1.0 - f2 * 0.4, 1.0 + f1 * 1.1, 1.0 + f2 * 0.4);
+    if (isNight) {
+      flameOuterMat.emissiveIntensity = 2.4 + f1 * 3.2;
+      flameLight.intensity = 520 * (1.0 + f1 * 1.6);
+    }
   };
 
   return root;

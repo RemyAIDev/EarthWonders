@@ -793,6 +793,63 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
   flood3.position.set(0, 278, 0);
   root.add(flood3);
 
+  // 11. 标志性 305m 塔顶双道水平旋转白色探照光束（Paris Beacon）
+  const beaconRig = new THREE.Group();
+  beaconRig.position.set(0, 304, 0);
+  beaconRig.visible = false;
+  const beamMat = new THREE.MeshBasicMaterial({
+    color: 0xf0f9ff,
+    transparent: true,
+    opacity: 0.16,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+  // ConeGeometry 默认尖端在 +h/2、底圆在 -h/2：先平移 -h/2 使尖端位于原点，再绕 Z 旋 +90° 使光束自塔顶向 +X 优雅张开
+  const beamGeo = new THREE.ConeGeometry(14, 185, 16, 1, true);
+  beamGeo.translate(0, -92.5, 0);
+  beamGeo.rotateZ(Math.PI / 2);
+  // 翻转：使尖端固定在塔顶 (0,0,0)、光束沿 +X 向远方发散
+  beamGeo.scale(-1, 1, 1);
+  const beamA = new THREE.Mesh(beamGeo, beamMat);
+  beamA.userData.skipLines = true;
+  const beamB = new THREE.Mesh(beamGeo, beamMat);
+  beamB.rotation.y = Math.PI;
+  beamB.userData.skipLines = true;
+  beaconRig.add(beamA, beamB);
+  root.add(beaconRig);
+
+  // 12. 整点星光闪烁特效（Sparkle Lights：3 组错相闪烁的暖白星点分布于铁塔骨架）
+  const sparkleGroups: Array<{ mat: THREE.MeshBasicMaterial; phase: number }> = [];
+  const sparkleGroupNodes: THREE.Group[] = [];
+  const sparkleGeo = new THREE.OctahedronGeometry(0.95, 0);
+  for (let gIdx = 0; gIdx < 3; gIdx++) {
+    const sMat = new THREE.MeshBasicMaterial({
+      color: 0xfffbeb,
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const sGrp = new THREE.Group();
+    sGrp.visible = false;
+    sparkleGroups.push({ mat: sMat, phase: gIdx * 2.1 });
+    sparkleGroupNodes.push(sGrp);
+    root.add(sGrp);
+  }
+  for (let i = 0; i < 48; i++) {
+    const t = (i + 0.5) / 48;
+    const y = 32 + t * 248;
+    const halfW = Math.max(4.5, 42 * Math.pow(1 - t, 1.45));
+    const ang = (i * 2.39996) % (Math.PI * 2);
+    const sp = new THREE.Mesh(sparkleGeo, sparkleGroups[i % 3].mat);
+    sp.position.set(Math.cos(ang) * halfW, y, Math.sin(ang) * halfW);
+    sp.userData.skipLines = true;
+    sparkleGroupNodes[i % 3].add(sp);
+  }
+
+  let eiffelAnimTime = 0;
+
   root.userData.hasInspection = true;
   root.userData.setNightMode = (night: boolean) => {
     for (const mesh of ironMeshes) {
@@ -801,10 +858,22 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
     for (const gm of glassMeshes) {
       gm.material = night ? glassNight : glassDay;
     }
-    lanternGlassMat.emissiveIntensity = night ? 2.0 : 0.6;
+    lanternGlassMat.emissiveIntensity = night ? 2.2 : 0.6;
     flood1.intensity = night ? 2204 : 0;
     flood2.intensity = night ? 1624 : 0;
     flood3.intensity = night ? 1392 : 0;
+    beaconRig.visible = night;
+    for (const sg of sparkleGroupNodes) sg.visible = night;
+  };
+
+  root.userData.updateAnimation = (dt: number, isNight: boolean) => {
+    if (!isNight) return;
+    eiffelAnimTime += dt;
+    beaconRig.rotation.y = eiffelAnimTime * 0.55;
+    for (const sg of sparkleGroups) {
+      const s = Math.pow(0.5 + 0.5 * Math.sin(eiffelAnimTime * 4.8 + sg.phase), 3.0);
+      sg.mat.opacity = 0.15 + s * 0.85;
+    }
   };
 
   return root;

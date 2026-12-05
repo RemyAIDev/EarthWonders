@@ -442,14 +442,84 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
   box(root, concreteMat, 130, 18, 68, 220, 0, -240);
 
   // =========================================================================
-  // 5. 夜间航站楼停机坪照明与柔和建筑泛光（仅聚焦核心航站楼建筑群，底图跑道与联络桥由卫星影像呈现）
+  // 5. 真实机场夜间光照：T1 停机坪高杆点状泛光群 + 跑道/滑行道离散红/绿/白/蓝信标灯阵
   // =========================================================================
-  const apronLightL = new THREE.PointLight(0xfff1d6, 0, 520, 1.6);
-  apronLightL.position.set(-280, 68, 95);
-  const apronLightR = new THREE.PointLight(0xfff1d6, 0, 520, 1.6);
-  apronLightR.position.set(280, 68, 95);
-  const centerRoofLight = new THREE.PointLight(0xdbeafe, 0, 420, 1.6);
-  centerRoofLight.position.set(0, 82, -20);
+  const mastLampMat = new THREE.MeshStandardMaterial({
+    color: 0xfef9c3,
+    emissive: new THREE.Color(0xfff3d0),
+    emissiveIntensity: 0.0,
+    roughness: 0.2,
+  });
+  const apronPoolMat = new THREE.MeshBasicMaterial({
+    color: 0xffefc8,
+    transparent: true,
+    opacity: 0.0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  // 沿南北两翼指廊停机坪（z = +58）布置高杆点状泛光灯塔与地面光斑
+  const mastXs = [-560, -400, -240, -90, 90, 240, 400, 560];
+  for (const mx of mastXs) {
+    cyl(root, silverSteelMat, 0.45, 0.72, 22, mx, 0, 58, 8);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.2, 1.8), mastLampMat);
+    head.position.set(mx, 22.4, 58);
+    head.userData.skipLines = true;
+    root.add(head);
+
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(28, 18), apronPoolMat);
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.set(mx, 0.35, 70);
+    pool.userData.skipLines = true;
+    root.add(pool);
+  }
+
+  // 跑道与滑行道离散信标灯阵（白跑道边灯、绿入口灯、红末端灯、蓝滑行道灯）
+  const rwyWhiteMat = new THREE.MeshStandardMaterial({
+    color: 0xf8fafc,
+    emissive: new THREE.Color(0xf8fafc),
+    emissiveIntensity: 0.0,
+  });
+  const rwyGreenMat = new THREE.MeshStandardMaterial({
+    color: 0x22c55e,
+    emissive: new THREE.Color(0x4ade80),
+    emissiveIntensity: 0.0,
+  });
+  const rwyRedMat = new THREE.MeshStandardMaterial({
+    color: 0xef4444,
+    emissive: new THREE.Color(0xf87171),
+    emissiveIntensity: 0.0,
+  });
+  const twyBlueMat = new THREE.MeshStandardMaterial({
+    color: 0x3b82f6,
+    emissive: new THREE.Color(0x60a5fa),
+    emissiveIntensity: 0.0,
+  });
+  const beaconDotGeo = new THREE.SphereGeometry(1.15, 6, 6);
+
+  // 平行主跑道（z = +260 与 z = +315）离散边灯与端头红绿信标
+  for (let i = -9; i <= 9; i++) {
+    const rx = i * 75;
+    for (const rz of [260, 315]) {
+      const mat = i === -9 ? rwyGreenMat : i === 9 ? rwyRedMat : rwyWhiteMat;
+      const dot = new THREE.Mesh(beaconDotGeo, mat);
+      dot.position.set(rx, 1.1, rz);
+      dot.userData.skipLines = true;
+      root.add(dot);
+    }
+    if (i % 2 === 0) {
+      const bDot = new THREE.Mesh(beaconDotGeo, twyBlueMat);
+      bDot.position.set(rx, 1.0, 175);
+      bDot.userData.skipLines = true;
+      root.add(bDot);
+    }
+  }
+
+  const apronLightL = new THREE.PointLight(0xfff1d6, 0, 420, 1.65);
+  apronLightL.position.set(-280, 48, 82);
+  const apronLightR = new THREE.PointLight(0xfff1d6, 0, 420, 1.65);
+  apronLightR.position.set(280, 48, 82);
+  const centerRoofLight = new THREE.PointLight(0xdbeafe, 0, 360, 1.7);
+  centerRoofLight.position.set(0, 74, -20);
   root.add(apronLightL, apronLightR, centerRoofLight);
 
   root.userData.hasInspection = true;
@@ -457,15 +527,21 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
     for (const m of glassMeshes) {
       m.material = isNight ? glassMatNight : glassMatDay;
     }
-    atcCabMat.emissiveIntensity = isNight ? 1.45 : 0.0;
+    atcCabMat.emissiveIntensity = isNight ? 1.55 : 0.0;
     towerBeaconMat.emissiveIntensity = isNight ? 3.2 : 0.8;
+    mastLampMat.emissiveIntensity = isNight ? 3.0 : 0.0;
+    apronPoolMat.opacity = isNight ? 0.16 : 0.0;
+    rwyWhiteMat.emissiveIntensity = isNight ? 2.6 : 0.0;
+    rwyGreenMat.emissiveIntensity = isNight ? 2.8 : 0.0;
+    rwyRedMat.emissiveIntensity = isNight ? 2.8 : 0.0;
+    twyBlueMat.emissiveIntensity = isNight ? 2.2 : 0.0;
 
-    apronLightL.intensity = isNight ? 1800 : 0.0;
-    apronLightR.intensity = isNight ? 1800 : 0.0;
-    centerRoofLight.intensity = isNight ? 1400 : 0.0;
+    apronLightL.intensity = isNight ? 1450 : 0.0;
+    apronLightR.intensity = isNight ? 1450 : 0.0;
+    centerRoofLight.intensity = isNight ? 950 : 0.0;
 
     roofMat.emissive.setHex(isNight ? 0x182334 : 0x000000);
-    roofMat.emissiveIntensity = isNight ? 0.16 : 0.0;
+    roofMat.emissiveIntensity = isNight ? 0.14 : 0.0;
   };
 
   return root;

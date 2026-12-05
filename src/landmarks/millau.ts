@@ -403,19 +403,34 @@ export function createMillauViaduct(_kit: SurfaceKit): THREE.Group {
     root.add(plane);
   }
 
-  // 7. 完整夜间照明模式
+  // 7. 夜间照明：7 座倒 Y 索塔向上暖白洗塔光 + 桥面双排暖白路灯线 + 塔顶红灯
+  const pylonWashLights: THREE.PointLight[] = [];
+  for (const pier of piers) {
+    const pz = pier.z;
+    const px = curveX(pz);
+    const dy = deckY(pz);
+    const wash = new THREE.PointLight(0xfff0d4, 0, 145, 1.5);
+    wash.position.set(px, dy + 32, pz);
+    root.add(wash);
+    pylonWashLights.push(wash);
+  }
+
   root.userData.setNightMode = (isNight: boolean) => {
-    roadGlowMat.emissiveIntensity = isNight ? 2.2 : 0.0;
-    pylonMat.emissive.setHex(isNight ? 0xbbe0ff : 0x000000);
-    pylonMat.emissiveIntensity = isNight ? 0.52 : 0.0;
-    concreteMat.emissive.setHex(isNight ? 0x647a94 : 0x000000);
-    concreteMat.emissiveIntensity = isNight ? 0.22 : 0.0;
-    cableMat.emissive.setHex(isNight ? 0x93c5fd : 0x000000);
-    cableMat.emissiveIntensity = isNight ? 0.38 : 0.0;
-    mistMat.color.setHex(isNight ? 0x7a96b8 : 0xf4f8ff);
-    mistMat.opacity = isNight ? 0.24 : 0.46;
+    roadGlowMat.emissive.setHex(0xffe8b5);
+    roadGlowMat.emissiveIntensity = isNight ? 2.1 : 0.0;
+    pylonMat.emissive.setHex(isNight ? 0xffe4bd : 0x000000);
+    pylonMat.emissiveIntensity = isNight ? 0.28 : 0.0;
+    concreteMat.emissive.setHex(0x000000);
+    concreteMat.emissiveIntensity = 0.0;
+    cableMat.emissive.setHex(isNight ? 0xdbeafe : 0x000000);
+    cableMat.emissiveIntensity = isNight ? 0.20 : 0.0;
+    for (const wl of pylonWashLights) {
+      wl.intensity = isNight ? 880 : 0.0;
+    }
+    mistMat.color.setHex(isNight ? 0x5c7799 : 0xf4f8ff);
+    mistMat.opacity = isNight ? 0.20 : 0.46;
     for (const bm of beaconMats) {
-      bm.emissiveIntensity = isNight ? 3.0 : 0.4;
+      bm.emissiveIntensity = isNight ? 3.2 : 0.4;
     }
   };
 

@@ -330,13 +330,50 @@ export function createStatueOfLiberty(kit: SurfaceKit) {
 
   root.add(statueGroup);
 
+  // 皇冠 25 扇瞭望小窗夜间微光点缀
+  const crownWinMat = new THREE.MeshStandardMaterial({
+    color: 0x1e293b,
+    emissive: new THREE.Color(0xffe09a),
+    emissiveIntensity: 0.0,
+    roughness: 0.25,
+  });
+  for (let i = 0; i < 11; i++) {
+    const a = -0.88 + (i / 10) * 1.76;
+    const cw = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.26, 0.14), crownWinMat);
+    cw.position.set(-0.1 + Math.sin(a) * 1.48, 80.75, 0.25 + Math.cos(a) * 1.48);
+    cw.rotation.y = a;
+    cw.userData.skipLines = true;
+    statueGroup.add(cw);
+  }
+
+  // 底座与星形要塞定向暖白仰射光（突出自由女神立像与底座雕塑层次）
+  const statueTarget = new THREE.Object3D();
+  statueTarget.position.set(0, 66, 0);
+  root.add(statueTarget);
+  const upSpots: THREE.SpotLight[] = [];
+  for (const [ux, uy, uz] of [
+    [-18, 18, 22],
+    [18, 18, 22],
+    [0, 18, -24],
+  ] as const) {
+    const sp = new THREE.SpotLight(0xfff1dc, 0, 145, 0.56, 0.55, 1.45);
+    sp.position.set(ux, uy, uz);
+    sp.target = statueTarget;
+    root.add(sp);
+    upSpots.push(sp);
+  }
+
   // 5. 昼夜模式切换 (Night Lighting)
   root.userData.setNightMode = (night: boolean) => {
     flameMesh.material = night ? torchGoldNight : torchGoldDay;
     flameCore.visible = night;
-    torchLight.intensity = night ? 630 : 0.8;
+    torchLight.intensity = night ? 920 : 0.8;
+    crownWinMat.emissiveIntensity = night ? 2.2 : 0.0;
     for (const spot of floodlights) {
-      spot.intensity = night ? 432 : 0;
+      spot.intensity = night ? 260 : 0;
+    }
+    for (const up of upSpots) {
+      up.intensity = night ? 880 : 0;
     }
   };
 

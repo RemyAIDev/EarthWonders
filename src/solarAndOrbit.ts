@@ -66,6 +66,17 @@ export function computeTwilightFactor(elevDeg: number): number {
 }
 
 /** 根据真实太阳高度角与当地太阳时划分白昼 / 晨曦 / 黄昏暮光 / 深夜 */
+/**
+ * 计算深夜冷银蓝星月光权重（0 ~ 1）：
+ * 太阳高度角低于 +1° 时开始渐入，低于 -8° 达到全额月光，为无人工泛光的暗夜遗址与高原提供立体剪影。
+ */
+export function computeNightFactor(elevDeg: number): number {
+  if (!Number.isFinite(elevDeg) || elevDeg >= 1) return 0;
+  if (elevDeg <= -8) return 1;
+  const t = (1 - elevDeg) / 9;
+  return t * t * (3 - 2 * t);
+}
+
 export function computeSolarPhase(elevDeg: number, localHour: number): SolarPhase {
   if (!Number.isFinite(elevDeg)) return "day";
   if (elevDeg >= 2.0) return "day";
@@ -111,6 +122,8 @@ export class SolarController {
   private onStateChange?: (state: SolarState) => void;
   private readonly handleClockTick: () => void;
   private twilightFillLight: THREE.HemisphereLight | null = null;
+  private nightSkyLight: THREE.HemisphereLight | null = null;
+  private lunarKeyLight: THREE.DirectionalLight | null = null;
 
   constructor(
     viewer: InstanceType<typeof tellux.Viewer>,
@@ -121,12 +134,21 @@ export class SolarController {
     this.onTimeChanged = onTimeChanged;
     this.onStateChange = onStateChange;
 
-    // 挂载轻量级晨昏暖色暮光补光（仅在太阳高度角 -7° ~ +11° 的晨曦/黄昏时段生效）
+    // 挂载晨昏暖冷平衡补光 + 深夜冷银蓝月光/星光系统（避免黄昏全屏染橙，并为暗夜遗址提供月光立体剪影）
     const rawScene = (viewer.scene as unknown as { raw?: THREE.Scene } | undefined)?.raw;
     if (rawScene && typeof rawScene.add === "function") {
-      this.twilightFillLight = new THREE.HemisphereLight(0xffb478, 0x465a7a, 0);
+      this.twilightFillLight = new THREE.HemisphereLight(0xffcfa3, 0x2f4668, 0);
       this.twilightFillLight.name = "SolarTwilightFillLight";
       rawScene.add(this.twilightFillLight);
+
+      this.nightSkyLight = new THREE.HemisphereLight(0x2b4c82, 0x090e18, 0);
+      this.nightSkyLight.name = "LunarNightSkyLight";
+      rawScene.add(this.nightSkyLight);
+
+      this.lunarKeyLight = new THREE.DirectionalLight(0x8eb4ea, 0);
+      this.lunarKeyLight.name = "LunarKeyDirectionalLight";
+      this.lunarKeyLight.position.set(1, 0.85, 0.65);
+      rawScene.add(this.lunarKeyLight);
     }
 
     // 默认开启现实实时光影，真实映射全球各地当前昼夜晨昏
@@ -166,8 +188,29 @@ export class SolarController {
 
   private applyTwilightLighting(elevDeg: number) {
     const twilight = this.currentWonder ? computeTwilightFactor(elevDeg) : 0;
+    const nightF = this.currentWonder ? computeNightFactor(elevDeg) : 0;
     if (this.twilightFillLight) {
-      this.twilightFillLight.intensity = twilight * 0.92;
+      this.twilightFillLight.intensity = twilight * 0.72;
+    }
+    if (this.nightSkyLight) {
+      this.nightSkyLight.intensity = nightF * 0.58;
+    }
+    if (this.lunarKeyLight) {
+      this.lunarKeyLight.intensity = nightF * 0.85;
+      // 将冷月光方向锚定到当前相机视角侧上方，保证任何经纬度的暗夜遗址都能获得清晰的月光侧逆光立体轮廓
+      const camPos = (this.viewer.camera as unknown as { raw?: THREE.Camera })?.raw?.position;
+      if (camPos && camPos.lengthSq() > 1) {
+        const up = camPos.clone().normalize();
+        const ref = Math.abs(up.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+        const east = new THREE.Vector3().crossVectors(ref, up).normalize();
+        const north = new THREE.Vector3().crossVectors(up, east).normalize();
+        this.lunarKeyLight.position
+          .copy(up)
+          .multiplyScalar(0.75)
+          .addScaledVector(east, 0.52)
+          .addScaledVector(north, 0.40)
+          .multiplyScalar(1e7);
+      }
     }
     const fallback = (
       this.viewer.scene as unknown as {
@@ -175,8 +218,8 @@ export class SolarController {
       } | undefined
     )?.atmosphere?.fallbackAmbientLight;
     if (fallback && typeof fallback.intensity === "number") {
-      // 黄昏/晨曦暮光期适度抬高兜底环境光，防止 Tellux 日落瞬间陷入“黄昏黑洞”
-      fallback.intensity = 0.35 + twilight * 0.28;
+      // 深夜适度降低均质兜底光，让月光与建筑专属灯光主导明暗层次；晨昏保持柔和过渡
+      fallback.intensity = Math.max(0.18, 0.35 - nightF * 0.14 + twilight * 0.22);
     }
   }
 

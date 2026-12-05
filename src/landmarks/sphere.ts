@@ -134,14 +134,66 @@ export function createSphereLasVegas(_kit: SurfaceKit): THREE.Group {
   rimRing.userData.skipLines = true;
   root.add(rimRing);
 
-  const nightLight = new THREE.PointLight(0x38bdf8, 0, 260, 1.4);
+  // 周边广场克制低位暖白柱灯
+  const plazaLampMat = new THREE.MeshStandardMaterial({
+    color: 0x334155,
+    emissive: new THREE.Color(0xfde68a),
+    emissiveIntensity: 0.0,
+    roughness: 0.3,
+  });
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 2.2, 8), plazaLampMat);
+    bollard.position.set(Math.cos(a) * 90, 3.4, Math.sin(a) * 90);
+    bollard.userData.skipLines = true;
+    root.add(bollard);
+  }
+
+  const nightLight = new THREE.PointLight(0x38bdf8, 0, 220, 1.5);
   nightLight.position.set(0, 118, 0);
   root.add(nightLight);
 
+  // Exosphere 动态星云与几何彩光缓慢轮换流动
+  const exoPalette = [
+    new THREE.Color(0xe0f2fe), // 冰蓝星云
+    new THREE.Color(0xf5d0fe), // 霓虹紫粉
+    new THREE.Color(0xfef08a), // 日冕暖金
+    new THREE.Color(0x99f6e4), // 极光青绿
+  ];
+  const exoTint = new THREE.Color(0xffffff);
+  let sphereTime = 0;
+
+  const updateSphereExo = () => {
+    ledTex.offset.x = (sphereTime * 0.028) % 1.0;
+    const cycle = (sphereTime / 5.5) % exoPalette.length;
+    const i0 = Math.floor(cycle);
+    const i1 = (i0 + 1) % exoPalette.length;
+    const f = cycle - i0;
+    const smooth = f * f * (3 - 2 * f);
+    exoTint.copy(exoPalette[i0]).lerp(exoPalette[i1], smooth);
+    sphereMat.emissive.copy(exoTint);
+    rimGlowMat.emissive.copy(exoTint);
+    nightLight.color.copy(exoTint);
+  };
+
   root.userData.setNightMode = (isNight: boolean) => {
-    sphereMat.emissiveIntensity = isNight ? 1.38 : 0.38;
-    rimGlowMat.emissiveIntensity = isNight ? 1.9 : 0.35;
-    nightLight.intensity = isNight ? 840 : 0.0;
+    if (isNight) {
+      updateSphereExo();
+    } else {
+      sphereMat.emissive.setHex(0xffffff);
+      rimGlowMat.emissive.setHex(0x38bdf8);
+    }
+    sphereMat.emissiveIntensity = isNight ? 1.42 : 0.38;
+    rimGlowMat.emissiveIntensity = isNight ? 1.8 : 0.35;
+    plazaLampMat.emissiveIntensity = isNight ? 1.35 : 0.0;
+    plazaMat.color.setHex(isNight ? 0x161b24 : 0x2a2f3a);
+    nightLight.intensity = isNight ? 620 : 0.0;
+  };
+
+  root.userData.updateAnimation = (dt: number, isNight: boolean) => {
+    if (!isNight) return;
+    sphereTime += dt;
+    updateSphereExo();
   };
 
   return root;
