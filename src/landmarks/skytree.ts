@@ -12,6 +12,32 @@ import { box, cyl, stone } from "./_shared";
  *    - 450m 天望回廊（Tembo Galleria）：真实外挂于圆柱塔身外侧、自 444m 螺旋爬升至 452m 的斜向玻璃空中长廊管！
  * 3. 上部塔尖（495–634m Gain Tower）：分段式广电发射阵列圆筒 + 7 层环形检修平台 + 顶部红白避雷针尖。
  */
+/**
+ * 生成晴空塔核心筒竖向无缝循环渐变贴图（粹 Iki 淡蓝 → 雅 Miyabi 江户紫 → 帜 Nobori 暖橘 → 粹），
+ * 夜间通过滚动 UV offset.y 实现塔身自下而上的平滑渐变彩光过渡。
+ */
+function makeSkytreeVerticalGradientTexture(): THREE.CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const c = document.createElement("canvas");
+  c.width = 16;
+  c.height = 256;
+  const g = c.getContext("2d");
+  if (!g) return null;
+  const grad = g.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0.0, "#38bdf8");   // 粹 Iki：隅田川淡青蓝
+  grad.addColorStop(0.33, "#a855f7");  // 雅 Miyabi：江户雅紫
+  grad.addColorStop(0.66, "#f97316");  // 帜 Nobori：吉祥暖橘
+  grad.addColorStop(1.0, "#38bdf8");   // 无缝回环至粹
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 16, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 0.72); // 同屏同时呈现约 2~3 段色彩的竖向自然渐变
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export function createTokyoSkytree(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
 
@@ -42,9 +68,11 @@ export function createTokyoSkytree(_kit: SurfaceKit): THREE.Group {
     emissive: 0x38bdf8,
     emissiveIntensity: 0.04,
   });
+  const coreGradTex = makeSkytreeVerticalGradientTexture();
   const coreLightMat = new THREE.MeshStandardMaterial({
     color: 0xd8eef8,
-    emissive: 0x38bdf8, // 夜间“粹”隅田川水蓝心柱光
+    emissive: 0xffffff,
+    emissiveMap: coreGradTex ?? undefined,
     emissiveIntensity: 0.04,
     roughness: 0.3,
   });
@@ -53,8 +81,9 @@ export function createTokyoSkytree(_kit: SurfaceKit): THREE.Group {
   box(root, stone(0xd4dce4, 0.86, 0.05), 108, 4.0, 86, 0, 0, 0);
   box(root, skytreeWhite, 60, 11, 52, 0, 4.0, 0);
 
-  // 2. 内部独立“心柱”钢筋混凝土抗震核心筒（直径 ~9m，与外部钢桁架清晰分离）
-  cyl(root, coreLightMat, 4.0, 5.4, 492, 0, 4.0, 0, 20);
+  // 2. 内部独立“心柱”钢筋混凝土抗震核心筒（直径 ~9m，与外部钢桁架清晰分离，承载竖向渐变投射光）
+  const coreMesh = cyl(root, coreLightMat, 4.0, 5.4, 492, 0, 4.0, 0, 20);
+  coreMesh.userData.keepUv = true;
 
   // 3. 真实晴空塔下三角 -> 300m 正圆轮廓（24 等分高密钢网，对齐 3 大三角顶角 k = 0, 8, 16）
   const nodes = 24;
@@ -139,20 +168,29 @@ export function createTokyoSkytree(_kit: SurfaceKit): THREE.Group {
   }
 
   const unitCyl = new THREE.CylinderGeometry(1, 1, 1, 6);
-  const latticeInst = new THREE.InstancedMesh(unitCyl, skytreeWhite, struts.length);
+  const latticeNightMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+  });
+  const latticeInst = new THREE.InstancedMesh<THREE.BufferGeometry, THREE.Material>(unitCyl, skytreeWhite, struts.length);
+  const strutHeights = new Float32Array(struts.length);
   const dummy = new THREE.Object3D();
   const up = new THREE.Vector3(0, 1, 0);
   const dir = new THREE.Vector3();
+  const initWhite = new THREE.Color(0xffffff);
   struts.forEach((s, idx) => {
     dir.subVectors(s.p1, s.p0);
     const len = dir.length();
+    const midY = (s.p0.y + s.p1.y) * 0.5;
+    strutHeights[idx] = Math.max(0, Math.min(1, midY / 495));
     dummy.position.addVectors(s.p0, s.p1).multiplyScalar(0.5);
     dummy.quaternion.setFromUnitVectors(up, dir.normalize());
     dummy.scale.set(s.r, len, s.r);
     dummy.updateMatrix();
     latticeInst.setMatrixAt(idx, dummy.matrix);
+    latticeInst.setColorAt(idx, initWhite);
   });
   latticeInst.instanceMatrix.needsUpdate = true;
+  if (latticeInst.instanceColor) latticeInst.instanceColor.needsUpdate = true;
   root.add(latticeInst);
 
   // 5. 350m 第一观景台：天望甲板（Tembo Deck — 真实三层微外扩倒梯形玻璃鼓 + 肋状白托裙 + 挑出白环檐）
@@ -220,20 +258,26 @@ export function createTokyoSkytree(_kit: SurfaceKit): THREE.Group {
   cyl(root, skytreeWhite, 0.9, 1.6, 6.5, 0, 620.5, 0, 12);
   cyl(root, antennaRed, 0.35, 0.9, 7.0, 0, 627.0, 0, 10);
 
-  // 夜间“雅”之江户紫装饰光环（天望甲板与螺旋回廊眉灯）
-  const accentRingMat = new THREE.MeshStandardMaterial({
+  // 双观景台独立眉灯环（350m 天望甲板与 450m 天望回廊各自响应所在高度的渐变色彩）
+  const lowerRingMat = new THREE.MeshStandardMaterial({
     color: 0xc084fc,
     emissive: 0xa855f7,
     emissiveIntensity: 0.04,
     roughness: 0.2,
   });
-  for (const [ry, rr] of [
-    [339.5, 19.2],
-    [359.8, 21.3],
-    [442.2, 14.2],
-    [455.2, 14.0],
-  ]) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.65, 6, 42), accentRingMat);
+  const upperRingMat = new THREE.MeshStandardMaterial({
+    color: 0x38bdf8,
+    emissive: 0x38bdf8,
+    emissiveIntensity: 0.04,
+    roughness: 0.2,
+  });
+  for (const [ry, rr, mat] of [
+    [339.5, 19.2, lowerRingMat],
+    [359.8, 21.3, lowerRingMat],
+    [442.2, 14.2, upperRingMat],
+    [455.2, 14.0, upperRingMat],
+  ] as Array<[number, number, THREE.MeshStandardMaterial]>) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.65, 6, 42), mat);
     ring.rotation.x = Math.PI / 2;
     ring.position.y = ry;
     ring.userData.skipLines = true;
@@ -251,42 +295,76 @@ export function createTokyoSkytree(_kit: SurfaceKit): THREE.Group {
   beacon.userData.skipLines = true;
   root.add(beacon);
 
-  // 东京晴空塔标志性「粹（浅蓝）→ 雅（江户紫）→ 帜（暖橘）」缓慢循环动态投射彩光
+  // 东京晴空塔标志性「粹（浅蓝）→ 雅（江户紫）→ 帜（暖橘）」塔身上下竖向渐变缓慢流动光效
   const themeColors = [
     new THREE.Color(0x38bdf8), // 粹 Iki：隅田川淡青蓝
     new THREE.Color(0xa855f7), // 雅 Miyabi：江户雅紫
     new THREE.Color(0xf97316), // 帜 Nobori：吉祥暖橘
   ];
-  const blendedColor = new THREE.Color(0x38bdf8);
+  const darkMetalBase = new THREE.Color(0x1b2638);
+  const sampleColor = new THREE.Color();
+  const strutColor = new THREE.Color();
   let animTime = 0;
 
-  const applyDynamicTheme = () => {
-    const cycle = (animTime / 6.0) % themeColors.length; // 每主题 6 秒，18 秒优雅循环
-    const i0 = Math.floor(cycle);
+  const sampleHeightColor = (hNorm: number, timeSec: number, out: THREE.Color) => {
+    // 沿塔高展开约 0.72 个完整三色周期，使塔底、塔腰与塔顶同时呈现自然柔和的多色竖向过渡
+    const u = hNorm * 0.72 - timeSec * 0.045;
+    const wrapped = ((u % 1.0) + 1.0) % 1.0;
+    const scaled = wrapped * themeColors.length;
+    const i0 = Math.floor(scaled) % themeColors.length;
     const i1 = (i0 + 1) % themeColors.length;
-    const f = cycle - i0;
+    const f = scaled - Math.floor(scaled);
     const smooth = f * f * (3 - 2 * f);
-    blendedColor.copy(themeColors[i0]).lerp(themeColors[i1], smooth);
-    coreLightMat.emissive.copy(blendedColor);
-    accentRingMat.emissive.copy(blendedColor);
-    skytreeWhite.emissive.copy(blendedColor);
+    return out.copy(themeColors[i0]).lerp(themeColors[i1], smooth);
+  };
+
+  const applyVerticalGradient = () => {
+    if (coreGradTex) {
+      coreGradTex.offset.y = -((animTime * 0.045) % 1.0);
+    }
+    // 逐层按高度为外围钢桁架着色，保留暗夜钢构质感与上下柔和渐变光晕
+    for (let idx = 0; idx < strutHeights.length; idx++) {
+      const h = strutHeights[idx];
+      sampleHeightColor(h, animTime, sampleColor);
+      // 底层略深、中上部投射光稍亮，与核心筒形成层次反差
+      const glowMix = 0.42 + h * 0.24;
+      strutColor.copy(darkMetalBase).lerp(sampleColor, glowMix);
+      latticeInst.setColorAt(idx, strutColor);
+    }
+    if (latticeInst.instanceColor) latticeInst.instanceColor.needsUpdate = true;
+
+    // 350m 与 450m 双观景台眉灯分别跟随各自高度的渐变色彩
+    sampleHeightColor(0.70, animTime, sampleColor);
+    lowerRingMat.emissive.copy(sampleColor);
+    sampleHeightColor(0.90, animTime, sampleColor);
+    upperRingMat.emissive.copy(sampleColor);
+    skytreeWhite.emissive.copy(sampleColor);
   };
 
   root.userData.setNightMode = (isNight: boolean) => {
-    if (isNight) applyDynamicTheme();
-    coreLightMat.emissiveIntensity = isNight ? 1.75 : 0.04;
+    latticeInst.material = isNight ? latticeNightMat : skytreeWhite;
+    if (isNight) {
+      applyVerticalGradient();
+    } else {
+      for (let idx = 0; idx < strutHeights.length; idx++) {
+        latticeInst.setColorAt(idx, initWhite);
+      }
+      if (latticeInst.instanceColor) latticeInst.instanceColor.needsUpdate = true;
+    }
+    coreLightMat.emissiveIntensity = isNight ? 1.85 : 0.04;
     deckGlassMat.emissive.setHex(isNight ? 0xf8fafc : 0x000000);
     deckGlassMat.emissiveIntensity = isNight ? 1.35 : 0.04;
-    accentRingMat.emissiveIntensity = isNight ? 2.0 : 0.04;
+    lowerRingMat.emissiveIntensity = isNight ? 2.0 : 0.04;
+    upperRingMat.emissiveIntensity = isNight ? 2.0 : 0.04;
     skytreeWhite.color.setHex(isNight ? 0x263242 : 0xedf2f7);
-    skytreeWhite.emissiveIntensity = isNight ? 0.28 : 0.0;
+    skytreeWhite.emissiveIntensity = isNight ? 0.22 : 0.0;
     beaconMat.emissiveIntensity = isNight ? 3.2 : 0.35;
   };
 
   root.userData.updateAnimation = (dt: number, isNight: boolean) => {
     if (!isNight) return;
     animTime += dt;
-    applyDynamicTheme();
+    applyVerticalGradient();
   };
 
   return root;

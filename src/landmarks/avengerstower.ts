@@ -341,35 +341,48 @@ function buildAvengersLogo(
   aShape.lineTo(2.4, 18.8);
   aShape.closePath();
 
-  const aBezelGeo = new THREE.ExtrudeGeometry(aShape, {
-    depth: 1.9,
-    bevelEnabled: true,
-    bevelThickness: 0.45,
-    bevelSize: 0.72,
-    bevelSegments: 2,
-  });
-  const aBezelMesh = new THREE.Mesh(aBezelGeo, bezelMat);
-  aBezelMesh.position.z = 2.1;
-  aBezelMesh.userData.skipLines = true;
-  g.add(aBezelMesh);
+  // 精密 CNC 硬朗折角三层叠构：深色金属 45° 倒角外框 -> 精确等宽亮青白轮廓层 -> 内嵌发光面（杜绝样条抖动）
+  const addSharpLayeredShape = (shape: THREE.Shape, zBase: number) => {
+    // 1) 外层深色金属硬朗 45° 倒角机壳
+    const bezelGeo = new THREE.ExtrudeGeometry(shape, {
+      depth: 1.75,
+      bevelEnabled: true,
+      bevelThickness: 0.32,
+      bevelSize: 0.82,
+      bevelSegments: 1,
+    });
+    const bezelMesh = new THREE.Mesh(bezelGeo, bezelMat);
+    bezelMesh.position.z = zBase;
+    bezelMesh.userData.skipLines = true;
+    g.add(bezelMesh);
 
-  const aGeo = new THREE.ExtrudeGeometry(aShape, { depth: 1.6, bevelEnabled: false });
-  const aMesh = new THREE.Mesh(aGeo, letterGlowMat);
-  aMesh.position.z = 2.75;
-  aMesh.userData.skipLines = true;
-  g.add(aMesh);
+    // 2) 中层精确等宽亮青白硬朗轮廓框（与每条直线边和锐角严格平行）
+    const rimGeo = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.42,
+      bevelEnabled: true,
+      bevelThickness: 0.06,
+      bevelSize: 0.38,
+      bevelSegments: 1,
+    });
+    const rimMesh = new THREE.Mesh(rimGeo, contourGlowMat);
+    rimMesh.position.z = zBase + 1.82;
+    rimMesh.userData.skipLines = true;
+    g.add(rimMesh);
 
-  // 「A」字亮青白高光轮廓边线（沿正面外缘微凸 0.35m）
-  const aPts = aShape.getPoints(16).map((pt) => new THREE.Vector3(pt.x, pt.y, 4.48));
-  aPts.push(aPts[0].clone());
-  const aContourMesh = new THREE.Mesh(
-    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(aPts, false, "centripetal", 0.05), 48, 0.36, 6, false),
-    contourGlowMat,
-  );
-  aContourMesh.userData.skipLines = true;
-  g.add(aContourMesh);
+    // 3) 正面内嵌深青蓝发光面（略前凸 0.14m，自然衬出四周 0.38m 笔直高亮轮廓边）
+    const faceGeo = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.18,
+      bevelEnabled: false,
+    });
+    const faceMesh = new THREE.Mesh(faceGeo, letterGlowMat);
+    faceMesh.position.z = zBase + 2.26;
+    faceMesh.userData.skipLines = true;
+    g.add(faceMesh);
+  };
 
-  // 「A」字标志性向右突出的箭头横杠（同样配备深色倒角外框 + 轮廓亮边）
+  addSharpLayeredShape(aShape, 2.2);
+
+  // 「A」字标志性向右突出的箭头横杠（采用同一硬朗精工三层叠构）
   const arrowShape = new THREE.Shape();
   arrowShape.moveTo(-5.8, -5.6);
   arrowShape.lineTo(4.2, -5.6);
@@ -380,32 +393,7 @@ function buildAvengersLogo(
   arrowShape.lineTo(-4.0, -1.2);
   arrowShape.closePath();
 
-  const arrowBezelGeo = new THREE.ExtrudeGeometry(arrowShape, {
-    depth: 1.9,
-    bevelEnabled: true,
-    bevelThickness: 0.42,
-    bevelSize: 0.62,
-    bevelSegments: 2,
-  });
-  const arrowBezelMesh = new THREE.Mesh(arrowBezelGeo, bezelMat);
-  arrowBezelMesh.position.z = 2.15;
-  arrowBezelMesh.userData.skipLines = true;
-  g.add(arrowBezelMesh);
-
-  const arrowGeo = new THREE.ExtrudeGeometry(arrowShape, { depth: 1.6, bevelEnabled: false });
-  const arrowMesh = new THREE.Mesh(arrowGeo, letterGlowMat);
-  arrowMesh.position.z = 2.8;
-  arrowMesh.userData.skipLines = true;
-  g.add(arrowMesh);
-
-  const arrowPts = arrowShape.getPoints(12).map((pt) => new THREE.Vector3(pt.x, pt.y, 4.52));
-  arrowPts.push(arrowPts[0].clone());
-  const arrowContourMesh = new THREE.Mesh(
-    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arrowPts, false, "centripetal", 0.05), 36, 0.32, 6, false),
-    contourGlowMat,
-  );
-  arrowContourMesh.userData.skipLines = true;
-  g.add(arrowContourMesh);
+  addSharpLayeredShape(arrowShape, 2.25);
 
   return g;
 }

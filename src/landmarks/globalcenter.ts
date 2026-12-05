@@ -1,7 +1,22 @@
 import * as THREE from "three";
 import { type SurfaceKit } from "../surfaces";
 
-function makeGlobalCenterFacadeTexture(isNight: boolean): THREE.CanvasTexture {
+/**
+ * 成都新世纪环球中心实景波浪檐口高度曲线（四面统一：中间高、两头翘）：
+ * - u = 0（立面中点）：约 82 m 饱满波峰
+ * - |u| = 0.5（中翼波谷）：约 69.4 m 优雅波谷
+ * - |u| = 1.0（四角飞檐）：约 100 m 高高上翘的展翅尖角
+ */
+function eaveWaveY(u: number): number {
+  const a = Math.min(1, Math.abs(u));
+  const w = 0.5 + 0.5 * Math.cos(a * Math.PI * 2);
+  return 66.0 + 16.0 * w + 18.0 * Math.pow(a, 2.4);
+}
+
+/**
+ * 生成日间银蓝菱形斜交网壳玻璃幕墙贴图（还原实景斜向菱格结构光影 + 18 层水平楼板）
+ */
+function makeGlobalCenterDayTexture(): THREE.CanvasTexture {
   const w = 1024;
   const h = 512;
   const c = document.createElement("canvas");
@@ -9,266 +24,677 @@ function makeGlobalCenterFacadeTexture(isNight: boolean): THREE.CanvasTexture {
   c.height = h;
   const g = c.getContext("2d")!;
 
-  // 基础现代低辐射海蓝色反射玻璃幕墙底色
-  g.fillStyle = isNight ? "#050d1a" : "#1e40af";
+  // 晴空银蓝反光中空玻璃基底
+  const bg = g.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0.0, "#b8d6ea");
+  bg.addColorStop(0.45, "#7fa9c9");
+  bg.addColorStop(1.0, "#567e9e");
+  g.fillStyle = bg;
   g.fillRect(0, 0, w, h);
 
+  // 18 层清晰水平楼层横挺与反光玻璃带
   const floors = 18;
   const fh = h / floors;
   for (let f = 0; f < floors; f++) {
     const y = f * fh;
+    g.fillStyle = "rgba(236, 244, 250, 0.72)";
+    g.fillRect(0, y, w, 3.2);
+    g.fillStyle = "rgba(26, 52, 78, 0.24)";
+    g.fillRect(0, y + 3.2, w, 2.0);
+  }
 
-    // 纯白水平连续挑檐 / 遮阳带 (Spandrel Louver Fin)
-    g.fillStyle = isNight ? "#1e293b" : "#ffffff";
-    g.fillRect(0, y, w, 5);
+  // 疏朗竖向玻璃幕墙分格线
+  g.fillStyle = "rgba(230, 240, 248, 0.36)";
+  for (let x = 0; x < w; x += 24) {
+    g.fillRect(x, 0, 1.5, h);
+  }
 
-    for (let x = 0; x < w; x += 16) {
-      if (isNight) {
-        // 真实黑曜石商业体夜景：约 24% 稀疏暖白/香槟窗光，其余保持深暗反光玻璃
-        const hash = (f * 37 + x * 13) % 29;
-        if (hash < 7) {
-          const tone = hash % 4 === 0 ? "#e0f2fe" : hash % 2 === 0 ? "#fde68a" : "#fffbeb";
-          g.fillStyle = tone;
-          g.fillRect(x + 2, y + 7, 11, fh - 10);
-        } else {
-          g.fillStyle = "#030711";
-          g.fillRect(x + 2, y + 5, 12, fh - 6);
-        }
-      } else {
-        const grad = g.createLinearGradient(0, y, 0, y + fh);
-        grad.addColorStop(0, "#bae6fd");
-        grad.addColorStop(0.2, "#38bdf8");
-        grad.addColorStop(0.65, "#0284c7");
-        grad.addColorStop(1, "#0369a1");
-        g.fillStyle = grad;
-        g.fillRect(x + 2, y + 5, 12, fh - 6);
+  // 标志性建筑外立面大尺度斜向菱形钢结构肌理（Diagrid shadow bands）
+  g.strokeStyle = "rgba(38, 62, 86, 0.34)";
+  g.lineWidth = 4.5;
+  const step = 128;
+  for (let x = -h; x < w + h; x += step) {
+    g.beginPath();
+    g.moveTo(x, 0);
+    g.lineTo(x + h, h);
+    g.stroke();
 
-        // 竖向高光窗框分格线 (Curtain Wall Mullion)
-        g.fillStyle = "rgba(255, 255, 255, 0.65)";
-        g.fillRect(x + 2, y + 5, 1.5, fh - 6);
-      }
-    }
+    g.beginPath();
+    g.moveTo(x + h, 0);
+    g.lineTo(x, h);
+    g.stroke();
   }
 
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(1, 1);
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = 4;
+  tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
+/**
+ * 生成北/南/西三面夜间写字楼与洲际酒店稀疏室内窗光贴图：
+ * - 深邃黑曜石玻璃基底
+ * - 克制稀疏的办公套间与酒店客房暖白/香槟灯火（约 12~14% 亮灯率，绝不密集杂乱）
+ */
+function makeGlobalCenterNightOfficeTexture(): THREE.CanvasTexture {
+  const w = 1024;
+  const h = 512;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d")!;
+
+  g.fillStyle = "#040811";
+  g.fillRect(0, 0, w, h);
+
+  let seed = 141414;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  const floors = 18;
+  const fh = h / floors;
+  const cols = 48;
+  const cw = w / cols;
+
+  for (let f = 1; f < floors - 1; f++) {
+    const y = f * fh;
+    // 约 35% 楼层整层熄灯，营造真实深夜写字楼明暗层次
+    if (rand() < 0.35) continue;
+
+    // 每层仅点亮 2~4 处零星办公套间或客房（每处 1~3 窗宽，整体亮灯率 ~12%）
+    const suites = 2 + Math.floor(rand() * 3);
+    for (let s = 0; s < suites; s++) {
+      const startCol = Math.floor(rand() * cols);
+      const span = 1 + Math.floor(rand() * 3);
+      const toneRoll = rand();
+      const colStr =
+        toneRoll < 0.65
+          ? "rgba(255, 224, 166, 0.85)"
+          : toneRoll < 0.90
+            ? "rgba(255, 244, 214, 0.78)"
+            : "rgba(210, 234, 255, 0.68)";
+      g.fillStyle = colStr;
+      for (let k = 0; k < span; k++) {
+        const col = (startCol + k) % cols;
+        g.fillRect(col * cw + 3, y + 7, cw - 6, fh - 13);
+      }
+    }
+  }
+
+  // 黑色楼板层间带与竖挺遮挡，保持干净建筑比例
+  g.fillStyle = "#040811";
+  for (let f = 0; f < floors; f++) {
+    g.fillRect(0, f * fh, w, 6);
+  }
+  for (let col = 0; col < cols; col++) {
+    g.fillRect(Math.round(col * cw), 0, 2.5, h);
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = 4;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * 生成东面天府大道主立面覆盖整幅幕墙的巨型 LED 媒体灯光秀贴图：
+ * - 深邃夜蓝/靛紫动态媒体画布 + 流光海浪光带 + 醒目「Hello 成都」城市地标媒体字样 + LED 点阵栅格
+ */
+function makeEastLedScreenTexture(): THREE.CanvasTexture {
+  const w = 1024;
+  const h = 512;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d")!;
+
+  // 深夜城市蓝紫媒体基底
+  const bg = g.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0.0, "#050b1d");
+  bg.addColorStop(0.28, "#0f1e4f");
+  bg.addColorStop(0.55, "#1d2b73");
+  bg.addColorStop(0.80, "#102157");
+  bg.addColorStop(1.0, "#050b1d");
+  g.fillStyle = bg;
+  g.fillRect(0, 0, w, h);
+
+  // 动态流光波浪光带（呼应海洋主题与波浪屋顶）
+  for (let band = 0; band < 4; band++) {
+    g.beginPath();
+    const baseY = h * (0.28 + band * 0.16);
+    g.moveTo(0, baseY);
+    for (let x = 0; x <= w; x += 32) {
+      const wave = Math.sin((x / w) * Math.PI * 4 + band * 1.1) * 28;
+      g.lineTo(x, baseY + wave);
+    }
+    g.strokeStyle =
+      band % 2 === 0 ? "rgba(56, 189, 248, 0.58)" : "rgba(168, 85, 247, 0.48)";
+    g.lineWidth = 10 - band * 1.5;
+    g.stroke();
+  }
+
+  // 璀璨光点星河
+  let seed = 8899;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  for (let i = 0; i < 90; i++) {
+    const px = rand() * w;
+    const py = rand() * h * 0.85;
+    const r = 2 + rand() * 5;
+    const rad = g.createRadialGradient(px, py, 0, px, py, r * 3);
+    rad.addColorStop(0, "rgba(224, 242, 254, 0.88)");
+    rad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
+    g.fillStyle = rad;
+    g.fillRect(px - r * 3, py - r * 3, r * 6, r * 6);
+  }
+
+  // 实景东立面经典 LED 巨幕字样（避开中央母螃蟹入口区域，左右对称排布）
+  g.save();
+  g.font = "bold 92px sans-serif";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.shadowColor = "#38bdf8";
+  g.shadowBlur = 18;
+  g.fillStyle = "rgba(240, 249, 255, 0.94)";
+  g.fillText("Hello", w * 0.25, h * 0.46);
+  g.fillText("成 都", w * 0.76, h * 0.46);
+  g.restore();
+
+  // 建筑立面水平 LED 灯条栅格质感（使巨幕真实贴合玻璃幕墙楼层）
+  g.fillStyle = "rgba(4, 9, 22, 0.42)";
+  for (let y = 0; y < h; y += 8) {
+    g.fillRect(0, y, w, 3);
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = 4;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * 生成两层裙楼白色水平挑檐窗带贴图
+ */
+function makePodiumTexture(isNight: boolean): THREE.CanvasTexture {
+  const w = 512;
+  const h = 128;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d")!;
+
+  g.fillStyle = isNight ? "#0d1320" : "#eef2f6";
+  g.fillRect(0, 0, w, h);
+
+  // 上下两层干净横向商业窗带
+  for (const wy of [22, 74]) {
+    g.fillStyle = isNight ? "#111927" : "#26496b";
+    g.fillRect(0, wy, w, 34);
+    for (let x = 0; x < w; x += 24) {
+      if (isNight) {
+        const lit = (x / 24 + wy) % 3 !== 0;
+        g.fillStyle = lit ? "rgba(255, 226, 170, 0.72)" : "#080d16";
+        g.fillRect(x + 2, wy + 4, 20, 26);
+      } else {
+        g.fillStyle = "rgba(186, 224, 248, 0.35)";
+        g.fillRect(x + 2, wy + 2, 18, 28);
+      }
+    }
+  }
+  // 洁白水平楼层压顶条
+  g.fillStyle = isNight ? "#263144" : "#ffffff";
+  g.fillRect(0, 0, w, 16);
+  g.fillRect(0, 56, w, 16);
+  g.fillRect(0, 112, w, 16);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.repeat.set(10, 1);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * 14. 成都新世纪环球中心（New Century Global Center）高精度实景重构：
+ * 1. 四面从地面两层裙楼起向外倾斜外扩的巨型倒梯形玻璃幕墙（352×452m 底座外扩至 410×510m 檐口）
+ * 2. 四面统一「中间高、两头翘」海鸥展翅波浪屋顶（中峰 82m / 波谷 69m / 四角上翘 100m）+ 5 层叠级白色流线屋顶边沿
+ * 3. 东侧天府大道「母螃蟹腹部」宽圆拱形横百叶主入口壳体（宽 96m × 高 52m，饱满外鼓并与倾斜幕墙自然融合）
+ * 4. 夜间：东立面整幅巨型 LED 媒体幕墙流动光影 + 北/南/西三面稀疏写字楼房间窗光 + 5 层屋顶檐口冰蓝流线轮廓灯
+ * 5. 中央镂空室内天堂岛海洋乐园玻璃筒拱苍穹（含白色空间网架拱肋、造浪池与黄金沙滩）
+ */
 export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
   const group = new THREE.Group();
   group.name = "ChengduGlobalCenter";
 
-  // 真实尺寸与坐标系映射：
-  // 东西宽 400 米（-X 东面天府大道，+X 西面益州大道），南北长 500 米（+Z 北面锦城大道，-Z 南面锦城湖）
-  // 主体高 72 米，中央双曲波浪与玻璃苍穹最高达 112 米
-  const L_EW = 400;
-  const W_NS = 500;
-  const BASE_H = 72;
-  const CORNER_R = 38;
-  const ATRIUM_L = 150;
-  const ATRIUM_W = 230;
+  // 真实世界尺度（单位：米）：
+  // -X 东面天府大道（长 500m 沿 Z），+X 西面益州大道，+Z 北面锦城大道，-Z 南面锦城湖（宽 400m 沿 X）
+  const PODIUM_H = 14.0;
+  const BASE_HX = 176.0;        // 底部东西半宽（总宽 352m）
+  const BASE_HZ = 226.0;        // 底部南北半长（总长 452m）
+  const MID_TOP_HX = 190.0;     // 中央大面檐口东西半宽（外倾仅 +14m，与地面夹角较陡 ~77°）
+  const MID_TOP_HZ = 240.0;     // 中央大面檐口南北半长（外倾仅 +14m，与地面夹角较陡 ~77°）
+  const CORNER_TOP_HX = 218.0;  // 四角翼面飞檐东西半宽（大幅外挑 +42m，与地面夹角较缓 ~64°）
+  const CORNER_TOP_HZ = 268.0;  // 四角翼面飞檐南北半长（大幅外挑 +42m，与地面夹角较缓 ~64°）
+  const U_FOLD = 0.46;          // 三折面顶部折线转折点（位于波谷附近）
 
-  const facadeDay = makeGlobalCenterFacadeTexture(false);
-  const facadeNight = makeGlobalCenterFacadeTexture(true);
+  const ATRIUM_HX = 78.0; // 中央中庭东西半宽（156m）
+  const ATRIUM_HZ = 122.0; // 中央中庭南北半长（244m）
 
-  const wallMatDay = new THREE.MeshStandardMaterial({
-    map: facadeDay,
-    roughness: 0.42,
-    metalness: 0.12,
+  const dayFacadeTex = makeGlobalCenterDayTexture();
+  const nightOfficeTex = makeGlobalCenterNightOfficeTexture();
+  const eastLedTex = makeEastLedScreenTexture();
+  const podiumDayTex = makePodiumTexture(false);
+  const podiumNightTex = makePodiumTexture(true);
+
+  // 外倾玻璃幕墙在正午挑檐阴影下补充柔和天光反射基底，还原实景晴空银蓝玻璃质感
+  const wallMatDay = new THREE.MeshPhysicalMaterial({
+    map: dayFacadeTex,
+    color: 0xf4f8fc,
+    emissive: new THREE.Color(0x6b9bc2),
+    emissiveMap: dayFacadeTex,
+    emissiveIntensity: 0.42,
+    roughness: 0.22,
+    metalness: 0.18,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.12,
   });
-  const wallMatNight = new THREE.MeshStandardMaterial({
-    map: facadeNight,
-    color: 0x0c1424,
+  const wallMatNightOffice = new THREE.MeshStandardMaterial({
+    map: nightOfficeTex,
+    color: 0x0b1220,
     emissive: new THREE.Color(0xffffff),
-    emissiveMap: facadeNight,
-    emissiveIntensity: 1.05,
+    emissiveMap: nightOfficeTex,
+    emissiveIntensity: 1.15,
     roughness: 0.28,
     metalness: 0.28,
   });
-
-  const roofMat = new THREE.MeshStandardMaterial({
-    color: 0xcfe2fe,
-    roughness: 0.38,
-    metalness: 0.15,
-    side: THREE.DoubleSide,
+  const eastWallMatNightLed = new THREE.MeshStandardMaterial({
+    map: eastLedTex,
+    color: 0x0b1428,
+    emissive: new THREE.Color(0xffffff),
+    emissiveMap: eastLedTex,
+    emissiveIntensity: 1.25,
+    roughness: 0.24,
+    metalness: 0.22,
   });
-  const fasciaMatDay = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    roughness: 0.25,
+
+  const podiumMatDay = new THREE.MeshStandardMaterial({
+    map: podiumDayTex,
+    roughness: 0.45,
     metalness: 0.08,
   });
-  // 内侧波浪檐口夜间保持深灰金属质感，仅最外缘细光带呈克制冰蓝轮廓光
-  const fasciaMatNight = new THREE.MeshStandardMaterial({
-    color: 0x1e293b,
-    roughness: 0.35,
-    metalness: 0.25,
+  const podiumMatNight = new THREE.MeshStandardMaterial({
+    map: podiumNightTex,
+    color: 0x162032,
+    emissive: new THREE.Color(0xffe4a8),
+    emissiveMap: podiumNightTex,
+    emissiveIntensity: 0.65,
+    roughness: 0.45,
+    metalness: 0.1,
   });
-  const fasciaEdgeGlowMatNight = new THREE.MeshStandardMaterial({
+
+  const whiteTrimMat = new THREE.MeshStandardMaterial({
+    color: 0xf8fafc,
+    roughness: 0.28,
+    metalness: 0.1,
+  });
+  const roofMat = new THREE.MeshStandardMaterial({
+    color: 0xd8e2ec,
+    roughness: 0.48,
+    metalness: 0.14,
+    side: THREE.DoubleSide,
+  });
+  const eaveDarkNightMat = new THREE.MeshStandardMaterial({
+    color: 0x222c3c,
+    roughness: 0.35,
+    metalness: 0.22,
+  });
+  const eaveLedNightMat = new THREE.MeshStandardMaterial({
     color: 0xe0f2fe,
-    emissive: new THREE.Color(0x7dd3fc),
-    emissiveIntensity: 0.72,
-    roughness: 0.25,
+    emissive: new THREE.Color(0x60a5fa),
+    emissiveIntensity: 1.15,
+    roughness: 0.22,
     metalness: 0.15,
   });
 
-  // 1. 主楼四角弧形收口 + 中央巨型中庭空腔环形体量 (Perimeter Ring with Rounded Corners & Central Hollow Void)
-  const outerShape = new THREE.Shape();
-  const ox = L_EW / 2; // 250
-  const oz = W_NS / 2; // 200
-  const r = CORNER_R;
+  // =========================================================================
+  // 1. 底层两层洁白水平挑檐裙楼基座（y = 0 ~ 14 m）
+  // =========================================================================
+  const podiumMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(BASE_HX * 2, PODIUM_H, BASE_HZ * 2),
+    podiumMatDay,
+  );
+  podiumMesh.position.set(0, PODIUM_H / 2, 0);
+  podiumMesh.userData.keepUv = true;
+  podiumMesh.userData.skipLines = true;
+  group.add(podiumMesh);
 
-  outerShape.moveTo(-ox + r, -oz);
-  outerShape.lineTo(ox - r, -oz);
-  outerShape.absarc(ox - r, -oz + r, r, -Math.PI / 2, 0, false);
-  outerShape.lineTo(ox, oz - r);
-  outerShape.absarc(ox - r, oz - r, r, 0, Math.PI / 2, false);
-  outerShape.lineTo(-ox + r, oz);
-  outerShape.absarc(-ox + r, oz - r, r, Math.PI / 2, Math.PI, false);
-  outerShape.lineTo(-ox, -oz + r);
-  outerShape.absarc(-ox + r, -oz + r, r, Math.PI, Math.PI * 1.5, false);
-
-  // 内部中庭空腔（安置天堂岛海洋乐园水上乐园与室内海滩）
-  const innerPath = new THREE.Path();
-  const ix = ATRIUM_L / 2; // 115
-  const iz = ATRIUM_W / 2; // 75
-  const ir = 24;
-
-  innerPath.moveTo(-ix + ir, -iz);
-  innerPath.lineTo(ix - ir, -iz);
-  innerPath.absarc(ix - ir, -iz + ir, ir, -Math.PI / 2, 0, false);
-  innerPath.lineTo(ix, iz - ir);
-  innerPath.absarc(ix - ir, iz - ir, ir, 0, Math.PI / 2, false);
-  innerPath.lineTo(-ix + ir, iz);
-  innerPath.absarc(-ix + ir, iz - ir, ir, Math.PI / 2, Math.PI, false);
-  innerPath.lineTo(-ix, -iz + ir);
-  innerPath.absarc(-ix + ir, -iz + ir, ir, Math.PI, Math.PI * 1.5, false);
-
-  outerShape.holes.push(innerPath);
-
-  const extrudeSettings: THREE.ExtrudeGeometryOptions = {
-    depth: BASE_H,
-    bevelEnabled: false,
-  };
-  const bodyGeo = new THREE.ExtrudeGeometry(outerShape, extrudeSettings);
-  bodyGeo.rotateX(-Math.PI / 2);
-  // 归一化 ExtrudeGeometry 侧墙 UV（每 56m 水平重复 1 张 18 层幕墙贴图，竖向 0..1 精准覆盖 72m 层高）
-  const bPos = bodyGeo.attributes.position;
-  const bNorm = bodyGeo.attributes.normal;
-  const bUv = bodyGeo.attributes.uv;
-  for (let i = 0; i < bPos.count; i++) {
-    const x = bPos.getX(i);
-    const y = bPos.getY(i);
-    const z = bPos.getZ(i);
-    const nx = Math.abs(bNorm.getX(i));
-    const nz = Math.abs(bNorm.getZ(i));
-    const uCoord = nx > nz ? z / 56.0 : x / 56.0;
-    const vCoord = y / BASE_H;
-    bUv.setXY(i, uCoord, vCoord);
-  }
-  bUv.needsUpdate = true;
-  const body = new THREE.Mesh(bodyGeo, wallMatDay);
-  body.userData.isWall = true;
-  body.userData.keepUv = true;
-  group.add(body);
-
-  // 2. 标志性海鸥展翅海浪起伏钢构曲面大屋顶（镂空中央天幕区域以便透过玻璃苍穹俯瞰天堂岛海洋乐园）
-  const roofCols = 52;
-  const roofRows = 64;
-  const roofW = L_EW + 24; // 424m 悬挑
-  const roofD = W_NS + 24; // 524m 悬挑
-  const roofGeo = new THREE.PlaneGeometry(roofW, roofD, roofCols, roofRows);
-  roofGeo.rotateX(-Math.PI / 2);
-
-  const getWaveY = (x: number, z: number): number => {
-    const nz = z / (roofD / 2); // -1 (South) to 1 (North)
-    const nx = x / (roofW / 2); // -1 (East, Tianfu Ave) to 1 (West, Yizhou Ave)
-
-    const waveZ = -Math.cos(nz * Math.PI * 2.0) * 10.5 + Math.pow(Math.abs(nz), 4) * 3.5;
-    const swoopX = Math.cos(nx * Math.PI * 0.5) * 11.0;
-
-    // 保持波谷最低标高高于 72m 女儿墙顶沿
-    return BASE_H + 14.5 + waveZ + swoopX;
+  // =========================================================================
+  // 2. 四面三折面外倾玻璃幕墙（中间陡峭大面 ~77° + 两侧角上缓倾飞翼面 ~64° + 清晰直线折痕边界）
+  // =========================================================================
+  // 沿任意立面 u ∈ [-1, 1] 计算顶部檐口外扩点：
+  // - |u| <= U_FOLD：位于中间较陡大面顶沿（外扩至 midOut）
+  // - |u| >  U_FOLD：位于两侧角上较缓飞翼面顶沿（线性大角度外挑至 cornerOut）
+  const sampleTopEdgePoint = (
+    u: number,
+    outDir: THREE.Vector3,
+    alongDir: THREE.Vector3,
+    midOut: number,
+    cornerOut: number,
+    cornerAlong: number,
+    yOffset = 0,
+    expand = 0,
+  ): THREE.Vector3 => {
+    const a = Math.abs(u);
+    const wingT = a <= U_FOLD ? 0 : (a - U_FOLD) / (1 - U_FOLD);
+    const outDist = THREE.MathUtils.lerp(midOut, cornerOut, wingT) + expand;
+    const alongDist = u * (cornerAlong + expand);
+    return new THREE.Vector3(
+      outDir.x * outDist + alongDir.x * alongDist,
+      eaveWaveY(u) + yOffset,
+      outDir.z * outDist + alongDir.z * alongDist,
+    );
   };
 
-  const posAttr = roofGeo.attributes.position;
-  for (let i = 0; i < posAttr.count; i++) {
-    const x = posAttr.getX(i);
-    const z = posAttr.getZ(i);
-    posAttr.setY(i, getWaveY(x, z));
-  }
-  if (roofGeo.index) {
-    const idx = roofGeo.index.array;
-    const kept: number[] = [];
-    for (let i = 0; i < idx.length; i += 3) {
-      const i0 = idx[i];
-      const i1 = idx[i + 1];
-      const i2 = idx[i + 2];
-      const cx = (posAttr.getX(i0) + posAttr.getX(i1) + posAttr.getX(i2)) / 3;
-      const cz = (posAttr.getZ(i0) + posAttr.getZ(i1) + posAttr.getZ(i2)) / 3;
-      if (Math.abs(cx) < ATRIUM_L / 2 - 4 && Math.abs(cz) < ATRIUM_W / 2 - 4) continue;
-      kept.push(i0, i1, i2);
+  // 构建带清晰直线折痕边界的三折面幕墙（三个独立子面不共用折线法线，产生实景锐利折面光影交界）
+  const buildThreeFacetFacade = (
+    outDir: THREE.Vector3,
+    alongDir: THREE.Vector3,
+    baseOut: number,
+    baseAlong: number,
+    midOut: number,
+    cornerOut: number,
+    cornerAlong: number,
+    uTiles: number,
+    mat: THREE.Material,
+  ): THREE.Mesh => {
+    const positions: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+
+    const pushTri = (
+      p0: THREE.Vector3, uv0: [number, number],
+      p1: THREE.Vector3, uv1: [number, number],
+      p2: THREE.Vector3, uv2: [number, number],
+    ) => {
+      const baseIdx = positions.length / 3;
+      positions.push(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
+      uvs.push(uv0[0], uv0[1], uv1[0], uv1[1], uv2[0], uv2[1]);
+      indices.push(baseIdx, baseIdx + 1, baseIdx + 2);
+    };
+
+    const botPt = (u: number) =>
+      new THREE.Vector3(
+        outDir.x * baseOut + alongDir.x * (u * baseAlong),
+        PODIUM_H,
+        outDir.z * baseOut + alongDir.z * (u * baseAlong),
+      );
+
+    // (A) 中间较陡主面（底边 u ∈ [-1, +1] -> 顶边 u ∈ [-U_FOLD, +U_FOLD]，左右边界为严格笔直斜线！）
+    const centerSegs = 28;
+    const rows = 4;
+    const cStart = positions.length / 3;
+    for (let r = 0; r <= rows; r++) {
+      const vf = r / rows;
+      for (let i = 0; i <= centerSegs; i++) {
+        const s = i / centerSegs;
+        const uBot = s * 2 - 1;
+        const uTop = THREE.MathUtils.lerp(-U_FOLD, U_FOLD, s);
+        const pb = botPt(uBot);
+        const pt = sampleTopEdgePoint(uTop, outDir, alongDir, midOut, cornerOut, cornerAlong);
+        const px = THREE.MathUtils.lerp(pb.x, pt.x, vf);
+        const py = THREE.MathUtils.lerp(pb.y, pt.y, vf);
+        const pz = THREE.MathUtils.lerp(pb.z, pt.z, vf);
+        const uTex = ((THREE.MathUtils.lerp(uBot, uTop, vf) + 1) * 0.5) * uTiles;
+        positions.push(px, py, pz);
+        uvs.push(uTex, vf);
+      }
     }
-    roofGeo.setIndex(kept);
-  }
-  roofGeo.computeVertexNormals();
+    const cStride = centerSegs + 1;
+    for (let r = 0; r < rows; r++) {
+      for (let i = 0; i < centerSegs; i++) {
+        const a = cStart + r * cStride + i;
+        const b = a + 1;
+        const c = a + cStride;
+        const d = c + 1;
+        indices.push(a, b, d, a, d, c);
+      }
+    }
 
+    // (B) 左侧与右侧角上较缓飞翼三角折面（以裙楼底角为顶点，向顶沿 U_FOLD..±1 扇形外挑！）
+    const wingSegs = 14;
+    for (const side of [-1, 1]) {
+      const pCornerBot = botPt(side);
+      const uCornerTex = ((side + 1) * 0.5) * uTiles;
+      for (let i = 0; i < wingSegs; i++) {
+        const t0 = i / wingSegs;
+        const t1 = (i + 1) / wingSegs;
+        // 保持与中央面一致的逆时针外法向绕序
+        const u0 = side < 0
+          ? THREE.MathUtils.lerp(-1, -U_FOLD, t0)
+          : THREE.MathUtils.lerp(U_FOLD, 1, t0);
+        const u1 = side < 0
+          ? THREE.MathUtils.lerp(-1, -U_FOLD, t1)
+          : THREE.MathUtils.lerp(U_FOLD, 1, t1);
+        const pt0 = sampleTopEdgePoint(u0, outDir, alongDir, midOut, cornerOut, cornerAlong);
+        const pt1 = sampleTopEdgePoint(u1, outDir, alongDir, midOut, cornerOut, cornerAlong);
+        const ut0 = ((u0 + 1) * 0.5) * uTiles;
+        const ut1 = ((u1 + 1) * 0.5) * uTiles;
+        pushTri(pCornerBot, [uCornerTex, 0], pt1, [ut1, 1], pt0, [ut0, 1]);
+      }
+
+      // 沿直线折痕边界（裙楼底角 -> 顶沿 ±U_FOLD）增设精致银白结构折脊线，清晰标示三面直线边界
+      const pFoldTop = sampleTopEdgePoint(side * U_FOLD, outDir, alongDir, midOut, cornerOut, cornerAlong);
+      const creaseGeo = new THREE.TubeGeometry(new THREE.LineCurve3(pCornerBot, pFoldTop), 1, 0.72, 6, false);
+      const creaseMesh = new THREE.Mesh(creaseGeo, whiteTrimMat);
+      creaseMesh.userData.skipLines = true;
+      group.add(creaseMesh);
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.userData.keepUv = true;
+    mesh.userData.skipLines = true;
+    group.add(mesh);
+    return mesh;
+  };
+
+  // 四条高耸外挑的转角大脊柱（从裙楼四角直抵 100m 上翘飞檐尖角）
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const pBot = new THREE.Vector3(sx * BASE_HX, PODIUM_H, sz * BASE_HZ);
+      const pTop = new THREE.Vector3(sx * CORNER_TOP_HX, eaveWaveY(1), sz * CORNER_TOP_HZ);
+      const cornerRib = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.LineCurve3(pBot, pTop), 1, 1.05, 6, false),
+        whiteTrimMat,
+      );
+      cornerRib.userData.skipLines = true;
+      group.add(cornerRib);
+    }
+  }
+
+  // 东立面 (-X，面向天府大道)：alongDir = +Z
+  const eastFacade = buildThreeFacetFacade(
+    new THREE.Vector3(-1, 0, 0),
+    new THREE.Vector3(0, 0, 1),
+    BASE_HX, BASE_HZ, MID_TOP_HX, CORNER_TOP_HX, CORNER_TOP_HZ,
+    1.0,
+    wallMatDay,
+  );
+  const eastWallMatDay = wallMatDay.clone();
+  const eastDayTex = dayFacadeTex.clone();
+  eastDayTex.needsUpdate = true;
+  eastDayTex.repeat.set(4, 1);
+  eastWallMatDay.map = eastDayTex;
+  eastWallMatDay.emissiveMap = eastDayTex;
+  eastFacade.material = eastWallMatDay;
+
+  // 北立面 (+Z)：alongDir = +X
+  const northFacade = buildThreeFacetFacade(
+    new THREE.Vector3(0, 0, 1),
+    new THREE.Vector3(1, 0, 0),
+    BASE_HZ, BASE_HX, MID_TOP_HZ, CORNER_TOP_HZ, CORNER_TOP_HX,
+    3.2,
+    wallMatDay,
+  );
+  // 西立面 (+X)：alongDir = -Z
+  const westFacade = buildThreeFacetFacade(
+    new THREE.Vector3(1, 0, 0),
+    new THREE.Vector3(0, 0, -1),
+    BASE_HX, BASE_HZ, MID_TOP_HX, CORNER_TOP_HX, CORNER_TOP_HZ,
+    4.0,
+    wallMatDay,
+  );
+  // 南立面 (-Z)：alongDir = -X
+  const southFacade = buildThreeFacetFacade(
+    new THREE.Vector3(0, 0, -1),
+    new THREE.Vector3(-1, 0, 0),
+    BASE_HZ, BASE_HX, MID_TOP_HZ, CORNER_TOP_HZ, CORNER_TOP_HX,
+    3.2,
+    wallMatDay,
+  );
+  const sideFacades = [northFacade, westFacade, southFacade];
+
+  // =========================================================================
+  // 3. 屋顶边沿 5 层叠级波浪白色流线挑檐（严密贴合三折面外挑檐口轮廓）
+  // =========================================================================
+  const buildPerimeterLoop = (
+    expandXZ: number,
+    yOffset: number,
+    segsX = 36,
+    segsZ = 44,
+  ): THREE.Vector3[] => {
+    const pts: THREE.Vector3[] = [];
+    // 东沿 (-X, along +Z)
+    for (let i = 0; i < segsZ; i++) {
+      const u = (i / segsZ) * 2 - 1;
+      pts.push(sampleTopEdgePoint(u, new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, 1), MID_TOP_HX, CORNER_TOP_HX, CORNER_TOP_HZ, yOffset, expandXZ));
+    }
+    // 北沿 (+Z, along +X)
+    for (let i = 0; i < segsX; i++) {
+      const u = (i / segsX) * 2 - 1;
+      pts.push(sampleTopEdgePoint(u, new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), MID_TOP_HZ, CORNER_TOP_HZ, CORNER_TOP_HX, yOffset, expandXZ));
+    }
+    // 西沿 (+X, along -Z)
+    for (let i = 0; i < segsZ; i++) {
+      const u = (i / segsZ) * 2 - 1;
+      pts.push(sampleTopEdgePoint(u, new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1), MID_TOP_HX, CORNER_TOP_HX, CORNER_TOP_HZ, yOffset, expandXZ));
+    }
+    // 南沿 (-Z, along -X)
+    for (let i = 0; i < segsX; i++) {
+      const u = (i / segsX) * 2 - 1;
+      pts.push(sampleTopEdgePoint(u, new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), MID_TOP_HZ, CORNER_TOP_HZ, CORNER_TOP_HX, yOffset, expandXZ));
+    }
+    return pts;
+  };
+
+  // 构建 5 层逐级微外挑的扁平流线白色屋顶边沿（实景 5 层叠级挑檐，四角锐利上翘）
+  const eaveLayerMeshes: Array<{ mesh: THREE.Mesh; isLed: boolean }> = [];
+  for (let layer = 0; layer < 5; layer++) {
+    const expand = 1.2 + layer * 1.15;
+    const yOff = -2.2 + layer * 2.55;
+    const loopPts = buildPerimeterLoop(expand, yOff, 36, 44);
+    const nPts = loopPts.length;
+    const bandH = layer === 4 ? 1.8 : 1.45;
+    const bandDepth = 3.2;
+
+    // 用分段直边扁平带精确构筑，保持四角尖锐飞檐而不被样条圆滑化
+    const positions: number[] = [];
+    const indices: number[] = [];
+    for (let i = 0; i < nPts; i++) {
+      const p = loopPts[i];
+      // 向内收 3.2m 作为底面宽度
+      const inX = p.x - Math.sign(p.x) * bandDepth;
+      const inZ = p.z - Math.sign(p.z) * bandDepth;
+      // 0: outer bottom, 1: outer top, 2: inner top, 3: inner bottom
+      positions.push(
+        p.x, p.y - bandH * 0.5, p.z,
+        p.x, p.y + bandH * 0.5, p.z,
+        inX, p.y + bandH * 0.5, inZ,
+        inX, p.y - bandH * 0.5, inZ,
+      );
+    }
+    for (let i = 0; i < nPts; i++) {
+      const next = (i + 1) % nPts;
+      const a = i * 4;
+      const b = next * 4;
+      // 外立面
+      indices.push(a, b, b + 1, a, b + 1, a + 1);
+      // 顶面
+      indices.push(a + 1, b + 1, b + 2, a + 1, b + 2, a + 2);
+      // 底面
+      indices.push(a + 3, b + 3, b, a + 3, b, a);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+
+    const mesh = new THREE.Mesh(geo, whiteTrimMat);
+    mesh.userData.skipLines = true;
+    group.add(mesh);
+    // 夜间第 1、3、5 层亮起实景经典冰蓝流线屋顶光带，第 2、4 层保持深暗层次
+    eaveLayerMeshes.push({ mesh, isLed: layer === 0 || layer === 2 || layer === 4 });
+  }
+
+  // =========================================================================
+  // 4. 环形曲面大屋顶（从外圈波浪檐口平滑斜向收敛至中央中庭天井）
+  // =========================================================================
+  const outerRoofLoop = buildPerimeterLoop(0.8, 0.2, 36, 44);
+  const innerRoofLoop: THREE.Vector3[] = [];
+  for (const p of outerRoofLoop) {
+    const scaleX = Math.abs(p.x) > 1 ? ATRIUM_HX / (CORNER_TOP_HX + 0.8) : 1;
+    const scaleZ = Math.abs(p.z) > 1 ? ATRIUM_HZ / (CORNER_TOP_HZ + 0.8) : 1;
+    // 按比例映射至中央矩形中庭边沿（y = 66m）
+    const ix = THREE.MathUtils.clamp(p.x * scaleX, -ATRIUM_HX, ATRIUM_HX);
+    const iz = THREE.MathUtils.clamp(p.z * scaleZ, -ATRIUM_HZ, ATRIUM_HZ);
+    innerRoofLoop.push(new THREE.Vector3(ix, 66.0, iz));
+  }
+  const roofPositions: number[] = [];
+  const roofIndices: number[] = [];
+  const nLoop = outerRoofLoop.length;
+  for (let i = 0; i < nLoop; i++) {
+    const po = outerRoofLoop[i];
+    const pi = innerRoofLoop[i];
+    roofPositions.push(po.x, po.y, po.z, pi.x, pi.y, pi.z);
+  }
+  for (let i = 0; i < nLoop; i++) {
+    const next = (i + 1) % nLoop;
+    const a = i * 2;
+    const b = next * 2;
+    roofIndices.push(a, b, b + 1, a, b + 1, a + 1);
+  }
+  const roofGeo = new THREE.BufferGeometry();
+  roofGeo.setAttribute("position", new THREE.Float32BufferAttribute(roofPositions, 3));
+  roofGeo.setIndex(roofIndices);
+  roofGeo.computeVertexNormals();
   const roofMesh = new THREE.Mesh(roofGeo, roofMat);
+  roofMesh.userData.skipLines = true;
   group.add(roofMesh);
 
-  // 3. 3D 流线型白色檐口多层复合波浪飘带轮廓 (4-Layer Aerodynamic Wave Fascia Ribbons)
-  // 沿屋顶四周构造 4 道上下平行的三维立体波浪挑檐封边飘带
-  const edgeStepsX = 36;
-  const edgeStepsZ = 28;
-  const hx = roofW / 2;
-  const hz = roofD / 2;
-
-  const baseLoopPoints: THREE.Vector3[] = [];
-  // 北沿 (-hx to hx at z = hz)
-  for (let s = 0; s <= edgeStepsX; s++) {
-    const cx = -hx + (s / edgeStepsX) * roofW;
-    const cz = hz;
-    baseLoopPoints.push(new THREE.Vector3(cx, getWaveY(cx, cz), cz));
-  }
-  // 西沿 (hz to -hz at x = hx)
-  for (let s = 1; s <= edgeStepsZ; s++) {
-    const cx = hx;
-    const cz = hz - (s / edgeStepsZ) * roofD;
-    baseLoopPoints.push(new THREE.Vector3(cx, getWaveY(cx, cz), cz));
-  }
-  // 南沿 (hx to -hx at z = -hz)
-  for (let s = 1; s <= edgeStepsX; s++) {
-    const cx = hx - (s / edgeStepsX) * roofW;
-    const cz = -hz;
-    baseLoopPoints.push(new THREE.Vector3(cx, getWaveY(cx, cz), cz));
-  }
-  // 东沿 (-hz to hz at x = -hx)
-  for (let s = 1; s < edgeStepsZ; s++) {
-    const cx = -hx;
-    const cz = -hz + (s / edgeStepsZ) * roofD;
-    baseLoopPoints.push(new THREE.Vector3(cx, getWaveY(cx, cz), cz));
-  }
-
-  const fasciaOffsets = [-3.0, -1.0, 1.0, 3.0];
-  for (let f = 0; f < fasciaOffsets.length; f++) {
-    const dy = fasciaOffsets[f];
-    const pts = baseLoopPoints.map((p) => new THREE.Vector3(p.x, p.y + dy, p.z));
-    const path = new THREE.CatmullRomCurve3(pts, true);
-    const tubeGeo = new THREE.TubeGeometry(path, 160, f === 0 || f === 3 ? 1.6 : 1.2, 8, true);
-    const fascia = new THREE.Mesh(tubeGeo, fasciaMatDay);
-    fascia.userData.isFascia = true;
-    fascia.userData.isOuterFascia = f === 3;
-    group.add(fascia);
-  }
-
-  // 4. 中央天堂岛海洋乐园无柱大跨度晶莹玻璃苍穹 (Paradise Island Transparent Glass Barrel-Vault Dome)
-  const glassVaultMatDay = new THREE.MeshStandardMaterial({
-    color: 0x38bdf8,
-    roughness: 0.2,
-    metalness: 0.25,
-    opacity: 0.82,
+  // =========================================================================
+  // 5. 中央天堂岛海洋乐园玻璃筒拱苍穹 + 空间网架拱肋 + 造浪池与沙滩
+  // =========================================================================
+  const glassVaultMatDay = new THREE.MeshPhysicalMaterial({
+    color: 0x5cc4f5,
+    roughness: 0.16,
+    metalness: 0.22,
+    opacity: 0.78,
     transparent: true,
     side: THREE.DoubleSide,
   });
@@ -276,225 +702,212 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
     color: 0x102033,
     emissive: new THREE.Color(0x164e63),
     emissiveIntensity: 0.22,
-    roughness: 0.22,
-    metalness: 0.32,
-    opacity: 0.72,
+    roughness: 0.24,
+    metalness: 0.30,
+    opacity: 0.74,
     transparent: true,
     side: THREE.DoubleSide,
   });
 
-  // 筒拱轴线沿南北（Z）方向延伸 230m，东西跨度 150m（X = ±75m），顶点约 112m
-  const domeGeo = new THREE.CylinderGeometry(75, 75, ATRIUM_W, 36, 16, true, -Math.PI / 2, Math.PI);
+  const domeGeo = new THREE.CylinderGeometry(ATRIUM_HX, ATRIUM_HX, ATRIUM_HZ * 2, 36, 8, true, -Math.PI / 2, Math.PI);
   domeGeo.rotateX(-Math.PI / 2);
-  domeGeo.scale(1.0, 0.45, 1.0);
-  domeGeo.translate(0, BASE_H + 6, 0);
-
+  domeGeo.scale(1.0, 0.46, 1.0);
+  domeGeo.translate(0, 66.0, 0);
   const glassVault = new THREE.Mesh(domeGeo, glassVaultMatDay);
-  glassVault.userData.isVault = true;
-  glassVault.userData.keepUv = true;
+  glassVault.userData.skipLines = true;
   group.add(glassVault);
 
-  // 玻璃苍穹南北两端封闭拱山花玻璃 (End Cap Tympanums at Z = ±ATRIUM_W/2)
   const tympanumShape = new THREE.Shape();
-  tympanumShape.moveTo(-75, 0);
-  tympanumShape.absarc(0, 0, 75, Math.PI, 0, false);
-  tympanumShape.lineTo(-75, 0);
+  tympanumShape.moveTo(-ATRIUM_HX, 0);
+  tympanumShape.absarc(0, 0, ATRIUM_HX, Math.PI, 0, false);
+  tympanumShape.lineTo(-ATRIUM_HX, 0);
   const tympanumGeo = new THREE.ShapeGeometry(tympanumShape);
-  tympanumGeo.scale(1.0, 0.45, 1.0);
-
+  tympanumGeo.scale(1.0, 0.46, 1.0);
+  const vaultMeshes: THREE.Mesh[] = [glassVault];
   for (const side of [-1, 1]) {
     const tympanum = new THREE.Mesh(tympanumGeo, glassVaultMatDay);
-    tympanum.position.set(0, BASE_H + 6, side * (ATRIUM_W / 2));
-    tympanum.userData.isVault = true;
+    tympanum.position.set(0, 66.0, side * ATRIUM_HZ);
+    tympanum.userData.skipLines = true;
+    vaultMeshes.push(tympanum);
     group.add(tympanum);
   }
 
-  // 空间钢网架拱肋与纵梁桁架 (White Steel Space-Frame Arches & Purlins)
-  const steelMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    roughness: 0.35,
-    metalness: 0.1,
-  });
-
-  const ribZs = [-95, -70, -45, -20, 0, 20, 45, 70, 95];
-  ribZs.forEach((rz) => {
-    const ribGeo = new THREE.CylinderGeometry(75.5, 75.5, 1.4, 36, 1, true, -Math.PI / 2, Math.PI);
+  for (let rz = -100; rz <= 100; rz += 25) {
+    const ribGeo = new THREE.CylinderGeometry(ATRIUM_HX + 0.6, ATRIUM_HX + 0.6, 1.4, 36, 1, true, -Math.PI / 2, Math.PI);
     ribGeo.rotateX(-Math.PI / 2);
-    ribGeo.scale(1.0, 0.455, 1.0);
-    ribGeo.translate(0, BASE_H + 6, rz);
-    group.add(new THREE.Mesh(ribGeo, steelMat));
-  });
-
-  // 顶脊与两侧主要纵向主梁桁架 (Longitudinal Truss Beams along Z)
-  for (const angle of [Math.PI * 0.5, Math.PI * 0.25, Math.PI * 0.75]) {
-    const xOffset = Math.cos(angle) * 75.5;
-    const yOffset = Math.sin(angle) * 75.5 * 0.455;
-    const purlin = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, ATRIUM_W), steelMat);
-    purlin.position.set(xOffset, BASE_H + 6 + yOffset, 0);
-    group.add(purlin);
+    ribGeo.scale(1.0, 0.465, 1.0);
+    ribGeo.translate(0, 66.0, rz);
+    const rib = new THREE.Mesh(ribGeo, whiteTrimMat);
+    rib.userData.skipLines = true;
+    group.add(rib);
   }
 
-  // 5. 室内天堂岛海洋乐园水上造浪池与黄金沙滩 (Indoor Ocean Wave Pool & Beach)
-  const poolMat = new THREE.MeshStandardMaterial({
-    color: 0x0284c7,
-    roughness: 0.1,
-    metalness: 0.2,
-  });
-  const pool = new THREE.Mesh(new THREE.BoxGeometry(85, 1.5, 145), poolMat);
-  pool.position.set(0, 0.8, -15);
+  // 室内造浪池与黄金沙滩
+  const pool = new THREE.Mesh(
+    new THREE.BoxGeometry(92, 1.5, 150),
+    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.14, metalness: 0.2 }),
+  );
+  pool.position.set(0, 0.8, -16);
   group.add(pool);
 
-  const beachMat = new THREE.MeshStandardMaterial({
-    color: 0xfde047,
-    roughness: 0.95,
-    metalness: 0.05,
-  });
-  const beach = new THREE.Mesh(new THREE.BoxGeometry(105, 1.2, 42), beachMat);
-  beach.position.set(0, 0.6, 72);
+  const beach = new THREE.Mesh(
+    new THREE.BoxGeometry(110, 1.2, 46),
+    new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.92 }),
+  );
+  beach.position.set(0, 0.6, 76);
   group.add(beach);
 
-  // 室内巨型环幕 LED 屏幕 (Giant Indoor Ocean LED Screen)
-  const screenMatDay = new THREE.MeshStandardMaterial({
-    color: 0x0369a1,
-    roughness: 0.35,
-    metalness: 0.1,
-  });
-  const screenMatNight = new THREE.MeshStandardMaterial({
-    color: 0x38bdf8,
-    emissive: new THREE.Color(0x0284c7),
-    emissiveIntensity: 1.2,
-    roughness: 0.25,
-  });
-  const screen = new THREE.Mesh(new THREE.BoxGeometry(100, 20, 2), screenMatDay);
-  screen.position.set(0, 10, -96);
-  screen.userData.isScreen = true;
-  group.add(screen);
+  // =========================================================================
+  // 6. 东侧天府大道主入口 —— 「母螃蟹腹部」宽圆拱形横百叶壳体
+  //    宽 98 m × 高 52 m，自地面宽大圆润外鼓（向外凸出 ~20 m），向上优雅弧收融入倾斜东立面
+  // =========================================================================
+  const crabGroup = new THREE.Group();
+  const crabRows = 18;
+  const crabCols = 24;
+  const crabMaxH = 52.0;
+  const crabBaseHalfZ = 49.0; // 底部宽 98m
+  const crabMaxOutX = 21.0;   // 向东（-X）外鼓 21m
 
-  // 中庭内圈洲际酒店向海客房退台露台 (Terraced Hotel Balconies)
-  const balconyMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 });
-  for (const by of [14, 26, 38, 50, 62]) {
-    for (const side of [-1, 1]) {
-      const bTier = new THREE.Mesh(new THREE.BoxGeometry(ATRIUM_L, 1.2, 4), balconyMat);
-      bTier.position.set(0, by, side * (ATRIUM_W / 2 - 2));
-      group.add(bTier);
+  // 倾斜东立面在高度 y 处的基准 X 坐标（y=0..14 在 -BASE_HX，y=14..82 线性外扩至 -TOP_HX）
+  const eastWallXAtY = (y: number): number => {
+    if (y <= PODIUM_H) return -BASE_HX;
+    const t = Math.min(1, (y - PODIUM_H) / (eaveWaveY(0) - PODIUM_H));
+    return THREE.MathUtils.lerp(-BASE_HX, -MID_TOP_HX, t);
+  };
 
-      const bTierEW = new THREE.Mesh(new THREE.BoxGeometry(4, 1.2, ATRIUM_W), balconyMat);
-      bTierEW.position.set(side * (ATRIUM_L / 2 - 2), by, 0);
-      group.add(bTierEW);
+  // 母螃蟹腹部半宽轮廓函数（底部宽圆、中段丰满微收、顶部圆拱收尖）
+  const crabHalfWidthAtV = (v: number): number => {
+    // v ∈ [0, 1]：0 为地面，1 为拱顶
+    return crabBaseHalfZ * Math.pow(Math.max(0, 1 - Math.pow(v, 1.65)), 0.58);
+  };
+
+  const crabPositions: number[] = [];
+  const crabIndices: number[] = [];
+  for (let r = 0; r <= crabRows; r++) {
+    const v = r / crabRows;
+    const y = v * crabMaxH;
+    const halfW = crabHalfWidthAtV(v);
+    const wallX = eastWallXAtY(y);
+    // 向东外鼓深度随高度圆润收敛至 0（顶部严密嵌入倾斜东幕墙）
+    const bulgeDepth = crabMaxOutX * Math.pow(Math.cos(v * Math.PI * 0.5), 0.72);
+    for (let c = 0; c <= crabCols; c++) {
+      const s = c / crabCols; // 0 .. 1
+      const theta = (s - 0.5) * Math.PI; // -π/2 .. +π/2
+      const z = Math.sin(theta) * halfW;
+      const x = wallX - Math.cos(theta) * bulgeDepth;
+      crabPositions.push(x, y, z);
     }
   }
+  const cStride = crabCols + 1;
+  for (let r = 0; r < crabRows; r++) {
+    for (let c = 0; c < crabCols; c++) {
+      const a = r * cStride + c;
+      const b = a + 1;
+      const d = (r + 1) * cStride + c + 1;
+      const e = (r + 1) * cStride + c;
+      crabIndices.push(a, b, d, a, d, e);
+    }
+  }
+  const crabShellGeo = new THREE.BufferGeometry();
+  crabShellGeo.setAttribute("position", new THREE.Float32BufferAttribute(crabPositions, 3));
+  crabShellGeo.setIndex(crabIndices);
+  crabShellGeo.computeVertexNormals();
 
-  // 6. 东面天府大道主入口：位于 X = -200 (面向天府大道)，仅绕 Z 轴旋 90° 使弧檐沿 Z 展布对齐拱肋
-  const archCanopyGroup = new THREE.Group();
-  archCanopyGroup.position.set(-ox, 0, 0);
-
-  const archSpanR = 40; // 半径 40m，跨度 80m
-  const archDepth = 35; // 向天府大道悬挑 35m
-
-  // 拱顶透光玻璃穹顶
-  const archShellGeo = new THREE.CylinderGeometry(archSpanR, archSpanR, archDepth, 32, 8, true, 0, Math.PI);
-  archShellGeo.rotateZ(Math.PI / 2);
-  archShellGeo.scale(1.0, 0.72, 1.0); // 拱高约 28.8m
-  archShellGeo.translate(-archDepth / 2, 0, 0);
-
-  const eastCanopyMatDay = new THREE.MeshStandardMaterial({
-    color: 0x38bdf8,
-    roughness: 0.2,
+  const crabGlassMatDay = new THREE.MeshPhysicalMaterial({
+    color: 0x8ec5e8,
+    roughness: 0.18,
     metalness: 0.25,
-    opacity: 0.85,
-    transparent: true,
+    clearcoat: 0.9,
     side: THREE.DoubleSide,
   });
-  const eastCanopyMatNight = new THREE.MeshStandardMaterial({
-    color: 0x132438,
-    emissive: new THREE.Color(0x285673),
-    emissiveIntensity: 0.28,
-    roughness: 0.24,
-    metalness: 0.28,
-    opacity: 0.78,
-    transparent: true,
+  const crabGlassMatNight = new THREE.MeshStandardMaterial({
+    color: 0x172538,
+    emissive: new THREE.Color(0xffdfa6),
+    emissiveIntensity: 0.34,
+    roughness: 0.28,
+    metalness: 0.2,
     side: THREE.DoubleSide,
   });
-  const archShellMesh = new THREE.Mesh(archShellGeo, eastCanopyMatDay);
-  archShellMesh.userData.isCanopy = true;
-  archCanopyGroup.add(archShellMesh);
+  const crabShellMesh = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(crabShellGeo, crabGlassMatDay);
+  crabShellMesh.userData.skipLines = true;
+  crabGroup.add(crabShellMesh);
 
-  // 同心同轴放射状钢桁架拱圈与立面阳光散射肋 (Concentric Sunburst Ribs)
-  for (let r = 10; r <= archSpanR; r += 10) {
-    const ringGeo = new THREE.TorusGeometry(r, 0.65, 6, 24, Math.PI);
-    ringGeo.rotateY(Math.PI / 2);
-    ringGeo.scale(1.0, 0.72, 1.0);
-    ringGeo.translate(-archDepth, 0, 0);
-    archCanopyGroup.add(new THREE.Mesh(ringGeo, steelMat));
-  }
-  // 纵向主肋条
-  for (let a = 0; a <= Math.PI; a += Math.PI / 6) {
-    const ribZ = Math.cos(a) * archSpanR;
-    const ribY = Math.sin(a) * archSpanR * 0.72;
-    const longRib = new THREE.Mesh(new THREE.BoxGeometry(archDepth, 0.75, 0.75), steelMat);
-    longRib.position.set(-archDepth / 2, ribY, ribZ);
-    archCanopyGroup.add(longRib);
-  }
-
-  // 门厅支撑白色斜向钢立柱
-  for (const zc of [-36, -18, 18, 36]) {
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.2, 24, 12), steelMat);
-    col.position.set(-archDepth - 2, 12, zc);
-    col.rotation.z = 0.08;
-    archCanopyGroup.add(col);
+  // 母螃蟹腹部壳体表面标志性密排水平洁白百叶肋条（16 道水平弧肋，完美还原实景壳体横纹！）
+  for (let r = 1; r <= 15; r++) {
+    const v = r / 16;
+    const y = v * crabMaxH;
+    const halfW = crabHalfWidthAtV(v);
+    const wallX = eastWallXAtY(y);
+    const bulgeDepth = crabMaxOutX * Math.pow(Math.cos(v * Math.PI * 0.5), 0.72) + 0.65;
+    if (halfW < 3.0) continue;
+    const ribPts: THREE.Vector3[] = [];
+    for (let k = 0; k <= 20; k++) {
+      const theta = (k / 20 - 0.5) * Math.PI;
+      ribPts.push(new THREE.Vector3(wallX - Math.cos(theta) * bulgeDepth, y, Math.sin(theta) * halfW));
+    }
+    const ribGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ribPts), 24, 0.62, 6, false);
+    const ribMesh = new THREE.Mesh(ribGeo, whiteTrimMat);
+    ribMesh.userData.skipLines = true;
+    crabGroup.add(ribMesh);
   }
 
-  group.add(archCanopyGroup);
+  // 主入口底层暖光迎宾门廊光带（地面拱门透出柔和暖白迎宾灯）
+  const entryGlowMat = new THREE.MeshStandardMaterial({
+    color: 0x1e293b,
+    emissive: new THREE.Color(0xffe0a3),
+    emissiveIntensity: 0.0,
+    roughness: 0.25,
+  });
+  const entryPortal = new THREE.Mesh(new THREE.BoxGeometry(2.4, 8.5, 42), entryGlowMat);
+  entryPortal.position.set(-BASE_HX - crabMaxOutX + 1.2, 4.25, 0);
+  entryPortal.userData.skipLines = true;
+  crabGroup.add(entryPortal);
+  group.add(crabGroup);
 
-  // 东侧天府大道迎宾前广场微地景与喷泉水系 (Tianfu Avenue Arrival Plaza)
-  const plazaMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 });
-  const eastPlaza = new THREE.Mesh(new THREE.BoxGeometry(45, 0.8, 320), plazaMat);
-  eastPlaza.position.set(-222, 0.4, 0);
+  // 东侧天府大道迎宾前广场微地景
+  const plazaMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
+  const eastPlaza = new THREE.Mesh(new THREE.BoxGeometry(58, 0.7, 360), plazaMat);
+  eastPlaza.position.set(-BASE_HX - 32, 0.35, 0);
+  eastPlaza.userData.skipLines = true;
   group.add(eastPlaza);
 
-  const eastFountainMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.15, metalness: 0.6 });
-  for (const fz of [-80, 0, 80]) {
-    const fountain = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 1.2, 24), eastFountainMat);
-    fountain.position.set(-222, 0.9, fz);
-    group.add(fountain);
-  }
+  // =========================================================================
+  // 7. 昼夜切换与东立面巨型 LED 媒体幕墙动态流动光效
+  // =========================================================================
+  let ledAnimTime = 0;
 
-  // 7. 南侧锦城湖迎宾门厅：位于 Z = -250 并绕 Y 转 180° 向南外挑伸出
-  const southPortalGeo = new THREE.CylinderGeometry(42, 42, 22, 24, 1, true, -Math.PI * 0.5, Math.PI);
-  const southPortal = new THREE.Mesh(southPortalGeo, eastCanopyMatDay);
-  southPortal.position.set(0, 11, -oz);
-  southPortal.rotation.y = Math.PI;
-  southPortal.userData.isCanopy = true;
-  group.add(southPortal);
-
-  // 8. 昼夜模式切换 (Dynamic Architectural Lighting System)
+  group.userData.hasInspection = true;
   group.userData.setNightMode = (night: boolean) => {
-    roofMat.color.setHex(night ? 0x182334 : 0xcfe2fe);
-    group.traverse((c) => {
-      const mesh = c as THREE.Mesh;
-      if (mesh.userData?.isWall) {
-        mesh.material = night ? wallMatNight : wallMatDay;
-      }
-      if (mesh.userData?.isVault) {
-        mesh.material = night ? glassVaultMatNight : glassVaultMatDay;
-      }
-      if (mesh.userData?.isFascia) {
-        mesh.material = night
-          ? mesh.userData?.isOuterFascia
-            ? fasciaEdgeGlowMatNight
-            : fasciaMatNight
-          : fasciaMatDay;
-      }
-      if (mesh.userData?.isCanopy) {
-        mesh.material = night ? eastCanopyMatNight : eastCanopyMatDay;
-      }
-      if (mesh.userData?.isScreen) {
-        mesh.material = night ? screenMatNight : screenMatDay;
-      }
-    });
+    eastFacade.material = night ? eastWallMatNightLed : eastWallMatDay;
+    for (const sf of sideFacades) {
+      sf.material = night ? wallMatNightOffice : wallMatDay;
+    }
+    podiumMesh.material = night ? podiumMatNight : podiumMatDay;
+    crabShellMesh.material = night ? crabGlassMatNight : crabGlassMatDay;
+    for (const vm of vaultMeshes) {
+      vm.material = night ? glassVaultMatNight : glassVaultMatDay;
+    }
+    for (const item of eaveLayerMeshes) {
+      item.mesh.material = night
+        ? item.isLed
+          ? eaveLedNightMat
+          : eaveDarkNightMat
+        : whiteTrimMat;
+    }
+    roofMat.color.setHex(night ? 0x162030 : 0xd8e2ec);
+    plazaMat.color.setHex(night ? 0x1a2230 : 0x64748b);
+    whiteTrimMat.color.setHex(night ? 0x3b485c : 0xf8fafc);
+    entryGlowMat.emissiveIntensity = night ? 1.85 : 0.0;
+  };
+
+  group.userData.updateAnimation = (dt: number, isNight: boolean) => {
+    if (!isNight) return;
+    ledAnimTime += dt;
+    // 东立面 LED 巨幕缓慢呼吸微闪，模拟真实城市地标媒体立面质感
+    const pulse = 0.92 + 0.14 * Math.sin(ledAnimTime * 1.1);
+    eastWallMatNightLed.emissiveIntensity = 1.25 * pulse;
+    eaveLedNightMat.emissiveIntensity = 1.05 + 0.20 * Math.sin(ledAnimTime * 0.8);
   };
 
   return group;
 }
-
-// --- 15. 港珠澳大桥 · 东人工岛与香港接线高架桥 (HZMB) 真实场景重构 ---

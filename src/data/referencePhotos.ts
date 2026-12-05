@@ -109,10 +109,10 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
   },
   globalcenter: {
     image: "/photos/globalcenter.jpg",
-    fallbackImage: "https://upload.wikimedia.org/wikipedia/commons/7/78/New_Century_Global_Centre_-_panoramio.jpg",
-    page: "https://commons.wikimedia.org/wiki/File:New_Century_Global_Centre_-_panoramio.jpg",
-    credit: "照片：Raki_Man / Wikimedia Commons · CC BY 3.0",
-    alt: "成都新世纪环球中心海鸥波浪曲面实景照片",
+    fallbackImage: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Chengdu_Global_Center.jpg/1280px-Chengdu_Global_Center.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Chengdu_Global_Center.jpg",
+    credit: "照片：FMoo / Wikimedia Commons · CC0",
+    alt: "成都新世纪环球中心三折面外倾幕墙与五层波浪飞檐实景照片",
   },
   hzmb: {
     image: "/photos/hzmb.jpg",

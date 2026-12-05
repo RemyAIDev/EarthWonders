@@ -38,24 +38,25 @@ function makeGulfSkyEnvMap(): THREE.CanvasTexture {
 }
 
 /**
- * 程序化生成帆船酒店两侧翼蓝银玻璃幕墙贴图（真实双层挑高套房疏朗比例，杜绝过密条纹）
+ * 程序化生成帆船酒店两侧翼蓝银玻璃幕墙贴图（真实 30 层双层挑高豪华套房比例：10 层/瓦片 × V=3.0 = 30 层）
  */
 function makeWingGlassTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE.CanvasTexture } {
-  const sz = 512;
+  const w = 512;
+  const h = 1024;
   const dc = document.createElement("canvas");
-  dc.width = sz;
-  dc.height = sz;
+  dc.width = w;
+  dc.height = h;
   const dg = dc.getContext("2d")!;
 
   dg.fillStyle = "#265480";
-  dg.fillRect(0, 0, sz, sz);
+  dg.fillRect(0, 0, w, h);
 
   const nc = document.createElement("canvas");
-  nc.width = sz;
-  nc.height = sz;
+  nc.width = w;
+  nc.height = h;
   const ng = nc.getContext("2d")!;
   ng.fillStyle = "#000000";
-  ng.fillRect(0, 0, sz, sz);
+  ng.fillRect(0, 0, w, h);
 
   let seed = 321321;
   const rand = () => {
@@ -63,47 +64,122 @@ function makeWingGlassTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE
     return (seed - 1) / 2147483646;
   };
 
-  // 每瓦片 6 层双层挑高豪华套房（配合 UV V=2.8 ≈ 全高 17 组清晰疏朗的双层水平白色腰带）
-  const floors = 6;
-  const fh = sz / floors;
+  // 每瓦片 10 层双层挑高套房（配合 UV V=3.0 精准呈现全高 30 层清晰水平白色腰带与窗格）
+  const floors = 10;
+  const fh = h / floors;
+  const bays = 8;
+  const bayW = w / bays;
   for (let f = 0; f < floors; f++) {
     const y0 = f * fh;
-    // 显著洁白的水平套房楼层腰带
+    // 洁白精致的水平套房楼层腰带（spandrel）
     dg.fillStyle = "#eef3f8";
-    dg.fillRect(0, y0, sz, 15);
-    dg.fillStyle = "rgba(15, 36, 62, 0.48)";
-    dg.fillRect(0, y0 + 15, sz, 6);
-    dg.fillStyle = "rgba(86, 155, 220, 0.30)";
-    dg.fillRect(0, y0 + 21, sz, fh - 21);
+    dg.fillRect(0, y0, w, 16);
+    dg.fillStyle = "rgba(15, 36, 62, 0.50)";
+    dg.fillRect(0, y0 + 16, w, 6);
+    // 复式套房中层夹层细横挺
+    dg.fillStyle = "rgba(214, 232, 248, 0.32)";
+    dg.fillRect(0, y0 + fh * 0.56, w, 4);
+    dg.fillStyle = "rgba(86, 155, 220, 0.28)";
+    dg.fillRect(0, y0 + 22, w, fh - 22);
 
     // 夜景：暗黑玻璃内透出的稀疏暖金/柔白套房内景窗光
-    for (let bay = 0; bay < 6; bay++) {
+    for (let bay = 0; bay < bays; bay++) {
       if (rand() < 0.30) {
-        const bx = bay * 84 + 8;
-        const bw = rand() < 0.55 ? 64 : 32;
+        const bx = bay * bayW + 6;
+        const bw = rand() < 0.6 ? bayW - 12 : (bayW - 12) * 0.55;
         const warm = rand() < 0.78;
         const alpha = 0.55 + rand() * 0.40;
         ng.fillStyle = warm
           ? `rgba(255, 222, 162, ${alpha.toFixed(2)})`
           : `rgba(218, 236, 255, ${alpha.toFixed(2)})`;
-        ng.fillRect(bx, y0 + 24, bw, fh - 34);
+        ng.fillRect(bx, y0 + 25, bw, fh - 34);
       }
     }
   }
-  // 疏朗竖向玻璃幕墙分格龙骨
-  for (let x = 0; x < sz; x += 48) {
-    dg.fillStyle = "rgba(226, 238, 248, 0.42)";
-    dg.fillRect(x, 0, 2.5, sz);
+  // 竖向玻璃幕墙分格龙骨
+  for (let bay = 0; bay < bays; bay++) {
+    dg.fillStyle = "rgba(226, 238, 248, 0.44)";
+    dg.fillRect(Math.round(bay * bayW), 0, 2.5, h);
+    ng.fillStyle = "#000000";
+    ng.fillRect(Math.round(bay * bayW), 0, 3, h);
   }
 
   const dayMap = new THREE.CanvasTexture(dc);
   dayMap.wrapS = THREE.RepeatWrapping;
   dayMap.wrapT = THREE.RepeatWrapping;
+  dayMap.anisotropy = 4;
   dayMap.colorSpace = THREE.SRGBColorSpace;
 
   const nightMap = new THREE.CanvasTexture(nc);
   nightMap.wrapS = THREE.RepeatWrapping;
   nightMap.wrapT = THREE.RepeatWrapping;
+  nightMap.anisotropy = 4;
+  nightMap.colorSpace = THREE.SRGBColorSpace;
+
+  return { dayMap, nightMap };
+}
+
+/**
+ * 208 m 顶层 Al Muntaha 空中全景观景横厅专用单层落地玻璃幕墙贴图（杜绝复用多层贴图导致的过密条纹）
+ */
+function makeSkyRestaurantGlassTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE.CanvasTexture } {
+  const w = 1024;
+  const h = 128;
+  const dc = document.createElement("canvas");
+  dc.width = w;
+  dc.height = h;
+  const dg = dc.getContext("2d")!;
+
+  const nc = document.createElement("canvas");
+  nc.width = w;
+  nc.height = h;
+  const ng = nc.getContext("2d")!;
+
+  // 日间：单层通高全景蓝银幕墙 + 顶部/底部极细铝框压条
+  const dayGrad = dg.createLinearGradient(0, 0, 0, h);
+  dayGrad.addColorStop(0.0, "#1d4b76");
+  dayGrad.addColorStop(0.45, "#3a78ad");
+  dayGrad.addColorStop(1.0, "#173c61");
+  dg.fillStyle = dayGrad;
+  dg.fillRect(0, 0, w, h);
+
+  // 夜景：温馨通透的高空全景餐厅内透暖金光
+  ng.fillStyle = "#000000";
+  ng.fillRect(0, 0, w, h);
+
+  const panes = 18;
+  const paneW = w / panes;
+  for (let i = 0; i < panes; i++) {
+    const x = i * paneW;
+    // 日间竖向落地窗分格挺与微弱玻璃斜向高光
+    dg.fillStyle = "rgba(226, 240, 252, 0.22)";
+    dg.fillRect(x + 4, 14, paneW * 0.42, h - 28);
+    dg.fillStyle = "rgba(232, 242, 252, 0.72)";
+    dg.fillRect(Math.round(x), 0, 3, h);
+
+    // 夜景：高空观景餐厅柔和连贯的香槟暖白内景光（偶有立柱阴影与微微明暗变化）
+    const brightness = 0.62 + ((i * 7 + 3) % 5) * 0.08;
+    const winGrad = ng.createLinearGradient(0, 12, 0, h - 12);
+    winGrad.addColorStop(0.0, `rgba(255, 232, 182, ${brightness.toFixed(2)})`);
+    winGrad.addColorStop(0.65, `rgba(251, 198, 120, ${(brightness * 0.78).toFixed(2)})`);
+    winGrad.addColorStop(1.0, `rgba(180, 120, 62, ${(brightness * 0.35).toFixed(2)})`);
+    ng.fillStyle = winGrad;
+    ng.fillRect(x + 4, 12, paneW - 8, h - 24);
+  }
+  dg.fillStyle = "#eef4fa";
+  dg.fillRect(0, 0, w, 8);
+  dg.fillRect(0, h - 8, w, 8);
+
+  const dayMap = new THREE.CanvasTexture(dc);
+  dayMap.wrapS = THREE.RepeatWrapping;
+  dayMap.wrapT = THREE.ClampToEdgeWrapping;
+  dayMap.anisotropy = 4;
+  dayMap.colorSpace = THREE.SRGBColorSpace;
+
+  const nightMap = new THREE.CanvasTexture(nc);
+  nightMap.wrapS = THREE.RepeatWrapping;
+  nightMap.wrapT = THREE.ClampToEdgeWrapping;
+  nightMap.anisotropy = 4;
   nightMap.colorSpace = THREE.SRGBColorSpace;
 
   return { dayMap, nightMap };
@@ -226,6 +302,7 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
 
   const envMap = makeGulfSkyEnvMap();
   const wingTex = makeWingGlassTextures();
+  const skyTex = makeSkyRestaurantGlassTextures();
   const sailDayTex = makeSailDayTexture();
 
   // 纯白建筑钢结构与背脊墙：日间洁白无发灰，夜间严格归零无自发光
@@ -248,6 +325,19 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
     envMap,
     envMapIntensity: 1.45,
     side: THREE.DoubleSide,
+  });
+  // 208 m 顶层 Al Muntaha 空中观景横厅专用单层全景玻璃材质
+  const skyRestaurantGlassMat = new THREE.MeshPhysicalMaterial({
+    map: skyTex.dayMap,
+    emissiveMap: skyTex.nightMap,
+    emissive: new THREE.Color(0xffe6b8),
+    emissiveIntensity: 0.0,
+    color: 0xffffff,
+    roughness: 0.12,
+    metalness: 0.34,
+    clearcoat: 1.0,
+    envMap,
+    envMapIntensity: 1.5,
   });
   // 背部中央贯通深蓝玻璃竖槽（对应背部实景双白柱之间的深色弧形玻璃中轴）
   const rearSlotGlassMat = new THREE.MeshPhysicalMaterial({
@@ -280,14 +370,15 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
     emissiveIntensity: 0.0,
     roughness: 0.3,
   });
-  const bridgeSegs = 14;
+  // 对照实景航拍校准：跨海弯桥自人工岛东南侧平缓伸向朱美拉海滩，向东北侧（-X）柔和微弓约 9.5 m
+  const bridgeSegs = 20;
   for (let i = 0; i < bridgeSegs; i++) {
     const t0 = i / bridgeSegs;
     const t1 = (i + 1) / bridgeSegs;
-    const z0 = -34 - t0 * 230;
-    const z1 = -34 - t1 * 230;
-    const x0 = Math.sin(t0 * Math.PI * 0.85) * 26;
-    const x1 = Math.sin(t1 * Math.PI * 0.85) * 26;
+    const z0 = -34 - t0 * 238;
+    const z1 = -34 - t1 * 238;
+    const x0 = -Math.sin(t0 * Math.PI) * 9.5;
+    const x1 = -Math.sin(t1 * Math.PI) * 9.5;
     const dx = x1 - x0;
     const dz = z1 - z0;
     const len = Math.hypot(dx, dz) + 0.8;
@@ -381,8 +472,8 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
   // 中央纯白特氟龙风帆（s ∈ [-0.66, +0.66]，占据正面绝对视觉主幅）
   buildSailBand(-0.66, 0.66, 10, sailMat, 1.0, 1.0);
   // 两侧较窄的正面套房玻璃翼（s ∈ [-1.0, -0.66] 与 [+0.66, +1.0]，疏朗双层窗格 V=2.8）
-  buildSailBand(-1.0, -0.66, 3, wingGlassMat, 0.45, 2.8);
-  buildSailBand(0.66, 1.0, 3, wingGlassMat, 0.45, 2.8);
+  buildSailBand(-1.0, -0.66, 3, wingGlassMat, 0.45, 3.0);
+  buildSailBand(0.66, 1.0, 3, wingGlassMat, 0.45, 3.0);
 
   // 分隔白帆与两侧窄玻璃翼的连续平滑白色竖向收边肋
   for (const sEdge of [-0.66, 0.66]) {
@@ -449,7 +540,7 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
       const sx = side * pylonOuterX(t);
       const sz = spineZ(t);
       wPos.push(ex, y, ez, sx, y, sz);
-      wUv.push(0, t * 2.8, 1.35, t * 2.8);
+      wUv.push(0, t * 3.0, 1.35, t * 3.0);
     }
     for (let iy = 0; iy < steps; iy++) {
       const a = iy * 2;
@@ -628,7 +719,7 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
   const skyZ = 18.0;
   // 扁平白色翼形顶盖与收分底壳（宽 56 m、总高仅 6.4 m，还原实景轻盈扁平造型）
   box(root, whiteSteel, 56, 1.4, 12.6, 0, skyY + 2.2, skyZ);
-  const skyGlassBand = new THREE.Mesh(new THREE.BoxGeometry(53.5, 3.2, 11.4), wingGlassMat);
+  const skyGlassBand = new THREE.Mesh(new THREE.BoxGeometry(53.5, 3.2, 11.4), skyRestaurantGlassMat);
   skyGlassBand.position.set(0, skyY + 0.6, skyZ);
   skyGlassBand.userData.keepUv = true;
   skyGlassBand.userData.skipLines = true;
@@ -681,6 +772,9 @@ export function createBurjAlArab(_kit: SurfaceKit): THREE.Group {
     wingGlassMat.color.setHex(isNight ? 0x0e1520 : 0xffffff);
     wingGlassMat.emissiveIntensity = isNight ? 1.35 : 0.0;
     wingGlassMat.envMapIntensity = isNight ? 0.12 : 1.45;
+    skyRestaurantGlassMat.color.setHex(isNight ? 0x0e1520 : 0xffffff);
+    skyRestaurantGlassMat.emissiveIntensity = isNight ? 1.30 : 0.0;
+    skyRestaurantGlassMat.envMapIntensity = isNight ? 0.14 : 1.5;
     rearSlotGlassMat.color.setHex(isNight ? 0x0a1320 : 0x16324f);
     rearSlotGlassMat.envMapIntensity = isNight ? 0.12 : 1.2;
     beaconMat.emissiveIntensity = isNight ? 3.5 : 0.35;
