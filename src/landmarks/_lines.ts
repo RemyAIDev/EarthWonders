@@ -173,9 +173,6 @@ function getLineMaterial(color: number, opacity: number): THREE.LineBasicMateria
       opacity,
       depthTest: true,
       depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -1.5,
-      polygonOffsetUnits: -1.5,
     });
     _lineMaterialCache.set(key, mat);
   }
@@ -218,6 +215,16 @@ export function attachLandmarkLines(root: THREE.Group, wonderId: string) {
     }
 
     if (edgesGeo.getAttribute("position") && edgesGeo.getAttribute("position").count > 0) {
+      // WebGL 规范中 gl.polygonOffset 仅对三角形填充面生效、对 GL_LINES 无效；
+      // 必须将父级网格的填充面沿深度微推 (+1)，才能彻底消除所有地标的轮廓线闪烁。
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const m of mats) {
+        if (m && !m.polygonOffset) {
+          m.polygonOffset = true;
+          m.polygonOffsetFactor = 1;
+          m.polygonOffsetUnits = 1;
+        }
+      }
       const line = new THREE.LineSegments(edgesGeo, lineMat);
       line.renderOrder = 1;
       mesh.add(line);

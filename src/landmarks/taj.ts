@@ -575,17 +575,18 @@ function buildCardinalFacade(
 
   // 1. 中央高耸矩形门楼（Pishtaq）真实穿孔尖拱墙体（正面严格在 z = faceZ，向内退深 5.2m）
   const pishtaqGeo = createPiercedArchWall(pishtaqW, pishtaqH, 15.0, 24.0, pishtaqDepth, 0, "rounded");
+  const pishtaqZ = faceZ + 0.28;
   const pishtaqMesh = new THREE.Mesh(pishtaqGeo, pishtaqMat);
-  pishtaqMesh.position.set(0, 0, faceZ);
+  pishtaqMesh.position.set(0, 0, pishtaqZ);
   pishtaqMesh.userData.keepUv = true;
   g.add(pishtaqMesh);
 
-  // 门楼顶部水平檐口线脚
-  box(g, inlay, pishtaqW + 0.5, 0.55, 1.2, 0, pishtaqH, faceZ - 0.55);
+  // 门楼顶部水平檐口线脚（略微抬升 0.02m 避免与顶面共面）
+  box(g, inlay, pishtaqW + 0.5, 0.55, 1.2, 0, pishtaqH + 0.02, pishtaqZ - 0.55);
 
-  // 大拱龛内凹后壁（位于 z = faceZ - pishtaqDepth = 23.25，杜绝前后穿帮）
-  const backZ = faceZ - pishtaqDepth;
-  box(g, recessMat, 15.8, 24.6, 0.4, 0, 0, backZ - 0.2);
+  // 大拱龛内凹后壁（向内退 0.08m，避免与门窗框背面共面闪烁）
+  const backZ = pishtaqZ - pishtaqDepth;
+  box(g, recessMat, 15.8, 24.6, 0.4, 0, 0, backZ - 0.28);
 
   // 大拱龛深处上下两层真实对称尖拱门窗（严格对应实景图）
   // 下层入口门洞：尖拱框 + 镂空花窗门 + 夜间微暖烛光
@@ -641,7 +642,7 @@ function buildCardinalFacade(
 
     // 双层壁龛内凹阴影背墙与窗洞
     const nicheBackZ = faceZ - nicheDepth;
-    box(g, recessMat, 6.0, 23.0, 0.4, cx, 0, nicheBackZ - 0.2);
+    box(g, recessMat, 6.0, 23.0, 0.4, cx, 0, nicheBackZ - 0.26);
     for (const wy of [0.0, 12.6]) {
       const miniArch = new THREE.Mesh(createNormalizedArchWindow(2.8, 5.2), jaliMat);
       miniArch.position.set(cx, wy + 0.4, nicheBackZ + 0.08);
@@ -649,7 +650,7 @@ function buildCardinalFacade(
       g.add(miniArch);
     }
     // 两侧屋顶女儿墙线脚
-    box(g, inlay, wingW + 0.2, 0.45, 0.85, cx, wingH, faceZ - 0.42);
+    box(g, inlay, wingW - 0.06, 0.45, 0.85, cx, wingH + 0.02, faceZ - 0.42);
   }
 
   // 3. 主门楼左右顶角的纤细尖塔装饰柱（Guldasta）
@@ -663,7 +664,7 @@ function buildCardinalFacade(
     g.add(outerGuldasta);
   }
 
-  g.position.y = plinthTopY;
+  g.position.y = plinthTopY + 0.015;
   g.rotation.y = yaw;
   parent.add(g);
 }
@@ -699,16 +700,16 @@ function buildChamferFacade(
   g.add(upperMesh);
 
   const backZ = chamferDist - nicheDepth;
-  box(g, recessMat, 6.8, 23.0, 0.4, 0, 0, backZ - 0.2);
+  box(g, recessMat, 6.8, 23.0, 0.4, 0, 0, backZ - 0.26);
   for (const wy of [0.0, 12.6]) {
     const miniArch = new THREE.Mesh(createNormalizedArchWindow(3.0, 5.2), jaliMat);
     miniArch.position.set(0, wy + 0.4, backZ + 0.08);
     miniArch.userData.keepUv = true;
     g.add(miniArch);
   }
-  box(g, inlay, chamferW + 0.15, 0.45, 0.85, 0, wallH, chamferDist - 0.42);
+  box(g, inlay, chamferW - 0.06, 0.45, 0.85, 0, wallH + 0.02, chamferDist - 0.42);
 
-  g.position.y = plinthTopY;
+  g.position.y = plinthTopY + 0.015;
   g.rotation.y = yaw;
   parent.add(g);
 }
@@ -794,7 +795,9 @@ export function createTajMahal(kit: SurfaceKit) {
   const plinthSize = 95;
   const plinthH = 5.2;
   const plinthTopY = terraceH + plinthH;
-  const plinthGeo = new THREE.BoxGeometry(plinthSize, plinthH, plinthSize);
+  const corniceH = 0.42;
+  const plinthBodyH = plinthH - corniceH;
+  const plinthGeo = new THREE.BoxGeometry(plinthSize, plinthBodyH, plinthSize);
   const plinthMesh = new THREE.Mesh(plinthGeo, [
     plinthSideMat,
     plinthSideMat,
@@ -803,20 +806,29 @@ export function createTajMahal(kit: SurfaceKit) {
     plinthSideMat,
     plinthSideMat,
   ]);
-  plinthMesh.position.set(0, terraceH + plinthH / 2, 0);
+  plinthMesh.position.set(0, terraceH + plinthBodyH / 2, 0);
   plinthMesh.userData.keepUv = true;
   root.add(plinthMesh);
-  box(root, inlay, plinthSize + 0.9, 0.42, plinthSize + 0.9, 0, plinthTopY - 0.42, 0);
+  // 顶面压顶板单独落在台基主体之上，彻底消除 95m×95m 顶面共面 Z-fighting 闪烁
+  const plinthCap = new THREE.Mesh(
+    new THREE.BoxGeometry(plinthSize + 0.9, corniceH, plinthSize + 0.9),
+    [inlay, inlay, marble, inlay, inlay, inlay],
+  );
+  plinthCap.position.set(0, plinthTopY - corniceH / 2, 0);
+  plinthCap.userData.keepUv = true;
+  root.add(plinthCap);
 
-  // 2. 主体切角陵墓核心（内收至 46.2 m，确保外部 5.2 m 深拱龛完全通透无穿模）
+  // 2. 主体切角陵墓核心（内收至 46.0 m、高度略低于屋顶板，杜绝与屋顶板/拱龛后壁共面闪烁）
   const wallH = 25.5;
-  const core = new THREE.Mesh(chamferPrism(46.2, wallH, 7.8), marble);
+  const core = new THREE.Mesh(chamferPrism(46.0, wallH - 1.4, 7.8), marble);
   core.position.y = plinthTopY;
+  core.userData.skipLines = true;
   root.add(core);
 
-  // 屋顶整板（56.9 m 切角屋顶，封住四向与切角立面顶部）
-  const roofDeck = new THREE.Mesh(chamferPrism(56.9, 1.3, 9.45), marble);
+  // 屋顶整板（向内微收 0.25 m、顶面略低 0.05 m，避免与外立面墙体及边缘线共面 Z-fighting）
+  const roofDeck = new THREE.Mesh(chamferPrism(56.4, 1.25, 9.35), marble);
   roofDeck.position.y = plinthTopY + wallH - 1.3;
+  roofDeck.userData.skipLines = true;
   root.add(roofDeck);
 
   // 夜间微弱拱龛烛光材质
@@ -951,8 +963,8 @@ export function createTajMahal(kit: SurfaceKit) {
   box(root, marble, 0.75, 0.9, canalLenNS, -5.6, 0, gardenCenterZ);
   box(root, marble, 0.75, 0.9, canalLenNS, 5.6, 0, gardenCenterZ);
 
-  box(root, marble, canalLenEW, 0.45, 13.0, 0, 0, gardenCenterZ);
-  box(root, poolWaterMat, canalLenEW - 2, 0.65, 9.8, 0, 0.05, gardenCenterZ);
+  box(root, marble, canalLenEW, 0.41, 13.0, 0, 0, gardenCenterZ);
+  box(root, poolWaterMat, canalLenEW - 2, 0.61, 9.8, 0, 0.05, gardenCenterZ);
   box(root, marble, canalLenEW, 0.9, 0.75, 0, 0, gardenCenterZ - 5.6);
   box(root, marble, canalLenEW, 0.9, 0.75, 0, 0, gardenCenterZ + 5.6);
 

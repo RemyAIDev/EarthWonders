@@ -686,11 +686,13 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   const tierH = 15.0 / tiers;
 
   // 辅助：构造扇之勾配抛物线反曲石垣台基
+  let bastionIdx = 0;
   const addCurvedBastion = (cx: number, cz: number, topW: number, topD: number, flareMax: number) => {
+    const yEps = (bastionIdx++) * 0.02;
     for (let i = 0; i < tiers; i++) {
       const t = i / (tiers - 1);
       const flare = Math.pow(1 - t, 1.8) * flareMax;
-      const layer = regS(box(ishigakiGroup, stoneMatDay, topW + flare * 2, tierH + 0.16, topD + flare * 2, cx, i * tierH, cz));
+      const layer = regS(box(ishigakiGroup, stoneMatDay, topW + flare * 2, tierH + 0.14, topD + flare * 2, cx, i * tierH + yEps, cz));
       layer.userData.skipLines = (i < tiers - 1);
     }
   };
@@ -708,7 +710,7 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   addCurvedBastion(-2.5, -15.5, 28.0, 10.5, 3.8);
   addCurvedBastion(16.0, -4.5, 10.0, 15.0, 3.8);
   // 5. 四合中庭实心基座台地（填实「ロ」字形内院地面至 y = 15.0m，铺装石面）
-  regS(box(ishigakiGroup, stoneMatDay, 28, 15.0, 24, -1, 0, -2));
+  regS(box(ishigakiGroup, stoneMatDay, 28, 14.94, 24, -1, 0, -2));
 
   // 6. 前沿备前丸与水之门梯级石垣台地（南/西南侧错落石墙与防御矮墙）
   regS(box(ishigakiGroup, stoneMatDay, 42, 7.2, 13, 2, 0, 25));

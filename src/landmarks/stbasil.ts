@@ -265,13 +265,13 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
   // 去除外围方形灰石广场底座，教堂红砖底层直接贴合红场卫星底图（y = 0）
 
   // 八角十字形主底座台基（高 6.4 m）
-  box(root, brickSolidMat, 30, 6.8, 30, 0, 0.0, 0);
-  box(root, brickSolidMat, 36, 6.4, 18, 0, 0.0, 0);
-  box(root, brickSolidMat, 18, 6.4, 36, 0, 0.0, 0);
-  // 白石基座勒脚与拱廊挑檐
-  box(root, whiteStoneMat, 31.2, 0.75, 31.2, 0, 6.4, 0);
-  box(root, whiteStoneMat, 37.2, 0.7, 19.2, 0, 6.1, 0);
-  box(root, whiteStoneMat, 19.2, 0.7, 37.2, 0, 6.1, 0);
+  box(root, brickSolidMat, 30, 6.42, 30, 0, 0.0, 0);
+  box(root, brickSolidMat, 36, 6.12, 18, 0, 0.0, 0);
+  box(root, brickSolidMat, 18, 6.08, 36, 0, 0.0, 0);
+  // 白石基座勒脚与拱廊挑檐（错开顶面标高 0.04m 彻底消除十字共面闪烁）
+  box(root, whiteStoneMat, 31.2, 0.75, 31.2, 0, 6.42, 0);
+  box(root, whiteStoneMat, 37.2, 0.66, 19.2, 0, 6.12, 0);
+  box(root, whiteStoneMat, 19.2, 0.62, 37.2, 0, 6.12, 0);
 
   // 底层四面拱形门廊与夜间暖光内芯
   for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {

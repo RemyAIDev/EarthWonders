@@ -203,15 +203,15 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
     const g = new THREE.Group();
     g.position.set(0, 0, tz);
 
-    // 2.1 水中花岗岩船形巨型桥墩（y = 0 ~ 10.5 m）
-    box(g, pierGranite, 30, 10.5, 16.5, 0, 0, 0);
+    // 2.1 水中花岗岩船形巨型桥墩（主体至 9.1m，上接挑檐至 10.5m，杜绝顶面共面闪烁）
+    box(g, pierGranite, 30, 9.1, 16.5, 0, 0, 0);
     box(g, stoneShadow, 31.4, 1.4, 17.8, 0, 9.1, 0);
     box(g, stoneTrim, 32.4, 0.9, 18.6, 0, 10.5, 0);
     // 东西两端破冰船形尖端分水墩（Cutwaters）
     for (const sx of [-1, 1]) {
-      const cw = new THREE.Mesh(new THREE.CylinderGeometry(7.8, 8.6, 10.5, 3), pierGranite);
+      const cw = new THREE.Mesh(new THREE.CylinderGeometry(7.8, 8.6, 9.06, 3), pierGranite);
       cw.rotation.y = sx > 0 ? Math.PI / 6 : -Math.PI / 6;
-      cw.position.set(sx * 16.8, 5.25, 0);
+      cw.position.set(sx * 16.8, 4.53, 0);
       g.add(cw);
       const cwCap = new THREE.Mesh(new THREE.ConeGeometry(8.1, 2.2, 3), stoneTrim);
       cwCap.rotation.y = sx > 0 ? Math.PI / 6 : -Math.PI / 6;

@@ -120,7 +120,7 @@ function buildTruncatedCornerTower(
     const w = baseW * (1 - t * 0.28);
     const h = (totalH / steps) * (1.15 - t * 0.2);
     box(g, i % 2 === 0 ? sandstone : roofStone, w, h, w * 0.78, 0, curY, 0);
-    box(g, i % 2 === 0 ? sandstone : roofStone, w * 0.78, h, w, 0, curY, 0);
+    box(g, i % 2 === 0 ? sandstone : roofStone, w * 0.78, Math.max(0.2, h - 0.04), w, 0, curY, 0);
     curY += h;
   }
   parent.add(g);
@@ -142,9 +142,9 @@ function buildCruciformGopura(
   const g = new THREE.Group();
   g.position.set(x, y, z);
   box(g, sandstone, span, h * 0.58, span * 0.44, 0, 0, 0);
-  box(g, sandstone, span * 0.44, h * 0.58, span, 0, 0, 0);
+  box(g, sandstone, span * 0.44, h * 0.58 - 0.04, span, 0, 0, 0);
   box(g, roofStone, span * 0.92, h * 0.24, span * 0.36, 0, h * 0.58, 0);
-  box(g, roofStone, span * 0.36, h * 0.24, span * 0.92, 0, h * 0.58, 0);
+  box(g, roofStone, span * 0.36, h * 0.24 - 0.04, span * 0.92, 0, h * 0.58, 0);
   box(g, roofStone, span * 0.46, h * 0.22, span * 0.46, 0, h * 0.82, 0);
   parent.add(g);
 }

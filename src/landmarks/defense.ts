@@ -516,10 +516,10 @@ export function createGrandeArche(_kit: SurfaceKit) {
   for (const wallSide of [-1, 1]) {
     // 两侧外墙极窄白石边框（前缘/后缘竖柱 Z=±53.2..±56m + 顶部横梁 Y=108.1..110.9m + 底部台槛 Y=2.0..4.6m）
     for (const zSign of [-1, 1]) {
-      const edgePier = box(archCore, marbleWhite, 1.5, 108.9, 2.8, wallSide * 53.25, 2.0, zSign * 54.6);
+      const edgePier = box(archCore, marbleWhite, 1.5, 107.28, 2.8, wallSide * 53.25, 2.0, zSign * 54.6);
       edgePier.userData.keepUv = true;
     }
-    const topFrame = box(archCore, marbleWhite, 1.5, 2.8, 106.4, wallSide * 53.25, 108.1, 0);
+    const topFrame = box(archCore, marbleWhite, 1.5, 1.18, 106.4, wallSide * 53.25, 108.1, 0);
     topFrame.userData.keepUv = true;
     const botFrame = box(archCore, marbleWhite, 1.5, 2.6, 106.4, wallSide * 53.25, 2.0, 0);
     botFrame.userData.keepUv = true;

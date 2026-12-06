@@ -263,9 +263,10 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
 
   // 标志性三叶裙楼玻璃展厅（贴合三翼方向展开）
   const wingAngles = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
-  for (const ang of wingAngles) {
+  wingAngles.forEach((ang, wi) => {
+    const yOff = wi * 0.04;
     const pavShape = createWingLobeShape(64, 17);
-    const pavGeo = new THREE.ExtrudeGeometry(pavShape, { depth: 16.5, bevelEnabled: false });
+    const pavGeo = new THREE.ExtrudeGeometry(pavShape, { depth: 16.5 + yOff, bevelEnabled: false });
     pavGeo.rotateX(-Math.PI / 2);
     const pav = new THREE.Mesh(pavGeo, glassMatDay);
     pav.position.y = 0.0;
@@ -277,11 +278,11 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
       new THREE.ExtrudeGeometry(createWingLobeShape(65, 17.6), { depth: 1.1, bevelEnabled: false }).rotateX(-Math.PI / 2),
       trimMatDay,
     );
-    pavRoof.position.y = 16.5;
+    pavRoof.position.y = 16.52 + yOff;
     pavRoof.rotation.y = ang;
     trimMeshes.push(pavRoof);
     group.add(pavRoof);
-  }
+  });
 
   // =========================================================================
   // 2. 六边形中央核心筒（Buttressed Hexagonal Core: 0m -> 585m）
