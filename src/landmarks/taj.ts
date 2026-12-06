@@ -136,50 +136,57 @@ function createPiercedArchWall(
   archStyle: "pointed" | "rounded" = "rounded",
 ): THREE.ExtrudeGeometry {
   const hw = totalW / 2;
-  const outer = new THREE.Shape();
-  outer.moveTo(-hw, 0);
-  outer.lineTo(hw, 0);
-  outer.lineTo(hw, totalH);
-  outer.lineTo(-hw, totalH);
-  outer.closePath();
-
   const ahw = archW / 2;
-  const hole = new THREE.Path();
-  if (archStyle === "rounded") {
-    // 外围拱门使用圆润半圆拱顶（而非尖顶）
-    const r = Math.min(ahw, archH * 0.48);
-    const cy = archBaseY + archH - r;
-    hole.moveTo(-ahw, archBaseY);
-    hole.lineTo(-ahw, cy);
-    hole.absarc(0, cy, ahw, Math.PI, 0, true);
-    hole.lineTo(ahw, archBaseY);
-    hole.closePath();
+  const outer = new THREE.Shape();
+
+  if (archBaseY <= 0.001) {
+    // 落地门洞采用单轮廓倒 U 形开口，彻底消除 y=0 门槛处 15m×5.2m 水平石条与台基顶面的 Z-fighting 闪烁
+    outer.moveTo(-hw, 0);
+    outer.lineTo(-ahw, 0);
+    if (archStyle === "rounded") {
+      const r = Math.min(ahw, archH * 0.48);
+      const cy = archH - r;
+      outer.lineTo(-ahw, cy);
+      outer.absarc(0, cy, ahw, Math.PI, 0, true);
+    } else {
+      const springY = archH * 0.56;
+      outer.lineTo(-ahw, springY);
+      outer.bezierCurveTo(-ahw, archH * 0.8, -ahw * 0.36, archH * 0.93, 0, archH);
+      outer.bezierCurveTo(ahw * 0.36, archH * 0.93, ahw, archH * 0.8, ahw, springY);
+    }
+    outer.lineTo(ahw, 0);
+    outer.lineTo(hw, 0);
+    outer.lineTo(hw, totalH);
+    outer.lineTo(-hw, totalH);
+    outer.closePath();
   } else {
-    // 中央主门楼（Pishtaq）使用优雅柔和的四心莫卧儿拱券
-    const springY = archBaseY + archH * 0.56;
-    const topY = archBaseY + archH;
-    hole.moveTo(-ahw, archBaseY);
-    hole.lineTo(-ahw, springY);
-    hole.bezierCurveTo(
-      -ahw,
-      archBaseY + archH * 0.8,
-      -ahw * 0.36,
-      archBaseY + archH * 0.93,
-      0,
-      topY,
-    );
-    hole.bezierCurveTo(
-      ahw * 0.36,
-      archBaseY + archH * 0.93,
-      ahw,
-      archBaseY + archH * 0.8,
-      ahw,
-      springY,
-    );
-    hole.lineTo(ahw, archBaseY);
-    hole.closePath();
+    outer.moveTo(-hw, 0);
+    outer.lineTo(hw, 0);
+    outer.lineTo(hw, totalH);
+    outer.lineTo(-hw, totalH);
+    outer.closePath();
+
+    const hole = new THREE.Path();
+    if (archStyle === "rounded") {
+      const r = Math.min(ahw, archH * 0.48);
+      const cy = archBaseY + archH - r;
+      hole.moveTo(-ahw, archBaseY);
+      hole.lineTo(-ahw, cy);
+      hole.absarc(0, cy, ahw, Math.PI, 0, true);
+      hole.lineTo(ahw, archBaseY);
+      hole.closePath();
+    } else {
+      const springY = archBaseY + archH * 0.56;
+      const topY = archBaseY + archH;
+      hole.moveTo(-ahw, archBaseY);
+      hole.lineTo(-ahw, springY);
+      hole.bezierCurveTo(-ahw, archBaseY + archH * 0.8, -ahw * 0.36, archBaseY + archH * 0.93, 0, topY);
+      hole.bezierCurveTo(ahw * 0.36, archBaseY + archH * 0.93, ahw, archBaseY + archH * 0.8, ahw, springY);
+      hole.lineTo(ahw, archBaseY);
+      hole.closePath();
+    }
+    outer.holes.push(hole);
   }
-  outer.holes.push(hole);
 
   const geo = new THREE.ExtrudeGeometry(outer, {
     depth,
@@ -426,6 +433,137 @@ function makeJaliTexture(): THREE.CanvasTexture {
   ctx.strokeStyle = "#ebe5d8";
   ctx.lineWidth = 8;
   ctx.strokeRect(4, 4, c.width - 8, c.height - 8);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+
+/**
+ * 红砂岩清真寺/答礼殿中央门楼（Pishtaq）贴图：
+ * - 温润阿格拉红砂岩砌块底色 + 标志性宽幅白大理石矩形框带 + 拱肩白色卷草镶嵌
+ */
+function makeMosquePishtaqTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext("2d")!;
+
+  ctx.fillStyle = "#9c4838";
+  ctx.fillRect(0, 0, c.width, c.height);
+  for (let row = 0; row < 20; row++) {
+    const y = (row / 20) * c.height;
+    const h = c.height / 20;
+    for (let col = 0; col < 10; col++) {
+      const delta = ((row * 11 + col * 7) % 9) - 4;
+      ctx.fillStyle = `rgb(${156 + delta * 2}, ${72 + delta}, ${56 + delta})`;
+      ctx.fillRect((col / 10) * c.width, y, c.width / 10 + 1, h + 1);
+    }
+    ctx.strokeStyle = "rgba(84, 34, 24, 0.28)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(c.width, y);
+    ctx.stroke();
+  }
+
+  // 外缘细白大理石镶边
+  ctx.strokeStyle = "#f1ece2";
+  ctx.lineWidth = 5;
+  ctx.strokeRect(10, 10, c.width - 20, c.height - 12);
+
+  // 实景图标志性宽幅纯白大理石矩形框带（包围大拱门上左右三面）
+  ctx.fillStyle = "#ebe5d8";
+  ctx.fillRect(28, 28, c.width - 56, 46);
+  ctx.fillRect(28, 28, 42, c.height - 28);
+  ctx.fillRect(c.width - 70, 28, 42, c.height - 28);
+  ctx.strokeStyle = "#7e372a";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(32, 32, c.width - 64, c.height - 34);
+  ctx.strokeRect(66, 70, c.width - 132, c.height - 72);
+
+  // 拱肩白大理石花卉藤蔓镶嵌（Pietra Dura）
+  ctx.fillStyle = "#efeae0";
+  ctx.fillRect(82, 84, c.width - 164, 150);
+  ctx.strokeStyle = "#8a3e30";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(84, 86, c.width - 168, 146);
+  ctx.strokeStyle = "rgba(132, 62, 46, 0.58)";
+  ctx.lineWidth = 2;
+  for (const side of [-1, 1]) {
+    for (let k = 0; k < 5; k++) {
+      const fx = c.width / 2 + side * (142 - k * 24);
+      const fy = 104 + k * 20;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 13 - k * 0.8, 0, Math.PI * 1.7);
+      ctx.stroke();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * 红砂岩清真寺/答礼殿侧翼立面贴图：
+ * - 拱门上方白色大理石嵌框盲拱 + 外侧叠层白边红砂岩竖向装饰格
+ */
+function makeMosqueWingTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext("2d")!;
+
+  ctx.fillStyle = "#9a4737";
+  ctx.fillRect(0, 0, c.width, c.height);
+  for (let row = 0; row < 20; row++) {
+    const y = (row / 20) * c.height;
+    const h = c.height / 20;
+    for (let col = 0; col < 10; col++) {
+      const delta = ((row * 9 + col * 5) % 9) - 4;
+      ctx.fillStyle = `rgb(${154 + delta * 2}, ${71 + delta}, ${55 + delta})`;
+      ctx.fillRect((col / 10) * c.width, y, c.width / 10 + 1, h + 1);
+    }
+  }
+
+  // 外框白大理石细线
+  ctx.strokeStyle = "#eee8dc";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(10, 12, c.width - 20, c.height - 14);
+
+  // 上层拱形白石镶嵌壁龛（位于侧拱门正上方）
+  ctx.strokeStyle = "#efe9dd";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(120, 48, c.width - 240, 162);
+  ctx.fillStyle = "#e8e1d4";
+  ctx.beginPath();
+  ctx.moveTo(156, 198);
+  ctx.lineTo(156, 118);
+  ctx.quadraticCurveTo(c.width / 2, 62, c.width - 156, 118);
+  ctx.lineTo(c.width - 156, 198);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = "#8a3e30";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // 下层侧拱肩白石镶嵌带
+  ctx.fillStyle = "#ece6da";
+  ctx.fillRect(104, 232, c.width - 208, 64);
+  ctx.strokeStyle = "#8e4032";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(108, 236, c.width - 216, 56);
+
+  // 左右外侧竖向白框红砂岩嵌板（还原实景叠格韵律）
+  ctx.strokeStyle = "rgba(238, 231, 218, 0.85)";
+  ctx.lineWidth = 2.5;
+  for (const bx of [26, c.width - 82]) {
+    for (let r = 0; r < 6; r++) {
+      ctx.strokeRect(bx, 42 + r * 72, 56, 56);
+    }
+  }
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -912,46 +1050,156 @@ export function createTajMahal(kit: SurfaceKit) {
   createMinaret(root, marble, inlay, -43.5, 43.5, plinthTopY);
   createMinaret(root, marble, inlay, 43.5, 43.5, plinthTopY);
 
-  // 6. 西侧清真寺与东侧答礼殿（Jawab）：56.6 m × 23.4 m × 20.3 m，位于露台东西两翼 x = ±118 m
-  const flankPavilion = (x: number) => {
-    const g = new THREE.Group();
-    box(g, red, 25.0, 1.4, 58.0, 0, terraceH, 0);
-    box(g, red, 23.4, 13.6, 56.6, 0, terraceH + 1.4, 0);
-    box(g, marble, 24.0, 0.65, 57.2, 0, terraceH + 15.0, 0);
+  // 6. 西侧清真寺（Mosque）与东侧答礼殿（Jawab）：严格对照实景重构红砂岩白石镶嵌立面、三穹顶、四角镂空亭与庭院净水池
+  const mosquePishtaqMat = new THREE.MeshStandardMaterial({
+    map: makeMosquePishtaqTexture(),
+    roughness: 0.78,
+    metalness: 0.02,
+  });
+  const mosqueWingMat = new THREE.MeshStandardMaterial({
+    map: makeMosqueWingTexture(),
+    roughness: 0.8,
+    metalness: 0.02,
+  });
+  const redRecessMat = mapped(kit.redSandstone, { color: 0x6f3227, roughness: 0.9, metersPerTile: 5 });
 
-    const domeSpecs: Array<[number, number, number]> = [
-      [-15.5, 4.4, 6.4],
-      [0, 5.8, 8.6],
-      [15.5, 4.4, 6.4],
+  const buildFlankPavilion = (worldX: number) => {
+    // 局部坐标系：主立面朝向 +Z（长度沿 X 轴 56.6m，进深沿 Z 轴 23.4m），再旋转朝向中央泰姬陵
+    const g = new THREE.Group();
+    const baseH = 1.2;
+    const baseTopY = terraceH + baseH;
+    const wingH = 14.4;
+    const pishtaqH = 17.8;
+    const faceZ = 11.7;
+
+    // 6.1 红砂岩阶梯台基 + 白石压顶边线
+    box(g, red, 59.0, baseH - 0.16, 25.8, 0, terraceH, 0);
+    box(g, marble, 59.4, 0.16, 26.2, 0, baseTopY - 0.16, 0);
+
+    // 6.2 内收红砂岩主体建筑核体（退后以让正面大拱龛与侧翼拱门拥有真实 3D 进深）
+    const coreBox = box(g, red, 51.6, wingH - 0.5, 16.0, 0, baseTopY, -3.5);
+    coreBox.userData.skipLines = true;
+    // 屋顶整板（略微内收避免共面闪烁）
+    const roofCap = box(g, red, 52.8, 0.5, 22.0, 0, baseTopY + wingH - 0.5, -0.4);
+    roofCap.userData.skipLines = true;
+    // 白石女儿墙檐口线脚
+    box(g, marble, 53.6, 0.42, 0.75, 0, baseTopY + wingH + 0.02, -11.45);
+
+    // 6.3 中央凸出红砂岩主门楼（Pishtaq，宽 20.8m × 高 17.8m，向外微凸 0.45m，带宽幅白大理石镶框与深凹大拱龛）
+    const pZ = faceZ + 0.45;
+    const pDepth = 4.2;
+    const pishtaqGeo = createPiercedArchWall(20.8, pishtaqH, 12.6, 13.0, pDepth, 0, "pointed");
+    const pishtaqMesh = new THREE.Mesh(pishtaqGeo, mosquePishtaqMat);
+    pishtaqMesh.position.set(0, baseTopY, pZ);
+    pishtaqMesh.userData.keepUv = true;
+    g.add(pishtaqMesh);
+    // 门楼顶檐白石压顶线脚
+    box(g, marble, 21.3, 0.45, 1.1, 0, baseTopY + pishtaqH + 0.02, pZ - 0.5);
+
+    // 大拱龛深处阴影后壁与居中拱形内门洞
+    const pBackZ = pZ - pDepth;
+    box(g, redRecessMat, 13.4, 13.4, 0.4, 0, baseTopY, pBackZ - 0.25);
+    const innerPortal = new THREE.Mesh(new THREE.ShapeGeometry(roundArchShape(5.6, 7.6), 18), dark);
+    innerPortal.position.set(0, baseTopY + 0.02, pBackZ + 0.06);
+    innerPortal.userData.skipLines = true;
+    g.add(innerPortal);
+    // 内门洞上方白色小花窗装饰框
+    box(g, marble, 4.2, 2.2, 0.16, 0, baseTopY + 8.6, pBackZ + 0.04);
+
+    // 主门楼左右顶角纤细尖柱（Guldasta）
+    for (const sx of [-1, 1]) {
+      const gul = createGuldasta(marble, 3.6);
+      gul.position.set(sx * 10.1, baseTopY + pishtaqH, pZ - 0.45);
+      g.add(gul);
+    }
+
+    // 6.4 左右对称侧翼红砂岩拱门立面（x = ±18.1m，宽 15.4m × 高 14.4m，真穿孔深凹拱门）
+    for (const sx of [-1, 1]) {
+      const wx = sx * 18.1;
+      const wDepth = 2.6;
+      const wingGeo = createPiercedArchWall(15.4, wingH, 6.2, 7.4, wDepth, 0, "pointed");
+      const wingMesh = new THREE.Mesh(wingGeo, mosqueWingMat);
+      wingMesh.position.set(wx, baseTopY, faceZ);
+      wingMesh.userData.keepUv = true;
+      g.add(wingMesh);
+
+      // 侧翼深邃拱门内阴影
+      const wBackZ = faceZ - wDepth;
+      box(g, dark, 6.6, 7.6, 0.35, wx, baseTopY, wBackZ - 0.22);
+      // 侧翼女儿墙白石线脚
+      box(g, marble, 15.3, 0.38, 0.85, wx, baseTopY + wingH + 0.02, faceZ - 0.4);
+      // 屋顶外侧小洋葱装饰尖顶（对照实景图主穹顶外侧小尖塔）
+      const roofBud = createGuldasta(marble, 2.2);
+      roofBud.position.set(sx * 22.8, baseTopY + wingH + 0.4, faceZ - 2.2);
+      g.add(roofBud);
+    }
+
+    // 6.5 四角八角红砂岩附壁角塔（Burj）+ 顶部 8 柱镂空八角凉亭（Chhatri）
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const tx = sx * 26.2;
+        const tz = sz * 11.2;
+        cyl(g, red, 1.72, 1.88, wingH + 0.6, tx, baseTopY, tz, 8);
+        // 塔身白大理石水平嵌环
+        for (const ry of [4.2, 8.8, 13.4]) {
+          cyl(g, marble, 1.88, 1.88, 0.28, tx, baseTopY + ry, tz, 8);
+        }
+        // 顶部 8 柱镂空红砂岩挑檐 + 白玉洋葱小穹顶 + 金宝顶
+        const turretChhatri = createOpenChhatri(red, marble, 1.85, 2.9, 1.95, 2.9, 0.26);
+        // 将角亭小穹顶替换为洁白大理石（对应实景图红亭白顶）
+        turretChhatri.traverse((obj) => {
+          const m = obj as THREE.Mesh;
+          if (m.isMesh && m.geometry.type === "LatheGeometry") {
+            m.material = domeMarble;
+          }
+        });
+        turretChhatri.position.set(tx, baseTopY + wingH + 0.6, tz);
+        g.add(turretChhatri);
+      }
+    }
+
+    // 6.6 屋顶三座标志性马克拉纳白玉洋葱大穹顶 + 倒置莲花冠 + 镀金宝顶
+    const roofY = baseTopY + wingH;
+    const domeSpecs: Array<{ x: number; drumR: number; drumH: number; bulgeR: number; domeH: number; finial: number }> = [
+      { x: -16.2, drumR: 4.3, drumH: 2.2, bulgeR: 4.95, domeH: 7.4, finial: 0.48 },
+      { x: 0, drumR: 6.4, drumH: 2.8, bulgeR: 7.35, domeH: 10.8, finial: 0.68 },
+      { x: 16.2, drumR: 4.3, drumH: 2.2, bulgeR: 4.95, domeH: 7.4, finial: 0.48 },
     ];
-    for (const [dz, r, h] of domeSpecs) {
-      cyl(g, red, r * 0.96, r * 1.02, 2.4, 0, terraceH + 15.6, dz, 20);
-      const cap = new THREE.Mesh(createTajDomeGeometry(r * 0.96, r * 1.08, h, 28), domeMarble);
-      cap.position.set(0, terraceH + 18.0, dz);
+    for (const d of domeSpecs) {
+      const dm = new THREE.Mesh(
+        new THREE.CylinderGeometry(d.drumR, d.drumR * 1.02, d.drumH, 32),
+        drumMat,
+      );
+      dm.position.set(d.x, roofY + d.drumH / 2, -1.2);
+      dm.userData.keepUv = true;
+      g.add(dm);
+
+      const cap = new THREE.Mesh(createTajDomeGeometry(d.drumR, d.bulgeR, d.domeH, 36), domeMarble);
+      cap.position.set(d.x, roofY + d.drumH, -1.2);
       cap.userData.keepUv = true;
       g.add(cap);
+
+      const lotus = createInvertedLotusCrown(d.drumR * 0.28, d.domeH * 0.14, 16);
+      lotus.position.set(d.x, roofY + d.drumH + d.domeH - d.domeH * 0.08, -1.2);
+      g.add(lotus);
+
+      const fin = createKalashaFinial(d.finial);
+      fin.position.set(d.x, roofY + d.drumH + d.domeH + d.domeH * 0.03, -1.2);
+      g.add(fin);
     }
 
-    // 面向中央陵墓一侧的中央大拱门与两侧小拱门
-    const faceX = x > 0 ? -11.75 : 11.75;
-    const archRotY = x > 0 ? -Math.PI / 2 : Math.PI / 2;
-    const mainArch = new THREE.Mesh(new THREE.ShapeGeometry(roundArchShape(8.8, 10.6), 18), dark);
-    mainArch.rotation.y = archRotY;
-    mainArch.position.set(faceX, terraceH + 1.4, 0);
-    g.add(mainArch);
+    // 6.7 门前红砂岩广场白石净水池（Hauz，还原实景前景矩形倒影池）
+    const poolZ = faceZ + 14.5;
+    box(g, red, 14.2, 0.36, 9.8, 0, terraceH, poolZ);
+    box(g, marble, 11.4, 0.46, 7.2, 0, terraceH + 0.04, poolZ);
+    box(g, poolWaterMat, 9.8, 0.52, 5.6, 0, terraceH + 0.06, poolZ);
 
-    for (const sz of [-16.0, 16.0]) {
-      const sideArch = new THREE.Mesh(new THREE.ShapeGeometry(roundArchShape(5.4, 7.6), 18), dark);
-      sideArch.rotation.y = archRotY;
-      sideArch.position.set(faceX, terraceH + 1.4, sz);
-      g.add(sideArch);
-    }
-
-    g.position.x = x;
+    g.position.x = worldX;
+    g.rotation.y = worldX < 0 ? Math.PI / 2 : -Math.PI / 2;
     root.add(g);
   };
-  flankPavilion(-118);
-  flankPavilion(118);
+  buildFlankPavilion(-118);
+  buildFlankPavilion(118);
 
   // 7. 查尔巴赫四分园十字倒影水道（296 m × 296 m 园林尺度，中心水榭位于 z = 198 m）
   const gardenCenterZ = 198;

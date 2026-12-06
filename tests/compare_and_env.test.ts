@@ -152,7 +152,7 @@ describe("Global Glass & Metal PMREM Material Calibration", () => {
     expect(transparentGlass.metalness).toBe(0.2);
 
     expect(metal.envMapIntensity).toBe(1.55);
-    expect(stone.envMapIntensity).toBe(1);
+    expect(stone.envMapIntensity).toBeLessThanOrEqual(0.25);
     expect(neon.envMapIntensity).toBe(1);
     expect(custom.envMapIntensity).toBe(1.85);
   });

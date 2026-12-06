@@ -80,7 +80,7 @@ export function computeNightFactor(elevDeg: number): number {
 
 export function computeSolarPhase(elevDeg: number, localHour: number): SolarPhase {
   if (!Number.isFinite(elevDeg)) return "day";
-  if (elevDeg >= 2.0) return "day";
+  if (elevDeg >= 1.5) return "day";
   if (elevDeg >= -6.0) {
     const wrapped = Number.isFinite(localHour) ? ((localHour % 24) + 24) % 24 : 12;
     return wrapped < 12 ? "dawn" : "dusk";
@@ -95,7 +95,7 @@ export function computeSolarPhase(elevDeg: number, localHour: number): SolarPhas
  */
 export function isNightHour(hour: number, date?: Date, latitude?: number, longitude?: number): boolean {
   if (date && Number.isFinite(latitude) && Number.isFinite(longitude)) {
-    return computeSolarElevationDeg(date, latitude!, longitude!) < 2.0;
+    return computeSolarElevationDeg(date, latitude!, longitude!) < -0.2;
   }
   if (!Number.isFinite(hour)) return false;
   const wrapped = ((hour % 24) + 24) % 24;
@@ -196,13 +196,13 @@ export class SolarController {
     const twilight = this.currentWonder ? computeTwilightFactor(elevDeg) : 0;
     const nightF = this.currentWonder ? computeNightFactor(elevDeg) : 0;
     if (this.twilightFillLight) {
-      this.twilightFillLight.intensity = twilight * 0.72;
+      this.twilightFillLight.intensity = twilight * 0.42;
     }
     if (this.nightSkyLight) {
-      this.nightSkyLight.intensity = nightF * 0.58;
+      this.nightSkyLight.intensity = nightF * 0.18;
     }
     if (this.lunarKeyLight) {
-      this.lunarKeyLight.intensity = nightF * 0.85;
+      this.lunarKeyLight.intensity = nightF * 0.26;
       // 将冷月光方向锚定到当前相机视角侧上方，保证任何经纬度的暗夜遗址都能获得清晰的月光侧逆光立体轮廓
       const camPos = (this.viewer.camera as unknown as { raw?: THREE.Camera })?.raw?.position;
       if (camPos && camPos.lengthSq() > 1) {
@@ -225,7 +225,7 @@ export class SolarController {
     )?.atmosphere?.fallbackAmbientLight;
     if (fallback && typeof fallback.intensity === "number") {
       // 深夜适度降低均质兜底光，让月光与建筑专属灯光主导明暗层次；晨昏保持柔和过渡
-      fallback.intensity = Math.max(0.18, 0.35 - nightF * 0.14 + twilight * 0.22);
+      fallback.intensity = Math.max(0.06, 0.35 - nightF * 0.29 + twilight * 0.14);
     }
   }
 

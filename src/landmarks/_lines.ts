@@ -186,7 +186,9 @@ export function attachLandmarkLines(root: THREE.Group, wonderId: string) {
   const palette = LANDMARK_LINE_PALETTES[wonderId];
   if (!palette) return root;
 
-  const lineMat = getLineMaterial(palette.color, palette.opacity);
+  // 启用父级网格 polygonOffset 后轮廓线不再被半遮挡，按 0.34 系数柔化为自然建筑暗缝，消除厚重漫画描边感
+  const effectiveOpacity = Math.min(0.32, Number((palette.opacity * 0.34).toFixed(2)));
+  const lineMat = getLineMaterial(palette.color, effectiveOpacity);
   const minDiag = palette.minDiagonal ?? 0.6;
   const threshold = palette.thresholdAngle;
 

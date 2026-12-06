@@ -284,6 +284,10 @@ export function calibrateEnvReflections(root: THREE.Object3D): void {
           mat.envMapIntensity = 1.65;
         }
         mat.userData.envCalibrated = true;
+      } else if (mat.metalness < 0.2 && mat.roughness >= 0.65) {
+        // 哑光石材/石灰岩/砂岩/砖瓦压低 PMREM 漫反射，保留真实石材纹理明暗对比，避免发白像漫画平涂
+        mat.envMapIntensity = 0.22;
+        mat.userData.envCalibrated = true;
       }
     }
   });

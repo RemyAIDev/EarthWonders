@@ -32,7 +32,7 @@ const SKY_PALETTES: Record<SkyEnvPhase, SkyEnvPalette> = {
     cityGlowStrength: 0.35,
     cloudTint: new THREE.Color(0xffffff),
     cloudStrength: 0.28,
-    envIntensity: 1.25,
+    envIntensity: 0.95,
   },
   dawn: {
     zenith: new THREE.Color(0x162f60),
@@ -47,7 +47,7 @@ const SKY_PALETTES: Record<SkyEnvPhase, SkyEnvPalette> = {
     cityGlowStrength: 0.52,
     cloudTint: new THREE.Color(0xffd7b8),
     cloudStrength: 0.26,
-    envIntensity: 1.38,
+    envIntensity: 0.82,
   },
   dusk: {
     zenith: new THREE.Color(0x121e4a),
@@ -62,7 +62,7 @@ const SKY_PALETTES: Record<SkyEnvPhase, SkyEnvPalette> = {
     cityGlowStrength: 0.65,
     cloudTint: new THREE.Color(0xffb880),
     cloudStrength: 0.32,
-    envIntensity: 1.48,
+    envIntensity: 0.52,
   },
   night: {
     zenith: new THREE.Color(0x040914),
@@ -77,7 +77,7 @@ const SKY_PALETTES: Record<SkyEnvPhase, SkyEnvPalette> = {
     cityGlowStrength: 0.48,
     cloudTint: new THREE.Color(0x4b6a99),
     cloudStrength: 0.1,
-    envIntensity: 0.72,
+    envIntensity: 0.22,
   },
 };
 
