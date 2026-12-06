@@ -54,6 +54,17 @@ describe("1:1 Scale Comparison Layout & Presets", () => {
     expect(leftEdge + rightEdge).toBeCloseTo(0, 5);
   });
 
+  it("gives ultra-long Z-axis bridges generous horizontal breathing room", () => {
+    const layout = computeLineupLayout([
+      { id: "goldengate", width: 56, height: 227, depth: 2737, minY: 0, centerX: 0, centerZ: 0 },
+      { id: "akashi", width: 48, height: 298, depth: 3911, minY: 0, centerX: 0, centerZ: 0 },
+    ]);
+    const gap =
+      (layout.placements[1].x - layout.placements[1].width / 2) -
+      (layout.placements[0].x + layout.placements[0].width / 2);
+    expect(gap).toBeGreaterThanOrEqual(250);
+  });
+
   it("computes valid camera frames for perspective, front, and top angles", () => {
     const layout = computeLineupLayout([
       { id: "burj", width: 120, height: 828, depth: 120, minY: 0, centerX: 0, centerZ: 0 },
@@ -99,6 +110,11 @@ describe("Procedural PMREM Sky Environment Manager", () => {
     const env = new SkyEnvironmentManager(fakeRenderer, scene);
     expect(() => env.setPhase("day")).not.toThrow();
     expect(() => env.setPhase("night")).not.toThrow();
+    const rotMat = new THREE.Matrix4().makeRotationX(Math.PI / 3);
+    expect(() => env.setSurfaceAlignment(rotMat)).not.toThrow();
+    expect(scene.environmentRotation.x).toBeCloseTo(Math.PI / 3, 4);
+    expect(() => env.setSurfaceAlignment(null)).not.toThrow();
+    expect(scene.environmentRotation.x).toBeCloseTo(0, 5);
     expect(() => env.dispose()).not.toThrow();
     expect(scene.environment).toBeNull();
   });

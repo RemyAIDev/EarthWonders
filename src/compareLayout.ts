@@ -69,7 +69,8 @@ export const COMPARE_PRESETS: ComparePreset[] = [
 
 /**
  * 将 1~4 座已测量的 3D 地标按 1:1 真实米制尺寸并排居中排布在 y = 0 地平线上。
- * 相邻模型间距随两者平均宽度自适应，避免超宽巨构（如环球中心/五角大楼）重叠或细长高塔间距过远。
+ * 相邻间距综合考虑模型 X 宽、Y 高与 Z 纵深（如沿 Z 轴延伸数公里的跨海大桥），
+ * 确保高塔、宽巨构与超长桥梁都能获得清晰舒适的视觉留白。
  */
 export function computeLineupLayout(dimensions: LandmarkDimension[]): LineupLayout {
   if (dimensions.length === 0) {
@@ -86,6 +87,9 @@ export function computeLineupLayout(dimensions: LandmarkDimension[]): LineupLayo
     centerZ: Number.isFinite(d.centerZ) ? d.centerZ : 0,
   }));
 
+  const visualSpan = (d: { width: number; height: number; depth: number }) =>
+    Math.max(d.width, d.height * 0.42, d.depth * 0.24);
+
   const rawCenters: number[] = [];
   let cursor = 0;
 
@@ -96,7 +100,8 @@ export function computeLineupLayout(dimensions: LandmarkDimension[]): LineupLayo
       cursor = curr.width;
     } else {
       const prev = sanitized[i - 1];
-      const adaptiveGap = Math.max(18, Math.min(140, (prev.width + curr.width) * 0.14));
+      const pairSpan = visualSpan(prev) + visualSpan(curr);
+      const adaptiveGap = Math.max(28, Math.min(620, pairSpan * 0.22));
       cursor += adaptiveGap;
       rawCenters.push(cursor + curr.width / 2);
       cursor += curr.width;

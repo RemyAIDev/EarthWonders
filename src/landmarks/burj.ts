@@ -179,12 +179,13 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
 
   const glassMatDay = new THREE.MeshPhysicalMaterial({
     map: dayFacadeTex,
-    color: 0xf0f8ff,
-    metalness: 0.18,
-    roughness: 0.12,
+    color: 0xeaf4ff,
+    metalness: 0.42,
+    roughness: 0.08,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.06,
+    clearcoatRoughness: 0.04,
     reflectivity: 1.0,
+    envMapIntensity: 1.85,
   });
   const glassMatNight = new THREE.MeshPhysicalMaterial({
     map: nightFacadeTex,
@@ -216,8 +217,9 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
 
   const trimMatDay = new THREE.MeshStandardMaterial({
     color: 0xe6edf5,
-    metalness: 0.68,
-    roughness: 0.18,
+    metalness: 0.72,
+    roughness: 0.15,
+    envMapIntensity: 1.5,
   });
   const trimMatNight = new THREE.MeshStandardMaterial({
     color: 0xdbeafe,
@@ -229,8 +231,9 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
 
   const spireMatDay = new THREE.MeshStandardMaterial({
     color: 0xecf2f8,
-    metalness: 0.72,
-    roughness: 0.16,
+    metalness: 0.76,
+    roughness: 0.14,
+    envMapIntensity: 1.55,
   });
   const spireMatNight = new THREE.MeshStandardMaterial({
     color: 0xdbeafe,

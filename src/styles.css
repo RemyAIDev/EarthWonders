@@ -1365,6 +1365,10 @@ body.zen-mode .solar-dock {
    Mobile Responsive Layout (Three-State Bottom Sheet & Clean Canvas)
    ========================================================================== */
 @media (max-width: 768px) {
+  #btn-compare {
+    display: none;
+  }
+
   .status {
     bottom: auto;
     top: 82px;

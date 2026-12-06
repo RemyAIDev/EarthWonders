@@ -266,6 +266,19 @@ export class SolarController {
 
   public setWonder(wonder: Wonder | null, overridePreset?: SolarPreset) {
     this.currentWonder = wonder;
+    if (this.skyEnvManager) {
+      if (wonder && typeof this.viewer.cartographicToMatrix4 === "function") {
+        try {
+          const surfaceMat = new THREE.Matrix4();
+          this.viewer.cartographicToMatrix4([wonder.longitude, wonder.latitude, 0], {}, surfaceMat);
+          this.skyEnvManager.setSurfaceAlignment(surfaceMat);
+        } catch {
+          this.skyEnvManager.setSurfaceAlignment(null);
+        }
+      } else {
+        this.skyEnvManager.setSurfaceAlignment(null);
+      }
+    }
     if (overridePreset) {
       this.setPreset(overridePreset);
       return;
