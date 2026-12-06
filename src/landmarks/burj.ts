@@ -201,9 +201,10 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
 
   const mechMatDay = new THREE.MeshStandardMaterial({
     map: mechDayTex,
-    color: 0x526478,
-    metalness: 0.52,
-    roughness: 0.36,
+    color: 0x9aaec2,
+    metalness: 0.58,
+    roughness: 0.28,
+    envMapIntensity: 1.35,
   });
   const mechMatNight = new THREE.MeshStandardMaterial({
     map: mechNightTex,
@@ -406,8 +407,9 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
     group.add(bMesh);
   }
 
-  // 沿三翼圆弧鼻端中脊布置分层竖向 LED 媒体光条（支持自下而上缓慢脉动）
+  // 沿三翼圆弧鼻端中脊布置分层竖向 LED 媒体光条（白昼隐藏融入幕墙，仅夜景显现并脉动）
   const spineLedBands: Array<{ mat: THREE.MeshStandardMaterial; phase: number }> = [];
+  const spineLedMeshes: THREE.Mesh[] = [];
   const spineTrackReach = [56.0, 56.0, 56.0];
   for (let t = 0; t < totalTiers; t++) {
     const yBottom = startY + t * stepH;
@@ -431,7 +433,9 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
       const strip = new THREE.Mesh(new THREE.BoxGeometry(0.65, stepH * 0.88, 0.85), bandMat);
       strip.position.set(Math.cos(ang) * noseR, yBottom + stepH * 0.5, -Math.sin(ang) * noseR);
       strip.rotation.y = ang;
+      strip.visible = false;
       strip.userData.skipLines = true;
+      spineLedMeshes.push(strip);
       group.add(strip);
     }
   }
@@ -457,6 +461,7 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
     for (const m of mechMeshes) m.material = night ? mechMatNight : mechMatDay;
     for (const m of trimMeshes) m.material = night ? trimMatNight : trimMatDay;
     for (const m of spireMeshes) m.material = night ? spireMatNight : spireMatDay;
+    for (const strip of spineLedMeshes) strip.visible = night;
     if (night) {
       updateBurjLeds();
     } else {
