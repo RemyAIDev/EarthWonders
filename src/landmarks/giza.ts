@@ -10,186 +10,240 @@ import {
   coursedPyramid,
 } from "./_shared";
 
-export function createGiza(kit: SurfaceKit) {
-  const root = new THREE.Group();
-  const lime = mapped(kit.pyramid, { roughness: 0.88, metersPerTile: 8, bumpScale: 0.55 });
-  const aged = mapped(kit.pyramid, { color: 0xe8c080, roughness: 0.9, metersPerTile: 7 });
-  const pale = mapped(kit.tura, { roughness: 0.62, metersPerTile: 6, bumpScale: 0.12 });
-  const sand = mapped(kit.desert, { roughness: 0.96, metersPerTile: 14, bumpScale: 0.22 });
-  const sphinxMat = mapped(kit.pyramid, { color: 0xe2c070, roughness: 0.86, metersPerTile: 5 });
-  const khafreMat = mapped(kit.pyramid, { color: 0xf0d090, roughness: 0.86, metersPerTile: 8 });
-  const menkaureMat = mapped(kit.pyramid, { color: 0xe8c070, roughness: 0.88, metersPerTile: 6 });
+/**
+ * 1024×1024 吉萨莫卡塔姆阶梯石灰岩（Giza Mokattam Limestone）同步漫反射 + 凹凸贴图：
+ * 严格对照吉萨实景照片：干燥沙褐暖灰石色 + 密集水平阶梯石层纹理 + 四千五百年撒哈拉风沙侵蚀斑驳。
+ */
+function makeGizaLimestoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
+  const w = 1024;
+  const h = 1024;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext("2d")!;
 
-  coursedPyramid(root, lime, 230.3, 138.8, 26, 0, 0);
-  for (let i = 0; i < 3; i++) {
-    const s = 230.3 - i * 6.4;
-    const layer = new THREE.Mesh(frustumGeo(s, s - 5.2, 1.35), pale);
-    layer.position.y = i * 1.38;
-    root.add(layer);
-  }
-  // 胡夫北侧原入口与马蒙暗道（Tellux heading=0 下 +Z 为正北，-X 为正东）
-  box(root, stone(0x3a2a18, 0.95), 3.6, 5.4, 8.5, 0, 16, 112);
-  templeCourt(root, aged, sand, 52, 40, -148, 0);
-  box(root, aged, 118, 2.2, 8, -233, 0, 0);
+  const b = document.createElement("canvas");
+  b.width = w;
+  b.height = h;
+  const btx = b.getContext("2d")!;
 
-  // 卡夫拉位于胡夫西南方（+X = 西，-Z = 南），堤道向东南东直通狮身人面像旁河谷神庙
-  const khafreX = 325;
-  const khafreZ = -344;
-  const khafreBase = new THREE.Mesh(new THREE.BoxGeometry(215.3, 10, 215.3), aged);
-  khafreBase.position.set(khafreX, 5, khafreZ);
-  root.add(khafreBase);
-  coursedPyramid(root, khafreMat, 215.3, 136.4, 24, khafreX, khafreZ, 10);
-  const khafreCap = new THREE.Mesh(pyramidGeo(48, 28), pale);
-  khafreCap.position.set(khafreX, 10 + 136.4 - 16, khafreZ);
-  root.add(khafreCap);
-  const causeway = box(root, aged, 565, 2.4, 8, -64, 0, -390);
-  causeway.rotation.y = -Math.atan2(92, 562);
+  ctx.fillStyle = "#baa588";
+  ctx.fillRect(0, 0, w, h);
+  btx.fillStyle = "#808080";
+  btx.fillRect(0, 0, w, h);
 
-  // 门卡乌拉位于更西南方，南侧附建三座王后子金字塔
-  const menkaureX = 566;
-  const menkaureZ = -746;
-  coursedPyramid(root, menkaureMat, 102.2, 65, 16, menkaureX, menkaureZ);
-  for (const [dx, s] of [
-    [-32, 31.5],
-    [2, 31.2],
-    [36, 21.7],
-  ] as const) {
-    coursedPyramid(root, aged, s, s * 0.62, 8, menkaureX + dx, menkaureZ - 78);
-  }
+  let seed = 2560;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
 
-  // 胡夫东侧三座王后金字塔沿南北排列（-X = 东侧）
-  for (const [z, s] of [
-    [-46, 45.5],
-    [-96, 47.4],
-    [-146, 43.7],
-  ] as const) {
-    coursedPyramid(root, aged, s, s * 0.62, 8, -148, z);
+  // 1. 密集水平阶梯巨石层理（模拟胡夫金字塔 210 层巨石叠砌远观质感）
+  const rows = 28;
+  const rowH = h / rows;
+  for (let r = 0; r < rows; r++) {
+    const y = r * rowH;
+    const cols = 10 + (r % 2);
+    const colW = w / cols;
+    const off = (r % 2) * (colW * 0.45);
+    const rowShift = (rand() - 0.5) * 10;
+    for (let col = -1; col <= cols; col++) {
+      const delta = rowShift + (rand() - 0.5) * 12;
+      const base = 186 + delta;
+      ctx.fillStyle = `rgb(${Math.round(base)}, ${Math.round(base - 20)}, ${Math.round(base - 48)})`;
+      ctx.fillRect(col * colW + off + 1, y + 1, colW - 2, rowH - 2);
+
+      const bv = Math.round(136 + delta * 1.4);
+      btx.fillStyle = `rgb(${bv},${bv},${bv})`;
+      btx.fillRect(col * colW + off + 1, y + 1, colW - 2, rowH - 2);
+    }
+    // 水平石阶深影缝
+    ctx.fillStyle = "rgba(84, 68, 48, 0.28)";
+    ctx.fillRect(0, y, w, 2.2);
+    btx.fillStyle = "#484848";
+    btx.fillRect(0, y, w, 2.6);
   }
 
-  // 胡夫南侧太阳船坑遗址
-  for (const [dx, dz] of [
-    [-40, -128],
-    [40, -128],
-    [-40, -148],
-    [40, -148],
-  ] as const) {
-    box(root, stone(0x6a5438, 0.96), 48, 0.7, 6.4, dx, -0.15, dz);
+  // 2. 撒哈拉风沙漫流侵蚀云斑
+  for (let i = 0; i < 180; i++) {
+    const px = rand() * w;
+    const py = rand() * h;
+    const rad = 28 + rand() * 100;
+    const dark = rand() > 0.45;
+    const grad = ctx.createRadialGradient(px, py, 0, px, py, rad);
+    grad.addColorStop(0, dark ? "rgba(98, 80, 56, 0.14)" : "rgba(222, 206, 180, 0.12)");
+    grad.addColorStop(1, "rgba(186, 165, 136, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(px, py, rad, 0, Math.PI * 2);
+    ctx.fill();
   }
 
-  // 狮身人面像（Great Sphinx of Giza）：按埃及吉萨实景重构法老尼姆斯头巾、巨爪、记梦碑与围岩地基
+  const map = new THREE.CanvasTexture(c);
+  map.wrapS = THREE.RepeatWrapping;
+  map.wrapT = THREE.RepeatWrapping;
+  map.colorSpace = THREE.SRGBColorSpace;
+
+  const bumpMap = new THREE.CanvasTexture(b);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.RepeatWrapping;
+
+  return { map, bumpMap };
+}
+
+/**
+ * 构建雕塑感「吉萨大狮身人面像（Great Sphinx of Giza）」：
+ * 还原风化层状石灰岩卧狮躯干、双爪与图特摩斯四世红花岗岩记梦碑、宽翼法老尼姆斯头巾与风化断鼻法老面容。
+ */
+function createGreatSphinxGroup(
+  sphinxMat: THREE.MeshStandardMaterial,
+  trenchMat: THREE.MeshStandardMaterial,
+  _paleMat: THREE.MeshStandardMaterial,
+  steleMat: THREE.MeshStandardMaterial,
+  templeMat: THREE.MeshStandardMaterial,
+): THREE.Group {
   const sphinx = new THREE.Group();
 
-  // 采石围坑岩壁（Sphinx Enclosure Trench Walls）
-  const trenchMat = mapped(kit.pyramid, { color: 0xc8a46e, roughness: 0.94, metersPerTile: 6 });
-  box(sphinx, trenchMat, 38, 7.5, 3.5, 0, 0, -42); // 后岩壁
-  box(sphinx, trenchMat, 3.5, 6.8, 92, -18, 0, 4); // 左侧岩壁
-  box(sphinx, trenchMat, 3.5, 6.8, 92, 18, 0, 4);  // 右侧岩壁
+  // 1. 采石围坑岩壁（Sphinx Enclosure Trench Walls）
+  box(sphinx, trenchMat, 38, 7.2, 3.5, 0, 0, -42);
+  box(sphinx, trenchMat, 3.5, 6.4, 92, -18, 0, 4);
+  box(sphinx, trenchMat, 3.5, 6.4, 92, 18, 0, 4);
 
-  // 狮身后臀与躯干
-  const haunch = new THREE.Mesh(new THREE.SphereGeometry(12.5, 18, 14), sphinxMat);
-  haunch.scale.set(1.25, 0.82, 1.45);
-  haunch.position.set(0, 10.2, -18);
+  // 2. 卧狮层状风化石身、后臀与卷曲石尾
+  const haunch = new THREE.Mesh(new THREE.SphereGeometry(12.2, 20, 14), sphinxMat);
+  haunch.scale.set(1.2, 0.8, 1.42);
+  haunch.position.set(0, 9.8, -18);
+  haunch.userData.skipLines = true;
   sphinx.add(haunch);
 
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(9.6, 32, 10, 16), sphinxMat);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(9.4, 32, 12, 18), sphinxMat);
   body.rotation.x = Math.PI / 2;
-  body.scale.set(1.15, 1.0, 0.88);
-  body.position.set(0, 10.4, 3);
+  body.scale.set(1.12, 1.0, 0.86);
+  body.position.set(0, 10.0, 3);
+  body.userData.skipLines = true;
   sphinx.add(body);
 
-  // 狮子后腿侧肌肉
-  box(sphinx, sphinxMat, 8.5, 7.8, 12, -9.2, 0, -22);
-  box(sphinx, sphinxMat, 8.5, 7.8, 12, 9.2, 0, -22);
-
-  // 卷曲尾巴（盘在右侧臀旁）
-  const tail = new THREE.Mesh(new THREE.TorusGeometry(8.8, 1.15, 8, 16, Math.PI * 0.75), sphinxMat);
+  // 后腿侧肌肉与贴臀卷尾
+  for (const side of [-1, 1] as const) {
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(3.8, 11, 8, 10), sphinxMat);
+    leg.rotation.x = Math.PI / 2;
+    leg.position.set(side * 9.0, 3.8, -20);
+    leg.userData.skipLines = true;
+    sphinx.add(leg);
+  }
+  const tail = new THREE.Mesh(new THREE.TorusGeometry(8.5, 1.05, 8, 16, Math.PI * 0.72), sphinxMat);
   tail.rotation.set(Math.PI / 2, 0, Math.PI / 5);
-  tail.position.set(8.8, 8.4, -28);
+  tail.position.set(8.6, 8.0, -27.5);
+  tail.userData.skipLines = true;
   sphinx.add(tail);
 
-  // 狮子雄伟前胸
-  box(sphinx, sphinxMat, 17.5, 16.5, 14, 0, 12.0, 28);
-
-  // 伸展前爪（长达 18 米的巨型石砌双爪与爪趾）
-  for (const side of [-1, 1]) {
-    // 粗壮前臂
-    box(sphinx, sphinxMat, 5.8, 5.2, 22, side * 7.5, 0, 31);
-    // 爪端掌心
-    box(sphinx, sphinxMat, 5.2, 4.4, 8, side * 7.5, 0, 46);
-    // 三根分明的狮爪趾
-    for (const claw of [-1.6, 0, 1.6]) {
-      const digit = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.8, 4.8), sphinxMat);
-      digit.position.set(side * 7.5 + claw, 1.4, 52.2);
+  // 雄伟前胸与长 18 米的巨型石砌前爪
+  box(sphinx, sphinxMat, 16.6, 15.2, 13.5, 0, 11.2, 26.5);
+  for (const side of [-1, 1] as const) {
+    box(sphinx, sphinxMat, 5.6, 4.8, 22, side * 7.4, 0, 31);
+    box(sphinx, sphinxMat, 5.2, 4.2, 7.8, side * 7.4, 0, 46);
+    for (const claw of [-1.5, 0, 1.5]) {
+      const digit = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.5, 4.6), sphinxMat);
+      digit.position.set(side * 7.4 + claw, 1.25, 51.8);
       sphinx.add(digit);
     }
   }
 
-  // 双爪间的法老记梦碑（Dream Stele of Thutmose IV）
-  const steleMat = mapped(kit.pyramid, { color: 0x9b5d45, roughness: 0.82 }); // 红色花岗岩
-  const stele = new THREE.Mesh(new THREE.BoxGeometry(3.2, 6.5, 0.85), steleMat);
-  stele.position.set(0, 3.25, 42.5);
+  // 双爪间红花岗岩记梦碑（Dream Stele of Thutmose IV）
+  const stele = new THREE.Mesh(new THREE.BoxGeometry(3.1, 6.2, 0.8), steleMat);
+  stele.position.set(0, 3.1, 42.5);
   sphinx.add(stele);
-  const steleTop = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 0.85, 16), steleMat);
+  const steleTop = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 0.8, 16), steleMat);
   steleTop.rotation.x = Math.PI / 2;
-  steleTop.position.set(0, 6.5, 42.5);
+  steleTop.position.set(0, 6.2, 42.5);
   sphinx.add(steleTop);
 
-  // 法老头部与尼姆斯头巾（Nemes Headdress）
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 5.8, 6.2, 16), sphinxMat);
-  neck.position.set(0, 20.5, 33);
+  // 3. 雕塑感法老头颅与梯形宽翼尼姆斯头巾（Nemes Headdress）
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(4.0, 5.5, 6.0, 16), sphinxMat);
+  neck.position.set(0, 20.0, 32.5);
+  neck.userData.skipLines = true;
   sphinx.add(neck);
 
-  // 头颅主体
-  const head = new THREE.Mesh(new THREE.SphereGeometry(6.2, 20, 16), pale);
-  head.scale.set(0.9, 1.15, 0.88);
-  head.position.set(0, 26.2, 34);
+  // 法老面庞（雕塑眉弓、深眼窝与历史真实风化断鼻，彻底告别卡通黑豆眼与尖锥鼻）
+  const headGeo = new THREE.SphereGeometry(5.8, 24, 18);
+  const hPos = headGeo.getAttribute("position");
+  for (let i = 0; i < hPos.count; i++) {
+    let x = hPos.getX(i);
+    let y = hPos.getY(i);
+    let z = hPos.getZ(i);
+    x *= 0.86;
+    y *= 1.12;
+    z *= 0.9;
+    // 眉弓脊
+    if (z > 2.5 && y > 1.0 && y < 2.6) z += 0.55;
+    // 柔和深眼窝
+    if (z > 2.8 && y > -0.2 && y < 1.2 && Math.abs(x) > 0.9 && Math.abs(x) < 3.0) z -= 0.52;
+    // 庄严方下颌
+    if (z > 1.5 && y < -2.2) x *= 0.78;
+    hPos.setXYZ(i, x, y, z);
+  }
+  hPos.needsUpdate = true;
+  headGeo.computeVertexNormals();
+  const head = new THREE.Mesh(headGeo, sphinxMat);
+  head.position.set(0, 26.0, 33.8);
+  head.userData.skipLines = true;
   sphinx.add(head);
 
-  // 尼姆斯头巾顶部圆弧包覆与额头圣蛇
-  const nemesTop = new THREE.Mesh(new THREE.SphereGeometry(6.6, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.58), sphinxMat);
-  nemesTop.scale.set(0.96, 1.12, 0.94);
-  nemesTop.position.set(0, 26.8, 33.6);
-  sphinx.add(nemesTop);
+  // 历史风化残损鼻梁（微凸平切风化断鼻）
+  const brokenNose = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.85, 0.9), sphinxMat);
+  brokenNose.position.set(0, 25.8, 38.7);
+  brokenNose.rotation.x = -0.18;
+  brokenNose.userData.skipLines = true;
+  sphinx.add(brokenNose);
 
-  // 额头王权圣蛇（Uraeus）
-  const uraeus = new THREE.Mesh(new THREE.ConeGeometry(0.55, 2.2, 6), stone(0xc9a84c, 0.4));
-  uraeus.rotation.x = Math.PI / 4;
-  uraeus.position.set(0, 31.8, 39.5);
-  sphinx.add(uraeus);
+  // 柔和法老唇线
+  const lips = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.55, 0.45), sphinxMat);
+  lips.position.set(0, 23.6, 38.4);
+  lips.userData.skipLines = true;
+  sphinx.add(lips);
 
-  // 尼姆斯头巾垂落双肩的两侧宽翼折巾（Lappets）
-  for (const side of [-1, 1]) {
-    const lappet = new THREE.Mesh(new THREE.BoxGeometry(3.2, 14.5, 3.6), sphinxMat);
-    lappet.rotation.z = side * -0.08;
-    lappet.position.set(side * 6.5, 21.0, 36.2);
-    sphinx.add(lappet);
-
-    // 巾带条纹棱
-    for (let h = 0; h < 5; h++) {
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.55, 3.8), stone(0x3a2e22, 0.85));
-      stripe.position.set(side * 6.5, 15.5 + h * 2.4, 36.2);
-      sphinx.add(stripe);
+  // 标志性宽翼梯形尼姆斯头巾（Nemes Headdress Wings）
+  const nemesShape = new THREE.Shape();
+  nemesShape.moveTo(-6.2, 31.8);
+  nemesShape.lineTo(6.2, 31.8);
+  nemesShape.lineTo(9.8, 24.5);
+  nemesShape.lineTo(8.2, 16.2);
+  nemesShape.lineTo(4.6, 16.2);
+  nemesShape.lineTo(4.4, 24.0);
+  nemesShape.lineTo(-4.4, 24.0);
+  nemesShape.lineTo(-4.6, 16.2);
+  nemesShape.lineTo(-8.2, 16.2);
+  nemesShape.lineTo(-9.8, 24.5);
+  nemesShape.closePath();
+  const nemesGeo = new THREE.ExtrudeGeometry(nemesShape, {
+    depth: 6.2,
+    bevelEnabled: true,
+    bevelThickness: 0.45,
+    bevelSize: 0.45,
+    bevelSegments: 2,
+  });
+  const nUv = nemesGeo.getAttribute("uv");
+  if (nUv) {
+    for (let i = 0; i < nUv.count; i++) {
+      nUv.setXY(i, nUv.getX(i) / 14.0, nUv.getY(i) / 14.0);
     }
+    nUv.needsUpdate = true;
   }
+  const nemesMesh = new THREE.Mesh(nemesGeo, sphinxMat);
+  nemesMesh.position.set(0, 0, 29.8);
+  nemesMesh.userData.keepUv = true;
+  nemesMesh.userData.skipLines = true;
+  sphinx.add(nemesMesh);
 
-  // 庄严法老面容
-  const pharaohNose = new THREE.Mesh(new THREE.ConeGeometry(0.75, 2.4, 6), pale);
-  pharaohNose.rotation.x = Math.PI / 2;
-  pharaohNose.position.set(0, 26.2, 39.8);
-  sphinx.add(pharaohNose);
+  // 额头王权圣蛇残像（Uraeus）与下颌胡须残基
+  const uraeus = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 2.0, 8), sphinxMat);
+  uraeus.position.set(0, 30.8, 38.6);
+  uraeus.rotation.x = 0.28;
+  uraeus.userData.skipLines = true;
+  sphinx.add(uraeus);
+  box(sphinx, sphinxMat, 2.0, 2.8, 1.6, 0, 20.4, 37.2);
 
-  const pharaohEyes = new THREE.Mesh(new THREE.SphereGeometry(0.48, 8, 6), stone(0x2a1c12, 0.6));
-  pharaohEyes.scale.set(1.4, 0.7, 0.5);
-  pharaohEyes.position.set(-2.2, 27.2, 39.2);
-  const pharaohEyesR = pharaohEyes.clone();
-  pharaohEyesR.position.x = 2.2;
-  sphinx.add(pharaohEyes, pharaohEyesR);
-
-  // 仪式假胡须残存底座
-  box(sphinx, sphinxMat, 2.2, 3.4, 1.8, 0, 20.8, 38.6);
-
-  // 狮身人面像神庙遗址门廊（Sphinx Temple Ruins in front of paws）
-  const templeMat = mapped(kit.pyramid, { color: 0xd8b276, roughness: 0.92 });
+  // 4. 狮身人面像神庙遗址柱廊
   box(sphinx, templeMat, 32, 4.5, 18, 0, 0, 68);
   for (const px of [-12, -4, 4, 12]) {
     for (const pz of [62, 74]) {
@@ -197,20 +251,178 @@ export function createGiza(kit: SurfaceKit) {
     }
   }
 
-  // 狮身人面像位于胡夫东南方并面向正东（-X）
+  return sphinx;
+}
+
+/**
+ * 吉萨金字塔群与狮身人面像（Giza Necropolis · 埃及）
+ * 严格对照实景照片重构：
+ * - 1024×1024 莫卡塔姆阶梯石灰岩同步凹凸贴图（干燥沙褐石色，告别过饱和橙黄）
+ * - 胡夫大金字塔（42 级阶梯 + 实景平顶缺冠 + 北侧人字形大石梁原入口）、哈夫拉金字塔（顶部平滑白图拉石灰岩冠顶）与门卡乌拉金字塔（下部阿斯旺粉红花岗岩饰面）
+ * - 雕塑感风化断鼻大狮身人面像、宽翼尼姆斯头巾与记梦碑
+ */
+export function createGiza(kit: SurfaceKit) {
+  const root = new THREE.Group();
+  root.name = "GizaNecropolis";
+
+  const { map: gizaMap, bumpMap: gizaBump } = makeGizaLimestoneMaps();
+
+  const lime = new THREE.MeshStandardMaterial({
+    map: gizaMap,
+    bumpMap: gizaBump,
+    bumpScale: 0.72,
+    color: 0xc8b496, // 实景干燥撒哈拉沙褐石灰岩
+    roughness: 0.9,
+    metalness: 0.02,
+  });
+  lime.userData.metersPerTile = 18.0;
+
+  const khafreMat = new THREE.MeshStandardMaterial({
+    map: gizaMap,
+    bumpMap: gizaBump,
+    bumpScale: 0.68,
+    color: 0xd0bc9e,
+    roughness: 0.88,
+    metalness: 0.02,
+  });
+  khafreMat.userData.metersPerTile = 18.0;
+
+  const menkaureMat = new THREE.MeshStandardMaterial({
+    map: gizaMap,
+    bumpMap: gizaBump,
+    bumpScale: 0.65,
+    color: 0xc2ab8d,
+    roughness: 0.9,
+    metalness: 0.02,
+  });
+  menkaureMat.userData.metersPerTile = 16.0;
+
+  const aswanGranite = new THREE.MeshStandardMaterial({
+    map: gizaMap,
+    bumpMap: gizaBump,
+    bumpScale: 0.55,
+    color: 0xa88674, // 门卡乌拉下部标志性阿斯旺粉红花岗岩护面
+    roughness: 0.86,
+    metalness: 0.03,
+  });
+  aswanGranite.userData.metersPerTile = 14.0;
+
+  const aged = new THREE.MeshStandardMaterial({
+    map: gizaMap,
+    bumpMap: gizaBump,
+    bumpScale: 0.65,
+    color: 0xb59f82,
+    roughness: 0.92,
+    metalness: 0.02,
+  });
+  aged.userData.metersPerTile = 14.0;
+
+  const pale = mapped(kit.tura, { color: 0xded2bc, roughness: 0.66, metersPerTile: 10, bumpScale: 0.16 });
+  const sand = mapped(kit.desert, { color: 0xcab696, roughness: 0.96, metersPerTile: 18, bumpScale: 0.2 });
+  const sphinxMat = new THREE.MeshStandardMaterial({
+    map: gizaMap,
+    bumpMap: gizaBump,
+    bumpScale: 0.6,
+    color: 0xc7b190,
+    roughness: 0.88,
+    metalness: 0.02,
+  });
+  sphinxMat.userData.metersPerTile = 12.0;
+  const trenchMat = stone(0xa89274, 0.94);
+  const steleMat = stone(0x8e5745, 0.84);
+  const templeMat = aged;
+
+  // =========================================================================
+  // 1. 胡夫大金字塔（230.3 m × 138.8 m，42 级高密阶梯 + 顶部平顶 + 北侧人字石梁原入口）
+  // =========================================================================
+  coursedPyramid(root, lime, 230.3, 136.5, 42, 0, 0);
+  // 底部残存白色图拉石灰岩饰面石块
+  for (let i = 0; i < 2; i++) {
+    const s = 230.3 - i * 4.8;
+    const layer = new THREE.Mesh(frustumGeo(s, s - 3.8, 1.35), pale);
+    layer.position.y = i * 1.38;
+    root.add(layer);
+  }
+  // 胡夫北侧原入口（标志性人字形双斜巨石过梁 Chevron Gable + 暗道洞口）
+  const entryDark = stone(0x2c2218, 0.96);
+  box(root, entryDark, 3.8, 4.8, 6.5, 0, 16.5, 99.8);
+  for (const side of [-1, 1] as const) {
+    const chev = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.1, 4.5), pale);
+    chev.position.set(side * 1.5, 22.2, 99.6);
+    chev.rotation.z = side * -0.58;
+    root.add(chev);
+  }
+  templeCourt(root, aged, sand, 52, 40, -148, 0);
+  box(root, aged, 118, 2.2, 8, -233, 0, 0);
+
+  // =========================================================================
+  // 2. 哈夫拉金字塔（顶部标志性平滑白色图拉石灰岩冠顶）
+  // =========================================================================
+  const khafreX = 325;
+  const khafreZ = -344;
+  const khafreBase = new THREE.Mesh(new THREE.BoxGeometry(215.3, 10, 215.3), aged);
+  khafreBase.position.set(khafreX, 5, khafreZ);
+  root.add(khafreBase);
+  coursedPyramid(root, khafreMat, 215.3, 136.4, 38, khafreX, khafreZ, 10);
+  const khafreCap = new THREE.Mesh(pyramidGeo(52, 33), pale);
+  khafreCap.position.set(khafreX, 10 + 136.4 - 16.5, khafreZ);
+  root.add(khafreCap);
+  const causeway = box(root, aged, 565, 2.4, 8, -64, 0, -390);
+  causeway.rotation.y = -Math.atan2(92, 562);
+
+  // =========================================================================
+  // 3. 门卡乌拉金字塔（下部阿斯旺粉红花岗岩饰面 + 三座王后子金字塔）
+  // =========================================================================
+  const menkaureX = 566;
+  const menkaureZ = -746;
+  coursedPyramid(root, menkaureMat, 102.2, 65, 24, menkaureX, menkaureZ);
+  const menkGraniteBase = new THREE.Mesh(frustumGeo(102.8, 76.5, 16.5), aswanGranite);
+  menkGraniteBase.position.set(menkaureX, 0, menkaureZ);
+  root.add(menkGraniteBase);
+  for (const [dx, s] of [
+    [-32, 31.5],
+    [2, 31.2],
+    [36, 21.7],
+  ] as const) {
+    coursedPyramid(root, aged, s, s * 0.62, 12, menkaureX + dx, menkaureZ - 78);
+  }
+
+  // 胡夫东侧三座王后金字塔 & 南侧太阳船坑遗址
+  for (const [z, s] of [
+    [-46, 45.5],
+    [-96, 47.4],
+    [-146, 43.7],
+  ] as const) {
+    coursedPyramid(root, aged, s, s * 0.62, 12, -148, z);
+  }
+  for (const [dx, dz] of [
+    [-40, -128],
+    [40, -128],
+    [-40, -148],
+    [40, -148],
+  ] as const) {
+    box(root, stone(0x645440, 0.96), 48, 0.7, 6.4, dx, -0.15, dz);
+  }
+
+  // =========================================================================
+  // 4. 狮身人面像（面向正东 -X）与河谷神庙
+  // =========================================================================
+  const sphinx = createGreatSphinxGroup(sphinxMat, trenchMat, pale, steleMat, templeMat);
   sphinx.position.set(-345, 0, -436);
   sphinx.rotation.y = -Math.PI / 2;
   root.add(sphinx);
   templeCourt(root, aged, sand, 36, 28, -410, -436);
-  
-  // 吉萨金字塔夜间声光秀（Sound & Light Show）：金字塔泛光灯阵、卡夫拉白石冠顶月辉与狮身人面像投光
+
+  // =========================================================================
+  // 5. 吉萨夜间声光秀（Sound & Light Show）
+  // =========================================================================
   const floodPodMat = new THREE.MeshStandardMaterial({
     color: 0xfef3c7,
     emissive: 0xffb347,
     emissiveIntensity: 0.0,
     roughness: 0.25,
   });
-  const floodPods: Array<[number, number, number]> = [
+  for (const [fx, fy, fz] of [
     [-124, 1.2, 55],
     [-124, 1.2, -55],
     [55, 1.2, -124],
@@ -219,15 +431,13 @@ export function createGiza(kit: SurfaceKit) {
     [khafreX, 1.2, khafreZ - 118],
     [-345, 1.2, -372],
     [-385, 1.2, -436],
-  ];
-  for (const [fx, fy, fz] of floodPods) {
+  ] as const) {
     const pod = new THREE.Mesh(new THREE.SphereGeometry(1.5, 8, 6), floodPodMat);
     pod.position.set(fx, fy, fz);
     pod.userData.skipLines = true;
     root.add(pod);
   }
 
-  // 低位暖琥珀定向擦光（仅打亮胡夫、哈夫拉与狮身人面像东/北向阳面，背光面留黑承接全局月光剪影）
   const khufuTarget = new THREE.Object3D();
   khufuTarget.position.set(0, 52, 0);
   const khufuSpot = new THREE.SpotLight(0xffa947, 0, 380, 0.58, 0.55, 1.45);
@@ -254,8 +464,7 @@ export function createGiza(kit: SurfaceKit) {
     sphinxSpot.intensity = isNight ? 1150 : 0.0;
     floodPodMat.emissiveIntensity = isNight ? 1.8 : 0.0;
 
-    // 去除全表面石材自发光，确保背光面真正深暗，呈现经典吉萨声光秀明暗对比
-    for (const m of [lime, khafreMat, menkaureMat, aged, pale, sphinxMat, templeMat, sand]) {
+    for (const m of [lime, khafreMat, menkaureMat, aswanGranite, aged, pale, sphinxMat, sand]) {
       m.emissive.setHex(0x000000);
       m.emissiveIntensity = 0.0;
     }
@@ -263,4 +472,3 @@ export function createGiza(kit: SurfaceKit) {
 
   return root;
 }
-
