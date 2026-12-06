@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { defineConfig } from "vite";
 
 export default defineConfig({
@@ -16,6 +17,11 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
+      input: {
+        main: resolve(__dirname, "index.html"),
+        preview: resolve(__dirname, "preview.html"),
+        compare: resolve(__dirname, "compare.html"),
+      },
       output: {
         manualChunks(id) {
           if (id.includes("node_modules/three/")) {

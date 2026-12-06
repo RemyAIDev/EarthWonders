@@ -280,6 +280,10 @@ body {
   margin-top: 12px;
 }
 
+#btn-compare {
+  grid-column: 1 / -1;
+}
+
 .panel button.action {
   appearance: none;
   border: 1px solid rgba(110, 182, 255, 0.35);

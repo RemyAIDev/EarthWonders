@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type tellux from "tellux";
 import type { Wonder } from "./wonders";
 import { setTilesetOrbitMode } from "./tileOptimization";
+import { SkyEnvironmentManager } from "./envReflection";
 
 export type SolarPreset = "realtime" | "dawn" | "noon" | "golden" | "night";
 export type SolarPhase = "day" | "dawn" | "dusk" | "night";
@@ -124,6 +125,7 @@ export class SolarController {
   private twilightFillLight: THREE.HemisphereLight | null = null;
   private nightSkyLight: THREE.HemisphereLight | null = null;
   private lunarKeyLight: THREE.DirectionalLight | null = null;
+  private skyEnvManager: SkyEnvironmentManager | null = null;
 
   constructor(
     viewer: InstanceType<typeof tellux.Viewer>,
@@ -149,6 +151,10 @@ export class SolarController {
       this.lunarKeyLight.name = "LunarKeyDirectionalLight";
       this.lunarKeyLight.position.set(1, 0.85, 0.65);
       rawScene.add(this.lunarKeyLight);
+      const rawRenderer = (viewer.renderer as unknown as { raw?: THREE.WebGLRenderer } | undefined)?.raw;
+      if (rawRenderer) {
+        this.skyEnvManager = new SkyEnvironmentManager(rawRenderer, rawScene);
+      }
     }
 
     // 默认开启现实实时光影，真实映射全球各地当前昼夜晨昏
@@ -229,7 +235,9 @@ export class SolarController {
       this.lockedLocalHour = safeHour;
     }
     const elevDeg = this.computeCurrentElevationDeg();
+    const phase = this.currentWonder ? computeSolarPhase(elevDeg, safeHour) : "day";
     this.applyTwilightLighting(elevDeg);
+    this.skyEnvManager?.setPhase(phase);
     this.onTimeChanged?.(safeHour, this.isRealtime);
     this.onStateChange?.({
       hour: safeHour,
@@ -238,7 +246,7 @@ export class SolarController {
       activePreset: this.activePreset,
       isNight: this.computeCurrentIsNight(safeHour),
       solarElevationDeg: elevDeg,
-      phase: this.currentWonder ? computeSolarPhase(elevDeg, safeHour) : "day",
+      phase,
     });
   }
 
@@ -373,6 +381,10 @@ export class SolarController {
       off?: (event: string, listener: () => void) => void;
     };
     clk.off?.("tick", this.handleClockTick);
+    if (this.skyEnvManager) {
+      this.skyEnvManager.dispose();
+      this.skyEnvManager = null;
+    }
     if (this.twilightFillLight) {
       this.twilightFillLight.parent?.remove(this.twilightFillLight);
       this.twilightFillLight.dispose();

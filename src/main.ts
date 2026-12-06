@@ -52,6 +52,7 @@ const comparisonCredit = document.getElementById("comparison-credit");
 const statusEl = document.getElementById("status");
 const btnTour = document.getElementById("btn-tour") as HTMLButtonElement | null;
 const btnSpace = document.getElementById("btn-space") as HTMLButtonElement | null;
+const btnCompare = document.getElementById("btn-compare") as HTMLButtonElement | null;
 const errorBox = document.getElementById("error-box");
 const errorMsg = document.getElementById("error-msg");
 
@@ -704,6 +705,19 @@ async function boot() {
 
   btnSpace?.addEventListener("click", () => {
     void flyToSpace();
+  });
+
+  btnCompare?.addEventListener("click", () => {
+    const currentId = appState.currentWonder?.id;
+    const url = new URL("./compare.html", window.location.href);
+    if (currentId) {
+      const defaults = ["burj", "giza", "eiffel", "liberty"].filter((id) => id !== currentId).slice(0, 3);
+      url.searchParams.set("ids", [currentId, ...defaults].join(","));
+      if (solarController?.getState().isNight) {
+        url.searchParams.set("time", "night");
+      }
+    }
+    window.open(url.toString(), "_blank", "noopener");
   });
 
   // 绑定移动端及折叠抽屉与手势交互

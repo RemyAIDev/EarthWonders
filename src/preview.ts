@@ -1,10 +1,14 @@
 import * as THREE from "three";
+import { SkyEnvironmentManager, type SkyEnvPhase } from "./envReflection";
 import { loadLandmarkBuilder } from "./landmarks";
 import { loadSurfaceKit } from "./surfaces";
 import { WONDERS } from "./wonders";
 
 const params = new URLSearchParams(window.location.search);
 const id = params.get("id") ?? "giza";
+const rawTime = params.get("time");
+const envPhase: SkyEnvPhase =
+  rawTime === "dawn" || rawTime === "dusk" || rawTime === "night" ? rawTime : "day";
 const wonder = WONDERS.find((item) => item.id === id) ?? WONDERS[0];
 
 const stage = document.getElementById("stage") as HTMLElement;
@@ -16,20 +20,34 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(stage.clientWidth, stage.clientHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = envPhase === "night" ? 1.05 : 1.15;
 stage.append(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x1c2230);
+const bgColor =
+  envPhase === "night" ? 0x0a1120 : envPhase === "dusk" ? 0x2a2335 : envPhase === "dawn" ? 0x243047 : 0x1c2230;
+scene.background = new THREE.Color(bgColor);
+
+const skyEnv = new SkyEnvironmentManager(renderer, scene);
+skyEnv.setPhase(envPhase);
 
 const camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 0.5, 6500);
-const sun = new THREE.DirectionalLight(0xfff2dc, 2.1);
+const sun = new THREE.DirectionalLight(
+  envPhase === "dusk" ? 0xffb878 : envPhase === "dawn" ? 0xffdfc0 : envPhase === "night" ? 0x8eb4ea : 0xfff2dc,
+  envPhase === "night" ? 0.55 : envPhase === "dusk" || envPhase === "dawn" ? 1.65 : 2.1,
+);
 sun.position.set(40, 90, 120);
 scene.add(sun);
-scene.add(new THREE.HemisphereLight(0xb8d4ff, 0x4a3a28, 0.85));
-scene.add(new THREE.AmbientLight(0xffffff, 0.28));
+scene.add(
+  new THREE.HemisphereLight(
+    envPhase === "night" ? 0x2b4c82 : 0xb8d4ff,
+    envPhase === "night" ? 0x0a0f18 : 0x4a3a28,
+    envPhase === "night" ? 0.45 : 0.85,
+  ),
+);
+scene.add(new THREE.AmbientLight(0xffffff, envPhase === "night" ? 0.14 : 0.28));
 
-scene.fog = new THREE.Fog(0x1c2230, 1800, 5600);
+scene.fog = new THREE.Fog(bgColor, 1800, 5600);
 
 const ground = new THREE.Mesh(
   new THREE.CircleGeometry(1800, 48),
@@ -77,6 +95,11 @@ void (async () => {
     return;
   }
   const group = build(kit);
+  const setNightMode = group.userData?.setNightMode as ((on: boolean) => void) | undefined;
+  const updateAnimation = group.userData?.updateAnimation as ((dt: number, isNight: boolean) => void) | undefined;
+  if (envPhase === "night" && typeof setNightMode === "function") {
+    setNightMode(true);
+  }
   scene.add(group);
   const frame = FRAMES[wonder.id];
   if (frame) {
@@ -92,12 +115,18 @@ void (async () => {
   }
   label.textContent = `${wonder.index} ${wonder.nameZh} · ${wonder.nameEn}`;
   label.dataset.ready = "1";
-  (window as any).__preview = { camera, scene, group };
-  const tick = () => {
+  (window as any).__preview = { camera, scene, group, skyEnv };
+  let lastTs = performance.now();
+  const tick = (now: number) => {
+    const dt = Math.min(0.1, (now - lastTs) / 1000);
+    lastTs = now;
+    if (typeof updateAnimation === "function") {
+      updateAnimation(dt, envPhase === "night");
+    }
     renderer.render(scene, camera);
     requestAnimationFrame(tick);
   };
-  tick();
+  requestAnimationFrame(tick);
 })().catch((err) => {
   label.textContent = err instanceof Error ? err.message : String(err);
 });
@@ -106,4 +135,8 @@ window.addEventListener("resize", () => {
   camera.aspect = stage.clientWidth / stage.clientHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(stage.clientWidth, stage.clientHeight);
+});
+
+window.addEventListener("pagehide", () => {
+  skyEnv.dispose();
 });
