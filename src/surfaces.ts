@@ -241,6 +241,54 @@ function writeUv(uv: Float32Array, vertex: number, u: number, v: number) {
   uv[vertex * 2 + 1] = v;
 }
 
+/**
+ * 全库玻璃幕墙与金属材质 PMREM 天空环境反射统一校准：
+ * - 保留已手动调优 envMapIntensity (!== 1) 或高自发光（灯光/霓虹）的材质；
+ * - 适度提升玻璃幕墙与抛光金属的 envMapIntensity 与低粗糙度镜面反射，让正午晴空与黄昏霞光在立面清晰呈现；
+ * - 保持石材、砖瓦、泥土、雪地等高粗糙度漫反射古迹原样，不产生塑料感。
+ */
+export function calibrateEnvReflections(root: THREE.Object3D): void {
+  const visited = new WeakSet<THREE.Material>();
+  root.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.material) return;
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const raw of mats) {
+      if (!raw || visited.has(raw)) continue;
+      visited.add(raw);
+      if (raw.userData?.envCalibrated) continue;
+      const mat = raw as THREE.MeshStandardMaterial & Partial<THREE.MeshPhysicalMaterial>;
+      if (!mat.isMeshStandardMaterial) continue;
+      if (mat.envMapIntensity !== 1) continue;
+      const hasActiveEmissive =
+        Boolean(mat.emissive) &&
+        (mat.emissive.r > 0.02 || mat.emissive.g > 0.02 || mat.emissive.b > 0.02) &&
+        (mat.emissiveIntensity ?? 1) >= 0.45;
+      if (hasActiveEmissive) continue;
+
+      const clearcoat = mat.clearcoat ?? 0;
+      const isPolishedMetal = mat.metalness >= 0.45 && mat.roughness <= 0.38;
+      const isGlossyGlass = !isPolishedMetal && mat.roughness <= 0.25 && (mat.metalness >= 0.14 || clearcoat >= 0.5);
+
+      if (isPolishedMetal) {
+        mat.envMapIntensity = 1.55;
+        mat.userData.envCalibrated = true;
+      } else if (isGlossyGlass) {
+        if (!mat.transparent || mat.opacity >= 0.85) {
+          mat.envMapIntensity = 1.75;
+          if (mat.metalness >= 0.14 && mat.metalness < 0.34) {
+            mat.metalness = 0.34;
+          }
+          mat.roughness = Math.min(mat.roughness, 0.12);
+        } else {
+          mat.envMapIntensity = 1.65;
+        }
+        mat.userData.envCalibrated = true;
+      }
+    }
+  });
+}
+
 export function finishSurfaces<T extends THREE.Object3D>(root: T, defaultMeters = 7): T {
   const seen = new WeakMap<THREE.BufferGeometry, number>();
   root.traverse((object) => {
@@ -274,6 +322,7 @@ export function finishSurfaces<T extends THREE.Object3D>(root: T, defaultMeters 
     mesh.geometry = applyMeterUvs(mesh.geometry, meters);
     seen.set(mesh.geometry, meters);
   });
+  calibrateEnvReflections(root);
   return root;
 }
 

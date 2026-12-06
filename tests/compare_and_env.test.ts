@@ -9,6 +9,7 @@ import {
   parseCompareIds,
 } from "../src/compareLayout";
 import { SkyEnvironmentManager, getSkyEnvIntensity } from "../src/envReflection";
+import { calibrateEnvReflections } from "../src/surfaces";
 import { WONDERS } from "../src/wonders";
 
 describe("1:1 Scale Comparison Layout & Presets", () => {
@@ -117,5 +118,42 @@ describe("Procedural PMREM Sky Environment Manager", () => {
     expect(scene.environmentRotation.x).toBeCloseTo(0, 5);
     expect(() => env.dispose()).not.toThrow();
     expect(scene.environment).toBeNull();
+  });
+});
+
+describe("Global Glass & Metal PMREM Material Calibration", () => {
+  it("boosts glass and polished metal while leaving matte stone and emissive lights untouched", () => {
+    const group = new THREE.Group();
+    const geo = new THREE.BoxGeometry(1, 1, 1);
+
+    const glass = new THREE.MeshPhysicalMaterial({ metalness: 0.2, roughness: 0.18, clearcoat: 0.9 });
+    const transparentGlass = new THREE.MeshStandardMaterial({
+      metalness: 0.2,
+      roughness: 0.15,
+      transparent: true,
+      opacity: 0.6,
+    });
+    const metal = new THREE.MeshStandardMaterial({ metalness: 0.7, roughness: 0.25 });
+    const stone = new THREE.MeshStandardMaterial({ metalness: 0.05, roughness: 0.88 });
+    const neon = new THREE.MeshStandardMaterial({ metalness: 0.2, roughness: 0.15, emissive: 0x00ffff, emissiveIntensity: 1.5 });
+    const custom = new THREE.MeshPhysicalMaterial({ metalness: 0.42, roughness: 0.08, envMapIntensity: 1.85 });
+
+    for (const mat of [glass, transparentGlass, metal, stone, neon, custom]) {
+      group.add(new THREE.Mesh(geo, mat));
+    }
+
+    calibrateEnvReflections(group);
+
+    expect(glass.envMapIntensity).toBe(1.75);
+    expect(glass.metalness).toBe(0.34);
+    expect(glass.roughness).toBeLessThanOrEqual(0.12);
+
+    expect(transparentGlass.envMapIntensity).toBe(1.65);
+    expect(transparentGlass.metalness).toBe(0.2);
+
+    expect(metal.envMapIntensity).toBe(1.55);
+    expect(stone.envMapIntensity).toBe(1);
+    expect(neon.envMapIntensity).toBe(1);
+    expect(custom.envMapIntensity).toBe(1.85);
   });
 });
