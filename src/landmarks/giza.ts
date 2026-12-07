@@ -3,7 +3,6 @@ import { mapped, type SurfaceKit } from "../surfaces";
 import {
   stone,
   box,
-  cyl,
   pyramidGeo,
   frustumGeo,
   templeCourt,
@@ -255,12 +254,53 @@ function createGreatSphinxGroup(
   sphinx.add(uraeus);
   box(sphinx, sphinxMat, 2.0, 2.8, 1.6, 0, 20.4, 37.2);
 
-  // 4. 狮身人面像神庙遗址柱廊
-  box(sphinx, templeMat, 32, 4.5, 18, 0, 0, 68);
-  for (const px of [-12, -4, 4, 12]) {
-    for (const pz of [62, 74]) {
-      cyl(sphinx, templeMat, 1.2, 1.4, 6.2, px, 0, pz, 8);
-    }
+  // 4. 狮身人面像神庙露天遗址（贴地敞开式废墟：断续风化残墙、高低参差方柱列、残存石过梁与散落巨石）
+  // 贴地沙石庭院地面（无抬高实心箱体）
+  box(sphinx, trenchMat, 34, 0.32, 26, 0, 0, 70);
+
+  // 断续风化的外围残垣（南北西三向呈不规则高低缺口）
+  const wallSegs: Array<[number, number, number, number, number]> = [
+    [-16.2, 62.5, 2.2, 2.8, 9.5],
+    [-16.2, 76.5, 2.2, 1.6, 8.0],
+    [16.2, 64.0, 2.2, 3.2, 11.0],
+    [16.2, 77.5, 2.2, 1.9, 7.0],
+    [-10.0, 82.2, 9.5, 2.6, 2.2],
+    [8.5, 82.2, 11.5, 2.1, 2.2],
+    [-11.5, 57.5, 7.5, 2.2, 2.0],
+    [11.5, 57.5, 7.5, 1.8, 2.0],
+  ];
+  for (const [wx, wz, ww, wh, wd] of wallSegs) {
+    box(sphinx, templeMat, ww, wh, wd, wx, 0.3, wz);
+  }
+
+  // 庭院四周高低参差的古埃及方石柱列（还原狮身人面像神庙露天方柱柱廊）
+  const pillarCoords: Array<[number, number, number]> = [
+    [-11.2, 62.5, 4.8], [-11.2, 68.5, 4.9], [-11.2, 74.5, 3.1], [-11.2, 78.5, 2.2],
+    [11.2, 62.5, 5.0],  [11.2, 68.5, 4.9],  [11.2, 74.5, 3.8],  [11.2, 78.5, 2.5],
+    [-5.4, 78.5, 3.4],  [0.0, 78.5, 1.8],   [5.4, 78.5, 4.2],
+    [-5.4, 62.5, 2.9],  [5.4, 62.5, 3.6],
+  ];
+  for (const [px, pz, ph] of pillarCoords) {
+    box(sphinx, templeMat, 1.55, ph, 1.55, px, 0.3, pz);
+  }
+  // 局部残存横跨双柱的巨石过梁（Architrave）
+  box(sphinx, templeMat, 1.75, 0.95, 7.6, -11.2, 5.1, 65.5);
+  box(sphinx, templeMat, 1.75, 0.95, 7.6, 11.2, 5.2, 65.5);
+
+  // 散落庭院与残墙旁的倒塌风化石块
+  const rubble: Array<[number, number, number, number, number, number]> = [
+    [-6.5, 67.0, 2.4, 1.1, 1.5, 0.35],
+    [4.2, 71.5, 2.8, 1.0, 1.6, -0.45],
+    [-2.0, 75.5, 2.1, 0.9, 1.4, 0.8],
+    [7.8, 66.2, 1.9, 0.85, 1.3, 0.2],
+    [-13.5, 71.0, 2.2, 1.2, 1.4, -0.25],
+    [1.5, 64.5, 1.8, 0.75, 1.2, 0.6],
+  ];
+  for (const [rx, rz, rw, rh, rd, ry] of rubble) {
+    const blk = new THREE.Mesh(new THREE.BoxGeometry(rw, rh, rd), templeMat);
+    blk.position.set(rx, 0.3 + rh / 2, rz);
+    blk.rotation.y = ry;
+    sphinx.add(blk);
   }
 
   return sphinx;
@@ -423,7 +463,6 @@ export function createGiza(kit: SurfaceKit) {
   sphinx.position.set(-345, 0, -436);
   sphinx.rotation.y = -Math.PI / 2;
   root.add(sphinx);
-  templeCourt(root, aged, sand, 36, 28, -410, -436);
 
   // =========================================================================
   // 5. 吉萨夜间声光秀（Sound & Light Show）
