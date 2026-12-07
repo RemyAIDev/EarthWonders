@@ -393,22 +393,46 @@ export function createMachuPicchu(kit: SurfaceKit) {
   const peakCliffMat = mapped(kit.grass, { color: 0x5b6355, roughness: 0.95, metersPerTile: 16, bumpScale: 0.82 });
 
   // =========================================================================
-  // 1. 狭长山脊基座坡体
+  // 1. 狭长山脊基座坡体（随实景地形向南、向东自然跌落，杜绝吞没前景 7 层农业梯田与东侧临崖台地）
   // =========================================================================
-  const ridgeBaseGeo = new THREE.CylinderGeometry(42, 60, 12, 24, 3);
+  const ridgeBaseGeo = new THREE.CylinderGeometry(44, 62, 10, 32, 4);
   const rPos = ridgeBaseGeo.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < rPos.count; i++) {
     const x = rPos.getX(i);
     const y = rPos.getY(i);
     const z = rPos.getZ(i);
     const ang = Math.atan2(z, x);
-    const n = 1 + Math.sin(ang * 3 + y * 0.15) * 0.06;
-    rPos.setX(i, x * n * 0.92);
-    rPos.setZ(i, z * n * 1.48);
+    const n = 1 + Math.sin(ang * 3 + y * 0.15) * 0.05;
+    const sx = x * n * 0.92;
+    const sz = z * n * 1.46;
+    rPos.setX(i, sx);
+    rPos.setZ(i, sz);
+
+    // 仅对底座底缘以上顶点做地形坡面雕刻（底缘 y = -5 保持贴地 y = 0）
+    const hFrac = (y + 5) / 10; // 0 (bottom) -> 1 (top)
+    if (hFrac > 0.02) {
+      const worldZ = sz + 2;
+      let targetTop = 9.2; // 严格低于东侧下阶 10.6m 与圣广场 12.0m
+      // 向南（前景农业梯田区 z = 36 -> 72）顺着 7 层梯田逐级跌落至 1.3m，确保每层石墙完整外露
+      if (worldZ > 34) {
+        const tSouth = THREE.MathUtils.clamp((worldZ - 34) / 36, 0, 1);
+        targetTop = THREE.MathUtils.lerp(9.2, 1.3, tSouth);
+      }
+      // 东侧临崖（x > 22）自然跌落至峡谷坡面，西侧高位神殿区（x < -24）略抬升托底
+      if (sx > 22) {
+        const tEast = THREE.MathUtils.clamp((sx - 22) / 26, 0, 1);
+        targetTop = Math.min(targetTop, THREE.MathUtils.lerp(9.2, 5.2, tEast));
+      } else if (sx < -24 && worldZ < 36) {
+        const tWest = THREE.MathUtils.clamp((-24 - sx) / 22, 0, 1);
+        targetTop = THREE.MathUtils.lerp(targetTop, 13.0, tWest);
+      }
+      const worldY = targetTop * hFrac;
+      rPos.setY(i, worldY - 4.5);
+    }
   }
   ridgeBaseGeo.computeVertexNormals();
   const ridgeBase = new THREE.Mesh(ridgeBaseGeo, slopeGreen);
-  ridgeBase.position.set(0, 5.5, 4);
+  ridgeBase.position.set(0, 4.5, 2);
   ridgeBase.userData.skipLines = true;
   root.add(ridgeBase);
 
@@ -589,9 +613,10 @@ export function createMachuPicchu(kit: SurfaceKit) {
       42 + i * 4.2,
     );
   }
-  ruinedStoneBlock(root, graniteLight, graniteMid, grass, darkShadow, 14, 9.5, 5.2, -24, 15.8, 44, 0.14, 120);
-  ruinedStoneBlock(root, graniteMid, graniteDark, grassBright, darkShadow, 12, 8.5, 4.6, -8, 14.0, 46, -0.08, 121);
-  ruinedStoneBlock(root, graniteLight, graniteDark, grass, darkShadow, 11, 8.0, 4.2, 8, 12.2, 44, 0.06, 122);
+  // 前景守卫区断壁残墙稳坐于最上层农业梯田台面（y = 13.8 m），前方 6 层梯田完全无遮挡阶梯跌落
+  ruinedStoneBlock(root, graniteLight, graniteMid, grass, darkShadow, 13, 5.6, 4.8, -24, 13.8, 42.0, 0.06, 120);
+  ruinedStoneBlock(root, graniteMid, graniteDark, grassBright, darkShadow, 11.5, 5.4, 4.4, -8, 13.8, 42.0, -0.04, 121);
+  ruinedStoneBlock(root, graniteLight, graniteDark, grass, darkShadow, 10.5, 5.2, 4.0, 8, 13.8, 42.0, 0.04, 122);
 
   for (let i = 0; i < 6; i++) {
     steppedTerrace(
@@ -653,9 +678,10 @@ export function createMachuPicchu(kit: SurfaceKit) {
   for (let i = 0; i < foliageCount; i++) {
     const side = i % 2 === 0 ? -1 : 1;
     const x = side * (42 + rand() * 14);
-    const z = -48 + (i / foliageCount) * 110 + (rand() - 0.5) * 8;
+    const z = -48 + (i / foliageCount) * 88 + (rand() - 0.5) * 6;
     const s = 0.75 + rand() * 0.85;
-    fDummy.position.set(x, 4 + rand() * 10, z);
+    const maxY = z > 24 ? 3.2 : 8.5;
+    fDummy.position.set(x, 1.5 + rand() * maxY, z);
     fDummy.scale.set(s * 1.25, s * 0.85, s * 1.25);
     fDummy.updateMatrix();
     foliageInst.setMatrixAt(i, fDummy.matrix);
