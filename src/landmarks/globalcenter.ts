@@ -894,13 +894,6 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
   crabGroup.add(entryPortal);
   group.add(crabGroup);
 
-  // 东侧天府大道迎宾前广场微地景
-  const plazaMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
-  const eastPlaza = new THREE.Mesh(new THREE.BoxGeometry(58, 0.7, 360), plazaMat);
-  eastPlaza.position.set(-BASE_HX - 32, 0.35, 0);
-  eastPlaza.userData.skipLines = true;
-  group.add(eastPlaza);
-
   // =========================================================================
   // 7. 昼夜切换与东立面巨型 LED 媒体幕墙动态流动光效
   // =========================================================================
@@ -925,7 +918,6 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
         : whiteTrimMat;
     }
     roofMat.color.setHex(night ? 0x162030 : 0xd8e2ec);
-    plazaMat.color.setHex(night ? 0x1a2230 : 0x64748b);
     whiteTrimMat.color.setHex(night ? 0x3b485c : 0xf8fafc);
     entryGlowMat.emissiveIntensity = night ? 1.85 : 0.0;
   };
