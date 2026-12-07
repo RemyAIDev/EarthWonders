@@ -1,70 +1,108 @@
 import * as THREE from "three";
 import { type SurfaceKit } from "../surfaces";
-import { archSlab, box, cyl, stone } from "./_shared";
+import { box, cyl, stone } from "./_shared";
 
 /**
  * 程序化生成俄式红砖白石线脚墙面纹理（带拱形窄窗，支持昼/夜双贴图）
  */
-function makeRussianBrickTexture(night: boolean): THREE.CanvasTexture | null {
-  if (typeof document === "undefined") return null;
+function makeRussianBrickMaps(night: boolean): { map: THREE.CanvasTexture | null; bumpMap: THREE.CanvasTexture | null } {
+  if (typeof document === "undefined") return { map: null, bumpMap: null };
+  const w = 512;
+  const h = 512;
   const cv = document.createElement("canvas");
-  cv.width = 256;
-  cv.height = 256;
+  cv.width = w;
+  cv.height = h;
   const ctx = cv.getContext("2d");
-  if (!ctx) return null;
+  const bv = document.createElement("canvas");
+  bv.width = w;
+  bv.height = h;
+  const btx = bv.getContext("2d");
+  if (!ctx || !btx) return { map: null, bumpMap: null };
 
-  ctx.fillStyle = night ? "#381812" : "#a93e2e";
-  ctx.fillRect(0, 0, 256, 256);
+  ctx.fillStyle = night ? "#381812" : "#ad4232";
+  ctx.fillRect(0, 0, w, h);
+  btx.fillStyle = "#848484";
+  btx.fillRect(0, 0, w, h);
 
-  // 红砖水平砌缝与深浅砖色变化
-  const rows = 20;
-  const rh = 256 / rows;
+  const rows = 24;
+  const rh = h / rows;
   for (let r = 0; r < rows; r++) {
-    const off = (r % 2) * 16;
-    for (let x = -16; x < 272; x += 32) {
-      const v = ((r * 29 + x * 11) % 17) - 8;
+    const off = (r % 2) * 24;
+    for (let x = -24; x < w + 24; x += 48) {
+      const v = ((r * 29 + x * 11) % 15) - 7;
       if (!night) {
-        ctx.fillStyle = `rgb(${168 + v},${62 + Math.floor(v * 0.5)},${46 + Math.floor(v * 0.4)})`;
-        ctx.fillRect(x + off + 1, r * rh + 1, 30, rh - 2);
+        ctx.fillStyle = `rgb(${172 + v},${66 + Math.floor(v * 0.4)},${50 + Math.floor(v * 0.35)})`;
+        ctx.fillRect(x + off + 2, r * rh + 2, 44, rh - 4);
       }
+      const bShade = 136 + v * 2;
+      btx.fillStyle = `rgb(${bShade},${bShade},${bShade})`;
+      btx.fillRect(x + off + 2, r * rh + 2, 44, rh - 4);
     }
-    ctx.fillStyle = night ? "rgba(18,6,4,0.45)" : "rgba(232,222,208,0.22)";
-    ctx.fillRect(0, r * rh, 256, 1.2);
+    ctx.fillStyle = night ? "rgba(18,6,4,0.45)" : "rgba(232,222,208,0.2)";
+    ctx.fillRect(0, r * rh, w, 2);
+    btx.fillStyle = "#525252";
+    btx.fillRect(0, r * rh, w, 2.5);
   }
 
-  // 顶部与底部白色石灰岩装饰腰线
-  ctx.fillStyle = night ? "#5c5144" : "#ece5d8";
-  ctx.fillRect(0, 0, 256, 14);
-  ctx.fillRect(0, 240, 256, 16);
+  ctx.fillStyle = night ? "#5c5144" : "#efe8da";
+  ctx.fillRect(0, 0, w, 26);
+  ctx.fillRect(0, h - 28, w, 28);
+  btx.fillStyle = "#c8c8c8";
+  btx.fillRect(0, 0, w, 26);
+  btx.fillRect(0, h - 28, w, 28);
 
-  // 三个俄式窄拱窗（带白色尖拱窗套，夜间透出暖金烛光）
-  for (const cx of [48, 128, 208]) {
+  for (const cx of [96, 256, 416]) {
     ctx.fillStyle = night ? "#665a4c" : "#f2ece0";
     ctx.beginPath();
-    ctx.moveTo(cx - 18, 188);
-    ctx.lineTo(cx - 18, 92);
-    ctx.quadraticCurveTo(cx - 18, 62, cx, 54);
-    ctx.quadraticCurveTo(cx + 18, 62, cx + 18, 92);
-    ctx.lineTo(cx + 18, 188);
+    ctx.moveTo(cx - 34, 376);
+    ctx.lineTo(cx - 34, 184);
+    ctx.quadraticCurveTo(cx - 34, 124, cx, 108);
+    ctx.quadraticCurveTo(cx + 34, 124, cx + 34, 184);
+    ctx.lineTo(cx + 34, 376);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = night ? "#ffbe55" : "#2d2320";
+    btx.fillStyle = "#d8d8d8";
+    btx.beginPath();
+    btx.moveTo(cx - 34, 376);
+    btx.lineTo(cx - 34, 184);
+    btx.quadraticCurveTo(cx - 34, 124, cx, 108);
+    btx.quadraticCurveTo(cx + 34, 124, cx + 34, 184);
+    btx.lineTo(cx + 34, 376);
+    btx.closePath();
+    btx.fill();
+
+    ctx.fillStyle = night ? "#ffbe55" : "#261e1b";
     ctx.beginPath();
-    ctx.moveTo(cx - 12, 182);
-    ctx.lineTo(cx - 12, 95);
-    ctx.quadraticCurveTo(cx - 12, 72, cx, 66);
-    ctx.quadraticCurveTo(cx + 12, 72, cx + 12, 95);
-    ctx.lineTo(cx + 12, 182);
+    ctx.moveTo(cx - 22, 364);
+    ctx.lineTo(cx - 22, 190);
+    ctx.quadraticCurveTo(cx - 22, 144, cx, 132);
+    ctx.quadraticCurveTo(cx + 22, 144, cx + 22, 190);
+    ctx.lineTo(cx + 22, 364);
     ctx.closePath();
     ctx.fill();
+
+    btx.fillStyle = "#282828";
+    btx.beginPath();
+    btx.moveTo(cx - 22, 364);
+    btx.lineTo(cx - 22, 190);
+    btx.quadraticCurveTo(cx - 22, 144, cx, 132);
+    btx.quadraticCurveTo(cx + 22, 144, cx + 22, 190);
+    btx.lineTo(cx + 22, 364);
+    ctx.closePath();
+    btx.fill();
   }
 
-  const tex = new THREE.CanvasTexture(cv);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  const map = new THREE.CanvasTexture(cv);
+  map.wrapS = THREE.RepeatWrapping;
+  map.wrapT = THREE.ClampToEdgeWrapping;
+  map.colorSpace = THREE.SRGBColorSpace;
+
+  const bumpMap = new THREE.CanvasTexture(bv);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.ClampToEdgeWrapping;
+
+  return { map, bumpMap };
 }
 
 type DomePattern = "spiral" | "diamond" | "vertical" | "scales";
@@ -172,7 +210,7 @@ function makeOnionDomeTexture(
 /**
  * 构建经典饱满俄式洋葱头穹顶 LatheGeometry（带底部收腰与顶部优雅尖颈）
  */
-function makeOnionDomeGeo(radius: number, height: number, radialSegs = 28): THREE.LatheGeometry {
+function makeOnionDomeGeo(radius: number, height: number, radialSegs = 36, spiralTwist = 0): THREE.BufferGeometry {
   const pts: THREE.Vector2[] = [
     new THREE.Vector2(radius * 0.62, 0.0),
     new THREE.Vector2(radius * 0.88, height * 0.14),
@@ -183,7 +221,26 @@ function makeOnionDomeGeo(radius: number, height: number, radialSegs = 28): THRE
     new THREE.Vector2(radius * 0.14, height * 0.94),
     new THREE.Vector2(0.02, height),
   ];
-  return new THREE.LatheGeometry(pts, radialSegs);
+  const geo = new THREE.LatheGeometry(pts, radialSegs);
+  // 雕刻 12 道立体棱瓣（含螺旋扭转，呼应圣瓦西里大教堂真实立体洋葱头棱纹）
+  const pos = geo.getAttribute("position");
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const r = Math.hypot(x, z);
+    if (r < 0.08) continue;
+    const t = THREE.MathUtils.clamp(y / height, 0, 1);
+    const ang = Math.atan2(z, x);
+    const envelope = Math.sin(t * Math.PI);
+    const lobe = Math.cos(ang * 12 + t * spiralTwist) * (radius * 0.042) * envelope;
+    const scale = (r + lobe) / r;
+    pos.setX(i, x * scale);
+    pos.setZ(i, z * scale);
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  return geo;
 }
 
 /**
@@ -222,12 +279,14 @@ function addOrthodoxCross(parent: THREE.Object3D, goldMat: THREE.Material, x: nu
 export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
 
-  const brickDayTex = makeRussianBrickTexture(false);
-  const brickNightTex = makeRussianBrickTexture(true);
+  const { map: brickDayTex, bumpMap: brickBumpMap } = makeRussianBrickMaps(false);
+  const { map: brickNightTex } = makeRussianBrickMaps(true);
 
   const brickFacadeMat = new THREE.MeshStandardMaterial({
     color: brickDayTex ? 0xffffff : 0xb04130,
     map: brickDayTex,
+    bumpMap: brickBumpMap,
+    bumpScale: 0.55,
     emissive: 0x000000,
     emissiveMap: brickNightTex,
     emissiveIntensity: 0.0,
@@ -273,17 +332,36 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
   box(root, whiteStoneMat, 37.2, 0.66, 19.2, 0, 6.12, 0);
   box(root, whiteStoneMat, 19.2, 0.62, 37.2, 0, 6.12, 0);
 
-  // 底层四面拱形门廊与夜间暖光内芯
+  // 底层四面真实深凹白石拱廊门洞（彻底替代反相 archSlab）
+  const createRussianArch = (w: number, h: number, depth: number, mat: THREE.Material) => {
+    const r = w / 2;
+    const sh = new THREE.Shape();
+    sh.moveTo(-r, 0);
+    sh.lineTo(r, 0);
+    sh.lineTo(r, h - r);
+    sh.absarc(0, h - r, r, 0, Math.PI, false);
+    sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false });
+    g.translate(0, 0, -depth / 2);
+    const m = new THREE.Mesh(g, mat);
+    m.userData.skipLines = true;
+    return m;
+  };
+  const portalVoidMat = stone(0x211916, 0.95);
   for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
     const sideG = new THREE.Group();
     sideG.rotation.y = yaw;
     for (const ax of [-5.2, 0, 5.2]) {
-      const arch = new THREE.Mesh(archSlab(3.8, 4.6, 1.4, 0.7, true), whiteStoneMat);
-      arch.position.set(ax, 0.8, 17.6);
-      sideG.add(arch);
-      const glow = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.2, 0.3), warmArchGlowMat);
-      glow.position.set(ax, 2.6, 17.3);
-      glow.userData.skipLines = true;
+      const outer = createRussianArch(3.8, 4.6, 0.55, whiteStoneMat);
+      outer.position.set(ax, 0.8, 17.85);
+      sideG.add(outer);
+      const inner = createRussianArch(2.5, 3.6, 0.65, portalVoidMat);
+      inner.position.set(ax, 0.8, 17.92);
+      sideG.add(inner);
+      const glow = createRussianArch(2.1, 3.1, 0.16, warmArchGlowMat);
+      glow.position.set(ax, 0.9, 18.18);
+      glow.visible = false;
+      glow.userData.isArchGlow = true;
       sideG.add(glow);
     }
     root.add(sideG);
@@ -317,14 +395,11 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
       const g = new THREE.Group();
       g.position.set(Math.sin(ang) * ringRadius, y, Math.cos(ang) * ringRadius);
       g.rotation.y = ang;
-      // 白色火焰拱外圈 + 红砖凹心
-      const outer = new THREE.Mesh(new THREE.ConeGeometry(archW * 0.56, archH, 3), whiteStoneMat);
-      outer.scale.set(1.0, 1.0, 0.35);
-      outer.position.y = archH / 2;
+      // 圆润俄式葱形火焰拱（Kokoshnik：白石拱外廓 + 红砖深凹心）
+      const outer = createRussianArch(archW * 0.96, archH, 0.38, whiteStoneMat);
       g.add(outer);
-      const inner = new THREE.Mesh(new THREE.ConeGeometry(archW * 0.36, archH * 0.72, 3), brickDarkMat);
-      inner.scale.set(1.0, 1.0, 0.42);
-      inner.position.set(0, archH * 0.38, 0.12);
+      const inner = createRussianArch(archW * 0.62, archH * 0.72, 0.44, brickDarkMat);
+      inner.position.z = 0.04;
       g.add(inner);
       parent.add(g);
     }
@@ -462,7 +537,8 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
     domeMats.push(domeMat);
 
     const domeY = drumY + ch.drumH;
-    const domeMesh = new THREE.Mesh(makeOnionDomeGeo(ch.domeR, ch.domeH, 28), domeMat);
+    const twist = ch.pattern === "spiral" ? 3.2 : 0;
+    const domeMesh = new THREE.Mesh(makeOnionDomeGeo(ch.domeR, ch.domeH, 36, twist), domeMat);
     domeMesh.position.y = domeY;
     domeMesh.userData.keepUv = true;
     cg.add(domeMesh);
@@ -545,6 +621,7 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
     brickFacadeMat.emissive.setHex(isNight ? 0xffffff : 0x000000);
     brickFacadeMat.emissiveIntensity = isNight ? 0.42 : 0.0;
     warmArchGlowMat.emissiveIntensity = isNight ? 1.85 : 0.0;
+    root.traverse((o) => { if (o.userData.isArchGlow) o.visible = isNight; });
     brickSolidMat.emissive.setHex(isNight ? 0x38120a : 0x000000);
     brickSolidMat.emissiveIntensity = isNight ? 0.24 : 0.0;
     whiteStoneMat.emissive.setHex(isNight ? 0x3d3428 : 0x000000);

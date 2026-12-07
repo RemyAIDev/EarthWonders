@@ -1,143 +1,339 @@
 import * as THREE from "three";
 import { type SurfaceKit } from "../surfaces";
-import { archSlab, box, cyl, stone } from "./_shared";
+import { box, cyl, stone } from "./_shared";
 
 /**
- * 程序化生成维多利亚哥特石砌立面与尖拱花窗纹理（日间波特兰石砌缝 + 夜间暖金窗格）
+ * 归一化 ExtrudeGeometry 世界尺度 UV（避免材质拉伸或密铺失真）
  */
-function makeGothicStoneTexture(night: boolean): THREE.CanvasTexture | null {
-  if (typeof document === "undefined") return null;
-  const cv = document.createElement("canvas");
-  cv.width = 512;
-  cv.height = 512;
-  const ctx = cv.getContext("2d");
-  if (!ctx) return null;
-
-  // 康沃尔花岗岩 / 波特兰石底色
-  ctx.fillStyle = night ? "#1e1a15" : "#cfc4b2";
-  ctx.fillRect(0, 0, 512, 512);
-
-  // 细密石块水平砌缝与随机色调变化
-  const rows = 24;
-  const rowH = 512 / rows;
-  for (let r = 0; r < rows; r++) {
-    const offset = (r % 2) * 32;
-    for (let x = -32; x < 544; x += 64) {
-      const v = ((r * 31 + x * 7) % 19) - 9;
-      if (!night) {
-        const c = 204 + v;
-        ctx.fillStyle = `rgb(${c + 4},${c - 4},${c - 18})`;
-        ctx.fillRect(x + offset + 1, r * rowH + 1, 62, rowH - 2);
-      } else {
-        ctx.fillStyle = "rgba(42, 34, 24, 0.55)";
-        ctx.fillRect(x + offset + 1, r * rowH + 1, 62, rowH - 2);
-      }
-    }
-    ctx.fillStyle = night ? "rgba(10,8,6,0.45)" : "rgba(110,100,86,0.28)";
-    ctx.fillRect(0, r * rowH, 512, 1.5);
+function scaleWorldUvs(geo: THREE.BufferGeometry, metersPerTile: number): void {
+  const uv = geo.attributes.uv as THREE.BufferAttribute | undefined;
+  if (!uv) return;
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, uv.getX(i) / metersPerTile, uv.getY(i) / metersPerTile);
   }
-
-  // 三联维多利亚哥特尖拱花窗（四层排布）
-  const floorYs = [72, 188, 304, 412];
-  const colXs = [110, 256, 402];
-  for (const fy of floorYs) {
-    // 层间装饰石线脚
-    ctx.fillStyle = night ? "#2b2319" : "#e2d9c9";
-    ctx.fillRect(0, fy + 44, 512, 8);
-    for (const cx of colXs) {
-      // 深色哥特尖拱石框
-      ctx.fillStyle = night ? "#12100d" : "#7e7568";
-      ctx.beginPath();
-      ctx.moveTo(cx - 28, fy + 38);
-      ctx.lineTo(cx - 28, fy - 6);
-      ctx.quadraticCurveTo(cx - 28, fy - 34, cx, fy - 42);
-      ctx.quadraticCurveTo(cx + 28, fy - 34, cx + 28, fy - 6);
-      ctx.lineTo(cx + 28, fy + 38);
-      ctx.closePath();
-      ctx.fill();
-
-      // 窗玻璃（夜间暖金发光 / 日间深蓝灰反光）
-      ctx.fillStyle = night ? "#ffbe55" : "#2e3c4c";
-      ctx.beginPath();
-      ctx.moveTo(cx - 22, fy + 34);
-      ctx.lineTo(cx - 22, fy - 4);
-      ctx.quadraticCurveTo(cx - 22, fy - 27, cx, fy - 34);
-      ctx.quadraticCurveTo(cx + 22, fy - 27, cx + 22, fy - 4);
-      ctx.lineTo(cx + 22, fy + 34);
-      ctx.closePath();
-      ctx.fill();
-
-      // 哥特竖棂与横棂
-      ctx.fillStyle = night ? "#3a2812" : "#bfb4a2";
-      ctx.fillRect(cx - 2, fy - 34, 4, 68);
-      ctx.fillRect(cx - 22, fy + 4, 44, 3);
-      ctx.fillRect(cx - 22, fy - 12, 44, 2.5);
-    }
-  }
-
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  uv.needsUpdate = true;
 }
 
 /**
- * 伦敦塔桥（Tower Bridge）凯旋门级精细 1:1 真实世界尺度版：
- * - 精准修正所有 box 底部锚定坐标，确保 65 m 哥特双塔、四角八角角塔与陡峭蓝灰石板尖顶层次严丝合缝
- * - 程序化维多利亚波特兰石砌缝与四层哥特尖拱花窗纹理（keepUv = true）+ 真实门洞拱券（archSlab）
- * - 44 m 高空双层钢桁架玻璃步道（含 InstancedMesh Warren 斜腹杆、蓝白雕花托架与透明玻璃壁）
- * - 标志性皇室蓝与纯白双股悬索巨链、垂直吊杆、水中船形尖端花岗岩巨墩与复古维多利亚球形路灯
+ * 真实通透哥特尖拱门洞石墙（左右门柱 + 上部尖拱拱肩，车行道从拱下真实穿过，绝不使用反色 archSlab）
+ */
+function gothicArchPortalGeo(
+  width: number,
+  height: number,
+  depth: number,
+  pierW: number,
+  springY: number,
+  apexY: number,
+): THREE.BufferGeometry {
+  const halfW = width / 2;
+  const openHalfW = Math.max(0.5, halfW - pierW);
+  const rise = Math.max(0.5, apexY - springY);
+
+  const shape = new THREE.Shape();
+  shape.moveTo(-halfW, 0);
+  shape.lineTo(-halfW, height);
+  shape.lineTo(halfW, height);
+  shape.lineTo(halfW, 0);
+  shape.lineTo(openHalfW, 0);
+  shape.lineTo(openHalfW, springY);
+  shape.quadraticCurveTo(openHalfW * 0.84, springY + rise * 0.72, 0, apexY);
+  shape.quadraticCurveTo(-openHalfW * 0.84, springY + rise * 0.72, -openHalfW, springY);
+  shape.lineTo(-openHalfW, 0);
+  shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: false,
+    curveSegments: 18,
+  });
+  geo.translate(0, 0, -depth / 2);
+  scaleWorldUvs(geo, 5.2);
+  return geo;
+}
+
+/**
+ * 程序化生成康沃尔花岗岩 / 波特兰石砌墙基础贴图与同步凹凸贴图（用于主塔底层门洞、角塔与桥墩护面）
+ */
+function makePortlandStoneMaps(): {
+  map: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+} | null {
+  if (typeof document === "undefined") return null;
+  const size = 512;
+  const cv = document.createElement("canvas");
+  cv.width = size;
+  cv.height = size;
+  const ctx = cv.getContext("2d");
+
+  const bcv = document.createElement("canvas");
+  bcv.width = size;
+  bcv.height = size;
+  const bctx = bcv.getContext("2d");
+  if (!ctx || !bctx) return null;
+
+  ctx.fillStyle = "#c0b9ad";
+  ctx.fillRect(0, 0, size, size);
+  bctx.fillStyle = "#c8c8c8";
+  bctx.fillRect(0, 0, size, size);
+
+  const rows = 16;
+  const rowH = size / rows;
+  for (let r = 0; r < rows; r++) {
+    const offset = (r % 2) * 32;
+    for (let x = -32; x < size + 32; x += 64) {
+      const h = ((r * 37 + x * 13) % 13) - 6;
+      const base = 190 + h;
+      ctx.fillStyle = `rgb(${base + 2},${base - 2},${base - 11})`;
+      ctx.fillRect(x + offset + 1, r * rowH + 1, 62, rowH - 2);
+
+      const bv = 198 + Math.round(h * 1.4);
+      bctx.fillStyle = `rgb(${bv},${bv},${bv})`;
+      bctx.fillRect(x + offset + 1, r * rowH + 1, 62, rowH - 2);
+    }
+    ctx.fillStyle = "rgba(88, 82, 74, 0.24)";
+    ctx.fillRect(0, r * rowH, size, 1.5);
+    bctx.fillStyle = "#484848";
+    bctx.fillRect(0, r * rowH, size, 2);
+  }
+
+  // 柔和风化雨痕与石材微颗粒
+  for (let i = 0; i < 420; i++) {
+    const px = (i * 97) % size;
+    const py = (i * 53) % size;
+    const w = 1 + (i % 3);
+    ctx.fillStyle = i % 2 === 0 ? "rgba(95,90,82,0.08)" : "rgba(235,230,220,0.08)";
+    ctx.fillRect(px, py, w, w);
+  }
+
+  const map = new THREE.CanvasTexture(cv);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = THREE.RepeatWrapping;
+  map.wrapT = THREE.RepeatWrapping;
+
+  const bumpMap = new THREE.CanvasTexture(bcv);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.RepeatWrapping;
+  return { map, bumpMap };
+}
+
+/**
+ * 程序化生成维多利亚哥特石砌立面、夜间窗格与同步凹凸贴图（匹配伦敦塔桥实景波特兰石色调）
+ */
+function makeGothicStoneMaps(): {
+  dayMap: THREE.CanvasTexture;
+  nightMap: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+} | null {
+  if (typeof document === "undefined") return null;
+  const size = 512;
+
+  const makeFace = (night: boolean) => {
+    const cv = document.createElement("canvas");
+    cv.width = size;
+    cv.height = size;
+    const ctx = cv.getContext("2d")!;
+
+    ctx.fillStyle = night ? "#1b1712" : "#c1bab0";
+    ctx.fillRect(0, 0, size, size);
+
+    // 克制低反差石块水平砌缝
+    const rows = 24;
+    const rowH = size / rows;
+    for (let r = 0; r < rows; r++) {
+      const offset = (r % 2) * 32;
+      for (let x = -32; x < size + 32; x += 64) {
+        const v = ((r * 31 + x * 7) % 13) - 6;
+        if (!night) {
+          const c = 192 + v;
+          ctx.fillStyle = `rgb(${c + 3},${c - 1},${c - 10})`;
+          ctx.fillRect(x + offset + 1, r * rowH + 1, 62, rowH - 2);
+        } else {
+          ctx.fillStyle = "rgba(38, 31, 22, 0.55)";
+          ctx.fillRect(x + offset + 1, r * rowH + 1, 62, rowH - 2);
+        }
+      }
+      ctx.fillStyle = night ? "rgba(10,8,6,0.45)" : "rgba(96,90,80,0.22)";
+      ctx.fillRect(0, r * rowH, size, 1.4);
+    }
+
+    // 三联维多利亚哥特尖拱花窗（四层排布）
+    const floorYs = [72, 188, 304, 412];
+    const colXs = [110, 256, 402];
+    for (const fy of floorYs) {
+      // 层间装饰石线脚与下方轻度风化投影
+      ctx.fillStyle = night ? "#292218" : "#d8d1c4";
+      ctx.fillRect(0, fy + 44, size, 8);
+      if (!night) {
+        ctx.fillStyle = "rgba(74, 70, 64, 0.14)";
+        ctx.fillRect(0, fy + 52, size, 6);
+      }
+
+      for (const cx of colXs) {
+        // 深色哥特尖拱石框
+        ctx.fillStyle = night ? "#12100d" : "#787268";
+        ctx.beginPath();
+        ctx.moveTo(cx - 28, fy + 38);
+        ctx.lineTo(cx - 28, fy - 6);
+        ctx.quadraticCurveTo(cx - 28, fy - 34, cx, fy - 42);
+        ctx.quadraticCurveTo(cx + 28, fy - 34, cx + 28, fy - 6);
+        ctx.lineTo(cx + 28, fy + 38);
+        ctx.closePath();
+        ctx.fill();
+
+        // 窗玻璃（夜间暖金发光 / 日间深蓝灰反光）
+        ctx.fillStyle = night ? "#ffbe55" : "#2b3947";
+        ctx.beginPath();
+        ctx.moveTo(cx - 22, fy + 34);
+        ctx.lineTo(cx - 22, fy - 4);
+        ctx.quadraticCurveTo(cx - 22, fy - 27, cx, fy - 34);
+        ctx.quadraticCurveTo(cx + 22, fy - 27, cx + 22, fy - 4);
+        ctx.lineTo(cx + 22, fy + 34);
+        ctx.closePath();
+        ctx.fill();
+
+        // 哥特竖棂与横棂
+        ctx.fillStyle = night ? "#3a2812" : "#bdb6a8";
+        ctx.fillRect(cx - 2, fy - 34, 4, 68);
+        ctx.fillRect(cx - 22, fy + 4, 44, 3);
+        ctx.fillRect(cx - 22, fy - 12, 44, 2.5);
+      }
+    }
+
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+
+  // 同步凹凸贴图（石块凸起、砌缝凹陷、窗洞深凹、窗棂微凸、层间线脚凸起）
+  const bcv = document.createElement("canvas");
+  bcv.width = size;
+  bcv.height = size;
+  const bctx = bcv.getContext("2d")!;
+  bctx.fillStyle = "#c8c8c8";
+  bctx.fillRect(0, 0, size, size);
+
+  const rows = 24;
+  const rowH = size / rows;
+  for (let r = 0; r < rows; r++) {
+    const offset = (r % 2) * 32;
+    for (let x = -32; x < size + 32; x += 64) {
+      const v = ((r * 31 + x * 7) % 11) - 5;
+      const bv = 200 + v * 2;
+      bctx.fillStyle = `rgb(${bv},${bv},${bv})`;
+      bctx.fillRect(x + offset + 1, r * rowH + 1, 62, rowH - 2);
+    }
+    bctx.fillStyle = "#525252";
+    bctx.fillRect(0, r * rowH, size, 1.8);
+  }
+
+  const floorYs = [72, 188, 304, 412];
+  const colXs = [110, 256, 402];
+  for (const fy of floorYs) {
+    bctx.fillStyle = "#f0f0f0";
+    bctx.fillRect(0, fy + 44, size, 8);
+    for (const cx of colXs) {
+      bctx.fillStyle = "#6e6e6e";
+      bctx.beginPath();
+      bctx.moveTo(cx - 28, fy + 38);
+      bctx.lineTo(cx - 28, fy - 6);
+      bctx.quadraticCurveTo(cx - 28, fy - 34, cx, fy - 42);
+      bctx.quadraticCurveTo(cx + 28, fy - 34, cx + 28, fy - 6);
+      bctx.lineTo(cx + 28, fy + 38);
+      bctx.closePath();
+      bctx.fill();
+
+      bctx.fillStyle = "#222222";
+      bctx.beginPath();
+      bctx.moveTo(cx - 22, fy + 34);
+      bctx.lineTo(cx - 22, fy - 4);
+      bctx.quadraticCurveTo(cx - 22, fy - 27, cx, fy - 34);
+      bctx.quadraticCurveTo(cx + 22, fy - 27, cx + 22, fy - 4);
+      bctx.lineTo(cx + 22, fy + 34);
+      bctx.closePath();
+      bctx.fill();
+
+      bctx.fillStyle = "#989898";
+      bctx.fillRect(cx - 2, fy - 34, 4, 68);
+      bctx.fillRect(cx - 22, fy + 4, 44, 3);
+      bctx.fillRect(cx - 22, fy - 12, 44, 2.5);
+    }
+  }
+
+  const bumpMap = new THREE.CanvasTexture(bcv);
+  return {
+    dayMap: makeFace(false),
+    nightMap: makeFace(true),
+    bumpMap,
+  };
+}
+
+/**
+ * 伦敦塔桥（Tower Bridge）实景校准 1:1 真实世界尺度版：
+ * - 真实通透哥特尖拱车行门洞（gothicArchPortalGeo），彻底消除反色黑块 archSlab，车行道自然穿拱而过
+ * - 同步凹凸贴图（bumpMap）维多利亚波特兰石砌面与四层哥特尖拱花窗（keepUv = true）
+ * - 校准实景标志性维多利亚天青蓝（#4688a6）钢构涂装、中央开启桥跨下挂钢拱肋、44 m 高空双层玻璃步道与双股悬索巨链
  */
 export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
 
-  const gothicDayTex = makeGothicStoneTexture(false);
-  const gothicNightTex = makeGothicStoneTexture(true);
+  const gothicMaps = makeGothicStoneMaps();
+  const portlandMaps = makePortlandStoneMaps();
 
   const towerFacadeMat = new THREE.MeshStandardMaterial({
-    color: gothicDayTex ? 0xffffff : 0xc9bda9,
-    map: gothicDayTex,
+    color: gothicMaps ? 0xffffff : 0xc1bab0,
+    map: gothicMaps?.dayMap ?? null,
+    bumpMap: gothicMaps?.bumpMap ?? null,
+    bumpScale: 0.48,
     emissive: 0x000000,
-    emissiveMap: gothicNightTex,
+    emissiveMap: gothicMaps?.nightMap ?? null,
     emissiveIntensity: 0.0,
-    roughness: 0.82,
+    roughness: 0.84,
     metalness: 0.04,
   });
 
-  const stoneMain = stone(0xcbbda8, 0.84, 0.04);
-  const stoneTrim = stone(0xe4dccd, 0.76, 0.04);
-  const stoneShadow = stone(0x8e8474, 0.88, 0.04);
-  const pierGranite = stone(0x7c7871, 0.9, 0.05);
+  const stoneMain = new THREE.MeshStandardMaterial({
+    color: portlandMaps ? 0xf7f4ee : 0xc0b9ad,
+    map: portlandMaps?.map ?? null,
+    bumpMap: portlandMaps?.bumpMap ?? null,
+    bumpScale: 0.36,
+    roughness: 0.85,
+    metalness: 0.04,
+  });
+  const stoneTrim = stone(0xdcd6ca, 0.78, 0.04);
+  const stoneShadow = stone(0x888176, 0.88, 0.04);
+  const pierGranite = stone(0x7c7973, 0.9, 0.05);
   const roofSlate = new THREE.MeshStandardMaterial({
-    color: 0x35495c,
-    roughness: 0.52,
-    metalness: 0.24,
-  });
-  const towerBlue = new THREE.MeshStandardMaterial({
-    color: 0x1e74bd,
-    roughness: 0.38,
-    metalness: 0.48,
-  });
-  const bridgeWhite = new THREE.MeshStandardMaterial({
-    color: 0xf4f7fb,
-    roughness: 0.42,
+    color: 0x384958,
+    roughness: 0.56,
     metalness: 0.22,
   });
+  // 校准实景维多利亚天青蓝（Heritage Tower Bridge Sky-Teal Blue）
+  const towerBlue = new THREE.MeshStandardMaterial({
+    color: 0x4688a6,
+    roughness: 0.42,
+    metalness: 0.38,
+  });
+  const bridgeWhite = new THREE.MeshStandardMaterial({
+    color: 0xf4f6f9,
+    roughness: 0.44,
+    metalness: 0.18,
+  });
   const goldAccent = new THREE.MeshStandardMaterial({
-    color: 0xe0b14e,
-    roughness: 0.3,
-    metalness: 0.78,
+    color: 0xdcb050,
+    roughness: 0.32,
+    metalness: 0.76,
   });
   const roadMat = new THREE.MeshStandardMaterial({
-    color: 0x313740,
+    color: 0x353b44,
     roughness: 0.86,
-    metalness: 0.1,
+    metalness: 0.08,
   });
   const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0x9cd0ee,
+    color: 0x9ecae0,
     roughness: 0.14,
     metalness: 0.12,
     transparent: true,
-    opacity: 0.58,
+    opacity: 0.54,
   });
 
   const walkwayGlowMat = new THREE.MeshStandardMaterial({
@@ -159,7 +355,7 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
     roughness: 0.2,
   });
 
-  // 1:1 真实工程尺度（单位：米；注意 box() 的 y 参数为底面标高！）
+  // 1:1 真实工程尺度（单位：米；box() 的 y 参数为底面标高）
   const deckY = 10.5;
   const towerZ = 38.5;
   const abutZ = 122.0;
@@ -167,26 +363,22 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
   const deckW = 18.4;
   const chainX = 9.5;
 
-  // 1. 两侧固定悬索边跨与中央双叶开启桥面（含蓝白主梁、装饰圆花饰板与双侧人行道）
+  // 1. 两侧固定悬索边跨与中央双叶开启桥面（含蓝白主梁、装饰镶边与双侧人行道）
   const buildDeckSpan = (zCenter: number, len: number, isBascule: boolean) => {
     box(root, roadMat, deckW - 3.0, 0.8, len, 0, deckY, zCenter);
-    // 两侧人行道石板
     for (const sx of [-1, 1]) {
       box(root, stoneTrim, 1.8, 0.95, len, sx * (deckW / 2 - 0.9), deckY, zCenter);
     }
-    // 下部皇室蓝钢箱主梁与白色装饰镶边
     box(root, towerBlue, deckW + 0.8, 2.2, len, 0, deckY - 2.2, zCenter);
     for (const sx of [-1, 1]) {
-      box(root, bridgeWhite, 0.35, 0.38, len, sx * (deckW / 2 + 0.45), deckY - 0.5, zCenter);
-      box(root, bridgeWhite, 0.35, 0.38, len, sx * (deckW / 2 + 0.45), deckY - 2.1, zCenter);
-      // 维多利亚蓝白栏杆与金色扶手顶条
+      box(root, bridgeWhite, 0.35, 0.36, len, sx * (deckW / 2 + 0.45), deckY - 0.5, zCenter);
+      box(root, bridgeWhite, 0.35, 0.36, len, sx * (deckW / 2 + 0.45), deckY - 2.1, zCenter);
       box(root, towerBlue, 0.42, 1.25, len, sx * (deckW / 2 + 0.1), deckY + 0.9, zCenter);
       box(root, bridgeWhite, 0.52, 0.22, len, sx * (deckW / 2 + 0.1), deckY + 2.15, zCenter);
       if (isBascule) {
-        box(root, goldAccent, 0.25, 0.16, len, sx * (deckW / 2 + 0.35), deckY - 1.3, zCenter);
+        box(root, goldAccent, 0.24, 0.16, len, sx * (deckW / 2 + 0.35), deckY - 1.3, zCenter);
       }
     }
-    // 车行道白色虚线
     for (let dz = -len / 2 + 3; dz < len / 2 - 2; dz += 7) {
       box(root, bridgeWhite, 0.28, 0.08, 3.2, 0, deckY + 0.82, zCenter + dz);
     }
@@ -197,17 +389,52 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
   buildDeckSpan(-15.5, 30.2, true);
   buildDeckSpan(15.5, 30.2, true);
   box(root, bridgeWhite, deckW + 0.4, 0.24, 0.5, 0, deckY + 0.85, 0);
+  // 主塔哥特门洞内车行道与白虚线贯通铺装（消除桥墩顶面露白，让车行道自然穿拱而过）
+  for (const sz of [-1, 1]) {
+    const tz = sz * towerZ;
+    box(root, roadMat, 10.6, 0.14, 17.6, 0, 11.42, tz);
+    for (const dz of [-5.2, 0, 5.2]) {
+      box(root, bridgeWhite, 0.28, 0.06, 3.0, 0, 11.55, tz + dz);
+    }
+  }
+
+  // 1.2 中央双叶开启桥跨下挂钢拱肋（实景塔桥侧面最具辨识度的优美弧形钢拱轮廓）
+  for (const sx of [-1, 1]) {
+    const archPts: THREE.Vector3[] = [];
+    const steps = 24;
+    const halfSpan = 30.2;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const z = -halfSpan + t * halfSpan * 2;
+      const u = (z / halfSpan); // -1 .. 1
+      const y = deckY - 2.35 - 4.8 * u * u;
+      archPts.push(new THREE.Vector3(sx * (deckW / 2 + 0.1), y, z));
+    }
+    const archCurve = new THREE.CatmullRomCurve3(archPts);
+    const archRib = new THREE.Mesh(new THREE.TubeGeometry(archCurve, 28, 0.46, 8, false), towerBlue);
+    archRib.userData.skipLines = true;
+    root.add(archRib);
+
+    // 拱肋上方白色垂吊立柱（spandrel struts）
+    for (let z = -26; z <= 26; z += 4.33) {
+      if (Math.abs(z) < 2) continue;
+      const u = z / halfSpan;
+      const yBot = deckY - 2.35 - 4.8 * u * u;
+      const h = Math.max(0.4, deckY - 2.1 - yBot);
+      box(root, bridgeWhite, 0.26, h, 0.28, sx * (deckW / 2 + 0.1), yBot, z);
+    }
+  }
 
   // 2. 两座 65 m 维多利亚哥特主塔（严格按底面标高逐层叠筑）
+  const mainPortalGeo = gothicArchPortalGeo(11.8, 13.6, 1.8, 0.65, 7.6, 11.8);
   const buildMainTower = (tz: number) => {
     const g = new THREE.Group();
     g.position.set(0, 0, tz);
 
-    // 2.1 水中花岗岩船形巨型桥墩（主体至 9.1m，上接挑檐至 10.5m，杜绝顶面共面闪烁）
+    // 2.1 水中花岗岩船形巨型桥墩
     box(g, pierGranite, 30, 9.1, 16.5, 0, 0, 0);
     box(g, stoneShadow, 31.4, 1.4, 17.8, 0, 9.1, 0);
     box(g, stoneTrim, 32.4, 0.9, 18.6, 0, 10.5, 0);
-    // 东西两端破冰船形尖端分水墩（Cutwaters）
     for (const sx of [-1, 1]) {
       const cw = new THREE.Mesh(new THREE.CylinderGeometry(7.8, 8.6, 9.06, 3), pierGranite);
       cw.rotation.y = sx > 0 ? Math.PI / 6 : -Math.PI / 6;
@@ -219,16 +446,16 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
       g.add(cwCap);
     }
 
-    // 2.2 车行拱门底层（y = 11.4 ~ 25.0 m）：两侧厚重门柱 + 真实哥特拱券过梁（archSlab）
+    // 2.2 车行拱门底层（y = 11.4 ~ 25.0 m）：两侧厚重门柱 + 真实通透哥特尖拱门洞
     for (const sx of [-1, 1]) {
       box(g, stoneMain, 5.4, 13.6, 13.4, sx * 8.6, 11.4, 0);
       box(g, stoneTrim, 5.9, 0.7, 14.0, sx * 8.6, 11.4, 0);
       box(g, stoneTrim, 5.9, 0.7, 14.0, sx * 8.6, 24.3, 0);
     }
-    // 南北门洞真实尖拱立面（archSlab）
     for (const sz of [-1, 1]) {
-      const portal = new THREE.Mesh(archSlab(11.8, 13.6, 1.8, 2.8, true), stoneMain);
+      const portal = new THREE.Mesh(mainPortalGeo, stoneMain);
       portal.position.set(0, 11.4, sz * 5.8);
+      portal.userData.keepUv = true;
       g.add(portal);
     }
     // 拱门顶装饰石檐口与皇室纹章金饰带（y = 25.0 ~ 27.6 m）
@@ -238,18 +465,16 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
       box(g, goldAccent, 3.2, 1.3, 0.35, 0, 25.2, sz * 7.05);
     }
 
-    // 2.3 主塔身中段四层哥特立面（y = 27.7 ~ 50.2 m，高 22.5 m，带程序化石砌与尖拱花窗贴图）
+    // 2.3 主塔身中段四层哥特立面（y = 27.7 ~ 50.2 m，带同步凹凸石砌与尖拱花窗贴图）
     const bodyGeo = new THREE.BoxGeometry(20.6, 22.5, 12.6);
     const bodyMesh = new THREE.Mesh(bodyGeo, towerFacadeMat);
     bodyMesh.position.set(0, 27.7 + 22.5 / 2, 0);
     bodyMesh.userData.keepUv = true;
     g.add(bodyMesh);
 
-    // 塔身腰线装饰檐口与顶层垛口挑檐（y = 33.4, 39.2, 44.8, 50.2 m）
     for (const ly of [33.4, 39.2, 44.8]) {
       box(g, stoneTrim, 21.4, 0.6, 13.4, 0, ly, 0);
     }
-    // 顶部外挑哥特挑檐与雉堞女墙（y = 50.0 ~ 52.4 m）
     box(g, stoneShadow, 21.8, 0.7, 13.8, 0, 49.8, 0);
     box(g, stoneTrim, 22.8, 1.1, 14.6, 0, 50.5, 0);
     for (let mx = -9.6; mx <= 9.6; mx += 2.4) {
@@ -258,26 +483,23 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
       }
     }
 
-    // 2.4 四角八角形维多利亚角塔（底面 y = 11.4 m 直通 53.0 m，顶部承接尖帽与金顶针）
+    // 2.4 四角八角形维多利亚角塔
     for (const sx of [-1, 1]) {
       for (const sz of [-1, 1]) {
         const tx = sx * 10.3;
         const tzCorner = sz * 6.3;
         cyl(g, stoneTrim, 2.0, 2.35, 41.6, tx, 11.4, tzCorner, 8);
-        // 角塔横向装饰环带
         for (const ry of [26.8, 39.2, 50.5, 52.4]) {
           cyl(g, stoneMain, 2.35, 2.45, 0.75, tx, ry, tzCorner, 8);
         }
-        // 陡峭深青灰八角尖顶（y = 53.0 ~ 62.6 m）
         const spire = new THREE.Mesh(new THREE.ConeGeometry(2.35, 9.6, 8), roofSlate);
         spire.position.set(tx, 53.0 + 4.8, tzCorner);
         g.add(spire);
-        // 金色圆球与避雷尖针（至 65.4 m）
         cyl(g, goldAccent, 0.1, 0.22, 2.8, tx, 62.4, tzCorner, 6);
       }
     }
 
-    // 2.5 主塔陡峭维多利亚双坡石板大屋顶（y = 51.6 ~ 63.6 m）与屋顶老虎窗 + 金色屋脊皇冠
+    // 2.5 主塔陡峭维多利亚双坡石板大屋顶与老虎窗 + 金色屋脊皇冠
     const roofGeo = new THREE.ConeGeometry(13.2, 12.2, 4);
     roofGeo.rotateY(Math.PI / 4);
     roofGeo.scale(1.06, 1.0, 0.64);
@@ -285,7 +507,6 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
     roof.position.set(0, 51.6 + 6.1, 0);
     g.add(roof);
 
-    // 屋顶老虎窗（Dormer Windows）
     for (const sz of [-1, 1]) {
       for (const dx of [-3.6, 3.6]) {
         box(g, stoneTrim, 1.8, 2.4, 2.2, dx, 53.0, sz * 4.4);
@@ -295,7 +516,6 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
         g.add(dCap);
       }
     }
-    // 金色屋脊雕花冠饰
     box(g, goldAccent, 8.2, 0.55, 0.55, 0, 63.5, 0);
     for (const sx of [-1, 1]) {
       cyl(g, goldAccent, 0.1, 0.2, 3.2, sx * 3.6, 63.8, 0, 6);
@@ -318,13 +538,11 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
     box(root, towerBlue, 3.8, 0.75, spanLen, wx, walkwayY + 3.4, 0);
     box(root, glassMat, 3.2, 3.2, spanLen, wx, walkwayY + 0.2, 0);
 
-    // 夜间内部发光通廊芯
     const core = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.8, spanLen - 2), walkwayGlowMat);
     core.position.set(wx, walkwayY + 1.8, 0);
     core.userData.skipLines = true;
     root.add(core);
 
-    // 桁架竖杆与斜撑
     const bays = 12;
     const bayLen = spanLen / bays;
     for (let b = 0; b <= bays; b++) {
@@ -349,7 +567,8 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
   diagInst.instanceMatrix.needsUpdate = true;
   root.add(diagInst);
 
-  // 4. 两岸维多利亚哥特锚碇矮塔（z = ±122 m，精确底面标高）
+  // 4. 两岸维多利亚哥特锚碇矮塔（z = ±122 m，同样升级为真实通透哥特尖拱门洞）
+  const abutPortalGeo = gothicArchPortalGeo(13.4, 15.2, 2.8, 0.75, 8.6, 13.0);
   for (const sz of [-1, 1]) {
     const az = sz * abutZ;
     box(root, pierGranite, 26, 10.5, 14, 0, 0, az);
@@ -363,13 +582,14 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
       root.add(cap);
       cyl(root, goldAccent, 0.08, 0.16, 2.2, sx * 9.0, 34.8, az, 6);
     }
-    const abutPortal = new THREE.Mesh(archSlab(13.4, 15.2, 2.2, 2.4, true), stoneMain);
+    const abutPortal = new THREE.Mesh(abutPortalGeo, stoneMain);
     abutPortal.position.set(0, 11.3, az);
+    abutPortal.userData.keepUv = true;
     root.add(abutPortal);
     box(root, stoneTrim, 23.2, 0.85, 11.0, 0, 26.6, az);
   }
 
-  // 5. 双股皇室蓝巨型悬索钢链 + 白色垂直吊杆 + 夜间链灯
+  // 5. 双股维多利亚天青蓝巨型悬索钢链 + 白色垂直吊杆 + 夜间链灯
   const suspItems: Array<{ x: number; y0: number; y1: number; z: number }> = [];
   const ledItems: Array<{ x: number; y: number; z: number }> = [];
 
@@ -383,7 +603,6 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
 
     for (const sx of [-1, 1]) {
       const cx = sx * chainX;
-      // 双股上下叠合巨型钢链（还原真实双层眼杆悬链厚度）
       for (const dyOff of [0, 1.35]) {
         const pts: THREE.Vector3[] = [];
         const steps = 22;
@@ -393,7 +612,10 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
           pts.push(new THREE.Vector3(cx, chainY(t) + dyOff, z));
         }
         const curve = new THREE.CatmullRomCurve3(pts);
-        const chainMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 26, 0.58, 8, false), dyOff === 0 ? towerBlue : bridgeWhite);
+        const chainMesh = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 26, 0.58, 8, false),
+          dyOff === 0 ? towerBlue : bridgeWhite,
+        );
         chainMesh.userData.skipLines = true;
         root.add(chainMesh);
       }
@@ -445,7 +667,7 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 6. 夜间景观照明（柔和泰晤士河夜景，避免主塔与幕墙过曝）
+  // 6. 夜间景观照明
   const northTowerLight = new THREE.PointLight(0xffd699, 0, 140, 1.65);
   northTowerLight.position.set(24, 40, towerZ);
   const southTowerLight = new THREE.PointLight(0xffd699, 0, 140, 1.65);
@@ -461,15 +683,13 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
     towerFacadeMat.emissive.setHex(isNight ? 0xffdfa8 : 0x000000);
     towerFacadeMat.emissiveIntensity = isNight ? 0.34 : 0.0;
     walkwayGlowMat.emissiveIntensity = isNight ? 0.92 : 0.0;
-    // 强化悬链白灯串项链质感与维多利亚路灯对比
     chainLedMat.emissiveIntensity = isNight ? 1.95 : 0.0;
     lampGlowMat.emissiveIntensity = isNight ? 1.65 : 0.0;
     stoneMain.emissive.setHex(isNight ? 0x2b1e10 : 0x000000);
     stoneMain.emissiveIntensity = isNight ? 0.10 : 0.0;
     stoneTrim.emissive.setHex(isNight ? 0x362614 : 0x000000);
     stoneTrim.emissiveIntensity = isNight ? 0.12 : 0.0;
-    // 增强蓝白开启桥面夜间辨识度
-    towerBlue.emissive.setHex(isNight ? 0x1d68a8 : 0x000000);
+    towerBlue.emissive.setHex(isNight ? 0x2a6c8c : 0x000000);
     towerBlue.emissiveIntensity = isNight ? 0.34 : 0.0;
   };
 

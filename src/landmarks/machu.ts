@@ -3,6 +3,138 @@ import { mapped, type SurfaceKit } from "../surfaces";
 import { type Mat, box, trapDoorGeo, stone } from "./_shared";
 
 /**
+ * 归一化 ExtrudeGeometry 世界尺度 UV，避免山墙与太阳神庙弧墙贴图失真
+ */
+function scaleWorldUvs(geo: THREE.BufferGeometry, metersPerTile: number): void {
+  const uv = geo.attributes.uv as THREE.BufferAttribute | undefined;
+  if (!uv) return;
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, uv.getX(i) / metersPerTile, uv.getY(i) / metersPerTile);
+  }
+  uv.needsUpdate = true;
+}
+
+/**
+ * 程序化生成 1024×1024 印加多边形干砌安第斯花岗岩贴图与同步凹凸贴图
+ * （还原实景浅银灰干砌石块、微圆角接缝阴影与安第斯云雾林青苔地衣风化质感）
+ */
+function makeIncaGraniteMaps(): {
+  map: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+} | null {
+  if (typeof document === "undefined") return null;
+  const size = 1024;
+  const cv = document.createElement("canvas");
+  cv.width = size;
+  cv.height = size;
+  const ctx = cv.getContext("2d");
+
+  const bcv = document.createElement("canvas");
+  bcv.width = size;
+  bcv.height = size;
+  const bctx = bcv.getContext("2d");
+  if (!ctx || !bctx) return null;
+
+  // 深色干砌缝隙底色
+  ctx.fillStyle = "#525048";
+  ctx.fillRect(0, 0, size, size);
+  bctx.fillStyle = "#222222";
+  bctx.fillRect(0, 0, size, size);
+
+  let s = 4129;
+  const rand = () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+
+  // 18 层不等高印加石砌层（下层较厚重，上层略细密，块宽错落咬合）
+  const rowCount = 18;
+  const rowHeights: number[] = [];
+  let sumH = 0;
+  for (let r = 0; r < rowCount; r++) {
+    const h = 44 + (r % 3 === 0 ? 18 : 0) + rand() * 14;
+    rowHeights.push(h);
+    sumH += h;
+  }
+
+  let curY = 0;
+  for (let r = 0; r < rowCount; r++) {
+    const rh = (rowHeights[r] / sumH) * size;
+    let curX = -(r % 2) * 34;
+    while (curX < size) {
+      const bw = 62 + rand() * 66;
+      const jx0 = (rand() - 0.5) * 4;
+      const jx1 = (rand() - 0.5) * 4;
+      const jy0 = (rand() - 0.5) * 2.5;
+      const jy1 = (rand() - 0.5) * 2.5;
+
+      const x0 = curX + 2.2;
+      const x1 = curX + bw - 2.2;
+      const y0 = curY + 2.2;
+      const y1 = curY + rh - 2.2;
+
+      // 浅银灰花岗岩低反差变化（±10，杜绝花哨棋盘感）
+      const base = 182 + Math.round((rand() - 0.5) * 20);
+      const warm = Math.round((rand() - 0.5) * 6);
+      const mossTint = rand() < 0.2 ? 6 : 0;
+
+      const drawPoly = (target: CanvasRenderingContext2D, fill: string, inset = 0) => {
+        target.fillStyle = fill;
+        target.beginPath();
+        target.moveTo(x0 + jx0 + inset, y0 + jy0 + inset);
+        target.lineTo(x1 + jx1 - inset, y0 - jy0 + inset);
+        target.lineTo(x1 - jx1 - inset, y1 + jy1 - inset);
+        target.lineTo(x0 - jx0 + inset, y1 - jy1 - inset);
+        target.closePath();
+        target.fill();
+      };
+
+      // 外缘微暗倒角 + 内部微凸石面
+      drawPoly(ctx, `rgb(${base - 14 + warm},${base - 14 + mossTint},${base - 20})`, 0);
+      drawPoly(ctx, `rgb(${base + warm},${base + mossTint},${base - 6})`, 3.5);
+
+      const bv = 196 + Math.round((rand() - 0.5) * 28);
+      drawPoly(bctx, `rgb(${bv - 42},${bv - 42},${bv - 42})`, 0);
+      drawPoly(bctx, `rgb(${bv},${bv},${bv})`, 4.0);
+
+      curX += bw;
+    }
+    curY += rh;
+  }
+
+  // 细腻花岗岩矿物结晶颗粒与柔和云雾林地衣斑点
+  for (let i = 0; i < 1800; i++) {
+    const px = rand() * size;
+    const py = rand() * size;
+    const r = 1 + rand() * 2.4;
+    ctx.fillStyle = i % 3 === 0 ? "rgba(70,68,62,0.11)" : "rgba(232,230,224,0.10)";
+    ctx.fillRect(px, py, r, r);
+  }
+  for (let i = 0; i < 65; i++) {
+    const px = rand() * size;
+    const py = rand() * size;
+    const rad = 10 + rand() * 26;
+    const grad = ctx.createRadialGradient(px, py, 2, px, py, rad);
+    grad.addColorStop(0, "rgba(104, 118, 86, 0.16)");
+    grad.addColorStop(1, "rgba(104, 118, 86, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(px, py, rad, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const map = new THREE.CanvasTexture(cv);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = THREE.RepeatWrapping;
+  map.wrapT = THREE.RepeatWrapping;
+
+  const bumpMap = new THREE.CanvasTexture(bcv);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.RepeatWrapping;
+  return { map, bumpMap };
+}
+
+/**
  * 露天断壁残垣印加花岗岩石墙院落（无屋顶、高密度排布、带标志性三角山墙残尖与梯形门窗）
  */
 function ruinedStoneBlock(
@@ -52,7 +184,7 @@ function ruinedStoneBlock(
     }
   }
 
-  // 左右山墙（标志性陡峭印加三角石山墙残尖，绝无屋顶！）
+  // 左右山墙（标志性陡峭印加三角石山墙残尖，归一化世界尺度 UV + keepUv = true）
   for (const side of [-1, 1] as const) {
     const sx = side * (w / 2 - t / 2);
     const hasGable = (seed + (side > 0 ? 1 : 0)) % 4 !== 0;
@@ -69,8 +201,10 @@ function ruinedStoneBlock(
       shape.closePath();
       const sGeo = new THREE.ExtrudeGeometry(shape, { depth: t, bevelEnabled: false });
       sGeo.rotateY(Math.PI / 2);
+      scaleWorldUvs(sGeo, 4.2);
       const gable = new THREE.Mesh(sGeo, side < 0 ? wallMat : altMat);
       gable.position.set(sx - t / 2, 0, 0);
+      gable.userData.keepUv = true;
       g.add(gable);
     } else {
       box(g, altMat, t, h * 0.62, d * 0.48, sx, 0, -d * 0.24);
@@ -107,9 +241,7 @@ function steppedTerrace(
   rotY = 0,
 ) {
   const g = new THREE.Group();
-  // 绿草土体
   box(g, turfMat, w - 0.6, h, d - 0.6, 0, 0, 0);
-  // 四周或前/侧向浅灰花岗岩挡土石墙（略高于草面形成清晰阶梯石棱线）
   box(g, wallMat, w, h + 0.18, 0.75, 0, 0, d / 2 - 0.37);
   box(g, wallMat, w, h + 0.12, 0.7, 0, 0, -d / 2 + 0.35);
   box(g, wallMat, 0.75, h + 0.15, d, -w / 2 + 0.37, 0, 0);
@@ -153,28 +285,44 @@ function makeAndeanPeakGeo(
 }
 
 /**
- * 马丘比丘（Machu Picchu）全山脊阶梯断壁残垣重构：
- * - 参照实景全貌：整条狭长山脊（南北约 130 m × 东西约 86 m）铺满高低错落、紧密排布的浅灰花岗岩无顶断墙
- * - 中央阶梯状翠绿圣广场草坪带纵贯南北，将西侧高位神殿/贵族区与东侧低位居住区清晰分隔
- * - 西侧逐级抬升至拴日石（Intihuatana）高台与太阳神庙/三窗神庙；东侧逐级跌落至峡谷崖边
- * - 南端前景与西北坡铺设多层白灰石墙绿草梯田（Andenes），北端衔接瓦伊纳比丘与瓦丘比丘双峰
+ * 马丘比丘（Machu Picchu）全山脊阶梯断壁残垣精细升级版：
+ * - 专属 1024×1024 印加多边形干砌安第斯花岗岩贴图 + 同步 bumpMap，呈现真实干砌石缝与云雾林地衣风化
+ * - 修正所有三角山墙与太阳神庙（Torreón）弧墙的 ExtrudeGeometry 世界尺度 UV 与 keepUv 标记
+ * - 校准自然安第斯山脊苔绿色调，与浅银灰印加花岗岩石墙形成清晰通透的实景层次
  */
 export function createMachuPicchu(kit: SurfaceKit) {
   const root = new THREE.Group();
 
-  // 明亮阳光下的安第斯翠绿草坪 + 浅银灰花岗岩印加干砌石墙（高对比度，告别暗沉黑块）
-  const grass = mapped(kit.grass, { color: 0x6ea83b, roughness: 0.94, metersPerTile: 9, bumpScale: 0.18 });
-  const grassBright = mapped(kit.grass, { color: 0x80bd47, roughness: 0.92, metersPerTile: 8, bumpScale: 0.16 });
-  const graniteLight = mapped(kit.colosseum, { color: 0xd8d5cc, roughness: 0.82, metersPerTile: 3.2, bumpScale: 0.38 });
-  const graniteMid = mapped(kit.colosseum, { color: 0xc2bfb4, roughness: 0.86, metersPerTile: 3.4, bumpScale: 0.45 });
-  const graniteDark = mapped(kit.machu, { color: 0x9e9b90, roughness: 0.9, metersPerTile: 3.6, bumpScale: 0.52 });
-  const darkShadow = stone(0x3a3932, 0.96, 0.02);
-  const slopeGreen = mapped(kit.grass, { color: 0x456b32, roughness: 0.95, metersPerTile: 12, bumpScale: 0.5 });
-  const peakMat = mapped(kit.grass, { color: 0x3b632e, roughness: 0.94, metersPerTile: 14, bumpScale: 0.65 });
-  const peakCliffMat = mapped(kit.colosseum, { color: 0x83857b, roughness: 0.92, metersPerTile: 10, bumpScale: 0.68 });
+  const incaMaps = makeIncaGraniteMaps();
+  const makeGraniteMat = (tint: number, roughness: number, bumpScale: number) => {
+    if (!incaMaps) {
+      return mapped(kit.colosseum, { color: tint, roughness, metersPerTile: 3.4, bumpScale });
+    }
+    const mat = new THREE.MeshStandardMaterial({
+      color: tint,
+      map: incaMaps.map,
+      bumpMap: incaMaps.bumpMap,
+      bumpScale,
+      roughness,
+      metalness: 0.03,
+    });
+    mat.userData.metersPerTile = 4.2;
+    return mat;
+  };
+
+  // 自然安第斯高山草坪与云雾林苔绿（去荧光化，贴合实景）
+  const grass = mapped(kit.grass, { color: 0x5d8538, roughness: 0.94, metersPerTile: 9, bumpScale: 0.2 });
+  const grassBright = mapped(kit.grass, { color: 0x6f9942, roughness: 0.92, metersPerTile: 8, bumpScale: 0.18 });
+  const graniteLight = makeGraniteMat(0xdfddd5, 0.84, 0.56);
+  const graniteMid = makeGraniteMat(0xcac7bd, 0.87, 0.62);
+  const graniteDark = makeGraniteMat(0xa8a59b, 0.9, 0.68);
+  const darkShadow = stone(0x36352e, 0.96, 0.02);
+  const slopeGreen = mapped(kit.grass, { color: 0x3e5e2c, roughness: 0.95, metersPerTile: 12, bumpScale: 0.5 });
+  const peakMat = mapped(kit.grass, { color: 0x345428, roughness: 0.94, metersPerTile: 14, bumpScale: 0.65 });
+  const peakCliffMat = mapped(kit.grass, { color: 0x5b6355, roughness: 0.95, metersPerTile: 16, bumpScale: 0.82 });
 
   // =========================================================================
-  // 1. 狭长山脊基座坡体（紧贴古城边缘收窄，绝不露出大片空旷泥地）
+  // 1. 狭长山脊基座坡体
   // =========================================================================
   const ridgeBaseGeo = new THREE.CylinderGeometry(42, 60, 12, 24, 3);
   const rPos = ridgeBaseGeo.attributes.position as THREE.BufferAttribute;
@@ -184,7 +332,6 @@ export function createMachuPicchu(kit: SurfaceKit) {
     const z = rPos.getZ(i);
     const ang = Math.atan2(z, x);
     const n = 1 + Math.sin(ang * 3 + y * 0.15) * 0.06;
-    // 沿 Z 轴拉长成狭长山脊鞍部形态
     rPos.setX(i, x * n * 0.92);
     rPos.setZ(i, z * n * 1.48);
   }
@@ -195,7 +342,7 @@ export function createMachuPicchu(kit: SurfaceKit) {
   root.add(ridgeBase);
 
   // =========================================================================
-  // 2. 中央阶梯状翠绿圣广场带（纵贯全城南北，形成标志性绿色中轴）
+  // 2. 中央阶梯状翠绿圣广场带（纵贯全城南北）
   // =========================================================================
   steppedTerrace(root, grassBright, graniteLight, 20, 15.6, 20, 4, 0, 22);
   steppedTerrace(root, grass, graniteLight, 19, 14.4, 22, 4, 0, 2);
@@ -203,16 +350,12 @@ export function createMachuPicchu(kit: SurfaceKit) {
   steppedTerrace(root, grass, graniteLight, 16, 12.0, 18, 2, 0, -37);
 
   // =========================================================================
-  // 3. 西侧高位阶梯石墙城区（画面左侧，由中轴向左逐级抬升 3 层：y = 16.5 -> 19.5 -> 22.5）
+  // 3. 西侧高位阶梯石墙城区（y = 16.6 -> 19.6 -> 22.4）
   // =========================================================================
-  // 西区下阶台地 (x = -12, y = 16.6)
   steppedTerrace(root, grass, graniteMid, 16, 16.6, 76, -13, 0, 2);
-  // 西区中阶台地 (x = -26, y = 19.6)
   steppedTerrace(root, grassBright, graniteLight, 15, 19.6, 70, -26, 0, 4);
-  // 西区顶阶高台与拴日石丘 (x = -36, y = 22.4)
   steppedTerrace(root, grass, graniteMid, 12, 22.4, 48, -36, 0, 8);
 
-  // 密集铺满西区下阶（7 座紧挨的无顶断壁残垣，沿窄石巷南北延伸）
   const westLowerZ = [34, 24, 13, 2, -9, -20, -30];
   westLowerZ.forEach((z, idx) => {
     ruinedStoneBlock(
@@ -232,11 +375,10 @@ export function createMachuPicchu(kit: SurfaceKit) {
     );
   });
 
-  // 密集铺满西区中阶（6 座紧挨的无顶断壁残垣 + 太阳神庙 + 三窗神庙）
   const westMidZ = [32, 21, 10, -1, -13, -24];
   westMidZ.forEach((z, idx) => {
-    if (idx === 2) return; // 留给太阳神庙弧墙
-    if (idx === 4) return; // 留给三窗神庙
+    if (idx === 2) return;
+    if (idx === 4) return;
     ruinedStoneBlock(
       root,
       idx % 2 === 0 ? graniteMid : graniteLight,
@@ -254,7 +396,7 @@ export function createMachuPicchu(kit: SurfaceKit) {
     );
   });
 
-  // 太阳神庙（Torreón，西区中阶露天弧形精密花岗岩神墙）
+  // 太阳神庙（Torreón，西区中阶露天弧形精密花岗岩神墙，修正世界尺度 UV）
   const sun = new THREE.Group();
   const arcShape = new THREE.Shape();
   arcShape.absarc(0, 0, 5.6, 0, Math.PI * 1.28, false);
@@ -262,7 +404,10 @@ export function createMachuPicchu(kit: SurfaceKit) {
   arcShape.closePath();
   const arcGeo = new THREE.ExtrudeGeometry(arcShape, { depth: 5.8, bevelEnabled: false, curveSegments: 24 });
   arcGeo.rotateX(-Math.PI / 2);
-  sun.add(new THREE.Mesh(arcGeo, graniteLight));
+  scaleWorldUvs(arcGeo, 4.2);
+  const arcMesh = new THREE.Mesh(arcGeo, graniteLight);
+  arcMesh.userData.keepUv = true;
+  sun.add(arcMesh);
   for (const ang of [-0.45, 0.45]) {
     const win = new THREE.Mesh(trapDoorGeo(1.4, 0.95, 1.9, 0.4), darkShadow);
     win.position.set(Math.sin(ang) * 5.35, 2.8, -Math.cos(ang) * 5.35);
@@ -286,7 +431,6 @@ export function createMachuPicchu(kit: SurfaceKit) {
   three.position.set(-25, 19.6, -13);
   root.add(three);
 
-  // 密集铺满西区顶阶高台（4 座高位石墙院落 + 拴日石天文高台）
   for (const [idx, z] of [26, 15, 4, -7].entries()) {
     ruinedStoneBlock(
       root,
@@ -304,7 +448,7 @@ export function createMachuPicchu(kit: SurfaceKit) {
       50 + idx,
     );
   }
-  // 拴日石（Intihuatana）金字塔阶梯石台（西区北侧高点）
+  // 拴日石（Intihuatana）金字塔阶梯石台
   const inti = new THREE.Group();
   box(inti, graniteMid, 13.0, 2.0, 13.0, 0, 0, 0);
   box(inti, graniteLight, 9.4, 1.8, 9.4, 0, 2.0, 0);
@@ -315,12 +459,11 @@ export function createMachuPicchu(kit: SurfaceKit) {
   root.add(inti);
 
   // =========================================================================
-  // 4. 东侧低位阶梯石墙城区（画面右侧，沿中央绿坪向右逐级跌落 2 层：y = 13.4 -> 10.6）
+  // 4. 东侧低位阶梯石墙城区（y = 13.4 -> 10.6）
   // =========================================================================
   steppedTerrace(root, grass, graniteLight, 15, 13.4, 72, 20, 0, -2);
   steppedTerrace(root, grassBright, graniteMid, 13, 10.6, 62, 33, 0, -4);
 
-  // 东区上阶（7 座密集排布的露天石墙院落）
   const eastUpperZ = [28, 18, 8, -2, -12, -22, -32];
   eastUpperZ.forEach((z, idx) => {
     ruinedStoneBlock(
@@ -340,7 +483,6 @@ export function createMachuPicchu(kit: SurfaceKit) {
     );
   });
 
-  // 东区临崖下阶（6 座阶梯跌落的无顶断墙院落，直抵悬崖边缘）
   const eastLowerZ = [21, 11, 1, -9, -19, -29];
   eastLowerZ.forEach((z, idx) => {
     ruinedStoneBlock(
@@ -361,9 +503,8 @@ export function createMachuPicchu(kit: SurfaceKit) {
   });
 
   // =========================================================================
-  // 5. 南端前景阶梯农业梯田 + 西北坡多层弧形白灰石墙梯田（高度还原参考图前景与远景层次）
+  // 5. 南端前景阶梯农业梯田 + 西北坡多层弧形白灰石墙梯田
   // =========================================================================
-  // A. 南端前景 7 层宽幅石墙梯田（z = 38 -> 66，由低到高铺满前景）
   for (let i = 0; i < 7; i++) {
     steppedTerrace(
       root,
@@ -377,12 +518,10 @@ export function createMachuPicchu(kit: SurfaceKit) {
       42 + i * 4.2,
     );
   }
-  // 前景西南角守卫区断壁残墙（呼应参考图左下前景高墙）
   ruinedStoneBlock(root, graniteLight, graniteMid, grass, darkShadow, 14, 9.5, 5.2, -24, 15.8, 44, 0.14, 120);
   ruinedStoneBlock(root, graniteMid, graniteDark, grassBright, darkShadow, 12, 8.5, 4.6, -8, 14.0, 46, -0.08, 121);
   ruinedStoneBlock(root, graniteLight, graniteDark, grass, darkShadow, 11, 8.0, 4.2, 8, 12.2, 44, 0.06, 122);
 
-  // B. 西北远坡 6 层清晰白灰石墙绿草梯田（呼应参考图左后方层层叠叠的弧形梯田）
   for (let i = 0; i < 6; i++) {
     steppedTerrace(
       root,
@@ -398,33 +537,28 @@ export function createMachuPicchu(kit: SurfaceKit) {
     );
   }
 
-  // C. 北端入口广场残墙群（衔接北端鞍部）
   ruinedStoneBlock(root, graniteLight, graniteMid, grass, darkShadow, 11, 7.6, 3.8, 14, 12.0, -40, 0.08, 130);
   ruinedStoneBlock(root, graniteMid, graniteLight, grassBright, darkShadow, 10, 7.4, 3.6, 2, 12.0, -44, -0.06, 131);
 
   // =========================================================================
-  // 6. 瓦伊纳比丘（Huayna Picchu）与左侧瓦丘比丘双峰（与参考图正中偏右主峰+左侧副峰一致）
+  // 6. 瓦伊纳比丘（Huayna Picchu）与左侧瓦丘比丘双峰
   // =========================================================================
   const huayna = new THREE.Group();
-  // 中央主峰瓦伊纳比丘
   const mainPeak = new THREE.Mesh(makeAndeanPeakGeo(42, 132, 30, 16, 3), peakMat);
   mainPeak.position.set(8, 64, -98);
   mainPeak.userData.skipLines = true;
   huayna.add(mainPeak);
 
-  // 左侧经典副峰（Huchuy Picchu，参考图主峰左肩尖峰）
   const leftTwinPeak = new THREE.Mesh(makeAndeanPeakGeo(24, 78, 22, 12, 7), peakMat);
   leftTwinPeak.position.set(-28, 38, -82);
   leftTwinPeak.userData.skipLines = true;
   huayna.add(leftTwinPeak);
 
-  // 东侧峭壁肩脊
   const eastShoulder = new THREE.Mesh(makeAndeanPeakGeo(26, 72, 20, 10, 11), peakCliffMat);
   eastShoulder.position.set(34, 34, -88);
   eastShoulder.userData.skipLines = true;
   huayna.add(eastShoulder);
 
-  // 连接古城与主峰的马鞍脊
   const saddle = new THREE.Mesh(makeAndeanPeakGeo(22, 34, 18, 8, 15), slopeGreen);
   saddle.position.set(-4, 15, -66);
   saddle.userData.skipLines = true;
@@ -433,9 +567,9 @@ export function createMachuPicchu(kit: SurfaceKit) {
   root.add(huayna);
 
   // =========================================================================
-  // 7. 山脊崖边云雾林灌木点缀（仅分布于外围悬崖坡脚，不遮挡城内石墙）
+  // 7. 山脊崖边云雾林灌木点缀
   // =========================================================================
-  const foliageMat = stone(0x2e5926, 0.94, 0.02);
+  const foliageMat = stone(0x2a4e24, 0.94, 0.02);
   const foliageGeo = new THREE.DodecahedronGeometry(2.5, 1);
   const foliageCount = 40;
   const foliageInst = new THREE.InstancedMesh(foliageGeo, foliageMat, foliageCount);
@@ -460,7 +594,7 @@ export function createMachuPicchu(kit: SurfaceKit) {
   root.add(foliageInst);
 
   // =========================================================================
-  // 8. 静谧星夜模式（柔和月光 + 古城暖光）
+  // 8. 静谧星夜模式（暗夜保护：冷银蓝月光塑造梯田与圣山剪影）
   // =========================================================================
   const plazaWarm = new THREE.PointLight(0xffcb7d, 0, 140, 1.65);
   plazaWarm.position.set(0, 34, 4);
@@ -468,7 +602,6 @@ export function createMachuPicchu(kit: SurfaceKit) {
   moonRim.position.set(16, 128, -56);
   root.add(plazaWarm, moonRim);
 
-  // 暗夜保护模式：马丘比丘无人工泛光，交由安第斯冷银蓝月光塑造梯田与圣山剪影
   root.userData.setNightMode = (isNight: boolean) => {
     plazaWarm.intensity = 0.0;
     moonRim.intensity = isNight ? 280 : 0.0;
