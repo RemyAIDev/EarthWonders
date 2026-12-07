@@ -104,22 +104,24 @@ function createGreatSphinxGroup(
 ): THREE.Group {
   const sphinx = new THREE.Group();
 
-  // 1. 采石围坑岩壁（Sphinx Enclosure Trench Walls）
-  box(sphinx, trenchMat, 38, 7.2, 3.5, 0, 0, -42);
-  box(sphinx, trenchMat, 3.5, 6.4, 92, -18, 0, 4);
-  box(sphinx, trenchMat, 3.5, 6.4, 92, 18, 0, 4);
+  // 1. 低矮风化基岩底盘（移除不合实景的三面地面高墙箱体，贴合沙漠基岩地表）
+  const bedrockPad = new THREE.Mesh(new THREE.CylinderGeometry(28, 34, 0.9, 16), trenchMat);
+  bedrockPad.scale.set(0.82, 1, 1.65);
+  bedrockPad.position.set(0, 0.45, 6);
+  bedrockPad.userData.skipLines = true;
+  sphinx.add(bedrockPad);
 
   // 2. 卧狮层状风化石身、后臀与卷曲石尾
   const haunch = new THREE.Mesh(new THREE.SphereGeometry(12.2, 20, 14), sphinxMat);
-  haunch.scale.set(1.2, 0.8, 1.42);
-  haunch.position.set(0, 9.8, -18);
+  haunch.scale.set(1.18, 0.82, 1.42);
+  haunch.position.set(0, 9.6, -18);
   haunch.userData.skipLines = true;
   sphinx.add(haunch);
 
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(9.4, 32, 12, 18), sphinxMat);
   body.rotation.x = Math.PI / 2;
-  body.scale.set(1.12, 1.0, 0.86);
-  body.position.set(0, 10.0, 3);
+  body.scale.set(1.1, 1.0, 0.88);
+  body.position.set(0, 9.8, 3);
   body.userData.skipLines = true;
   sphinx.add(body);
 
@@ -133,12 +135,22 @@ function createGreatSphinxGroup(
   }
   const tail = new THREE.Mesh(new THREE.TorusGeometry(8.5, 1.05, 8, 16, Math.PI * 0.72), sphinxMat);
   tail.rotation.set(Math.PI / 2, 0, Math.PI / 5);
-  tail.position.set(8.6, 8.0, -27.5);
+  tail.position.set(8.6, 7.8, -27.5);
   tail.userData.skipLines = true;
   sphinx.add(tail);
 
-  // 雄伟前胸与长 18 米的巨型石砌前爪
-  box(sphinx, sphinxMat, 16.6, 15.2, 13.5, 0, 11.2, 26.5);
+  // 自然圆润的风化卧狮前胸与肩背曲面（彻底替代生硬直角方箱，顺滑衔接颈部、头巾与双爪）
+  const chest = new THREE.Mesh(new THREE.SphereGeometry(11.4, 22, 16), sphinxMat);
+  chest.scale.set(0.95, 1.02, 1.08);
+  chest.position.set(0, 11.4, 23.8);
+  chest.userData.skipLines = true;
+  sphinx.add(chest);
+
+  const upperBack = new THREE.Mesh(new THREE.SphereGeometry(9.8, 18, 14), sphinxMat);
+  upperBack.scale.set(0.98, 0.85, 1.15);
+  upperBack.position.set(0, 14.2, 20.5);
+  upperBack.userData.skipLines = true;
+  sphinx.add(upperBack);
   for (const side of [-1, 1] as const) {
     box(sphinx, sphinxMat, 5.6, 4.8, 22, side * 7.4, 0, 31);
     box(sphinx, sphinxMat, 5.2, 4.2, 7.8, side * 7.4, 0, 46);

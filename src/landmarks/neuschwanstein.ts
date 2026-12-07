@@ -3,8 +3,7 @@ import { type SurfaceKit } from "../surfaces";
 import { box, cyl, gableRoofGeo, stone } from "./_shared";
 
 /**
- * 1024×1024 巴伐利亚侏罗浅灰白石灰岩（Bavarian Jura Limestone）同步漫反射 + 凹凸贴图：
- * 柔和克制的米白灰石砌块与阿尔卑斯轻度风雨云斑，无生硬网格感。
+ * 1024×1024 巴伐利亚侏罗浅灰白石灰岩同步漫反射 + 凹凸贴图
  */
 function makeBavarianLimestoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
   const w = 1024;
@@ -79,7 +78,7 @@ function makeBavarianLimestoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE
 }
 
 /**
- * 512×512 巴伐利亚深炭蓝板岩瓦屋顶贴图（Slate Shingles）
+ * 512×512 巴伐利亚深炭蓝板岩瓦屋顶贴图
  */
 function makeSlateRoofMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
   const w = 512;
@@ -118,12 +117,45 @@ function makeSlateRoofMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasT
 }
 
 /**
+ * 构建嶙峋立体的阿尔卑斯石灰岩峭壁山脊（Sculpted Alpine Crag）：
+ * 彻底告别光秃秃的大圆柱，模拟特格尔贝格山峭壁棱角与深浅岩层。
+ */
+function createAlpineCragGeometry(topRx: number, topRz: number, botRx: number, botRz: number, h: number): THREE.BufferGeometry {
+  const geo = new THREE.CylinderGeometry(1, 1, h, 36, 10, false);
+  geo.translate(0, h / 2, 0);
+  const pos = geo.getAttribute("position");
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const r = Math.hypot(x, z);
+    if (r < 0.05) continue;
+    const t = THREE.MathUtils.clamp(y / h, 0, 1);
+    const ang = Math.atan2(z, x);
+    // 峭壁纵向岩棱凹凸 + 上陡下缓的山坡曲线
+    const cliffCurve = Math.pow(t, 0.68);
+    const rx = THREE.MathUtils.lerp(botRx, topRx, cliffCurve);
+    const rz = THREE.MathUtils.lerp(botRz, topRz, cliffCurve);
+    const ridgeNoise =
+      (Math.sin(ang * 7 + t * 2.5) * 0.09 +
+        Math.cos(ang * 13 - t * 3.2) * 0.05 +
+        Math.sin(ang * 3) * 0.06) *
+      (1 - t * 0.45);
+    pos.setX(i, Math.cos(ang) * rx * (1 + ridgeNoise));
+    pos.setZ(i, Math.sin(ang) * rz * (1 + ridgeNoise));
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
  * 新天鹅堡（Neuschwanstein Castle · 德国巴伐利亚）
- * 严格对照玛丽安桥经典南侧实景照片重构：
- * - 1024×1024 柔和巴伐利亚侏罗白灰岩 + 深炭蓝板岩瓦同步凹凸贴图
- * - 罗马式双联/三联圆拱窗列（带中柱与浅石窗台）、主宫西立面三角山墙与悬挑双层拱廊阳台
- * - 实景标志性「方转圆」观景方塔（挑檐斗拱方塔身 + 顶部圆柱矮锥顶瞭望塔）与 65m 阶梯式北主圆塔
- * - 东侧红砖门楼（Torbau）、骑士厅、女眷楼与阿尔卑斯多层松林岩脊
+ * 严格对照实景航拍与建筑平面图重构（东西全长约 115 m）：
+ * - 精准平面布局：东侧狭长红砖门楼（Torbau）+ 弧形盘山石道回车台 -> 真实敞开式双层内庭院（下庭院石阶 + 上庭院圆形绿茵喷泉花园）
+ *   -> 北翼骑士厅（Ritterhaus）与南翼女眷楼（Kemenate）+ 东南峭壁「方转圆」观景方塔（Viereckturm）
+ *   -> 西侧双段微折角五层白石主宫（Palas 歌手厅 + 王座厅微偏角折翼）、65m 北主阶梯圆塔与南侧折角圆塔
+ * - 阿尔卑斯周边环境营造：嶙峋陡峭多棱岩脊 + 180+ 棵高低错落的巴伐利亚深绿冷杉与阔叶林冠层紧密环抱峭壁
  */
 export function createNeuschwansteinCastle(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -146,11 +178,21 @@ export function createNeuschwansteinCastle(_kit: SurfaceKit): THREE.Group {
     map: limeMap,
     bumpMap: limeBump,
     bumpScale: 0.48,
-    color: 0xd6d0c2,
+    color: 0xd4cec0,
     roughness: 0.84,
     metalness: 0.03,
   });
   creamTrim.userData.metersPerTile = 11.0;
+
+  const courtPaving = new THREE.MeshStandardMaterial({
+    map: limeMap,
+    bumpMap: limeBump,
+    bumpScale: 0.36,
+    color: 0xc2bcb0, // 庭院浅灰花岗岩碎石铺地
+    roughness: 0.9,
+    metalness: 0.02,
+  });
+  courtPaving.userData.metersPerTile = 9.0;
 
   const redBrick = new THREE.MeshStandardMaterial({
     map: limeMap,
@@ -166,16 +208,19 @@ export function createNeuschwansteinCastle(_kit: SurfaceKit): THREE.Group {
     map: slateMap,
     bumpMap: slateBump,
     bumpScale: 0.38,
-    color: 0x303d4d, // 实景深炭蓝灰石板瓦
+    color: 0x2f3c4c,
     roughness: 0.56,
     metalness: 0.16,
   });
   slateRoof.userData.metersPerTile = 6.0;
 
-  const rockMat = stone(0x6d7068, 0.94, 0.02);
-  const darkRock = stone(0x555952, 0.95, 0.02);
-  const pineMat = stone(0x28452a, 0.92, 0.02);
-  const pineLight = stone(0x365934, 0.92, 0.02);
+  const rockMat = stone(0x696d64, 0.95, 0.02);
+  const darkRock = stone(0x52564e, 0.96, 0.02);
+  const grassMat = stone(0x3f6632, 0.94, 0.01);
+  const spruceDark = stone(0x213d24, 0.92, 0.02);
+  const spruceMid = stone(0x2f5430, 0.92, 0.02);
+  const broadleafMat = stone(0x456b34, 0.92, 0.02);
+  const roadMat = stone(0xaba599, 0.92, 0.02);
   const goldMat = new THREE.MeshStandardMaterial({
     color: 0xdcb848,
     roughness: 0.25,
@@ -191,195 +236,310 @@ export function createNeuschwansteinCastle(_kit: SurfaceKit): THREE.Group {
     metalness: 0.22,
   });
 
-  // 1. 阿尔卑斯岩脊与双层针叶松林
-  const crag1 = new THREE.Mesh(new THREE.CylinderGeometry(35, 58, 20, 14), rockMat);
-  crag1.scale.set(1.42, 1, 0.72);
-  crag1.position.set(-2, 9, 0);
-  crag1.userData.skipLines = true;
-  root.add(crag1);
+  // =========================================================================
+  // 1. 阿尔卑斯峭壁山脊、东侧弧形盘山回车石道与 180+ 棵茂密双层巴伐利亚松林
+  // =========================================================================
+  const mainCrag = new THREE.Mesh(createAlpineCragGeometry(48, 20, 82, 46, 21), rockMat);
+  mainCrag.position.set(0, 0, 0);
+  mainCrag.userData.skipLines = true;
+  root.add(mainCrag);
 
-  const crag2 = new THREE.Mesh(new THREE.CylinderGeometry(24, 42, 16, 12), darkRock);
-  crag2.scale.set(1.2, 1, 0.76);
-  crag2.position.set(-24, 10, 4);
-  crag2.userData.skipLines = true;
-  root.add(crag2);
+  // 西南侧裸露陡峭灰岩悬崖（呼应玛丽安桥南望所见的垂直岩壁）
+  const cliffSpur = new THREE.Mesh(createAlpineCragGeometry(22, 13, 42, 26, 20), darkRock);
+  cliffSpur.position.set(-28, 0, 10);
+  cliffSpur.userData.skipLines = true;
+  root.add(cliffSpur);
 
-  // 48 棵双层阿尔卑斯冷杉/松树
-  const pineLower = new THREE.InstancedMesh(new THREE.ConeGeometry(3.0, 8.2, 7), pineMat, 48);
-  const pineUpper = new THREE.InstancedMesh(new THREE.ConeGeometry(2.1, 6.4, 7), pineLight, 48);
+  const eastSpur = new THREE.Mesh(createAlpineCragGeometry(20, 16, 36, 28, 18), darkRock);
+  eastSpur.position.set(40, 0, -2);
+  eastSpur.userData.skipLines = true;
+  root.add(eastSpur);
+
+  // 东侧标志性弧形盘山石砌回车露台（对照航拍平面图东端圆弧广场）
+  const eastTurnout = new THREE.Mesh(new THREE.CylinderGeometry(16, 18.5, 4.2, 20, 1, false, -Math.PI * 0.6, Math.PI * 1.2), roadMat);
+  eastTurnout.position.set(46, 18.2, 0);
+  root.add(eastTurnout);
+
+  // 180+ 棵高低错落的阿尔卑斯冷杉（双层圆锥）+ 阔叶林冠（簇拥至城堡石墙脚下，营造葱郁山林氛围）
+  const spruceCount = 120;
+  const broadCount = 72;
+  const spruceBot = new THREE.InstancedMesh(new THREE.ConeGeometry(3.2, 8.6, 7), spruceDark, spruceCount);
+  const spruceTop = new THREE.InstancedMesh(new THREE.ConeGeometry(2.1, 6.8, 7), spruceMid, spruceCount);
+  const broadInst = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(3.6, 1), broadleafMat, broadCount);
   const dummy = new THREE.Object3D();
-  for (let i = 0; i < 48; i++) {
-    const a = (i / 48) * Math.PI * 2;
-    const r = 42 + (i % 5) * 4.8;
-    const x = Math.cos(a) * r * 1.28;
-    const z = Math.sin(a) * r * 0.74;
-    const s = 0.72 + (i % 5) * 0.16;
-    dummy.position.set(x, 3.8 * s, z);
-    dummy.scale.set(s, s, s);
-    dummy.rotation.y = i * 0.9;
+
+  let seed = 1886;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  for (let i = 0; i < spruceCount; i++) {
+    const a = (i / spruceCount) * Math.PI * 2 + (rand() - 0.5) * 0.16;
+    const tier = i % 3; // 0=紧贴崖壁高处, 1=中坡, 2=外坡脚
+    const rScale = tier === 0 ? 0.94 + rand() * 0.14 : tier === 1 ? 1.15 + rand() * 0.2 : 1.42 + rand() * 0.25;
+    const x = Math.cos(a) * 52 * rScale;
+    const z = Math.sin(a) * 26 * rScale;
+    // 避开东侧大门进山车道
+    const nearGate = x > 44 && Math.abs(z) < 11;
+    const yBase = nearGate ? 1.5 : tier === 0 ? 12.5 + rand() * 5.0 : tier === 1 ? 6.5 + rand() * 5.5 : 1.5 + rand() * 4.0;
+    const s = 0.72 + rand() * 0.65;
+    dummy.position.set(nearGate ? x + 16 : x, yBase + 3.2 * s, z);
+    dummy.scale.set(s, s * (0.95 + rand() * 0.35), s);
+    dummy.rotation.y = rand() * Math.PI * 2;
     dummy.updateMatrix();
-    pineLower.setMatrixAt(i, dummy.matrix);
-    dummy.position.set(x, 7.6 * s, z);
+    spruceBot.setMatrixAt(i, dummy.matrix);
+
+    dummy.position.y = yBase + 7.2 * s;
     dummy.updateMatrix();
-    pineUpper.setMatrixAt(i, dummy.matrix);
+    spruceTop.setMatrixAt(i, dummy.matrix);
   }
-  pineLower.instanceMatrix.needsUpdate = true;
-  pineUpper.instanceMatrix.needsUpdate = true;
-  pineLower.userData.skipLines = true;
-  pineUpper.userData.skipLines = true;
-  root.add(pineLower, pineUpper);
+  for (let i = 0; i < broadCount; i++) {
+    const a = (i / broadCount) * Math.PI * 2 + (rand() - 0.5) * 0.22;
+    const rScale = 0.98 + rand() * 0.55;
+    const x = Math.cos(a) * 50 * rScale;
+    const z = Math.sin(a) * 24 * rScale;
+    const yBase = rScale < 1.12 ? 12.0 + rand() * 5.5 : 3.5 + rand() * 7.0;
+    const s = 0.8 + rand() * 0.75;
+    dummy.position.set(x > 44 && Math.abs(z) < 10 ? x + 14 : x, yBase + 2.2 * s, z);
+    dummy.scale.set(s * 1.15, s * 0.82, s * 1.15);
+    dummy.rotation.y = rand() * Math.PI * 2;
+    dummy.updateMatrix();
+    broadInst.setMatrixAt(i, dummy.matrix);
+  }
+  for (const inst of [spruceBot, spruceTop, broadInst]) {
+    inst.instanceMatrix.needsUpdate = true;
+    inst.userData.skipLines = true;
+    root.add(inst);
+  }
 
   const baseY = 19;
 
-  // 罗马式双联圆拱窗（Bifora：带圆拱顶 + 中间白石细窗柱 + 石窗台）
+  // 辅助：罗马式双联圆拱窗（Bifora）
   const addRomanesqueWindowRow = (
+    parent: THREE.Object3D,
     cx: number,
     y: number,
     z: number,
     count: number,
     spacing: number,
-    w = 1.9,
-    h = 2.8,
+    w = 1.8,
+    h = 2.6,
     rotY = 0,
   ) => {
     const g = new THREE.Group();
     for (let i = 0; i < count; i++) {
       const ox = (i - (count - 1) / 2) * spacing;
-      // 窗框深凹体
-      const win = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.4), windowMat);
+      const win = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.36), windowMat);
       win.position.set(ox, 0, 0);
       win.userData.skipLines = true;
       g.add(win);
-      // 罗马式圆拱窗头
-      const archTop = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.48, w * 0.48, 0.4, 10), windowMat);
+      const archTop = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.48, w * 0.48, 0.36, 10), windowMat);
       archTop.rotation.x = Math.PI / 2;
       archTop.position.set(ox, h / 2, 0);
       archTop.userData.skipLines = true;
       g.add(archTop);
-      // 双联窗中间白石细柱（Mullion）
-      const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.22, h + 0.35, 0.48), whiteStone);
-      mullion.position.set(ox, 0.12, 0.04);
+      const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.2, h + 0.32, 0.44), whiteStone);
+      mullion.position.set(ox, 0.1, 0.04);
       mullion.userData.skipLines = true;
       g.add(mullion);
-      // 窗台石线脚
-      const sill = new THREE.Mesh(new THREE.BoxGeometry(w + 0.48, 0.28, 0.62), creamTrim);
-      sill.position.set(ox, -h / 2 - 0.14, 0.08);
+      const sill = new THREE.Mesh(new THREE.BoxGeometry(w + 0.42, 0.26, 0.56), creamTrim);
+      sill.position.set(ox, -h / 2 - 0.13, 0.07);
       sill.userData.skipLines = true;
       g.add(sill);
     }
     g.position.set(cx, y, z);
     g.rotation.y = rotY;
-    root.add(g);
+    parent.add(g);
   };
 
-  // 精细圆锥蓝顶尖塔（带悬挑石斗拱环、瞭望窗廊、高耸尖顶与金色风标）
-  const addTurret = (x: number, y: number, z: number, r: number, h: number, spireH: number, withWatchGallery = true) => {
-    cyl(root, whiteStone, r * 0.94, r, h, x, y, z, 20);
-    cyl(root, creamTrim, r * 1.2, r * 0.96, 1.9, x, y + h - 1.9, z, 20);
+  // 辅助：精细圆锥蓝顶尖塔（带悬挑石斗拱环、瞭望窗廊与可选上层八角灯笼塔）
+  const addTurret = (
+    parent: THREE.Object3D,
+    x: number,
+    y: number,
+    z: number,
+    r: number,
+    h: number,
+    spireH: number,
+    withWatchGallery = true,
+    withUpperLantern = false,
+  ) => {
+    cyl(parent, whiteStone, r * 0.94, r, h, x, y, z, 20);
+    cyl(parent, creamTrim, r * 1.2, r * 0.96, 1.8, x, y + h - 1.8, z, 20);
+    let curY = y + h;
     if (withWatchGallery) {
-      cyl(root, whiteStone, r * 1.15, r * 1.15, 3.2, x, y + h, z, 18);
+      cyl(parent, whiteStone, r * 1.15, r * 1.15, 3.0, x, curY, z, 18);
       for (let k = 0; k < 8; k++) {
         const a = (k / 8) * Math.PI * 2;
-        const wMesh = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.4, 0.32), windowMat);
-        wMesh.position.set(x + Math.cos(a) * (r * 1.15), y + h + 1.6, z + Math.sin(a) * (r * 1.15));
+        const wMesh = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.35, 0.3), windowMat);
+        wMesh.position.set(x + Math.cos(a) * (r * 1.15), curY + 1.5, z + Math.sin(a) * (r * 1.15));
         wMesh.rotation.y = -a + Math.PI / 2;
         wMesh.userData.skipLines = true;
-        root.add(wMesh);
+        parent.add(wMesh);
       }
+      curY += 3.0;
     }
-    const roofBaseY = y + h + (withWatchGallery ? 3.2 : 0.2);
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(r * 1.26, spireH, 20), slateRoof);
-    cone.position.set(x, roofBaseY + spireH / 2, z);
-    root.add(cone);
-    cyl(root, goldMat, 0.09, 0.16, 3.6, x, roofBaseY + spireH - 0.3, z, 6);
+    if (withUpperLantern) {
+      // 北主圆塔标志性二阶收分细亭与高耸蓝灰尖顶
+      cyl(parent, whiteStone, r * 0.72, r * 0.78, 5.2, x, curY, z, 8);
+      curY += 5.2;
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(r * 0.92, spireH, 16), slateRoof);
+      cone.position.set(x, curY + spireH / 2, z);
+      parent.add(cone);
+      cyl(parent, goldMat, 0.08, 0.15, 4.2, x, curY + spireH - 0.3, z, 6);
+    } else {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(r * 1.26, spireH, 20), slateRoof);
+      cone.position.set(x, curY + spireH / 2, z);
+      parent.add(cone);
+      cyl(parent, goldMat, 0.08, 0.15, 3.4, x, curY + spireH - 0.3, z, 6);
+    }
   };
 
-  const addDormer = (x: number, y: number, z: number, rotY = 0) => {
+  const addDormer = (parent: THREE.Object3D, x: number, y: number, z: number, rotY = 0) => {
     const d = new THREE.Group();
-    box(d, whiteStone, 2.0, 2.5, 2.2, 0, 0, 0);
-    const dw = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.4, 0.3), windowMat);
-    dw.position.set(0, 1.25, 1.15);
+    box(d, whiteStone, 1.9, 2.3, 2.0, 0, 0, 0);
+    const dw = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.3, 0.28), windowMat);
+    dw.position.set(0, 1.15, 1.05);
     dw.userData.skipLines = true;
     d.add(dw);
-    const dr = new THREE.Mesh(new THREE.ConeGeometry(1.65, 3.2, 4), slateRoof);
+    const dr = new THREE.Mesh(new THREE.ConeGeometry(1.55, 3.0, 4), slateRoof);
     dr.rotation.y = Math.PI / 4;
-    dr.position.set(0, 4.0, 0);
+    dr.position.set(0, 3.8, 0);
     d.add(dr);
     d.position.set(x, y, z);
     d.rotation.y = rotY;
-    root.add(d);
+    parent.add(d);
   };
 
-  // 2. 高大粗凿灰石基础挡土台基 + 外挑石扶壁
-  box(root, creamTrim, 80, 10, 29, 0, baseY - 3, 0);
-  for (let bx = -36; bx <= 36; bx += 9) {
-    box(root, creamTrim, 2.0, 12, 2.6, bx, baseY - 5, 14.8);
-    box(root, creamTrim, 2.0, 12, 2.6, bx, baseY - 5, -14.8);
+  // =========================================================================
+  // 2. 阶梯式城堡石基与真实敞开式双层内庭院（Lower & Upper Courtyard）
+  // =========================================================================
+  // 整体粗凿挡土基础墙与外挑石扶壁（下庭院 y = baseY+5.5，上庭院 y = baseY+8.0）
+  box(root, creamTrim, 84, 8.5, 25, 0, baseY - 3, 0);
+  for (let bx = -38; bx <= 38; bx += 8.5) {
+    box(root, creamTrim, 1.9, 10.5, 2.4, bx, baseY - 4.5, 12.8);
+    box(root, creamTrim, 1.9, 10.5, 2.4, bx, baseY - 4.5, -12.8);
   }
-  box(root, whiteStone, 38, 11, 2.4, 8, baseY + 7, 12.2);
-  box(root, whiteStone, 38, 10, 2.4, 8, baseY + 7, -12.2);
 
-  // 3. 东侧标志性红砖门楼（Torbau）+ 拱形主大门
-  box(root, redBrick, 15, 17, 23, 34, baseY + 5, 0);
-  box(root, creamTrim, 1.2, 6.8, 5.4, 41.6, baseY + 6, 0);
-  box(root, darkRecess, 0.8, 5.2, 3.6, 42.0, baseY + 6, 0);
-  const gateRoof = new THREE.Mesh(gableRoofGeo(16.2, 24.0, 9.8), slateRoof);
-  gateRoof.rotation.y = Math.PI / 2;
-  gateRoof.position.set(34, baseY + 22, 0);
+  // 下庭院石砌地面（东段 x ∈ [16, 36]）
+  box(root, courtPaving, 22, 0.6, 22, 26, baseY + 5.2, 0);
+  // 上庭院抬高地面（中段 x ∈ [-6, 17]，高出下庭院 2.4 m）
+  box(root, courtPaving, 24, 2.6, 21, 5, baseY + 5.5, 0);
+  // 连接上下庭院的宽阔石阶（x = 16.5 ~ 20）
+  for (let s = 0; s < 5; s++) {
+    box(root, creamTrim, 0.85, 0.48, 12.0, 17.0 + s * 0.72, baseY + 7.6 - s * 0.45, 0);
+  }
+  // 上庭院南侧标志性「圆形绿茵花园与中央喷泉」（严格还原平面图 Second Level Upper Courtyard！）
+  const gardenLawn = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.6, 0.35, 18), grassMat);
+  gardenLawn.position.set(7.5, baseY + 8.25, 5.2);
+  gardenLawn.userData.skipLines = true;
+  root.add(gardenLawn);
+  cyl(root, creamTrim, 1.35, 1.45, 0.65, 7.5, baseY + 8.4, 5.2, 14);
+  cyl(root, creamTrim, 0.25, 0.35, 1.45, 7.5, baseY + 8.8, 5.2, 8);
+
+  // 南侧观景城墙护栏（俯瞰波拉特峡谷）
+  box(root, whiteStone, 28, 3.2, 1.6, 16, baseY + 5.6, 11.6);
+  // 北侧连廊幕墙（连接门楼与骑士厅）
+  box(root, whiteStone, 22, 8.5, 2.2, 24, baseY + 5.5, -11.2);
+  const northWalkRoof = new THREE.Mesh(gableRoofGeo(2.8, 22.5, 2.0), slateRoof);
+  northWalkRoof.rotation.y = Math.PI / 2;
+  northWalkRoof.position.set(24, baseY + 14.0, -11.2);
+  root.add(northWalkRoof);
+
+  // =========================================================================
+  // 3. 东侧狭长红砖门楼（Torbau）+ 拱形入口 + 东南峭壁「方转圆」观景方塔
+  // =========================================================================
+  box(root, redBrick, 9.5, 14.5, 24.5, 37.5, baseY + 5.2, 0);
+  // 门楼顶部浅米灰石阁楼檐带
+  box(root, creamTrim, 9.8, 2.6, 24.8, 37.5, baseY + 19.7, 0);
+  // 东侧拱形主大门（外移 0.2m 杜绝共面闪烁）
+  box(root, creamTrim, 1.1, 6.4, 5.0, 42.3, baseY + 5.4, 0);
+  box(root, darkRecess, 0.8, 5.0, 3.4, 42.65, baseY + 5.4, 0);
+  const gateRoof = new THREE.Mesh(gableRoofGeo(10.8, 25.6, 8.6), slateRoof);
+  gateRoof.position.set(37.5, baseY + 22.3, 0);
   root.add(gateRoof);
-  addRomanesqueWindowRow(41.6, baseY + 16, 0, 4, 4.2, 1.5, 2.4, Math.PI / 2);
+  addRomanesqueWindowRow(root, 42.35, baseY + 14.8, 0, 5, 4.0, 1.35, 2.3, Math.PI / 2);
+  addTurret(root, 41.8, baseY + 12.0, -11.6, 1.65, 13.5, 6.8, false);
 
-  // 东侧标志性「方转圆」观景方塔（Viereckturm，严格对照实景右侧高塔！）
-  box(root, whiteStone, 8.8, 30, 8.8, 24, baseY + 6, 10.6);
-  // 顶部外挑斗拱方廊（Corbelled Square Crown）
-  box(root, creamTrim, 10.6, 3.2, 10.6, 24, baseY + 35.5, 10.6);
-  // 上承标志性圆柱形观景圆筒与低矮圆锥顶
-  cyl(root, whiteStone, 3.6, 3.7, 7.2, 24, baseY + 38.7, 10.6, 20);
+  // 东南峭壁标志性「方转圆」观景方塔（Viereckturm，位于上下庭院交界南侧，精准对照航拍与南视图！）
+  box(root, whiteStone, 8.4, 29, 8.4, 21.5, baseY + 5.5, 9.8);
+  box(root, creamTrim, 10.2, 3.0, 10.2, 21.5, baseY + 34.0, 9.8);
+  cyl(root, whiteStone, 3.4, 3.5, 6.8, 21.5, baseY + 37.0, 9.8, 20);
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * Math.PI * 2;
-    const wMesh = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.4, 0.3), windowMat);
-    wMesh.position.set(24 + Math.cos(a) * 3.65, baseY + 42.8, 10.6 + Math.sin(a) * 3.65);
+    const wMesh = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.35, 0.28), windowMat);
+    wMesh.position.set(21.5 + Math.cos(a) * 3.45, baseY + 41.0, 9.8 + Math.sin(a) * 3.45);
     wMesh.rotation.y = -a + Math.PI / 2;
     wMesh.userData.skipLines = true;
     root.add(wMesh);
   }
-  const sqTopCone = new THREE.Mesh(new THREE.ConeGeometry(4.2, 4.4, 20), slateRoof);
-  sqTopCone.position.set(24, baseY + 48.1, 10.6);
+  const sqTopCone = new THREE.Mesh(new THREE.ConeGeometry(4.0, 4.2, 20), slateRoof);
+  sqTopCone.position.set(21.5, baseY + 45.9, 9.8);
   root.add(sqTopCone);
-  cyl(root, goldMat, 0.09, 0.14, 2.4, 24, baseY + 50.1, 10.6, 6);
+  cyl(root, goldMat, 0.08, 0.13, 2.2, 21.5, baseY + 47.8, 9.8, 6);
 
-  // 4. 骑士厅（Ritterhaus，北翼）与女眷楼（Kemenate，南翼）
-  box(root, whiteStone, 23, 17, 10.5, 8, baseY + 7, -9.2);
-  const ritterRoof = new THREE.Mesh(gableRoofGeo(11.8, 24, 8.2), slateRoof);
+  // =========================================================================
+  // 4. 北翼骑士厅（Ritterhaus）与南翼女眷楼（Kemenate，合围敞开式上庭院）
+  // =========================================================================
+  box(root, whiteStone, 22, 16.5, 8.2, 6, baseY + 6.0, -9.8);
+  const ritterRoof = new THREE.Mesh(gableRoofGeo(9.4, 23.0, 7.6), slateRoof);
   ritterRoof.rotation.y = Math.PI / 2;
-  ritterRoof.position.set(8, baseY + 24, -9.2);
+  ritterRoof.position.set(6, baseY + 22.5, -9.8);
   root.add(ritterRoof);
-  addRomanesqueWindowRow(8, baseY + 15.5, -14.5, 5, 3.8, 1.5, 2.4, 0);
-  addDormer(4, baseY + 25.5, -13.5, Math.PI);
-  addDormer(12, baseY + 25.5, -13.5, Math.PI);
+  addRomanesqueWindowRow(root, 6, baseY + 14.5, -14.0, 5, 3.6, 1.4, 2.3, 0);
+  addDormer(root, 2, baseY + 23.8, -13.2, Math.PI);
+  addDormer(root, 10, baseY + 23.8, -13.2, Math.PI);
 
-  box(root, whiteStone, 21, 15, 10.0, 6, baseY + 7, 9.6);
-  const kemRoof = new THREE.Mesh(gableRoofGeo(11.2, 22, 7.5), slateRoof);
+  // 南翼女眷楼（Kemenate，更精致紧凑，留出上庭院花园空间）
+  box(root, whiteStone, 15.5, 13.5, 7.2, 1.5, baseY + 6.0, 9.8);
+  const kemRoof = new THREE.Mesh(gableRoofGeo(8.2, 16.4, 6.2), slateRoof);
   kemRoof.rotation.y = Math.PI / 2;
-  kemRoof.position.set(6, baseY + 22, 9.6);
+  kemRoof.position.set(1.5, baseY + 19.5, 9.8);
   root.add(kemRoof);
-  addRomanesqueWindowRow(6, baseY + 14.5, 14.7, 4, 4.0, 1.5, 2.4, 0);
+  addRomanesqueWindowRow(root, 1.5, baseY + 13.5, 13.5, 4, 3.2, 1.3, 2.2, 0);
 
-  // 5. 西侧宏伟五层白石主宫（Palas：平滑三角山墙 + 双角悬挑小塔 + 双层罗马式西凉廊 + 屋顶老虎窗）
-  box(root, whiteStone, 32, 30, 23, -20, baseY + 6, 0);
-  box(root, creamTrim, 32.8, 0.85, 23.8, -20, baseY + 16, 0);
-  box(root, creamTrim, 32.8, 0.85, 23.8, -20, baseY + 25.5, 0);
+  // =========================================================================
+  // 5. 西侧双翼微折角五层白石主宫（Palas：东段歌手厅 + 西段微偏 9° 王座厅）
+  // 严格对照实景航拍平面图的标志性狭长折角轮廓！
+  // =========================================================================
+  // A. 东段主宫翼（歌手厅 Sängersaal, x = -22 ~ -4）
+  box(root, whiteStone, 19, 28, 17.5, -13, baseY + 6, 0);
+  box(root, creamTrim, 19.6, 0.8, 18.2, -13, baseY + 15.5, 0);
+  box(root, creamTrim, 19.6, 0.8, 18.2, -13, baseY + 24.5, 0);
+  const eastPalasRoof = new THREE.Mesh(gableRoofGeo(19.0, 20.2, 13.5), slateRoof);
+  eastPalasRoof.rotation.y = Math.PI / 2;
+  eastPalasRoof.position.set(-13, baseY + 34, 0);
+  root.add(eastPalasRoof);
+  box(root, goldMat, 19.2, 0.55, 0.45, -13, baseY + 47.5, 0);
 
-  const palasRoof = new THREE.Mesh(gableRoofGeo(24.6, 33.4, 15.8), slateRoof);
-  palasRoof.rotation.y = Math.PI / 2;
-  palasRoof.position.set(-20, baseY + 36, 0);
-  root.add(palasRoof);
+  for (const sz of [-1, 1]) {
+    addRomanesqueWindowRow(root, -13, baseY + 12.0, sz * 8.85, 4, 4.0, 1.65, 2.5, 0);
+    addRomanesqueWindowRow(root, -13, baseY + 20.2, sz * 8.85, 4, 4.0, 1.75, 3.2, 0);
+    addRomanesqueWindowRow(root, -13, baseY + 29.0, sz * 8.85, 4, 4.0, 1.65, 2.5, 0);
+    addDormer(root, -17, baseY + 35.8, sz * 8.0, sz > 0 ? 0 : Math.PI);
+    addDormer(root, -9, baseY + 35.8, sz * 8.0, sz > 0 ? 0 : Math.PI);
+  }
 
-  // 实景平滑三角形白石山墙（取代此前生硬阶梯方块）
+  // B. 西段主宫翼（王座厅 Thronsaal + 西立面三角山墙与双层罗马式观景凉廊，微向西南偏折 9°！）
+  const westWing = new THREE.Group();
+  westWing.position.set(-22, 0, 0.4);
+  westWing.rotation.y = 0.15; // 还原平面图西主宫标志性向西南微折角
+
+  box(westWing, whiteStone, 21, 30.5, 19.2, -9.5, baseY + 6, 0);
+  box(westWing, creamTrim, 21.6, 0.85, 19.9, -9.5, baseY + 16.0, 0);
+  box(westWing, creamTrim, 21.6, 0.85, 19.9, -9.5, baseY + 25.5, 0);
+  const westPalasRoof = new THREE.Mesh(gableRoofGeo(20.8, 22.0, 14.8), slateRoof);
+  westPalasRoof.rotation.y = Math.PI / 2;
+  westPalasRoof.position.set(-9.5, baseY + 36.5, 0);
+  westWing.add(westPalasRoof);
+  box(westWing, goldMat, 21.0, 0.58, 0.48, -9.5, baseY + 51.3, 0);
+
+  // 西立面平滑三角形白石山墙
   const gableShape = new THREE.Shape();
-  gableShape.moveTo(-11.5, 0);
-  gableShape.lineTo(11.5, 0);
-  gableShape.lineTo(0, 15.6);
+  gableShape.moveTo(-9.6, 0);
+  gableShape.lineTo(9.6, 0);
+  gableShape.lineTo(0, 14.6);
   gableShape.closePath();
   const gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: 1.0, bevelEnabled: false });
   const gUv = gableGeo.getAttribute("uv");
@@ -388,47 +548,47 @@ export function createNeuschwansteinCastle(_kit: SurfaceKit): THREE.Group {
     gUv.needsUpdate = true;
   }
   gableGeo.rotateY(Math.PI / 2);
-  for (const gx of [-36.4, -4.4]) {
-    const gMesh = new THREE.Mesh(gableGeo, whiteStone);
-    gMesh.position.set(gx, baseY + 36, 0);
-    gMesh.userData.keepUv = true;
-    root.add(gMesh);
-  }
-  // 屋脊金色骑士雕饰脊线
-  box(root, goldMat, 31.8, 0.6, 0.5, -20, baseY + 51.8, 0);
+  const westGable = new THREE.Mesh(gableGeo, whiteStone);
+  westGable.position.set(-20.4, baseY + 36.5, 0);
+  westGable.userData.keepUv = true;
+  westWing.add(westGable);
 
-  // 主宫南北立面三层罗马式双联拱窗阵列 + 屋顶老虎窗
   for (const sz of [-1, 1]) {
-    addRomanesqueWindowRow(-20, baseY + 12.5, sz * 11.6, 6, 4.4, 1.75, 2.7, 0);
-    addRomanesqueWindowRow(-20, baseY + 21.0, sz * 11.6, 6, 4.4, 1.85, 3.4, 0);
-    addRomanesqueWindowRow(-20, baseY + 30.2, sz * 11.6, 5, 4.8, 1.75, 2.7, 0);
-    addDormer(-28, baseY + 38, sz * 10.6, sz > 0 ? 0 : Math.PI);
-    addDormer(-20, baseY + 38, sz * 10.6, sz > 0 ? 0 : Math.PI);
-    addDormer(-12, baseY + 38, sz * 10.6, sz > 0 ? 0 : Math.PI);
+    addRomanesqueWindowRow(westWing, -9.5, baseY + 12.5, sz * 9.7, 4, 4.2, 1.7, 2.6, 0);
+    addRomanesqueWindowRow(westWing, -9.5, baseY + 21.0, sz * 9.7, 4, 4.2, 1.8, 3.4, 0);
+    addRomanesqueWindowRow(westWing, -9.5, baseY + 30.2, sz * 9.7, 4, 4.2, 1.7, 2.6, 0);
+    addDormer(westWing, -14, baseY + 38.2, sz * 8.8, sz > 0 ? 0 : Math.PI);
+    addDormer(westWing, -5, baseY + 38.2, sz * 8.8, sz > 0 ? 0 : Math.PI);
   }
 
-  // 西立面标志性双层罗马式观景凉廊（Loggia Balcony with colonnettes & corbels）
-  box(root, darkRecess, 1.8, 12.5, 13.5, -35.6, baseY + 17, 0);
-  box(root, creamTrim, 2.8, 1.0, 14.6, -36.1, baseY + 16.5, 0);
-  box(root, creamTrim, 2.8, 1.0, 14.6, -36.1, baseY + 23.0, 0);
-  box(root, creamTrim, 2.6, 0.9, 14.4, -36.0, baseY + 29.5, 0);
-  for (let lz = -5.2; lz <= 5.3; lz += 2.6) {
-    cyl(root, whiteStone, 0.28, 0.32, 12.4, -36.8, baseY + 17.2, lz, 8);
+  // 西立面双层悬挑罗马式观景凉廊（Loggia Balcony）
+  box(westWing, darkRecess, 1.8, 12.2, 12.0, -19.8, baseY + 17.0, 0);
+  box(westWing, creamTrim, 2.8, 0.95, 13.0, -20.2, baseY + 16.5, 0);
+  box(westWing, creamTrim, 2.8, 0.95, 13.0, -20.2, baseY + 22.8, 0);
+  box(westWing, creamTrim, 2.6, 0.85, 12.8, -20.1, baseY + 29.0, 0);
+  for (let lz = -4.6; lz <= 4.7; lz += 2.3) {
+    cyl(westWing, whiteStone, 0.26, 0.3, 12.0, -21.0, baseY + 17.2, lz, 8);
   }
-  addRomanesqueWindowRow(-35.9, baseY + 20.0, 0, 4, 3.2, 1.45, 2.9, Math.PI / 2);
-  addRomanesqueWindowRow(-35.9, baseY + 26.5, 0, 4, 3.2, 1.45, 2.9, Math.PI / 2);
+  addRomanesqueWindowRow(westWing, -20.1, baseY + 19.8, 0, 4, 2.8, 1.35, 2.8, Math.PI / 2);
+  addRomanesqueWindowRow(westWing, -20.1, baseY + 26.2, 0, 4, 2.8, 1.35, 2.8, Math.PI / 2);
 
-  // 6. 高低错落的童话尖塔群（65m 北主圆塔 + 南圆塔 + 西北/西南悬挑角楼 + 东北圆塔）
-  addTurret(-8, baseY + 6, -12.0, 4.1, 44, 18.5, true);   // 北主圆塔（最高标志尖塔）
-  addTurret(-6, baseY + 6, 12.0, 3.4, 34, 15.0, true);    // 南圆塔
-  addTurret(-35.8, baseY + 24, -11.4, 1.85, 14, 9.5, false); // 西北悬挑小角塔（呼应实景西山墙双角塔）
-  addTurret(-35.8, baseY + 24, 11.4, 1.85, 14, 9.5, false);  // 西南悬挑小角塔
-  addTurret(19.5, baseY + 6, -11.6, 2.5, 24, 10.5, false);   // 东北圆塔
-  addTurret(40.5, baseY + 14, -10.5, 1.7, 13, 6.8, false);   // 门楼东北悬挑小角塔
+  // 西立面双角悬挑小角塔（Bartizans）
+  addTurret(westWing, -19.8, baseY + 24, -9.5, 1.75, 13.5, 9.2, false);
+  addTurret(westWing, -19.8, baseY + 24, 9.5, 1.75, 13.5, 9.2, false);
+  root.add(westWing);
 
-  // 夜间山崖仰射暖光与童话城堡窗光
+  // =========================================================================
+  // 6. 高低错落的童话尖塔群（精确按平面图落位：北主二阶圆塔 65m + 南折角圆塔 + 东北塔）
+  // =========================================================================
+  addTurret(root, -20.5, baseY + 6, -10.5, 3.9, 41, 17.5, true, true);  // 65m 北主圆塔（二阶八角灯笼尖顶！）
+  addTurret(root, -20.5, baseY + 6, 10.2, 3.2, 33, 14.5, true, false);  // 南折角阶梯圆塔（卡在东西主宫折角！）
+  addTurret(root, 17.5, baseY + 6, -11.5, 2.4, 22, 9.8, false, false);  // 东北圆塔
+
+  // =========================================================================
+  // 7. 夜间模式：山崖暖白定向仰射与城堡窗光
+  // =========================================================================
   const palasTarget = new THREE.Object3D();
-  palasTarget.position.set(-16, baseY + 28, -2);
+  palasTarget.position.set(-18, baseY + 28, -2);
   root.add(palasTarget);
 
   const cliffSpotS = new THREE.SpotLight(0xffe2b5, 0, 145, 0.58, 0.65, 1.65);
