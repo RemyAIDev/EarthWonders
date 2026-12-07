@@ -1,15 +1,24 @@
 import * as THREE from "three";
 import type tellux from "tellux";
 import type { Wonder } from "./wonders";
+import { getLocaleMeta, getWonderDisplayName } from "./i18n";
 
 export interface LandmarkMarkerInfo {
   id: string;
   index: number;
   category: string;
   nameZh: string;
+  nameEn?: string;
   position: THREE.Vector3;
   normal: THREE.Vector3;
 }
+
+function estimateMarkerLabelWidth(marker: LandmarkMarkerInfo, pad: number): number {
+  const label = getWonderDisplayName({ id: marker.id, nameZh: marker.nameZh, nameEn: marker.nameEn ?? marker.nameZh });
+  const perChar = getLocaleMeta().script === "cjk" ? 14 : 9.5;
+  return Math.max(116, Math.min(260, Math.round(label.length * perChar + pad)));
+}
+
 
 export function initLandmarkMarkers(
   viewer: InstanceType<typeof tellux.Viewer>,
@@ -32,6 +41,7 @@ export function initLandmarkMarkers(
         index: w.index,
         category: w.category,
         nameZh: w.nameZh,
+        nameEn: w.nameEn,
         position,
         normal,
       });
@@ -51,6 +61,7 @@ export function initLandmarkMarkers(
         index: w.index,
         category: w.category,
         nameZh: w.nameZh,
+        nameEn: w.nameEn,
         position,
         normal,
       });
@@ -203,7 +214,7 @@ function pushVisibleBox(
   offsetY: number,
 ): void {
   // anchor: "bottom", pixelOffset: [offsetX, offsetY]（+offsetY 为屏幕向上，DOM Y 向下）
-  const hitW = Math.max(116, Math.min(240, marker.nameZh.length * 14 + 52));
+  const hitW = estimateMarkerLabelWidth(marker, 52);
   const hitH = 38;
   const anchorX = screenX + offsetX;
   const pillBottomY = screenY - offsetY;
@@ -324,7 +335,7 @@ export function updateMarkerOcclusion(options: MarkerOcclusionUpdateOptions): vo
       }
     }
 
-    const boxW = Math.max(124, Math.min(230, marker.nameZh.length * 14 + 48));
+    const boxW = estimateMarkerLabelWidth(marker, 48);
     const boxH = 36;
     _candidates.push({ marker, screenX, screenY, boxW, boxH });
   }

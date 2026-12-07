@@ -1,6 +1,7 @@
 import type { Wonder } from "../wonders";
 import { WONDERS } from "../wonders";
 import { getReferencePhoto, resolvePhotoUrl } from "../data/referencePhotos";
+import { formatPhotoCredit, getLocalizedWonder, t } from "../i18n";
 
 export interface DetailPanelElements {
   detailEl: HTMLElement | null;
@@ -70,8 +71,8 @@ export class DetailPanelController {
     detailEl?.classList.add("minimized");
     if (btnMinimize) {
       btnMinimize.textContent = "▼";
-      btnMinimize.title = "展开详情卡 [M]";
-      btnMinimize.setAttribute("aria-label", "展开详情卡");
+      btnMinimize.title = t("detail.expandTitle");
+      btnMinimize.setAttribute("aria-label", t("detail.expand"));
     }
   }
 
@@ -81,8 +82,8 @@ export class DetailPanelController {
     detailEl?.classList.remove("minimized");
     if (btnMinimize) {
       btnMinimize.textContent = "▲";
-      btnMinimize.title = "收起详情卡 [M]";
-      btnMinimize.setAttribute("aria-label", "收起详情卡");
+      btnMinimize.title = t("detail.collapseTitle");
+      btnMinimize.setAttribute("aria-label", t("detail.collapse"));
     }
   }
 
@@ -90,11 +91,11 @@ export class DetailPanelController {
     const { btnWireframe, btnNightmode } = this.els;
     if (btnWireframe) {
       btnWireframe.classList.remove("active");
-      btnWireframe.textContent = "📐 线框网格";
+      btnWireframe.textContent = t("detail.wireframe");
     }
     if (btnNightmode) {
       btnNightmode.classList.remove("active");
-      btnNightmode.textContent = "🌓 窗光夜景";
+      btnNightmode.textContent = t("detail.nightMode");
     }
   }
 
@@ -117,18 +118,19 @@ export class DetailPanelController {
     onRenderList?.();
     this.expand();
 
+    const loc = getLocalizedWonder(wonder);
     if (detailKicker) {
-      detailKicker.textContent = `${String(wonder.index).padStart(2, "0")} / ${String(WONDERS.length).padStart(2, "0")} · ${wonder.completed}`;
+      detailKicker.textContent = `${String(wonder.index).padStart(2, "0")} / ${String(WONDERS.length).padStart(2, "0")} · ${loc.completed}`;
     }
-    if (detailTitle) detailTitle.textContent = wonder.nameZh;
-    if (detailEn) detailEn.textContent = `${wonder.nameEn} · ${wonder.place}`;
-    if (detailBlurb) detailBlurb.textContent = wonder.blurb;
+    if (detailTitle) detailTitle.textContent = loc.name;
+    if (detailEn) detailEn.textContent = loc.secondaryName ? `${loc.secondaryName} · ${loc.place}` : loc.place;
+    if (detailBlurb) detailBlurb.textContent = loc.blurb;
 
     // 渲染技术与工程规格参数 (Specs)
     if (specsEl) {
-      if (wonder.specs && Object.keys(wonder.specs).length > 0) {
+      if (loc.specs && Object.keys(loc.specs).length > 0) {
         specsEl.replaceChildren();
-        for (const [lbl, val] of Object.entries(wonder.specs)) {
+        for (const [lbl, val] of Object.entries(loc.specs)) {
           const item = document.createElement("div");
           item.className = "spec-item";
           const lSpan = document.createElement("span");
@@ -161,9 +163,9 @@ export class DetailPanelController {
     if (comparisonEl && comparisonImage && comparisonSource && comparisonCredit) {
       if (photo) {
         comparisonImage.classList.remove("image-unavailable");
-        comparisonImage.alt = photo.alt;
+        comparisonImage.alt = t("detail.photoAlt", { name: loc.name });
         comparisonSource.href = photo.page;
-        comparisonCredit.textContent = photo.credit;
+        comparisonCredit.textContent = formatPhotoCredit(photo.credit);
 
         const primaryUrl = resolvePhotoUrl(photo.image);
         const token = ++this.photoLoadToken;
@@ -183,7 +185,7 @@ export class DetailPanelController {
             return;
           }
           comparisonImage.classList.add("image-unavailable");
-          comparisonCredit.textContent = `${photo.credit} · 照片加载失败，可打开来源页面查看`;
+          comparisonCredit.textContent = t("detail.photoError", { credit: formatPhotoCredit(photo.credit) });
         };
 
         comparisonImage.onload = () => {
@@ -224,8 +226,8 @@ export class DetailPanelController {
     this.isMinimizedState = false;
     if (this.els.btnMinimize) {
       this.els.btnMinimize.textContent = "▲";
-      this.els.btnMinimize.title = "收起详情卡 [M]";
-      this.els.btnMinimize.setAttribute("aria-label", "收起详情卡");
+      this.els.btnMinimize.title = t("detail.collapseTitle");
+      this.els.btnMinimize.setAttribute("aria-label", t("detail.collapse"));
     }
     this.resetInspectionMode();
   }

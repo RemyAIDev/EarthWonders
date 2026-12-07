@@ -1,3 +1,4 @@
+import { t } from "../src/i18n";
 import { describe, expect, it, vi } from "vitest";
 import { DetailPanelController } from "../src/ui/detailPanel";
 import { WONDERS } from "../src/wonders";
@@ -59,14 +60,14 @@ describe("DetailPanelController - Minimize & Expand", () => {
     expect(controller.isMinimized).toBe(true);
     expect(els.detailEl.classList.contains("minimized")).toBe(true);
     expect(els.btnMinimize.textContent).toBe("▼");
-    expect(els.btnMinimize.title).toBe("展开详情卡 [M]");
+    expect(els.btnMinimize.title).toBe(t("detail.expandTitle"));
 
     // Expand
     controller.expand();
     expect(controller.isMinimized).toBe(false);
     expect(els.detailEl.classList.contains("minimized")).toBe(false);
     expect(els.btnMinimize.textContent).toBe("▲");
-    expect(els.btnMinimize.title).toBe("收起详情卡 [M]");
+    expect(els.btnMinimize.title).toBe(t("detail.collapseTitle"));
 
     // Toggle
     controller.toggleMinimize();

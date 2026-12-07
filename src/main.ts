@@ -4,6 +4,17 @@ import { AtmosphereManager } from "./atmosphereEffects";
 import { keepCameraTuned, suppressBlackscreenEffects } from "./controlsCompat";
 import { FlightController } from "./flight";
 import { HotspotManager } from "./hotspotManager";
+import {
+  applyDomI18n,
+  getLocale,
+  getLocalizedWonder,
+  getWonderDisplayName,
+  initI18n,
+  loadLocaleContent,
+  mountLanguageSwitcher,
+  onLocaleChange,
+  t,
+} from "./i18n";
 import { LandmarkManager } from "./landmarkManager";
 import { LandmarkOrbitManager } from "./landmarkOrbit";
 import { hitTestVisibleMarker, initLandmarkMarkers, updateMarkerOcclusion, type LandmarkMarkerInfo } from "./markerOcclusion";
@@ -94,7 +105,7 @@ function showError(err: unknown) {
   console.error("EarthWonders initialization failed:", err);
   if (errorBox) errorBox.classList.remove("hidden");
   if (errorMsg) {
-    errorMsg.textContent = "加载失败，请检查网络连接后刷新页面重试。";
+    errorMsg.textContent = t("error.loadFailedBody");
   }
 }
 
@@ -142,7 +153,7 @@ function toggleZenMode(forceState?: boolean) {
 
   if (appState.zenModeActive) {
     if (zenToast) {
-      zenToast.textContent = "已进入沉浸纯享模式 · 按 Z 键或点击任意处退出";
+      zenToast.textContent = t("toast.zenEntered");
       zenToast.classList.remove("hidden");
       if (zenToastTimeout) window.clearTimeout(zenToastTimeout);
       zenToastTimeout = window.setTimeout(() => {
@@ -216,7 +227,7 @@ function applyNightModeState(isNight: boolean, activePreset?: SolarPreset) {
   const btnNightEl = document.getElementById("btn-nightmode");
   if (btnNightEl) {
     btnNightEl.classList.toggle("active", isNight);
-    btnNightEl.textContent = isNight ? "🌙 夜间窗光" : "🌓 窗光夜景";
+    btnNightEl.textContent = isNight ? t("detail.nightModeOn") : t("detail.nightMode");
   }
 
   if (appState.currentWonder) {
@@ -232,8 +243,8 @@ function applyNightModeState(isNight: boolean, activePreset?: SolarPreset) {
 function syncSolarUI(state: SolarState) {
   const formatted = formatSolarHour(state.hour);
   const phaseSuffix =
-    state.phase === "dusk" ? "·暮" : state.phase === "dawn" ? "·晨" : state.phase === "night" ? "·夜" : "";
-  const labelText = state.isRealtime ? `${formatted} 实时${phaseSuffix}` : formatted;
+    state.phase === "dusk" ? t("dock.phaseDusk") : state.phase === "dawn" ? t("dock.phaseDawn") : state.phase === "night" ? t("dock.phaseNight") : "";
+  const labelText = state.isRealtime ? `${formatted} ${t("dock.timeLiveTag")}${phaseSuffix}` : formatted;
   if (labelText !== lastRenderedTimeLabel) {
     if (solarTimeLabel) solarTimeLabel.textContent = labelText;
     if (btnSolarMobileTime) btnSolarMobileTime.textContent = formatted;
@@ -261,7 +272,7 @@ function syncSolarUI(state: SolarState) {
 
   if (btnTimelapse) {
     btnTimelapse.classList.toggle("active", state.isPlaying);
-    btnTimelapse.textContent = state.isPlaying ? "⏸ 暂停" : "▶ 延时";
+    btnTimelapse.textContent = state.isPlaying ? t("dock.timelapsePause") : t("dock.timelapsePlay");
   }
   if (btnSolarMobileTime) {
     btnSolarMobileTime.classList.toggle("playing", state.isPlaying);
@@ -277,7 +288,7 @@ function updateDroneBtn() {
   const icon = btnDroneOrbit.querySelector(".orbit-icon");
   const text = btnDroneOrbit.querySelector(".orbit-text");
   if (icon) icon.textContent = isOrbiting ? "⏹" : "🛸";
-  if (text) text.textContent = isOrbiting ? "停止环绕" : "航拍环绕";
+  if (text) text.textContent = isOrbiting ? t("dock.orbitStop") : t("dock.orbitStart");
 }
 
 function renderList() {
@@ -297,11 +308,11 @@ function renderList() {
     const copy = document.createElement("span");
     const name = document.createElement("span");
     name.className = "name";
-    name.textContent = wonder.nameZh;
+    name.textContent = getWonderDisplayName(wonder);
 
     const place = document.createElement("div");
     place.className = "meta";
-    place.textContent = wonder.place;
+    place.textContent = getLocalizedWonder(wonder).place;
 
     copy.append(name, place);
     btn.append(index, copy);
@@ -355,7 +366,7 @@ async function visit(wonder: Wonder, initialPreset?: SolarPreset) {
   atmosphereManager?.setWonder(wonder, landmarkManager?.getLandmarkGroup(wonder.id));
   atmosphereManager?.setNightMode(appState.landmarkNightOn);
 
-  setStatus(`飞向 ${wonder.nameZh}`);
+  setStatus(t("status.flyingTo", { name: getWonderDisplayName(wonder) }));
 
   const arrivedPivot = await flightController.flyToWonder(wonder);
   if (appState.selectedId !== wonder.id || tourManager?.isTouring) return;
@@ -367,7 +378,7 @@ async function visit(wonder: Wonder, initialPreset?: SolarPreset) {
       collapsePanel(); // 窄屏及移动端自动收起列表抽屉
     }
   } else {
-    setStatus(`已中断飞向 ${wonder.nameZh} · 可再次点击前往`);
+    setStatus(t("status.flightInterrupted", { name: getWonderDisplayName(wonder) }));
     return;
   }
 
@@ -379,7 +390,7 @@ async function visit(wonder: Wonder, initialPreset?: SolarPreset) {
     if (appState.wireframeOn) {
       landmarkManager?.setWireframe(wonder.id, true);
     }
-    setStatus(`${wonder.nameZh} · ${wonder.place}`);
+    setStatus(`${getWonderDisplayName(wonder)} · ${getLocalizedWonder(wonder).place}`);
   }
 }
 
@@ -411,8 +422,16 @@ async function flyToSpace() {
   detailPanel.hideDetail();
   expandPanel(); // 返回太空视角时自动展开景点列表
   renderList();
-  setStatus("返回太空视角");
+  setStatus(t("status.spaceView"));
   await flightController.flyToSpace();
+}
+
+function refreshGlobeMarkers() {
+  if (!viewer) return;
+  for (const wonder of WONDERS) {
+    viewer.entities.remove(wonder.id);
+    addMarker(viewer, wonder);
+  }
 }
 
 function addMarker(current: InstanceType<typeof tellux.Viewer>, wonder: Wonder) {
@@ -426,7 +445,7 @@ function addMarker(current: InstanceType<typeof tellux.Viewer>, wonder: Wonder) 
     },
     symbol: {
       text: {
-        text: `${wonder.index}  ${wonder.nameZh}`,
+        text: `${wonder.index}  ${getWonderDisplayName(wonder)}`,
         fontSize: 15,
         fontWeight: "bold",
         color: "#f8fbff",
@@ -462,7 +481,7 @@ function bindViewerEvents(current: InstanceType<typeof tellux.Viewer>) {
         isWebGLContextLost = true;
         droneOrbitController?.stop();
         solarController?.stopTimelapse();
-        setStatus("图形上下文暂时中断，正在自动恢复 3D 场景…");
+        setStatus(t("status.contextLost"));
       },
       false,
     );
@@ -478,9 +497,9 @@ function bindViewerEvents(current: InstanceType<typeof tellux.Viewer>) {
         landmarkManager?.updateProximityVisibility(appState.activePivotPos);
         triggerTilesetRecovery(getSurfaceTileset(current));
         if (appState.currentWonder) {
-          setStatus(`${appState.currentWonder.nameZh} · ${appState.currentWonder.place}`);
+          setStatus(`${getWonderDisplayName(appState.currentWonder)} · ${getLocalizedWonder(appState.currentWonder).place}`);
         } else {
-          setStatus("地球已恢复渲染 · 拖动旋转或点击地标探索");
+          setStatus(t("status.contextRestored"));
         }
       },
       false,
@@ -580,9 +599,38 @@ function bindViewerEvents(current: InstanceType<typeof tellux.Viewer>) {
 }
 
 async function boot() {
+  initI18n("page.title.main");
+  await loadLocaleContent();
+  applyDomI18n(document);
+  mountLanguageSwitcher(document.getElementById("lang-switcher"), "page.title.main");
+  onLocaleChange(() => {
+    lastRenderedTimeLabel = "";
+    renderList();
+    refreshGlobeMarkers();
+    if (appState.currentWonder) {
+      detailPanel.showDetail(appState.currentWonder);
+    }
+    if (solarController) {
+      syncSolarUI(solarController.getState());
+    }
+    const wfBtn = document.getElementById("btn-wireframe");
+    if (wfBtn) {
+      wfBtn.textContent = appState.wireframeOn ? t("detail.wireframeOn") : t("detail.wireframe");
+    }
+    const nmBtn = document.getElementById("btn-nightmode");
+    if (nmBtn) {
+      nmBtn.textContent = appState.landmarkNightOn ? t("detail.nightModeOn") : t("detail.nightMode");
+    }
+    setStatus(
+      appState.currentWonder
+        ? `${getWonderDisplayName(appState.currentWonder)} · ${getLocalizedWonder(appState.currentWonder).place}`
+        : t("status.ready"),
+    );
+  });
+
   const container = document.getElementById("viewer");
   if (!(container instanceof HTMLElement)) {
-    throw new Error("找不到 #viewer 容器");
+    throw new Error("Missing #viewer container");
   }
 
   renderList();
@@ -697,7 +745,7 @@ async function boot() {
     landmarkOrbitManager?.deactivate();
     if (tourManager?.isTouring) {
       tourManager.stopTour();
-      setStatus("已停止巡礼");
+      setStatus(t("status.tourStop"));
       return;
     }
     void tourManager?.runTour(appState.activeCategory);
@@ -710,6 +758,7 @@ async function boot() {
   btnCompare?.addEventListener("click", () => {
     const currentId = appState.currentWonder?.id;
     const url = new URL("./compare.html", window.location.href);
+    url.searchParams.set("lang", getLocale());
     if (currentId) {
       const defaults = ["burj", "giza", "eiffel", "liberty"].filter((id) => id !== currentId).slice(0, 3);
       url.searchParams.set("ids", [currentId, ...defaults].join(","));
@@ -807,7 +856,7 @@ async function boot() {
         ent.show = appState.activeCategory === "all" || wonder.category === appState.activeCategory;
       }
     }
-    setStatus(`已切换至「${target.textContent?.trim()}」分类`);
+    setStatus(t("status.categorySwitched", { category: target.textContent?.trim() ?? "" }));
   });
 
   // 绑定深度工程剖析模式 (Pentagon3D 模式)
@@ -817,7 +866,7 @@ async function boot() {
   btnWireframe?.addEventListener("click", () => {
     appState.wireframeOn = !appState.wireframeOn;
     btnWireframe.classList.toggle("active", appState.wireframeOn);
-    btnWireframe.textContent = appState.wireframeOn ? "📐 线框开启" : "📐 线框网格";
+    btnWireframe.textContent = appState.wireframeOn ? t("detail.wireframeOn") : t("detail.wireframe");
     if (appState.currentWonder) {
       updateUrl(
         appState.currentWonder.id,
@@ -874,7 +923,7 @@ async function boot() {
     hotspotManager?.setOrbitMode(isOrbiting);
     if (isOrbiting) {
       landmarkOrbitManager?.deactivate();
-      setStatus("🚁 航拍环绕中 (自适应瓦片防抖与全景渲染) · 点击或拖动任意处停止");
+      setStatus(t("status.orbitActive"));
     } else if (
       appState.currentWonder &&
       appState.activePivotPos &&
@@ -882,12 +931,12 @@ async function boot() {
       !tourManager?.isTouring
     ) {
       landmarkOrbitManager?.activate(appState.currentWonder, appState.activePivotPos);
-      setStatus(`${appState.currentWonder.nameZh} · ${appState.currentWonder.place}`);
+      setStatus(`${getWonderDisplayName(appState.currentWonder)} · ${getLocalizedWonder(appState.currentWonder).place}`);
     }
   });
 
   // 加载地标材质系统并初始化 LandmarkManager
-  setStatus("地球已启动，正在加载景点材质…");
+  setStatus(t("status.loadingMaterials"));
   const kit = await loadSurfaceKit();
   landmarkManager = new LandmarkManager(current, kit);
   landmarkManager.preloadBackground();
@@ -938,7 +987,7 @@ async function boot() {
   // 绑定光影预设、滑块、延时与移动端折叠面板事件
   btnSolarRealtime?.addEventListener("click", () => {
     solarController?.setRealtime();
-    setStatus("已恢复当前现实正常时间 (实时光影)");
+    setStatus(t("status.realtimeRestored"));
   });
   btnSolarDawn?.addEventListener("click", () => {
     solarController?.setPreset("dawn");
@@ -985,11 +1034,11 @@ async function boot() {
       droneOrbitController.stop();
     } else {
       if (flightController?.isFlying) {
-        setStatus("正在飞行中，飞抵后即可开启航拍环绕");
+        setStatus(t("status.orbitWaitFlight"));
         return;
       }
       if (!appState.currentWonder) {
-        setStatus("请先选择一个奇迹，再开启航拍环绕");
+        setStatus(t("status.orbitSelectFirst"));
         return;
       }
       if (!appState.activePivotPos) {
@@ -1006,19 +1055,19 @@ async function boot() {
         }
       }
       if (!appState.activePivotPos) {
-        setStatus("正在对齐建筑中心，请稍候重试");
+        setStatus(t("status.orbitAligning"));
         return;
       }
       droneOrbitController?.start(appState.currentWonder, appState.activePivotPos);
       hotspotManager?.closeCard(true);
-      setStatus(`已开启「${appState.currentWonder.nameZh}」360° 航拍环绕 · 拖动鼠标或按 O 键退出`);
+      setStatus(t("status.orbitStarted", { name: getWonderDisplayName(appState.currentWonder) }));
     }
     updateDroneBtn();
   });
 
   btnPostcard?.addEventListener("click", () => {
     if (!appState.currentWonder || !viewer) {
-      setStatus("请先选择或飞抵一座奇迹，再生成明信片 📷");
+      setStatus(t("status.postcardSelectFirst"));
       return;
     }
     const currentViewer = viewer;
@@ -1044,10 +1093,10 @@ async function boot() {
           isNight: appState.landmarkNightOn || btnSolarNight?.classList.contains("active"),
         });
         showPostcardModal(cardCanvas, targetWonder);
-        setStatus(`已为「${targetWonder.nameZh}」生成专属建筑明信片 📷`);
+        setStatus(t("status.postcardGenerated", { name: getWonderDisplayName(targetWonder) }));
       } catch (err) {
         console.error("生成明信片失败:", err);
-        setStatus("生成明信片时出错，请重试");
+        setStatus(t("status.postcardFailed"));
       } finally {
         for (const item of markersToRestore) {
           item.ent.show = item.show;
@@ -1160,7 +1209,7 @@ async function boot() {
   requestAnimationFrame(renderLoop);
 
   if (!flightController.isFlying && !tourManager.isTouring && appState.selectedId === null) {
-    setStatus("拖动地球 · 点击分类/列表快速飞向奇迹 · O 键航拍环绕 · T 键环球巡礼");
+    setStatus(t("status.ready"));
   }
 }
 

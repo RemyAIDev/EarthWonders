@@ -1,3 +1,4 @@
+import type { UiMessageKey } from "./i18n/types";
 export interface LandmarkDimension {
   id: string;
   width: number;
@@ -28,6 +29,7 @@ export interface LineupLayout {
 export interface ComparePreset {
   id: string;
   label: string;
+  labelKey: UiMessageKey;
   description: string;
   ids: string[];
 }
@@ -38,30 +40,35 @@ export const COMPARE_PRESETS: ComparePreset[] = [
   {
     id: "skyline-titans",
     label: "天际线巅峰",
+    labelKey: "compare.preset.skylineTitans",
     description: "哈利法塔 · 默迪卡 118 · 东京晴空塔 · 复仇者大厦",
     ids: ["burj", "merdeka118", "skytree", "avengerstower"],
   },
   {
     id: "ancient-ruins",
     label: "古代遗迹同现",
+    labelKey: "compare.preset.ancientRuins",
     description: "吉萨金字塔 · 罗马斗兽场 · 奇琴伊察 · 雅典帕特农神庙",
     ids: ["giza", "colosseum", "chichen", "parthenon"],
   },
   {
     id: "megastructures",
     label: "超级巨构横评",
+    labelKey: "compare.preset.megastructures",
     description: "成都环球中心 · 五角大楼 · 苹果总部 · 罗马斗兽场",
     ids: ["globalcenter", "pentagon", "apple", "colosseum"],
   },
   {
     id: "great-bridges",
     label: "跨海桥梁之王",
+    labelKey: "compare.preset.greatBridges",
     description: "金门大桥 · 明石海峡大桥 · 米约高架桥 · 伦敦塔桥",
     ids: ["goldengate", "akashi", "millau", "towerbridge"],
   },
   {
     id: "towers-and-sails",
     label: "高塔与地标",
+    labelKey: "compare.preset.towersAndIcons",
     description: "加拿大电视塔 · 台北 101 · 迪拜帆船酒店 · 基督像",
     ids: ["cntower", "taipei101", "burjalarab", "christ"],
   },

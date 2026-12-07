@@ -2,6 +2,7 @@ import type tellux from "tellux";
 import type { FlightController } from "./flight";
 import { waitForMapTiles } from "./tileOptimization";
 import { WONDERS, type Wonder } from "./wonders";
+import { getWonderDisplayName, t } from "./i18n";
 
 export interface TourManagerConfig {
   viewer: InstanceType<typeof tellux.Viewer>;
@@ -62,9 +63,9 @@ export class TourManager {
 
     if (this.btnTour) {
       this.btnTour.classList.add("active");
-      this.btnTour.textContent = "巡礼中…";
+      this.btnTour.textContent = t("action.touring");
     }
-    this.onStatusChange("开始环球巡礼");
+    this.onStatusChange(t("status.tourStart"));
 
     const tourList = category === "all" ? WONDERS : WONDERS.filter((w) => w.category === category);
     const isMobile = typeof window !== "undefined" && window.innerWidth <= 768;
@@ -75,16 +76,16 @@ export class TourManager {
         if (!isActive()) break;
         try {
           this.onWonderStep(wonder);
-          this.onStatusChange(`巡礼 ${wonder.index}/${WONDERS.length} · ${wonder.nameZh}`);
+          this.onStatusChange(t("status.tourStep", { index: wonder.index, total: WONDERS.length, name: getWonderDisplayName(wonder) }));
 
           await this.flight.flyToWonder(wonder, true);
           if (!isActive()) break;
 
-          this.onStatusChange(`等待地图加载 · ${wonder.nameZh}`);
+          this.onStatusChange(t("status.tourWaiting", { name: getWonderDisplayName(wonder) }));
           await waitForMapTiles(this.viewer, isActive, tileMaxWaitMs, 800);
           if (!isActive()) break;
 
-          this.onStatusChange(`巡礼 ${wonder.index}/${WONDERS.length} · ${wonder.nameZh}`);
+          this.onStatusChange(t("status.tourStep", { index: wonder.index, total: WONDERS.length, name: getWonderDisplayName(wonder) }));
           await interruptibleSleep(isMobile ? 4500 : 6000, isActive);
         } catch (err) {
           console.warn(`Tour step failed at ${wonder.id}, advancing to next wonder:`, err);
@@ -93,7 +94,7 @@ export class TourManager {
     } finally {
       if (generation === this.tourGeneration) {
         this.stopTour();
-        this.onStatusChange("巡礼结束 · 可继续点选遗址");
+        this.onStatusChange(t("status.tourEnd"));
       }
     }
   }
@@ -104,7 +105,7 @@ export class TourManager {
       this.tourGeneration += 1;
       if (this.btnTour) {
         this.btnTour.classList.remove("active");
-        this.btnTour.textContent = "环球巡礼";
+        this.btnTour.textContent = t("action.tour");
       }
       this.onTourEnded();
     }
