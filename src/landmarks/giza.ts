@@ -249,9 +249,6 @@ function createGreatSphinxGroup(
   box(sphinx, sphinxMat, 2.0, 2.8, 1.6, 0, 20.4, 37.2);
 
   // 4. 狮身人面像神庙露天遗址（贴地敞开式废墟：断续风化残墙、高低参差方柱列、残存石过梁与散落巨石）
-  // 贴地沙石庭院地面（无抬高实心箱体）
-  box(sphinx, trenchMat, 34, 0.32, 26, 0, 0, 70);
-
   // 断续风化的外围残垣（南北西三向呈不规则高低缺口）
   const wallSegs: Array<[number, number, number, number, number]> = [
     [-16.2, 62.5, 2.2, 2.8, 9.5],
@@ -264,7 +261,7 @@ function createGreatSphinxGroup(
     [11.5, 57.5, 7.5, 1.8, 2.0],
   ];
   for (const [wx, wz, ww, wh, wd] of wallSegs) {
-    box(sphinx, templeMat, ww, wh, wd, wx, 0.3, wz);
+    box(sphinx, templeMat, ww, wh, wd, wx, 0, wz);
   }
 
   // 庭院四周高低参差的古埃及方石柱列（还原狮身人面像神庙露天方柱柱廊）
@@ -275,11 +272,11 @@ function createGreatSphinxGroup(
     [-5.4, 62.5, 2.9],  [5.4, 62.5, 3.6],
   ];
   for (const [px, pz, ph] of pillarCoords) {
-    box(sphinx, templeMat, 1.55, ph, 1.55, px, 0.3, pz);
+    box(sphinx, templeMat, 1.55, ph, 1.55, px, 0, pz);
   }
   // 局部残存横跨双柱的巨石过梁（Architrave）
-  box(sphinx, templeMat, 1.75, 0.95, 7.6, -11.2, 5.1, 65.5);
-  box(sphinx, templeMat, 1.75, 0.95, 7.6, 11.2, 5.2, 65.5);
+  box(sphinx, templeMat, 1.75, 0.95, 7.6, -11.2, 4.8, 65.5);
+  box(sphinx, templeMat, 1.75, 0.95, 7.6, 11.2, 4.9, 65.5);
 
   // 散落庭院与残墙旁的倒塌风化石块
   const rubble: Array<[number, number, number, number, number, number]> = [
@@ -292,7 +289,7 @@ function createGreatSphinxGroup(
   ];
   for (const [rx, rz, rw, rh, rd, ry] of rubble) {
     const blk = new THREE.Mesh(new THREE.BoxGeometry(rw, rh, rd), templeMat);
-    blk.position.set(rx, 0.3 + rh / 2, rz);
+    blk.position.set(rx, rh / 2, rz);
     blk.rotation.y = ry;
     sphinx.add(blk);
   }

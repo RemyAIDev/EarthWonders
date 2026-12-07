@@ -174,37 +174,50 @@ export function createChichenItza(_kit: SurfaceKit) {
   let size = 55.3;
   const tierH = 2.65;
 
+  // 严格对照实景照片：每层为约 75° 陡峭微收分石墙（单侧仅收 0.72 m）+ 1.45 m 宽平直水平梯台过道
+  const wallTaper = 1.44; // 顶宽 = size - 1.44（单侧收分 0.72 m，倾角 ~75°）
+  const wallBatterAng = Math.atan2(wallTaper * 0.5, tierH);
+
   for (let i = 0; i < 9; i++) {
-    const next = size - 4.35;
+    const topSize = size - wallTaper;
+    const next = size - 4.35; // 下一层向内退台，形成清晰水平阶梯平台
     const layerMat = i % 3 === 1 ? limeWeathered : lime;
-    const layer = new THREE.Mesh(frustumGeo(size, next + 0.45, tierH), layerMat);
+    const layer = new THREE.Mesh(frustumGeo(size, topSize, tierH), layerMat);
     layer.position.y = y;
     root.add(layer);
 
-    // 每层顶部微挑檐压顶石条
-    const cornice = new THREE.Mesh(frustumGeo(next + 0.75, next + 0.58, 0.28), limeLight);
-    cornice.position.y = y + tierH - 0.26;
+    // 顶部微挑檐压顶石条（紧贴 75° 陡墙顶缘）
+    const cornice = new THREE.Mesh(frustumGeo(topSize + 0.36, topSize + 0.24, 0.3), limeLight);
+    cornice.position.y = y + tierH - 0.28;
     cornice.userData.skipLines = true;
     root.add(cornice);
 
-    // 四面标志性多组凹入矩形石框（下层每侧 3 组，中层 2 组，上层 1 组，呼应实景密布矩形浮雕格）
-    const half = (size + next) * 0.25 + 0.14;
-    const wingStart = 6.2; // 阶梯护墙外侧
-    const wingEnd = half - 1.6;
+    // 四面贴合 75° 陡墙斜面的玛雅凹入矩形嵌板（52 块历法石框）
+    const midHalf = (size + topSize) * 0.25;
+    const wingStart = 6.0;
+    const wingEnd = midHalf - 1.3;
     const wingSpan = Math.max(0, wingEnd - wingStart);
     const panelsPerWing = i < 4 ? 3 : i < 7 ? 2 : 1;
 
-    if (wingSpan > 1.8) {
+    if (wingSpan > 1.6) {
       const slotW = wingSpan / panelsPerWing;
-      const pW = Math.max(1.4, slotW * 0.74);
+      const pW = Math.max(1.3, slotW * 0.76);
       for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
         const pGrp = new THREE.Group();
         for (const side of [-1, 1] as const) {
           for (let k = 0; k < panelsPerWing; k++) {
             const px = side * (wingStart + (k + 0.5) * slotW);
-            // 外凸石框 + 内凹阴影槽，精准重现实景玛雅矩形嵌板
-            box(pGrp, limeLight, pW + 0.36, 1.56, 0.26, px, y + 0.48, -half);
-            box(pGrp, panelShadow, pW - 0.22, 1.02, 0.32, px, y + 0.75, -half - 0.02);
+            const panelHolder = new THREE.Group();
+            panelHolder.position.set(px, y + tierH * 0.48, -midHalf - 0.04);
+            panelHolder.rotation.x = wallBatterAng; // 精准贴合 75° 陡墙倾角！
+
+            const frame = new THREE.Mesh(new THREE.BoxGeometry(pW + 0.28, 1.78, 0.2), limeLight);
+            frame.userData.skipLines = true;
+            const recess = new THREE.Mesh(new THREE.BoxGeometry(pW - 0.24, 1.24, 0.26), panelShadow);
+            recess.position.z = -0.02;
+            recess.userData.skipLines = true;
+            panelHolder.add(frame, recess);
+            pGrp.add(panelHolder);
           }
         }
         pGrp.rotation.y = yaw;
@@ -259,8 +272,8 @@ export function createChichenItza(_kit: SurfaceKit) {
   // =========================================================================
   // 3. 四面 91 级高密石阶 + 连续斜坡护墙（Alfardas）+ 北侧雕塑羽蛇神头
   // =========================================================================
-  const stairZ0 = -30.2;
-  const stairZ1 = -8.45;
+  const stairZ0 = -31.2;
+  const stairZ1 = -9.6;
   const stairRun = stairZ1 - stairZ0;
   const stairRise = topY;
   const stairLen = Math.hypot(stairRise, stairRun);
@@ -304,8 +317,8 @@ export function createChichenItza(_kit: SurfaceKit) {
     }
 
     if (dir === 0) {
-      addSculptedSerpentHead(stair, limeLight, chamberMat, -4.78, -31.55);
-      addSculptedSerpentHead(stair, limeLight, chamberMat, 4.78, -31.55);
+      addSculptedSerpentHead(stair, limeLight, chamberMat, -4.78, -32.55);
+      addSculptedSerpentHead(stair, limeLight, chamberMat, 4.78, -32.55);
     }
 
     stair.rotation.y = dir;

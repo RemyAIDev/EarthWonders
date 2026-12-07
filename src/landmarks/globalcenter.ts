@@ -144,7 +144,7 @@ function makeGlobalCenterNightOfficeTexture(): THREE.CanvasTexture {
 
 /**
  * 生成东面天府大道主立面覆盖整幅幕墙的巨型 LED 媒体灯光秀贴图：
- * - 深邃夜蓝/靛紫动态媒体画布 + 流光海浪光带 + 醒目「Hello 成都」城市地标媒体字样 + LED 点阵栅格
+ * - 深邃夜蓝/靛紫动态媒体画布 + 流光海浪光带 + 醒目「I❤️CD」城市地标媒体字样 + LED 点阵栅格
  */
 function makeEastLedScreenTexture(): THREE.CanvasTexture {
   const w = 1024;
@@ -196,16 +196,37 @@ function makeEastLedScreenTexture(): THREE.CanvasTexture {
     g.fillRect(px - r * 3, py - r * 3, r * 6, r * 6);
   }
 
-  // 实景东立面经典 LED 巨幕字样（避开中央母螃蟹入口区域，左右对称排布）
+  // 东立面巨型 LED 媒体字样「I ❤️ CD」（针对 500m×75m 超宽幕墙做水平压缩预补偿，确保立体渲染后字形与红心比例完美端正）
+  const drawScaledText = (text: string, cx: number, cy: number) => {
+    g.save();
+    g.translate(cx, cy);
+    g.scale(0.38, 1.0);
+    g.font = "bold 148px sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.shadowColor = "#38bdf8";
+    g.shadowBlur = 20;
+    g.fillStyle = "rgba(240, 249, 255, 0.96)";
+    g.fillText(text, 0, 0);
+    g.restore();
+  };
+  drawScaledText("I", w * 0.21, h * 0.48);
+  drawScaledText("CD", w * 0.76, h * 0.48);
+
+  // 矢量发光红心（同步水平压缩预补偿，呈现饱满端正红心）
   g.save();
-  g.font = "bold 92px sans-serif";
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.shadowColor = "#38bdf8";
-  g.shadowBlur = 18;
-  g.fillStyle = "rgba(240, 249, 255, 0.94)";
-  g.fillText("Hello", w * 0.25, h * 0.46);
-  g.fillText("成 都", w * 0.76, h * 0.46);
+  g.translate(w * 0.30, h * 0.475);
+  g.scale(0.38, 1.0);
+  const hs = 70;
+  g.shadowColor = "#ff2d55";
+  g.shadowBlur = 26;
+  g.fillStyle = "#ff2d55";
+  g.beginPath();
+  g.moveTo(0, hs * 0.78);
+  g.bezierCurveTo(-hs * 1.15, hs * 0.08, -hs * 1.05, -hs * 0.85, 0, -hs * 0.3);
+  g.bezierCurveTo(hs * 1.05, -hs * 0.85, hs * 1.15, hs * 0.08, 0, hs * 0.78);
+  g.closePath();
+  g.fill();
   g.restore();
 
   // 建筑立面水平 LED 灯条栅格质感（使巨幕真实贴合玻璃幕墙楼层）
