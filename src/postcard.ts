@@ -1,4 +1,5 @@
 import type { Wonder } from "./wonders";
+import { getCategoryFullLabel, getLocaleMeta, getWonderDisplayName, getWonderSecondaryName, t } from "./i18n";
 
 export interface PostcardCaptureOptions {
   wonder: Wonder;
@@ -8,17 +9,29 @@ export interface PostcardCaptureOptions {
   isNight?: boolean;
 }
 
-const CATEGORY_NAMES: Record<string, string> = {
-  ancient: "🏛️ 古典文明奇迹",
-  megastructure: "🚀 现代超级工程",
-  skyline: "🏙️ 先锋摩天都市",
-  infrastructure: "🌉 跨海超级工程",
-  scifi: "✨ 科幻与幻想世界",
-};
-
 /**
  * 格式化经纬度为标准大地测量坐标字符串 (如 48°53'34"N · 2°14'09"E)
  */
+function drawFittedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  baseSize: number,
+  minSize: number,
+  fontWeight: string,
+  fontFamily: string,
+): void {
+  let size = baseSize;
+  ctx.font = `${fontWeight} ${size}px ${fontFamily}`;
+  while (size > minSize && ctx.measureText(text).width > maxWidth) {
+    size -= 1;
+    ctx.font = `${fontWeight} ${size}px ${fontFamily}`;
+  }
+  ctx.fillText(text, x, y, maxWidth);
+}
+
 export function formatCoordinates(lat: number, lon: number): string {
   const latDir = lat >= 0 ? "N" : "S";
   const lonDir = lon >= 0 ? "E" : "W";
@@ -146,35 +159,60 @@ export function generatePostcard(options: PostcardCaptureOptions): HTMLCanvasEle
   // 4. 底部排版区域 (从 y = 744 起)
   const textStartY = 744;
 
+  const localeMeta = getLocaleMeta();
+  const leftMaxWidth = cardW - padding * 2 - 220;
+
   // 左侧主要信息
   // A. 分类胶囊
-  const catText = CATEGORY_NAMES[wonder.category] ?? "🌍 全球奇迹";
-  ctx.font = "bold 12px sans-serif";
+  const catText = getCategoryFullLabel(wonder.category);
+  ctx.font = `bold 12px ${localeMeta.fontStack}`;
   ctx.textAlign = "left";
   ctx.fillStyle = "#38bdf8";
-  ctx.fillText(catText.toUpperCase(), padding, textStartY);
+  ctx.fillText(catText.toUpperCase(), padding, textStartY, leftMaxWidth);
 
-  // B. 地标主标题
-  ctx.font = "bold 32px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+  // B. 地标主标题（按宽度自动缩字，防止英/日长名撞击右侧印章）
   ctx.fillStyle = "#f8fafc";
-  ctx.fillText(wonder.nameZh, padding, textStartY + 38);
+  drawFittedText(
+    ctx,
+    getWonderDisplayName(wonder),
+    padding,
+    textStartY + 38,
+    leftMaxWidth,
+    32,
+    20,
+    "bold",
+    localeMeta.fontStack,
+  );
 
-  // C. 英文全称与年代
-  ctx.font = "14px 'SF Pro Display', -apple-system, sans-serif";
+  // C. 副标题与年代
   ctx.fillStyle = "#94a3b8";
-  ctx.fillText(`${wonder.nameEn.toUpperCase()} · ${wonder.completed}`, padding, textStartY + 64);
+  drawFittedText(
+    ctx,
+    `${getWonderSecondaryName(wonder).toUpperCase()} · ${wonder.completed}`,
+    padding,
+    textStartY + 64,
+    leftMaxWidth,
+    14,
+    11,
+    "normal",
+    localeMeta.fontStack,
+  );
 
   // D. 经纬度与位置地名
   const coordStr = formatCoordinates(wonder.latitude, wonder.longitude);
   ctx.font = "13px 'SF Mono', Consolas, monospace";
   ctx.fillStyle = "#38bdf8";
-  ctx.fillText(`📍 ${coordStr}  |  ${wonder.place}`, padding, textStartY + 88);
+  ctx.fillText(`📍 ${coordStr}  |  ${wonder.place}`, padding, textStartY + 88, leftMaxWidth);
 
   // 右侧徽章与模式印章
   const rightX = cardW - padding;
 
   // 模式与光照指示标签
-  let modeBadge = isWireframe ? "📐 PENTAGON3D 结构线框" : (isNight ? "🌙 静谧夜景" : "☀️ 日光天幕");
+  let modeBadge = isWireframe
+    ? t("postcard.modeWireframe")
+    : isNight
+      ? t("postcard.modeNight")
+      : t("postcard.modeDay");
   if (solarTimeText && !isWireframe) {
     modeBadge += ` · ${solarTimeText}`;
   }
@@ -250,19 +288,19 @@ export function showPostcardModal(canvas: HTMLCanvasElement, wonder: Wonder) {
         <header class="postcard-dialog-header">
           <div class="postcard-title-wrap">
             <span class="postcard-icon">📷</span>
-            <h3 id="postcard-title" class="postcard-dialog-title">环球建筑明信片 · 专属留念</h3>
+            <h3 id="postcard-title" class="postcard-dialog-title">${t("postcard.dialogTitle")}</h3>
           </div>
-          <button id="btn-postcard-close" class="postcard-dialog-close" type="button" aria-label="关闭明信片">✕</button>
+          <button id="btn-postcard-close" class="postcard-dialog-close" type="button" aria-label="${t("postcard.close")}">✕</button>
         </header>
         <div class="postcard-preview-container">
-          <img id="postcard-preview-img" class="postcard-preview-img" alt="明信片预览" />
+          <img id="postcard-preview-img" class="postcard-preview-img" alt="${t("postcard.previewAlt")}" />
         </div>
         <footer class="postcard-dialog-actions">
           <button id="btn-postcard-download" class="postcard-download-btn" type="button">
-            📥 下载高清壁纸海报 (PNG)
+            ${t("postcard.download")}
           </button>
           <button id="btn-postcard-dismiss" class="postcard-cancel-btn" type="button">
-            继续探索
+            ${t("postcard.continue")}
           </button>
         </footer>
       </div>
@@ -287,9 +325,9 @@ export function showPostcardModal(canvas: HTMLCanvasElement, wonder: Wonder) {
   if (downloadBtn) {
     downloadBtn.onclick = () => {
       const link = document.createElement("a");
-      const cleanName = wonder.nameZh.replace(/\s+/g, "_");
+      const cleanName = getWonderDisplayName(wonder).replace(/\s+/g, "_");
       const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-      link.download = `地球奇迹_${cleanName}_${dateStr}.png`;
+      link.download = `${t("postcard.filenamePrefix")}_${cleanName}_${dateStr}.png`;
       link.href = dataUrl;
       link.click();
     };

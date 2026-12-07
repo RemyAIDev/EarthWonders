@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type tellux from "tellux";
 import { LANDMARK_HOTSPOTS, type Hotspot } from "./hotspots";
+import { getHotspotCategoryLabel, getHotspotDisplayName, getLocale } from "./i18n";
 import type { Wonder } from "./wonders";
 
 export class HotspotManager {
@@ -90,7 +91,7 @@ export class HotspotManager {
     const pin = document.createElement("button");
     pin.className = "hotspot-pin";
     pin.setAttribute("type", "button");
-    pin.setAttribute("title", hotspot.nameZh);
+    pin.setAttribute("title", getHotspotDisplayName(hotspot));
 
     const glow = document.createElement("div");
     glow.className = "hotspot-pin-glow";
@@ -110,11 +111,11 @@ export class HotspotManager {
 
     const badge = document.createElement("span");
     badge.className = "hotspot-pin-badge";
-    badge.textContent = hotspot.category;
+    badge.textContent = getHotspotCategoryLabel(hotspot.category);
 
     const title = document.createElement("span");
     title.className = "hotspot-pin-title";
-    title.textContent = hotspot.nameZh;
+    title.textContent = getHotspotDisplayName(hotspot);
 
     label.appendChild(badge);
     label.appendChild(title);
@@ -198,9 +199,9 @@ export class HotspotManager {
     const descEl = this.cardEl.querySelector(".hotspot-card-desc");
     const factEl = this.cardEl.querySelector(".hotspot-card-fact-text");
 
-    if (badgeEl) badgeEl.textContent = hotspot.category;
-    if (titleZhEl) titleZhEl.textContent = hotspot.nameZh;
-    if (titleEnEl) titleEnEl.textContent = hotspot.nameEn;
+    if (badgeEl) badgeEl.textContent = getHotspotCategoryLabel(hotspot.category);
+    if (titleZhEl) titleZhEl.textContent = getHotspotDisplayName(hotspot);
+    if (titleEnEl) titleEnEl.textContent = getLocale() === "zh-CN" ? hotspot.nameEn : hotspot.nameZh;
     if (summaryEl) summaryEl.textContent = hotspot.summary;
     if (descEl) descEl.textContent = hotspot.description;
     if (factEl) factEl.textContent = hotspot.funFact;

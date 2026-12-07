@@ -1,6 +1,7 @@
 import type { Wonder } from "../wonders";
 import { WONDERS } from "../wonders";
 import { getReferencePhoto, resolvePhotoUrl } from "../data/referencePhotos";
+import { getWonderDisplayName, getWonderSecondaryName, t } from "../i18n";
 
 export interface DetailPanelElements {
   detailEl: HTMLElement | null;
@@ -70,8 +71,8 @@ export class DetailPanelController {
     detailEl?.classList.add("minimized");
     if (btnMinimize) {
       btnMinimize.textContent = "▼";
-      btnMinimize.title = "展开详情卡 [M]";
-      btnMinimize.setAttribute("aria-label", "展开详情卡");
+      btnMinimize.title = t("detail.expandTitle");
+      btnMinimize.setAttribute("aria-label", t("detail.expand"));
     }
   }
 
@@ -81,8 +82,8 @@ export class DetailPanelController {
     detailEl?.classList.remove("minimized");
     if (btnMinimize) {
       btnMinimize.textContent = "▲";
-      btnMinimize.title = "收起详情卡 [M]";
-      btnMinimize.setAttribute("aria-label", "收起详情卡");
+      btnMinimize.title = t("detail.collapseTitle");
+      btnMinimize.setAttribute("aria-label", t("detail.collapse"));
     }
   }
 
@@ -90,11 +91,11 @@ export class DetailPanelController {
     const { btnWireframe, btnNightmode } = this.els;
     if (btnWireframe) {
       btnWireframe.classList.remove("active");
-      btnWireframe.textContent = "📐 线框网格";
+      btnWireframe.textContent = t("detail.wireframe");
     }
     if (btnNightmode) {
       btnNightmode.classList.remove("active");
-      btnNightmode.textContent = "🌓 窗光夜景";
+      btnNightmode.textContent = t("detail.nightMode");
     }
   }
 
@@ -120,8 +121,8 @@ export class DetailPanelController {
     if (detailKicker) {
       detailKicker.textContent = `${String(wonder.index).padStart(2, "0")} / ${String(WONDERS.length).padStart(2, "0")} · ${wonder.completed}`;
     }
-    if (detailTitle) detailTitle.textContent = wonder.nameZh;
-    if (detailEn) detailEn.textContent = `${wonder.nameEn} · ${wonder.place}`;
+    if (detailTitle) detailTitle.textContent = getWonderDisplayName(wonder);
+    if (detailEn) detailEn.textContent = `${getWonderSecondaryName(wonder)} · ${wonder.place}`;
     if (detailBlurb) detailBlurb.textContent = wonder.blurb;
 
     // 渲染技术与工程规格参数 (Specs)
@@ -183,7 +184,7 @@ export class DetailPanelController {
             return;
           }
           comparisonImage.classList.add("image-unavailable");
-          comparisonCredit.textContent = `${photo.credit} · 照片加载失败，可打开来源页面查看`;
+          comparisonCredit.textContent = t("detail.photoError", { credit: photo.credit });
         };
 
         comparisonImage.onload = () => {
@@ -224,8 +225,8 @@ export class DetailPanelController {
     this.isMinimizedState = false;
     if (this.els.btnMinimize) {
       this.els.btnMinimize.textContent = "▲";
-      this.els.btnMinimize.title = "收起详情卡 [M]";
-      this.els.btnMinimize.setAttribute("aria-label", "收起详情卡");
+      this.els.btnMinimize.title = t("detail.collapseTitle");
+      this.els.btnMinimize.setAttribute("aria-label", t("detail.collapse"));
     }
     this.resetInspectionMode();
   }

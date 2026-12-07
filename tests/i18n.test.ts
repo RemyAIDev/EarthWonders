@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+import {
+  DEFAULT_LOCALE,
+  LOCALE_REGISTRY,
+  UI_DICTIONARIES,
+  detectInitialLocale,
+  resolveLocaleCode,
+  t,
+  type LocaleCode,
+  type UiMessageKey,
+} from "../src/i18n";
+
+describe("I18n Architecture & Multi-Script Layout Budgets", () => {
+  it("resolves browser languages and falls back to English for unsupported locales", () => {
+    expect(resolveLocaleCode("zh-CN")).toBe("zh-CN");
+    expect(resolveLocaleCode("zh-TW")).toBe("zh-CN");
+    expect(resolveLocaleCode("ja")).toBe("ja");
+    expect(resolveLocaleCode("ja-JP")).toBe("ja");
+    expect(resolveLocaleCode("en-US")).toBe("en");
+    expect(resolveLocaleCode("fr-FR")).toBeNull();
+
+    expect(detectInitialLocale({ search: "?lang=ja", stored: "zh-CN", navigatorLanguages: ["en-US"] })).toBe("ja");
+    expect(detectInitialLocale({ search: "", stored: "zh-CN", navigatorLanguages: ["ja-JP"] })).toBe("zh-CN");
+    expect(detectInitialLocale({ search: "", stored: null, navigatorLanguages: ["ja-JP", "en-US"] })).toBe("ja");
+    expect(detectInitialLocale({ search: "", stored: null, navigatorLanguages: ["de-DE", "fr-FR"] })).toBe(
+      DEFAULT_LOCALE,
+    );
+  });
+
+  it("maintains 100% UI key parity and non-empty strings across en, zh-CN, and ja", () => {
+    const baseKeys = Object.keys(UI_DICTIONARIES.en).sort() as UiMessageKey[];
+    expect(baseKeys.length).toBeGreaterThan(80);
+
+    for (const meta of LOCALE_REGISTRY) {
+      const dict = UI_DICTIONARIES[meta.code];
+      expect(dict).toBeDefined();
+      const keys = Object.keys(dict).sort();
+      expect(keys).toEqual(baseKeys);
+      for (const k of baseKeys) {
+        expect(dict[k].trim().length, `${meta.code}:${k} must not be empty`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("enforces compact UI slot length budgets to prevent overflow in tight HUD/dock controls", () => {
+    const compactLimits: Partial<Record<UiMessageKey, number>> = {
+      "cat.all": 14,
+      "cat.ancient": 14,
+      "cat.megastructure": 14,
+      "cat.skyline": 14,
+      "cat.infrastructure": 14,
+      "cat.scifi": 14,
+      "dock.realtime": 10,
+      "dock.dawn": 10,
+      "dock.noon": 10,
+      "dock.golden": 10,
+      "dock.night": 10,
+      "dock.camGolden": 10,
+      "dock.camTop": 10,
+      "dock.camEye": 10,
+      "dock.camReset": 10,
+      "dock.zen": 10,
+      "compare.preset.skylineTitans": 18,
+      "compare.preset.ancientRuins": 18,
+      "compare.preset.megastructures": 18,
+      "compare.preset.greatBridges": 18,
+      "compare.preset.towersAndIcons": 18,
+    };
+
+    for (const locale of Object.keys(UI_DICTIONARIES) as LocaleCode[]) {
+      for (const [key, maxLen] of Object.entries(compactLimits)) {
+        const val = t(key as UiMessageKey, undefined, locale);
+        expect(val.length, `${locale}:${key}="${val}" exceeds compact budget ${maxLen}`).toBeLessThanOrEqual(
+          maxLen!,
+        );
+      }
+    }
+  });
+
+  it("interpolates template parameters cleanly across all locales", () => {
+    expect(t("status.flyingTo", { name: "Burj Khalifa" }, "en")).toBe("Flying to Burj Khalifa");
+    expect(t("status.flyingTo", { name: "哈利法塔" }, "zh-CN")).toBe("飞向 哈利法塔");
+    expect(t("status.flyingTo", { name: "ブルジュ・ハリファ" }, "ja")).toBe("ブルジュ・ハリファ へ移動中");
+  });
+});

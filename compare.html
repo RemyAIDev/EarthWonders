@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -27,7 +27,7 @@
         height: 100%;
         background: var(--bg);
         color: var(--text);
-        font: 13px/1.45 "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        font: 13px/1.45 var(--font-sans, "Inter", "Segoe UI", system-ui, sans-serif);
         overflow: hidden;
         user-select: none;
       }
@@ -360,6 +360,48 @@
           display: none;
         }
       }
+    
+      :root[lang="ja"] {
+        line-break: strict;
+        word-break: normal;
+      }
+      :root[data-script="latin"] {
+        overflow-wrap: break-word;
+      }
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .lang-switcher {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--panel);
+        border: 1px solid var(--panel-border);
+        backdrop-filter: blur(14px);
+      }
+      .lang-btn {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font: 600 11px/1 var(--font-sans, sans-serif);
+        padding: 5px 8px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: background 0.16s, color 0.16s;
+      }
+      .lang-btn:hover {
+        color: var(--text);
+      }
+      .lang-btn.active {
+        background: var(--accent-bg);
+        color: var(--accent);
+      }
     </style>
   </head>
   <body>
@@ -369,39 +411,40 @@
     <header class="topbar">
       <div class="topbar-left">
         <div class="brand-pill">
-          ⚖️ 地标对比
-          <small>1:1 统一米制 · 实时 PMREM 环境反射</small>
+          <span data-i18n="compare.brand">⚖️ Landmark Compare</span>
+          <small data-i18n="compare.brandSub">1:1 Metric Scale · Real-time PMREM</small>
         </div>
         <div id="preset-bar" class="preset-bar"></div>
       </div>
       <div class="topbar-right">
-        <a class="back-link" href="./index.html">← 返回三维地球</a>
+        <div id="lang-switcher" class="lang-switcher"></div>
+        <a id="back-link" class="back-link" href="./index.html" data-i18n="compare.back">← Back to 3D Earth</a>
       </div>
     </header>
 
     <aside class="sidebar">
       <div class="sidebar-header">
-        <span>对比队列（最多 4 座）</span>
-        <span id="lineup-summary">加载中...</span>
+        <span data-i18n="compare.queueTitle">Lineup (max 4)</span>
+        <span id="lineup-summary" data-i18n="compare.loading">Loading…</span>
       </div>
       <div id="slot-list" class="slot-list"></div>
-      <button id="btn-add-slot" class="add-slot-btn" type="button">+ 添加地标参与对比</button>
+      <button id="btn-add-slot" class="add-slot-btn" type="button" data-i18n="compare.addSlot">+ Add Landmark</button>
     </aside>
 
-    <div id="status-pill" class="status-pill">左键旋转 · 右键平移 · 滚轮缩放 · 1:1 米制地平线</div>
+    <div id="status-pill" class="status-pill" data-i18n="compare.statusDefault">Left-drag rotate · Right-drag pan · Scroll zoom · 1:1 metric grid</div>
 
     <div class="bottom-dock">
       <div class="dock-group" id="env-group">
-        <button class="pill-btn" data-env="dawn" type="button">🌅 晨曦</button>
-        <button class="pill-btn active" data-env="day" type="button">☀️ 正午</button>
-        <button class="pill-btn" data-env="dusk" type="button">🌇 黄昏</button>
-        <button class="pill-btn" data-env="night" type="button">🌌 夜景</button>
+        <button class="pill-btn" data-env="dawn" type="button" data-i18n="compare.envDawn">🌅 Dawn</button>
+        <button class="pill-btn active" data-env="day" type="button" data-i18n="compare.envDay">☀️ Noon</button>
+        <button class="pill-btn" data-env="dusk" type="button" data-i18n="compare.envDusk">🌇 Dusk</button>
+        <button class="pill-btn" data-env="night" type="button" data-i18n="compare.envNight">🌙 Night</button>
       </div>
       <div class="dock-group" id="cam-group">
-        <button class="pill-btn active" data-angle="perspective" type="button">📐 透视</button>
-        <button class="pill-btn" data-angle="front" type="button">↔ 正视</button>
-        <button class="pill-btn" data-angle="top" type="button">⬇ 俯视</button>
-        <button class="pill-btn active" id="btn-ruler" type="button">📏 标尺</button>
+        <button class="pill-btn active" data-angle="perspective" type="button" data-i18n="compare.anglePerspective">📐 Angle</button>
+        <button class="pill-btn" data-angle="front" type="button" data-i18n="compare.angleFront">📏 Front</button>
+        <button class="pill-btn" data-angle="top" type="button" data-i18n="compare.angleTop">🧭 Top</button>
+        <button class="pill-btn active" id="btn-ruler" type="button" data-i18n="compare.ruler">📏 Ruler</button>
       </div>
     </div>
 

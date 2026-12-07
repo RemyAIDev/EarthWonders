@@ -15,16 +15,20 @@ import { SkyEnvironmentManager, type SkyEnvPhase } from "./envReflection";
 import { loadLandmarkBuilder } from "./landmarks";
 import { loadSurfaceKit, type SurfaceKit } from "./surfaces";
 import { WONDERS, type Wonder, type WonderCategory } from "./wonders";
+import {
+  applyDomI18n,
+  buildLocalizedHref,
+  getCategoryFullLabel,
+  getWonderDisplayName,
+  initI18n,
+  mountLanguageSwitcher,
+  onLocaleChange,
+  t,
+} from "./i18n";
 
 const SLOT_COLORS = ["#6cb4ff", "#ffb366", "#7fe3a8", "#d79bff"];
 
-const CATEGORY_LABELS: Record<WonderCategory, string> = {
-  ancient: "🏛️ 古迹遗址",
-  megastructure: "🚀 现代巨构",
-  skyline: "🏙️ 先锋地标",
-  infrastructure: "🌉 桥梁工程",
-  scifi: "✨ 幻境建筑",
-};
+
 
 const CATEGORY_ORDER: WonderCategory[] = ["skyline", "ancient", "megastructure", "infrastructure", "scifi"];
 
@@ -324,7 +328,7 @@ function rebuildGroundLabels(slots: LoadedSlot[], layout: LineupLayout): void {
     const tag = document.createElement("div");
     tag.className = "ground-tag";
     tag.style.borderColor = `${SLOT_COLORS[i % SLOT_COLORS.length]}66`;
-    tag.innerHTML = `<strong>${slot.wonder.nameZh}</strong><span>高 ${Math.round(placement.height)} m</span>`;
+    tag.innerHTML = `<strong>${getWonderDisplayName(slot.wonder)}</strong><span>${t("compare.heightBadge", { h: Math.round(placement.height) })}</span>`;
     overlayLabels.append(tag);
 
     groundBindings.push({
@@ -365,7 +369,7 @@ function renderPresets(): void {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "pill-btn";
-    btn.textContent = preset.label;
+    btn.textContent = t(preset.labelKey);
     btn.title = preset.description;
     if (preset.ids.join(",") === key) {
       btn.classList.add("active");
@@ -383,12 +387,12 @@ function buildGroupedSelect(currentId: string): HTMLSelectElement {
   select.className = "slot-select";
   for (const cat of CATEGORY_ORDER) {
     const groupEl = document.createElement("optgroup");
-    groupEl.label = CATEGORY_LABELS[cat];
+    groupEl.label = getCategoryFullLabel(cat);
     for (const w of WONDERS) {
       if (w.category !== cat) continue;
       const opt = document.createElement("option");
       opt.value = w.id;
-      opt.textContent = `${w.index} ${w.nameZh}`;
+      opt.textContent = `${w.index} ${getWonderDisplayName(w)}`;
       if (w.id === currentId) opt.selected = true;
       groupEl.append(opt);
     }
@@ -429,7 +433,7 @@ function renderSlotPanel(): void {
     removeBtn.type = "button";
     removeBtn.className = "slot-remove";
     removeBtn.textContent = "×";
-    removeBtn.title = "移除此地标";
+    removeBtn.title = t("compare.removeSlot");
     removeBtn.disabled = selectedIds.length <= 1;
     removeBtn.addEventListener("click", () => {
       if (selectedIds.length <= 1) return;
@@ -446,9 +450,9 @@ function renderSlotPanel(): void {
       const h = Math.round(slot.dimension.height);
       const w = Math.round(slot.dimension.width);
       const d = Math.round(slot.dimension.depth);
-      metrics.innerHTML = `<span>高 <b>${h} m</b></span><span>宽 ${w} m × 深 ${d} m</span>`;
+      metrics.innerHTML = `<span>${t("compare.metricHeight", { h })}</span><span>${t("compare.metricFootprint", { w, d })}</span>`;
     } else {
-      metrics.textContent = "模型加载中...";
+      metrics.textContent = t("compare.modelLoading");
     }
     card.append(metrics);
 
@@ -467,8 +471,8 @@ function renderSlotPanel(): void {
   btnAddSlot.style.display = selectedIds.length >= MAX_COMPARE_SLOTS ? "none" : "";
   lineupSummaryEl.textContent =
     currentLayout.maxHeight > 0
-      ? `最高 ${Math.round(currentLayout.maxHeight)} m · 总宽 ${Math.round(currentLayout.totalWidth)} m`
-      : "加载中...";
+      ? t("compare.summary", { h: Math.round(currentLayout.maxHeight), w: Math.round(currentLayout.totalWidth) })
+      : t("compare.loading");
 }
 
 async function rebuildLineup(): Promise<void> {
@@ -476,7 +480,7 @@ async function rebuildLineup(): Promise<void> {
   renderPresets();
   renderSlotPanel();
   syncUrl();
-  statusPillEl.textContent = "正在按 1:1 真实尺度装配地标模型...";
+  statusPillEl.textContent = t("compare.statusAssembling");
 
   const kit = await getSurfaceKit();
   if (gen !== loadGeneration) return;
@@ -536,7 +540,7 @@ async function rebuildLineup(): Promise<void> {
   renderSlotPanel();
   frameCamera(currentAngle);
 
-  statusPillEl.textContent = `已按 1:1 米制排布 ${loadedSlots.length} 座地标 · 左键旋转 · 右键平移 · 滚轮缩放`;
+  statusPillEl.textContent = t("compare.statusReady", { count: loadedSlots.length });
   (window as any).__compare = {
     ready: true,
     ids: selectedIds,
@@ -651,6 +655,23 @@ window.addEventListener("resize", () => {
 window.addEventListener("pagehide", () => {
   skyEnv.dispose();
   renderer.dispose();
+});
+
+initI18n("page.title.compare");
+applyDomI18n(document);
+mountLanguageSwitcher(document.getElementById("lang-switcher"), "page.title.compare");
+const backLinkEl = document.getElementById("back-link") as HTMLAnchorElement | null;
+const syncBackLink = () => {
+  if (backLinkEl) backLinkEl.href = buildLocalizedHref("./index.html");
+};
+syncBackLink();
+onLocaleChange(() => {
+  syncBackLink();
+  renderPresets();
+  renderSlotPanel();
+  if (loadedSlots.length > 0) {
+    statusPillEl.textContent = t("compare.statusReady", { count: loadedSlots.length });
+  }
 });
 
 void rebuildLineup();

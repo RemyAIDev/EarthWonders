@@ -32,7 +32,7 @@ body {
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
-  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--font-sans, "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif);
 }
 
 /* ==========================================================================
@@ -181,7 +181,7 @@ body {
 
 .category-tabs {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   background: rgba(0, 0, 0, 0.28);
   padding: 4px;
@@ -202,6 +202,10 @@ body {
   transition: all 0.15s ease;
   white-space: nowrap;
   text-align: center;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 6px 4px;
 }
 
 .cat-tab:hover {
@@ -2262,4 +2266,113 @@ body.zen-mode .status {
 
 @keyframes earth-spin {
   to { transform: rotate(360deg); }
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+ * I18n Typography, Language Switcher & Multi-Script Layout Adaptation
+ * ───────────────────────────────────────────────────────────── */
+:root[lang="ja"] {
+  line-break: strict;
+  word-break: normal;
+}
+
+:root[data-script="latin"] .detail p,
+:root[data-script="latin"] .hotspot-card-desc,
+:root[data-script="latin"] .hotspot-card-summary,
+:root[data-script="latin"] .spec-val,
+:root[data-script="latin"] .hint {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.hud-top-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lang-switcher {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(11, 18, 32, 0.72);
+  border: 1px solid rgba(164, 196, 255, 0.22);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+.lang-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 5px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.lang-btn:hover {
+  color: var(--text);
+}
+
+.lang-btn.active {
+  background: rgba(126, 196, 255, 0.24);
+  color: #ffffff;
+}
+
+/* 防止英文/日文长词撑宽双列网格、规格卡、侧边栏条目与 3D 浮标 */
+.wonder-item,
+.wonder-meta,
+.detail-specs > *,
+.inspection-actions > *,
+.actions > * {
+  min-width: 0;
+}
+
+.spec-key,
+.spec-val {
+  overflow-wrap: anywhere;
+}
+
+.actions .action {
+  padding-inline: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 针对高膨胀拉丁语/日文在 1280px–1480px 笔记本屏提前折叠底部 Dock 文字，仅保留图标与悬浮提示 */
+@media (min-width: 769px) and (max-width: 1480px) {
+  :root[data-script="latin"] .solar-preset-btn .text,
+  :root[data-script="latin"] .drone-orbit-btn .orbit-text,
+  :root[data-script="latin"] .postcard-btn-text,
+  :root[lang="ja"] .solar-preset-btn .text,
+  :root[lang="ja"] .drone-orbit-btn .orbit-text,
+  :root[lang="ja"] .postcard-btn-text {
+    display: none;
+  }
+
+  :root[data-script="latin"] .solar-preset-btn,
+  :root[lang="ja"] .solar-preset-btn {
+    padding: 6px 8px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hud-top-row {
+    gap: 8px;
+  }
+  .lang-btn {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
 }
