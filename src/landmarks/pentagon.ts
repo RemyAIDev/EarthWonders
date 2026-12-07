@@ -37,7 +37,7 @@ function makePentagonFacadeMaps(isNight: boolean): {
     g.fillStyle = grad;
     g.fillRect(0, 0, w, h);
   } else {
-    g.fillStyle = "#d4cab6";
+    g.fillStyle = "#c8bca6";
     g.fillRect(0, 0, w, h);
     if (bg) {
       bg.fillStyle = "#c8c8c8";
@@ -76,9 +76,9 @@ function makePentagonFacadeMaps(isNight: boolean): {
 
   for (let f = 0; f < floors; f++) {
     const y0 = f * cellH;
-    g.fillStyle = isNight ? "#242220" : "#b8ae9b";
+    g.fillStyle = isNight ? "#242220" : "#ab9f89";
     g.fillRect(0, y0 + cellH - 6, w, 6);
-    g.fillStyle = isNight ? "#4a4338" : "#e2dbc9";
+    g.fillStyle = isNight ? "#4a4338" : "#d6cbb6";
     g.fillRect(0, y0 + 2, w, 3);
     if (bg) {
       bg.fillStyle = "#e6e6e6";
@@ -95,7 +95,7 @@ function makePentagonFacadeMaps(isNight: boolean): {
       const ww = cellW - padX * 2;
       const wh = cellH - padY - 12;
 
-      g.fillStyle = isNight ? "#17181d" : "#706a61";
+      g.fillStyle = isNight ? "#17181d" : "#5e574c";
       g.fillRect(wx - 2, wy - 2, ww + 4, wh + 4);
       if (bg) {
         bg.fillStyle = "#666666";
@@ -109,8 +109,8 @@ function makePentagonFacadeMaps(isNight: boolean): {
           g.fillStyle = "#101520";
         }
       } else {
-        const shade = 106 + ((i * 13 + f * 19) % 24);
-        g.fillStyle = `rgb(${shade - 20},${shade - 6},${shade + 12})`;
+        const shade = 74 + ((i * 13 + f * 19) % 18);
+        g.fillStyle = `rgb(${shade - 10},${shade - 4},${shade + 4})`;
       }
       g.fillRect(wx, wy, ww, wh);
       if (bg) {
@@ -175,9 +175,9 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
   const wallMatDay = new THREE.MeshStandardMaterial({
     map: dayMaps.map,
     bumpMap: dayMaps.bumpMap,
-    bumpScale: 0.34,
-    roughness: 0.78,
-    metalness: 0.04,
+    bumpScale: 0.36,
+    roughness: 0.90,
+    metalness: 0.01,
     side: THREE.DoubleSide,
   });
   const wallMatNight = new THREE.MeshStandardMaterial({
@@ -191,9 +191,9 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
   });
 
   const slateRoofMat = new THREE.MeshStandardMaterial({
-    color: 0x7b837f, // 外环 E、内环 A 与 5 条顶点主翼的浅青灰斜坡石板屋顶
-    roughness: 0.84,
-    metalness: 0.08,
+    color: 0x73756f, // 哑光暖灰石板斜坡屋顶（去金属银反光，贴合航拍自然石材灰）
+    roughness: 0.91,
+    metalness: 0.02,
   });
   const flatRoofMat = new THREE.MeshStandardMaterial({
     color: 0x5c625e, // 中环 B/C/D 深灰沥青平屋面（与浅米色石灰岩女儿墙形成清晰明暗对比）
@@ -206,9 +206,9 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
     metalness: 0.03,
   });
   const limestoneMat = new THREE.MeshStandardMaterial({
-    color: 0xd6cdb9, // 印第安纳石灰岩
-    roughness: 0.82,
-    metalness: 0.04,
+    color: 0xc8bca6, // 自然哑光米白/浅暖灰印第安纳石灰石
+    roughness: 0.90,
+    metalness: 0.01,
   });
   const mechMat = new THREE.MeshStandardMaterial({
     color: 0x8a908b,
@@ -598,7 +598,7 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
         (c as THREE.Mesh).material = night ? wallMatNight : wallMatDay;
       }
     });
-    slateRoofMat.color.setHex(night ? 0x3b4452 : 0x7b837f);
+    slateRoofMat.color.setHex(night ? 0x3b4452 : 0x73756f);
     slateRoofMat.emissive.setHex(night ? 0x161c26 : 0x000000);
     slateRoofMat.emissiveIntensity = night ? 0.42 : 0.0;
 
@@ -607,7 +607,7 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
     flatRoofMat.emissiveIntensity = night ? 0.28 : 0.0;
 
     wellFloorMat.color.setHex(night ? 0x363430 : 0xbcb5a6);
-    limestoneMat.color.setHex(night ? 0x7a7060 : 0xd6cdb9);
+    limestoneMat.color.setHex(night ? 0x7a7060 : 0xc8bca6);
     limestoneMat.emissive.setHex(night ? 0x3c3224 : 0x000000);
     limestoneMat.emissiveIntensity = night ? 0.48 : 0.0;
 
