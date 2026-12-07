@@ -105,6 +105,70 @@ function makeRussianBrickMaps(night: boolean): { map: THREE.CanvasTexture | null
   return { map, bumpMap };
 }
 
+/**
+ * 程序化生成无缝俄式红砖砌面贴图与同步凹凸贴图（无假窗，用于底层拱廊基座 Podklet、入口门廊与中央尖塔）
+ */
+function makePlainRussianBrickMaps(): { map: THREE.CanvasTexture | null; bumpMap: THREE.CanvasTexture | null } {
+  if (typeof document === "undefined") return { map: null, bumpMap: null };
+  const w = 512;
+  const h = 512;
+  const cv = document.createElement("canvas");
+  cv.width = w;
+  cv.height = h;
+  const ctx = cv.getContext("2d");
+  const bv = document.createElement("canvas");
+  bv.width = w;
+  bv.height = h;
+  const btx = bv.getContext("2d");
+  if (!ctx || !btx) return { map: null, bumpMap: null };
+
+  // 统一与上层礼拜堂一致的莫斯科陶红砖与柔和灰缝色调（避免底层偏粉白）
+  ctx.fillStyle = "#9c4738";
+  ctx.fillRect(0, 0, w, h);
+  btx.fillStyle = "#565656";
+  btx.fillRect(0, 0, w, h);
+
+  const rows = 20;
+  const rh = h / rows;
+  const bw = 64;
+  for (let r = 0; r < rows; r++) {
+    const off = (r % 2) * (bw / 2);
+    for (let x = -bw; x < w + bw; x += bw) {
+      const hash = ((r * 47 + x * 13) % 19) - 9;
+      const rr = Math.min(196, Math.max(142, 172 + hash));
+      const gg = Math.min(82, Math.max(50, 66 + Math.round(hash * 0.4)));
+      const bb = Math.min(64, Math.max(38, 50 + Math.round(hash * 0.35)));
+      ctx.fillStyle = `rgb(${rr},${gg},${bb})`;
+      ctx.fillRect(x + off + 1.5, r * rh + 1.5, bw - 3, rh - 3);
+
+      const bvVal = 178 + Math.round(hash * 2.2);
+      btx.fillStyle = `rgb(${bvVal},${bvVal},${bvVal})`;
+      btx.fillRect(x + off + 1.5, r * rh + 1.5, bw - 3, rh - 3);
+    }
+    // 细腻柔和的水平灰缝线（与上层礼拜堂协调一致）
+    ctx.fillStyle = "rgba(232, 222, 208, 0.20)";
+    ctx.fillRect(0, r * rh, w, 1.5);
+  }
+
+  // 细微红砖历史风化与泛碱颗粒
+  for (let i = 0; i < 650; i++) {
+    const px = (i * 89) % w;
+    const py = (i * 53) % h;
+    ctx.fillStyle = i % 3 === 0 ? "rgba(65,24,18,0.09)" : "rgba(242,234,220,0.07)";
+    ctx.fillRect(px, py, 2 + (i % 3), 2);
+  }
+
+  const map = new THREE.CanvasTexture(cv);
+  map.wrapS = THREE.RepeatWrapping;
+  map.wrapT = THREE.RepeatWrapping;
+  map.colorSpace = THREE.SRGBColorSpace;
+
+  const bumpMap = new THREE.CanvasTexture(bv);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.RepeatWrapping;
+  return { map, bumpMap };
+}
+
 type DomePattern = "spiral" | "diamond" | "vertical" | "scales";
 
 /**
@@ -293,7 +357,16 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
     roughness: 0.84,
     metalness: 0.04,
   });
-  const brickSolidMat = stone(0xb24331, 0.86, 0.04);
+  const { map: plainBrickTex, bumpMap: plainBrickBump } = makePlainRussianBrickMaps();
+  const brickSolidMat = new THREE.MeshStandardMaterial({
+    color: plainBrickTex ? 0xffffff : 0xb24331,
+    map: plainBrickTex,
+    bumpMap: plainBrickBump,
+    bumpScale: 0.48,
+    roughness: 0.86,
+    metalness: 0.04,
+  });
+  brickSolidMat.userData.metersPerTile = 3.8;
   const brickDarkMat = stone(0x883124, 0.9, 0.04);
   const whiteStoneMat = stone(0xf0e9dc, 0.72, 0.04); // 莫斯科经典白石线脚与火焰山墙
   const greenTileMat = new THREE.MeshStandardMaterial({

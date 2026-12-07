@@ -35,10 +35,10 @@ function makeIncaGraniteMaps(): {
   const bctx = bcv.getContext("2d");
   if (!ctx || !bctx) return null;
 
-  // 深色干砌缝隙底色
-  ctx.fillStyle = "#525048";
+  // 深色潮湿青苔砖缝底色（贴近安第斯云雾林百年遗迹的深暗石缝）
+  ctx.fillStyle = "#363b2b";
   ctx.fillRect(0, 0, size, size);
-  bctx.fillStyle = "#222222";
+  bctx.fillStyle = "#181818";
   bctx.fillRect(0, 0, size, size);
 
   let s = 4129;
@@ -57,26 +57,31 @@ function makeIncaGraniteMaps(): {
     sumH += h;
   }
 
+  const jointYs: number[] = [];
+  const jointRects: Array<{ x: number; y: number; w: number; h: number }> = [];
+
   let curY = 0;
   for (let r = 0; r < rowCount; r++) {
     const rh = (rowHeights[r] / sumH) * size;
+    jointYs.push(curY);
     let curX = -(r % 2) * 34;
     while (curX < size) {
       const bw = 62 + rand() * 66;
-      const jx0 = (rand() - 0.5) * 4;
-      const jx1 = (rand() - 0.5) * 4;
-      const jy0 = (rand() - 0.5) * 2.5;
-      const jy1 = (rand() - 0.5) * 2.5;
+      const jx0 = (rand() - 0.5) * 4.5;
+      const jx1 = (rand() - 0.5) * 4.5;
+      const jy0 = (rand() - 0.5) * 2.8;
+      const jy1 = (rand() - 0.5) * 2.8;
 
-      const x0 = curX + 2.2;
-      const x1 = curX + bw - 2.2;
-      const y0 = curY + 2.2;
-      const y1 = curY + rh - 2.2;
+      const x0 = curX + 2.6;
+      const x1 = curX + bw - 2.6;
+      const y0 = curY + 2.6;
+      const y1 = curY + rh - 2.6;
 
-      // 浅银灰花岗岩低反差变化（±10，杜绝花哨棋盘感）
-      const base = 182 + Math.round((rand() - 0.5) * 20);
-      const warm = Math.round((rand() - 0.5) * 6);
-      const mossTint = rand() < 0.2 ? 6 : 0;
+      // 百年风化安第斯花岗岩色阶（比亮白略深沉做旧，带自然暖灰/冷灰/微苔差异）
+      const base = 154 + Math.round((rand() - 0.5) * 26);
+      const warm = Math.round((rand() - 0.5) * 10);
+      const ageDark = rand() < 0.24 ? -14 : 0;
+      const mossTint = rand() < 0.32 ? 8 : 0;
 
       const drawPoly = (target: CanvasRenderingContext2D, fill: string, inset = 0) => {
         target.fillStyle = fill;
@@ -89,38 +94,104 @@ function makeIncaGraniteMaps(): {
         target.fill();
       };
 
-      // 外缘微暗倒角 + 内部微凸石面
-      drawPoly(ctx, `rgb(${base - 14 + warm},${base - 14 + mossTint},${base - 20})`, 0);
-      drawPoly(ctx, `rgb(${base + warm},${base + mossTint},${base - 6})`, 3.5);
+      // 深色风化倒角边缘 + 内部微凸风化石面
+      drawPoly(
+        ctx,
+        `rgb(${base - 24 + warm + ageDark},${base - 20 + mossTint + ageDark},${base - 30 + ageDark})`,
+        0,
+      );
+      drawPoly(
+        ctx,
+        `rgb(${base + warm + ageDark},${base + mossTint + ageDark},${base - 10 + ageDark})`,
+        4.0,
+      );
 
-      const bv = 196 + Math.round((rand() - 0.5) * 28);
-      drawPoly(bctx, `rgb(${bv - 42},${bv - 42},${bv - 42})`, 0);
-      drawPoly(bctx, `rgb(${bv},${bv},${bv})`, 4.0);
+      // 石块边缘微弱雨水渗暗晕染
+      if (rand() < 0.45) {
+        const gY = ctx.createLinearGradient(0, y0, 0, y1);
+        gY.addColorStop(0, "rgba(42, 46, 34, 0.22)");
+        gY.addColorStop(0.35, "rgba(42, 46, 34, 0.0)");
+        gY.addColorStop(1, "rgba(38, 44, 30, 0.14)");
+        drawPoly(ctx, gY as unknown as string, 2.0);
+      }
 
+      const bv = 192 + Math.round((rand() - 0.5) * 34);
+      drawPoly(bctx, `rgb(${bv - 52},${bv - 52},${bv - 52})`, 0);
+      drawPoly(bctx, `rgb(${bv},${bv},${bv})`, 4.5);
+
+      jointRects.push({ x: curX, y: curY, w: bw, h: rh });
       curX += bw;
     }
     curY += rh;
   }
 
-  // 细腻花岗岩矿物结晶颗粒与柔和云雾林地衣斑点
-  for (let i = 0; i < 1800; i++) {
-    const px = rand() * size;
-    const py = rand() * size;
-    const r = 1 + rand() * 2.4;
-    ctx.fillStyle = i % 3 === 0 ? "rgba(70,68,62,0.11)" : "rgba(232,230,224,0.10)";
-    ctx.fillRect(px, py, r, r);
+  // 砖缝青苔（沿着水平与竖直干砌石缝自然滋生的橄榄绿/深苔绿绒斑，贴近马丘比丘实景）
+  for (const jr of jointRects) {
+    // 水平缝青苔簇
+    if (rand() < 0.72) {
+      const mx = jr.x + rand() * jr.w;
+      const my = jr.y + (rand() - 0.5) * 4;
+      const rx = 10 + rand() * 24;
+      const ry = 3.5 + rand() * 7.5;
+      const grad = ctx.createRadialGradient(mx, my, 1, mx, my, rx);
+      const isDeep = rand() < 0.5;
+      grad.addColorStop(0, isDeep ? "rgba(64, 84, 40, 0.62)" : "rgba(92, 112, 56, 0.52)");
+      grad.addColorStop(0.55, isDeep ? "rgba(74, 92, 46, 0.28)" : "rgba(104, 120, 66, 0.22)");
+      grad.addColorStop(1, "rgba(74, 92, 46, 0)");
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.scale(1, ry / rx);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    // 竖直缝与石角苔藓渗斑
+    if (rand() < 0.55) {
+      const mx = jr.x + (rand() - 0.5) * 4;
+      const my = jr.y + rand() * jr.h;
+      const rad = 5 + rand() * 11;
+      const grad = ctx.createRadialGradient(mx, my, 1, mx, my, rad);
+      grad.addColorStop(0, "rgba(58, 78, 36, 0.55)");
+      grad.addColorStop(1, "rgba(58, 78, 36, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(mx, my, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
-  for (let i = 0; i < 65; i++) {
+
+  // 水平砌缝整体风化暗线强化
+  for (const jy of jointYs) {
+    ctx.fillStyle = "rgba(44, 52, 34, 0.28)";
+    ctx.fillRect(0, jy - 1, size, 2.5);
+  }
+
+  // 高原石面风化地衣（浅灰绿 + 淡赭黄壳状地衣）与花岗岩矿物粗颗粒
+  for (let i = 0; i < 110; i++) {
     const px = rand() * size;
     const py = rand() * size;
-    const rad = 10 + rand() * 26;
+    const rad = 8 + rand() * 24;
     const grad = ctx.createRadialGradient(px, py, 2, px, py, rad);
-    grad.addColorStop(0, "rgba(104, 118, 86, 0.16)");
-    grad.addColorStop(1, "rgba(104, 118, 86, 0)");
+    if (i % 3 === 0) {
+      grad.addColorStop(0, "rgba(136, 134, 96, 0.22)");
+      grad.addColorStop(1, "rgba(136, 134, 96, 0)");
+    } else {
+      grad.addColorStop(0, "rgba(86, 102, 64, 0.24)");
+      grad.addColorStop(1, "rgba(86, 102, 64, 0)");
+    }
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.arc(px, py, rad, 0, Math.PI * 2);
     ctx.fill();
+  }
+  for (let i = 0; i < 2400; i++) {
+    const px = rand() * size;
+    const py = rand() * size;
+    const r = 1 + rand() * 2.5;
+    ctx.fillStyle = i % 3 === 0 ? "rgba(48,48,40,0.16)" : "rgba(218,214,204,0.11)";
+    ctx.fillRect(px, py, r, r);
   }
 
   const map = new THREE.CanvasTexture(cv);
@@ -313,9 +384,9 @@ export function createMachuPicchu(kit: SurfaceKit) {
   // 自然安第斯高山草坪与云雾林苔绿（去荧光化，贴合实景）
   const grass = mapped(kit.grass, { color: 0x5d8538, roughness: 0.94, metersPerTile: 9, bumpScale: 0.2 });
   const grassBright = mapped(kit.grass, { color: 0x6f9942, roughness: 0.92, metersPerTile: 8, bumpScale: 0.18 });
-  const graniteLight = makeGraniteMat(0xdfddd5, 0.84, 0.56);
-  const graniteMid = makeGraniteMat(0xcac7bd, 0.87, 0.62);
-  const graniteDark = makeGraniteMat(0xa8a59b, 0.9, 0.68);
+  const graniteLight = makeGraniteMat(0xd4d0c4, 0.88, 0.64);
+  const graniteMid = makeGraniteMat(0xbcb8ab, 0.91, 0.70);
+  const graniteDark = makeGraniteMat(0x9b978b, 0.94, 0.76);
   const darkShadow = stone(0x36352e, 0.96, 0.02);
   const slopeGreen = mapped(kit.grass, { color: 0x3e5e2c, roughness: 0.95, metersPerTile: 12, bumpScale: 0.5 });
   const peakMat = mapped(kit.grass, { color: 0x345428, roughness: 0.94, metersPerTile: 14, bumpScale: 0.65 });
