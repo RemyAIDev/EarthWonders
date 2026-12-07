@@ -426,6 +426,14 @@ async function flyToSpace() {
   await flightController.flyToSpace();
 }
 
+function refreshGlobeMarkers() {
+  if (!viewer) return;
+  for (const wonder of WONDERS) {
+    viewer.entities.remove(wonder.id);
+    addMarker(viewer, wonder);
+  }
+}
+
 function addMarker(current: InstanceType<typeof tellux.Viewer>, wonder: Wonder) {
   current.entities.add({
     id: wonder.id,
@@ -598,6 +606,7 @@ async function boot() {
   onLocaleChange(() => {
     lastRenderedTimeLabel = "";
     renderList();
+    refreshGlobeMarkers();
     if (appState.currentWonder) {
       detailPanel.showDetail(appState.currentWonder);
     }
