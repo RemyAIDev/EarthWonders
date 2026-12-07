@@ -10,9 +10,9 @@ import {
 } from "./_shared";
 
 /**
- * 1024×1024 古罗马石灰华（Travertine）同步漫反射 + 凹凸贴图：
- * - 大块干砌石灰华石材层理与暖米黄/浅灰自然色差
- * - 斗兽场标志性的中世纪铁栓撬洞（Clamp Holes）与檐下雨水黑灰风化斑驳
+ * 1024x1024 Roman travertine synced diffuse + bump texture:
+ * - Large dry-laid travertine ashlar courses with natural warm cream/light-gray tone variation
+ * - Iconic medieval iron-clamp extraction holes (clamp holes) and dark-gray rainwater weathering under cornices
  */
 function makeRomanTravertineMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
   const w = 1024;
@@ -32,7 +32,7 @@ function makeRomanTravertineMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.C
   btx.fillStyle = "#888888";
   btx.fillRect(0, 0, w, h);
 
-  // 1. 古罗马大型石灰华切石层理
+  // 1. Large Roman travertine ashlar stone courses
   const rows = 16;
   const rowH = h / rows;
   for (let r = 0; r < rows; r++) {
@@ -50,14 +50,14 @@ function makeRomanTravertineMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.C
       btx.fillStyle = `rgb(${Math.round(bv)},${Math.round(bv)},${Math.round(bv)})`;
       btx.fillRect(col * colW + off, y, colW - 2, rowH - 2);
     }
-    // 水平干砌灰缝
+    // Horizontal dry-laid mortar joints
     ctx.fillStyle = "rgba(72, 58, 42, 0.42)";
     ctx.fillRect(0, y, w, 2.5);
     btx.fillStyle = "#343434";
     btx.fillRect(0, y, w, 3);
   }
 
-  // 2. 罗马斗兽场独有特征：中世纪盗挖青铜/铁质连接栓留下的深色方孔（Clamp Holes）
+  // 2. Signature Colosseum detail: dark square holes left by medieval scavenging of bronze/iron clamps
   for (let i = 0; i < 65; i++) {
     const hx = ((i * 157 + 41) % 980) + 20;
     const hy = ((i * 97 + 19) % 980) + 20;
@@ -69,7 +69,7 @@ function makeRomanTravertineMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.C
     btx.fillRect(hx, hy, hw, hh);
   }
 
-  // 3. 千年烟熏与雨水垂流风化斑驳（非均匀）
+  // 3. Non-uniform centuries-old soot and vertical rainwater weathering streaks
   for (let i = 0; i < 34; i++) {
     const sx = ((i * 113 + 29) % 970) + 15;
     const sy = (i * 79) % 520;
@@ -96,8 +96,8 @@ function makeRomanTravertineMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.C
 }
 
 /**
- * 512×512 古罗马砖混凝灰岩（Opus Latericium / Roman Brick & Tuff）同步漫反射 + 凹凸贴图：
- * 用于瓦拉迪尔/斯泰恩砖砌斜撑扶壁、南侧残破内环砖墙、看台放射状砖骨与地下迷宫（Hypogeum）
+ * 512x512 Roman brick-faced concrete and tuff (Opus Latericium) synced diffuse + bump texture:
+ * Used for the Valadier/Stern brick buttresses, ruined southern inner wall, radial seating vaults, and Hypogeum labyrinth
  */
 function makeRomanBrickTuffMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
   const w = 512;
@@ -117,7 +117,7 @@ function makeRomanBrickTuffMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
   btx.fillStyle = "#808080";
   btx.fillRect(0, 0, w, h);
 
-  // 细密古罗马扁红砖水平砌筑层
+  // Fine horizontal Roman flat red-brick masonry courses
   const rows = 36;
   const rowH = h / rows;
   for (let r = 0; r < rows; r++) {
@@ -143,7 +143,7 @@ function makeRomanBrickTuffMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
     btx.fillRect(0, y, w, 2);
   }
 
-  // 局部凝灰岩风化暗斑与微量地中海石缝苔痕
+  // Localized dark tuff weathering patches and subtle Mediterranean crevice moss
   for (let i = 0; i < 18; i++) {
     const mx = (i * 83 + 25) % 480;
     const my = (i * 67 + 40) % 480;
@@ -171,19 +171,19 @@ function makeRomanBrickTuffMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
 
 function intactOuter(i: number, count: number): boolean {
   const t = i / count;
-  // 北侧完整的四层壮丽拱券弧面 (t 沿 0° ~ 180° 分布，对应 z <= 0 北半球)
+  // Intact 4-story northern outer arcade arc (t spans 0 to 180 deg, corresponding to the z <= 0 northern half)
   return t <= 0.50 || t >= 0.99;
 }
 
 /**
- * 罗马斗兽场（Colosseum · 意大利罗马）
- * 对照实景照片与考古测绘按高精标准重构：
- * - 北侧完整 48.5 m 四层石灰华叠柱拱廊：1~3 层 123 孔真穿孔拱门 + 柱础/柱头（多立克/爱奥尼/科林斯）+ 2/3 层拱内石栏 + 挑出多级檐口
- * - 第四层阁楼实墙：40 组科林斯扁壁柱 + 交替方窗暗龛 + 檐下 240 处遮阳帆布（Velarium）石牛腿托座
- * - 东西断口 19 世纪瓦拉迪尔（Valadier）与斯泰恩（Stern）台阶式红砖巨型斜撑扶壁
- * - 南侧坍塌废墟：参差高低残破内圈真穿孔拱墙（14~31 m）+ 18 道裸露放射状砖石承重残垣
- * - 内部角斗场：东半侧复原木沙地面与围场高台（Podium）+ 西半侧完整同心椭圆+中轴地下角斗室（Hypogeum）砖石迷宫
- * - 夜间：每孔真穿孔拱洞内透出实景级暖琥珀洗拱光，日间自动隐藏光源片层保持 100% 透空
+ * Colosseum (Rome, Italy)
+ * High-precision reconstruction matched to photography and archaeological surveys:
+ * - Intact 48.5 m 4-story northern travertine arcade: 123 open arches across tiers 1-3 + engaged Doric/Ionic/Corinthian half-columns + tier 2/3 arch parapets + projecting cornices
+ * - Tier 4 attic wall: 40 Corinthian pilasters + alternating square window niches + 240 velarium awning stone corbels
+ * - 19th-century stepped red-brick Valadier (west) and Stern (east) buttresses at the outer wall breaks
+ * - Ruined southern side: jagged broken inner-ring open-arch wall (14-31 m) + exposed radial brick load-bearing ruin walls
+ * - Arena interior: reconstructed timber/sand floor and podium on the east half + full concentric elliptical & axial Hypogeum underground labyrinth on the west half
+ * - Night: warm amber arch-wash uplighting inside every open arch, automatically hidden by day to keep arches 100% open
  */
 export function createColosseum(kit: SurfaceKit) {
   const root = new THREE.Group();
@@ -216,7 +216,7 @@ export function createColosseum(kit: SurfaceKit) {
     map: brickMap,
     bumpMap: brickBump,
     bumpScale: 0.85,
-    color: 0xd8cbb6, // 柔和日晒古罗马淡暖灰看台石阶（与洞石外墙自然过渡）
+    color: 0xd8cbb6, // Sun-bleached pale warm-gray Roman seating tiers (blending naturally with the travertine exterior)
     roughness: 0.88,
     metalness: 0.02,
   });
@@ -226,7 +226,7 @@ export function createColosseum(kit: SurfaceKit) {
     map: brickMap,
     bumpMap: brickBump,
     bumpScale: 1.15,
-    color: 0xd0bca2, // 实景风化粉橘灰砖色（仅比石灰华略暖略深，绝不突兀发红）
+    color: 0xd0bca2, // Weathered dusty terracotta-gray Roman brick (slightly warmer/darker than travertine, never garish red)
     roughness: 0.9,
     metalness: 0.02,
   });
@@ -236,7 +236,7 @@ export function createColosseum(kit: SurfaceKit) {
     map: brickMap,
     bumpMap: brickBump,
     bumpScale: 1.2,
-    color: 0xcfc0a9, // 南侧风化残垣与地下迷宫凝灰岩砖石（与洞石高度和谐统一）
+    color: 0xcfc0a9, // Weathered tuff/brick masonry for southern ruins and Hypogeum (harmonious with travertine)
     roughness: 0.9,
     metalness: 0.02,
   });
@@ -246,14 +246,14 @@ export function createColosseum(kit: SurfaceKit) {
   const sand = mapped(kit.arena, { color: 0xdcc296, roughness: 0.94, metersPerTile: 8, bumpScale: 0.25 });
   const woodRailMat = stone(0x6b5139, 0.9);
 
-  // 1. 北侧外墙基础台座（0 ~ 1.6 m）+ 后退内圈回廊承重墙（形成 6 m 深真实通透环廊）
+  // 1. Northern outer wall foundation plinth (0 to 1.6 m) + recessed inner ambulatory wall (forming a true 6 m deep vaulted corridor)
   const a0 = -0.02 * Math.PI;
   const a1 = 1.00 * Math.PI;
   root.add(new THREE.Mesh(extrudeY(partialRing(96.6, 80.6, 87.4, 72.4, a0, a1, 56), 1.6), trim));
-  // 后退内圈回廊墙（错开顶面 0.05 m 避免与上层看台共面）
+  // Recessed inner ambulatory wall (0.05 m top offset prevents coplanar overlap with upper seating)
   root.add(new THREE.Mesh(extrudeY(partialRing(85.8, 71.2, 76.4, 63.2, a0, a1, 48), 33.4), travertine));
 
-  // 2. 南侧坍塌废墟内环（16 段参差高低砖石残墙 + 顶部风化断块 + 真实穿孔内圈拱洞）
+  // 2. Ruined southern inner ring (16 jagged brick/stone ruin segments + weathered cap blocks + open inner arches)
   const southSegs = 16;
   const southHeightProfile = [
     30.5, 27.2, 24.4, 21.8, 18.4, 16.5, 19.2, 15.2,
@@ -267,7 +267,7 @@ export function createColosseum(kit: SurfaceKit) {
     const segMesh = new THREE.Mesh(extrudeY(partialRing(87.4, 72.4, 79.6, 65.8, sa0, sa1, 6), sh), segMat);
     root.add(segMesh);
 
-    // 残墙顶部参差砖石断垣（错开高度防共面闪烁）
+    // Jagged broken masonry ruin crests along the top (staggered heights prevent coplanar flicker)
     const capH = 1.5 + ((s * 7) % 3) * 1.15;
     const capMesh = new THREE.Mesh(
       extrudeY(partialRing(86.4, 71.4, 81.4, 67.4, sa0 + 0.025, sa1 - 0.025, 4), capH),
@@ -276,7 +276,7 @@ export function createColosseum(kit: SurfaceKit) {
     capMesh.position.y = sh + 0.02;
     root.add(capMesh);
 
-    // 南侧外露的真实圆拱暗洞（使用实心圆拱截面而非反色拱框，严格按残墙高度生成）
+    // Exposed true round dark arch openings on the southern ruin wall (sized strictly to each segment's height)
     const southArchShape = new THREE.Shape();
     southArchShape.moveTo(-1.95, 0);
     southArchShape.lineTo(-1.95, 4.7);
@@ -301,11 +301,11 @@ export function createColosseum(kit: SurfaceKit) {
     }
   }
 
-  // 3. 东西两侧著名的 19 世纪斯泰恩（Stern，东）与瓦拉迪尔（Valadier，西）阶梯式巨型红砖斜撑扶壁
+  // 3. Iconic 19th-century stepped red-brick Stern (east) and Valadier (west) buttresses
   const buildButtress = (sideX: number) => {
     const g = new THREE.Group();
-    const s = sideX; // +1 = 东侧 Stern, -1 = 西侧 Valadier
-    // 主三角砖砌斜撑体
+    const s = sideX; // +1 = East Stern buttress, -1 = West Valadier buttress
+    // Main triangular brick buttress body
     const geo = new THREE.BufferGeometry();
     const xOut = s * 95.8;
     const xIn = s * 89.8;
@@ -330,7 +330,7 @@ export function createColosseum(kit: SurfaceKit) {
     geo.computeVertexNormals();
     g.add(new THREE.Mesh(geo, brickSpurMat));
 
-    // 扶壁中段三层石灰华水平系梁腰线（还原实景红砖与白石灰华交错加固特征）
+    // Three horizontal travertine tie-beam bands across the buttress (matching the real brick-and-travertine reinforcement)
     for (const [by, bzSpan] of [
       [11.4, 12.0],
       [23.2, 8.2],
@@ -343,7 +343,7 @@ export function createColosseum(kit: SurfaceKit) {
   buildButtress(1);
   buildButtress(-1);
 
-  // 4. 北侧第四层阁楼实墙（36.2 m ~ 48.5 m）+ 4 道多级经典挑出檐口
+  // 4. Northern Tier 4 solid attic wall (36.2 m to 48.5 m) + 4 classical projecting cornices
   const attic = new THREE.Mesh(extrudeY(partialRing(96.4, 80.4, 90.2, 74.6, a0, a1, 48), 12.1), travertine);
   attic.position.y = 36.2;
   root.add(attic);
@@ -362,12 +362,12 @@ export function createColosseum(kit: SurfaceKit) {
     root.add(cornice);
   }
 
-  // 5. 看台废墟分层（Podium + 下层环场看台 + 北侧残存上层看台 + 南侧 18 道放射状砖石承重骨骼）
+  // 5. Layered seating cavea ruins (podium + lower ring seating + intact northern upper cavea + exposed southern radial brick ribs)
   const podium = new THREE.Mesh(extrudeY(ring(38.2, 29.2, 33.4, 25.4, 52), 4.6), trim);
   podium.position.y = 0.0;
   root.add(podium);
 
-  // 底层残存低矮看台阶梯（6 级更细腻的阶梯层次）
+  // Surviving lower seating tiers (6 finely stepped rows)
   const lowCavea = [
     { ox: 43, oz: 34, ix: 38.2, iz: 29.2, y: 2.2, h: 2.4 },
     { ox: 48.5, oz: 39, ix: 43, iz: 34, y: 4.5, h: 2.3 },
@@ -381,7 +381,7 @@ export function createColosseum(kit: SurfaceKit) {
     root.add(mesh);
   }
 
-  // 北半侧残存高层看台（南侧大面积坍塌裸露放射状砖骨）
+  // Surviving northern upper cavea (southern half collapsed to expose radial brick vaults)
   const northUpperCavea = [
     { ox: 72.5, oz: 59.2, ix: 65.5, iz: 53.0, y: 12.8, h: 3.0 },
     { ox: 78.2, oz: 64.2, ix: 71.5, iz: 58.2, y: 15.7, h: 3.1 },
@@ -397,7 +397,7 @@ export function createColosseum(kit: SurfaceKit) {
     root.add(mesh);
   }
 
-  // 南半侧裸露的 20 道放射状砖石承重拱墙残垣（带高度错落废墟轮廓）
+  // 20 exposed radial brick load-bearing ruin walls on the southern half (staggered ruin profile)
   for (let i = 0; i < 20; i++) {
     const a = Math.PI + ((i + 0.5) / 20) * Math.PI;
     const rx = Math.cos(a);
@@ -411,9 +411,9 @@ export function createColosseum(kit: SurfaceKit) {
     root.add(radWall);
   }
 
-  // 6. 精细地下角斗士迷宫与猛兽升降井（Hypogeum：同心椭圆石廊 + 中轴主通道 + 间隔兽笼墙）
+  // 6. Detailed underground gladiator and beast-lift Hypogeum (concentric elliptical corridors + central axial gallery + cell partitions)
   const hypogeumH = 3.7;
-  // 3 圈嵌套椭圆地下砖石隔墙（仅在西半侧及中轴展露，真实还原航拍图标志性椭圆迷宫纹理）
+  // 3 nested elliptical underground brick partition rings (exposed on the west half and central axis)
   for (const [rx, rz, thick, hOff] of [
     [29.5, 21.5, 1.0, 0.0],
     [22.5, 16.0, 0.95, -0.04],
@@ -427,14 +427,14 @@ export function createColosseum(kit: SurfaceKit) {
     hRing.userData.skipLines = true;
     root.add(hRing);
   }
-  // 中轴东西主通道与南北横隔兽笼墙
+  // Central east-west axial corridor and north-south beast-pen cross walls
   box(root, ruinBrickMat, 60, hypogeumH - 0.1, 0.95, -2, 0, -2.8);
   box(root, ruinBrickMat, 60, hypogeumH - 0.1, 0.95, -2, 0, 2.8);
   for (let ix = -4; ix <= 0; ix++) {
     box(root, ruinBrickMat, 0.85, hypogeumH - 0.14, 38 - Math.abs(ix) * 3.5, ix * 6.4 - 1.5, 0, 0);
   }
 
-  // 东半侧复原木结构沙土地面（x > 0，带外缘木护栏，西半侧完整裸露地下椭圆迷宫）
+  // Reconstructed timber-and-sand arena floor on the east half (x > 0, with timber railing; west half exposes the full elliptical Hypogeum)
   const floorShape = new THREE.Shape();
   floorShape.moveTo(0, -24.8);
   floorShape.absellipse(0, 0, 33.4, 24.8, -Math.PI / 2, Math.PI / 2, false, 0);
@@ -444,10 +444,10 @@ export function createColosseum(kit: SurfaceKit) {
   const floor = new THREE.Mesh(floorGeo, sand);
   floor.position.y = 3.92;
   root.add(floor);
-  // 东半侧舞台断口木质护栏
+  // Timber safety railing along the eastern arena edge
   box(root, woodRailMat, 0.45, 1.05, 49.0, 0.2, 3.92, 0);
 
-  // 7. 北侧 1~3 层精修真镂空洞石叠柱拱廊（每层 41 孔真通透拱门 + 古典附壁半柱/柱础/柱头 + 2/3 层拱内石栏 + 夜间暖琥珀洗拱光）
+  // 7. Northern Tiers 1-3 open travertine arcades (41 open arches per tier + engaged classical half-columns + tier 2/3 arch parapets + nighttime amber wash)
   const dummy = new THREE.Object3D();
   const piercedArchGeo = archSlab(4.2, 8.2, 3.8, 1.7);
   const archGlowMat = new THREE.MeshStandardMaterial({
@@ -478,10 +478,10 @@ export function createColosseum(kit: SurfaceKit) {
 
   const piercedWallInst = new THREE.InstancedMesh(piercedArchGeo, travertine, total);
   const frames = new THREE.InstancedMesh(pierGeo, trim, total);
-  const capitals = new THREE.InstancedMesh(capGeo, trim, total * 2); // 柱头 + 柱础
+  const capitals = new THREE.InstancedMesh(capGeo, trim, total * 2); // Capitals + bases
   const parapets = new THREE.InstancedMesh(sillGeo, trim, parapetTotal);
   const archGlowInst = new THREE.InstancedMesh(archGlowGeo, archGlowMat, total);
-  archGlowInst.visible = false; // 日间完全隐藏，保证每个拱洞 100% 透空通透！
+  archGlowInst.visible = false; // Completely hidden by day so every arch stays 100% open and see-through
   archGlowInst.userData.skipLines = true;
   capitals.userData.skipLines = true;
 
@@ -494,13 +494,13 @@ export function createColosseum(kit: SurfaceKit) {
       const x = Math.cos(a) * level.rx;
       const z = -Math.sin(a) * level.rz;
 
-      // 真实镂空拱券外墙单元
+      // True open-arch exterior travertine bay
       dummy.position.set(x, level.y, z);
       dummy.lookAt(0, level.y, 0);
       dummy.updateMatrix();
       piercedWallInst.setMatrixAt(n, dummy.matrix);
 
-      // 拱间古典附壁半柱（多立克/爱奥尼/科林斯叠柱）+ 柱础与柱头
+      // Engaged classical half-columns between arches (Doric / Ionic / Corinthian superposition) + bases and capitals
       const colA = a + Math.PI / level.count;
       const cx = Math.cos(colA) * (level.rx + 1.88);
       const cz = -Math.sin(colA) * (level.rz + 1.88);
@@ -509,7 +509,7 @@ export function createColosseum(kit: SurfaceKit) {
       dummy.updateMatrix();
       frames.setMatrixAt(n, dummy.matrix);
 
-      // 柱头与柱础
+      // Capitals and bases
       dummy.position.set(cx, level.y + 10.85, cz);
       dummy.lookAt(0, level.y + 10.85, 0);
       dummy.updateMatrix();
@@ -520,7 +520,7 @@ export function createColosseum(kit: SurfaceKit) {
       dummy.updateMatrix();
       capitals.setMatrixAt(n * 2 + 1, dummy.matrix);
 
-      // 二、三层拱洞底部低矮石栏杆（还原实景图二、三层拱内石栏细节）
+      // Low stone parapets at the base of Tier 2 and Tier 3 arches
       if (level.hasParapet) {
         dummy.position.set(Math.cos(a) * (level.rx + 0.4), level.y + 0.6, -Math.sin(a) * (level.rz + 0.4));
         dummy.lookAt(0, level.y + 0.6, 0);
@@ -528,7 +528,7 @@ export function createColosseum(kit: SurfaceKit) {
         parapets.setMatrixAt(pn++, dummy.matrix);
       }
 
-      // 拱洞内部暖琥珀洗拱光源面（仅夜间点亮）
+      // Warm amber arch-wash light plane inside each arch (lit at night only)
       dummy.position.set(Math.cos(a) * (level.rx - 2.9), level.y + 4.2, -Math.sin(a) * (level.rz - 2.9));
       dummy.lookAt(0, level.y + 4.1, 0);
       dummy.updateMatrix();
@@ -543,7 +543,7 @@ export function createColosseum(kit: SurfaceKit) {
   archGlowInst.instanceMatrix.needsUpdate = true;
   root.add(piercedWallInst, frames, capitals, parapets, archGlowInst);
 
-  // 8. 第四层阁楼古典扁壁柱 + 交替方窗暗龛 + 檐下 120 处遮阳帆布（Velarium）石牛腿托座
+  // 8. Tier 4 attic Corinthian pilasters + alternating square window niches + 120 velarium awning stone corbels
   const pilasterGeo = new THREE.BoxGeometry(1.15, 11.4, 0.75);
   const corbelGeo = new THREE.BoxGeometry(0.65, 1.35, 1.15);
   const winGeo = new THREE.BoxGeometry(2.4, 3.1, 0.7);
@@ -554,14 +554,14 @@ export function createColosseum(kit: SurfaceKit) {
   for (let i = 0; i < 80; i++) {
     if (!intactOuter(i, 80)) continue;
     const a = (i / 80) * Math.PI * 2;
-    // 科林斯扁壁柱
+    // Corinthian pilasters
     const pa = a + Math.PI / 80;
     dummy.position.set(Math.cos(pa) * 96.45, 42.1, -Math.sin(pa) * 80.45);
     dummy.lookAt(0, 42.1, 0);
     dummy.updateMatrix();
     atticPilasters.push(dummy.matrix.clone());
 
-    // 交替方形阁楼窗洞（隔跨开窗，符合罗马斗兽场真实立面韵律）
+    // Alternating square attic windows (every other bay, matching the Colosseum's authentic facade rhythm)
     if (i % 2 === 0 && i > 0 && i < 40) {
       dummy.position.set(Math.cos(a) * 96.35, 41.2, -Math.sin(a) * 80.35);
       dummy.lookAt(0, 41.2, 0);
@@ -569,7 +569,7 @@ export function createColosseum(kit: SurfaceKit) {
       atticWindows.push(dummy.matrix.clone());
     }
 
-    // 每跨 3 处遮阳帆布（Velarium）石牛腿托座（紧贴第四层顶檐下方 y = 45.8 m）
+    // 3 velarium awning stone corbel brackets per bay (just below the Tier 4 top cornice at y = 45.8 m)
     for (const sub of [-0.28, 0, 0.28]) {
       const ca = a + (sub * Math.PI * 2) / 80;
       dummy.position.set(Math.cos(ca) * 96.65, 45.8, -Math.sin(ca) * 80.65);
@@ -595,7 +595,7 @@ export function createColosseum(kit: SurfaceKit) {
 
   root.add(pilInst, corbInst, winInst);
 
-  // 9. 夜间照明：北侧 123 孔真镂空拱洞暖琥珀内透洗拱光 + 角斗场暖光，南侧残垣保持零自发光交由冷月光过渡
+  // 9. Night lighting: warm amber arch-wash inside the 123 northern open arches + warm arena glow, leaving southern ruins unlit under cool moonlight
   const nightArenaLight = new THREE.PointLight(0xff9a38, 0, 145, 1.55);
   nightArenaLight.position.set(0, 15, -6);
   const nightNorthL = new THREE.PointLight(0xffb45c, 0, 175, 1.4);

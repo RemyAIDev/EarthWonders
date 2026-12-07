@@ -68,7 +68,7 @@ export class HotspotManager {
   public setActiveWonder(wonder: Wonder | null) {
     if (this.currentWonder?.id === wonder?.id) return;
     this.currentWonder = wonder;
-    // 切换地标或清空时静默关闭旧热点卡片，避免反向触发旧地标的 resetToOverview
+    // Silently close stale hotspot cards on landmark switch or clear so they don't trigger resetToOverview on the previous landmark
     this.closeCard(true);
     this.clearPins();
 
@@ -150,7 +150,7 @@ export class HotspotManager {
     const group = wonder ? this.landmarkGroups.get(wonder.id) : undefined;
     if (!wonder || !group) return;
 
-    // 计算热点在世界坐标系中的位置
+    // Compute hotspot position in world space
     this._tempVec.set(...hotspot.position);
     this._tempVec.applyMatrix4(group.matrix);
 
@@ -162,7 +162,7 @@ export class HotspotManager {
     this._dummyTarget.position.copy(this._tempVec);
     this._dummyTarget.updateMatrixWorld(true);
 
-    // 平滑飞行到该构件特写
+    // Smoothly fly to a close-up of this architectural feature
     this.viewer.flyToTarget(
       this._dummyTarget,
       {
@@ -187,7 +187,7 @@ export class HotspotManager {
         rawControls.pivotMesh?.position.copy(pos);
       }
     } catch {
-      // 忽略非致命异常
+      // Ignore non-fatal exceptions
     }
   }
 
@@ -248,7 +248,7 @@ export class HotspotManager {
   }
 
   /**
-   * 航拍模式自适应：环绕期间隐藏所有 3D 浮动图钉，杜绝每帧 DOM 变换与视锥计算，恢复电影级沉浸视角
+   * Orbit-mode adaptation: hide all 3D floating pins during aerial orbit to avoid per-frame DOM transforms and frustum checks for a cinematic view.
    */
   public setOrbitMode(isOrbiting: boolean) {
     this._isOrbiting = isOrbiting;
@@ -262,7 +262,7 @@ export class HotspotManager {
   }
 
   /**
-   * 逐帧更新热点浮动图标在屏幕上的投影坐标与可视性
+   * Update screen-space projected coordinates and visibility of floating hotspot pins each frame.
    */
   public update(rightOcclusionWidth = 0) {
     if (this._isOrbiting) return;
@@ -284,7 +284,7 @@ export class HotspotManager {
     const list = LANDMARK_HOTSPOTS[this.currentWonder.id] ?? [];
     const placedBoxes: Array<{ left: number; right: number; top: number; bottom: number }> = [];
 
-    // 预留主地标标题标签的避让保护区，防止热点标签压盖主标题
+    // Reserve a keep-out zone around the main landmark title label so hotspot labels never overlap it
     this._tempVec.set(0, this.currentWonder.labelHeight ?? 40, 0);
     this._tempVec.applyMatrix4(group.matrix);
     this._projected.copy(this._tempVec).project(camera);
@@ -372,7 +372,7 @@ export class HotspotManager {
       });
     }
 
-    // 激活热点优先，其次按离相机由近到远排序；始终严密锚定在真实 3D 投影坐标 (x, y)，绝不偏移飘离建筑
+    // Prioritize active hotspot, then sort near-to-far; keep pins strictly anchored to true 3D projected (x, y) without drifting off the structure
     candidates.sort((a, b) => Number(b.isActive) - Number(a.isActive) || a.dist - b.dist);
 
     const placedDots: Array<{ x: number; y: number }> = [];
@@ -383,7 +383,7 @@ export class HotspotManager {
       const { x, y, scale, isActive } = item;
       const dotR = 16 * scale;
 
-      // 极端缩小时若多个圆点在屏幕上几乎完全重合（< 20px），隐藏次要重叠点以免堆成一团
+      // When zoomed far out and multiple dots nearly coincide (< 20px), hide secondary overlapping dots to avoid clutter
       if (!isActive && placedDots.some((d) => Math.hypot(d.x - x, d.y - y) < 20)) {
         if (item.pin.style.display !== "none") item.pin.style.display = "none";
         continue;
@@ -391,7 +391,7 @@ export class HotspotManager {
 
       if (item.pin.style.display !== "flex") item.pin.style.display = "flex";
 
-      // 判定文字胶囊是否会与主标题、其他热点或右侧面板碰撞；碰撞时就地折叠为紧凑圆点，绝不把图钉推离建筑
+      // Check if the text pill collides with the main title, other hotspots, or right panel; collapse in place to a compact dot rather than pushing the pin off the building
       const labelLeft = x - dotR;
       const labelRight = x + item.labelW + 8;
       const labelTop = y - item.labelH * 0.5 - 4;

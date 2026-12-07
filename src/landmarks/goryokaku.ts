@@ -3,7 +3,7 @@ import { mapped, type SurfaceKit } from "../surfaces";
 import { box, cyl, stone } from "./_shared";
 
 /**
- * 程序化生成五棱郭塔展望台蓝银玻璃幕墙网格贴图（密集深灰窗格 + 晴空冷蓝玻璃）
+ * Procedurally generates Goryokaku Tower observation-deck blue-silver glass curtain-wall texture (dense dark-grey mullions + clear-sky cool blue glass)
  */
 function makeTowerGlassTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE.CanvasTexture } {
   const sz = 256;
@@ -63,24 +63,24 @@ function makeTowerGlassTextures(): { dayMap: THREE.CanvasTexture; nightMap: THRE
 }
 
 /**
- * 局部坐标系约定（fortGrp 内与实景航拍图完全一致）：
- * - -Z = 正上方（12 点钟主棱堡尖端）
- * - +Z = 正下方（6 点钟大手门缺口 + 三角形半月堡水湾）
- * - -X = 左侧（西侧：一之桥来向、兵粮库、11 点钟裏门桥）
- * - +X = 右侧（东侧：开阔大草坪、东北/东南外岸深绿松林带）
+ * Local coordinate convention (inside fortGrp, matching aerial reference photography):
+ * - -Z = top (12 o'clock main bastion tip)
+ * - +Z = bottom (6 o'clock Otemon gate gap + triangular ravelin basin)
+ * - -X = left (west: Ichinohashi approach, Armory/Hyoryoko, 11 o'clock Uramon Bridge)
+ * - +X = right (east: wide open lawn, dense dark-green pine windbreaks on NE/SE outer banks)
  */
 
 /**
- * 1. 25 顶点沃邦式内收棱堡五角星（尖端 -> 宽阔外肩 -> 明显向内折收的颈部侧翼 -> 平直幕墙）
- * 对照实景航拍图：棱堡双肩宽阔挺拔，颈部向内深收，五角星比例饱满锐利
+ * 1. 25-vertex Vauban-style five-pointed star with recessed bastion flanks (tip -> broad shoulders -> pinched neck flanks -> straight curtains)
+ * Matches aerial proportions: broad crisp bastion shoulders, pinched necks, sharp star geometry.
  */
 function makeVaubanIslandPoints(scale = 1.0): Array<[number, number]> {
   const pts: Array<[number, number]> = [];
   const tipR = 206 * scale;
   const shoulderR = 148 * scale;
   const neckR = 113 * scale;
-  const shoulderAng = 0.285; // ~16.3° 宽肩外展
-  const neckAng = 0.212;     // ~12.1° 颈部显著内收
+  const shoulderAng = 0.285; // ~16.3 deg broad shoulder flare
+  const neckAng = 0.212;     // ~12.1 deg pinched bastion neck
 
   for (let i = 0; i < 5; i++) {
     const baseA = -Math.PI / 2 + (i * Math.PI * 2) / 5;
@@ -94,8 +94,8 @@ function makeVaubanIslandPoints(scale = 1.0): Array<[number, number]> {
 }
 
 /**
- * 2. 外护城河等宽星形轮廓（10 边笔直河岸 + 底部 6 点钟直边三角半月堡水湾 + 外尖角微倒角）
- * 严格保持护城河道约 28~32 m 均匀宽度，外岸线条笔直凌厉
+ * 2. Uniform-width star moat outer contour (10 straight outer banks + 6 o'clock straight-sided triangular ravelin basin + lightly chamfered outer tips)
+ * Maintains a consistent ~28-32m moat width with crisp straight outer banks.
  */
 function makeMoatContourWithBay(offset: number): Array<[number, number]> {
   const tipR = 246 + offset;
@@ -105,11 +105,11 @@ function makeMoatContourWithBay(offset: number): Array<[number, number]> {
   for (let i = 0; i < 5; i++) {
     const tipA = -Math.PI / 2 + (i * Math.PI * 2) / 5;
     const notchA = tipA + Math.PI / 5;
-    // 5 座外尖角（微圆角处理，还原实景护城河外转角自然弯弧）
+    // 5 outer star tips (lightly rounded to match natural outer moat corners)
     raw.push({ p: [Math.cos(tipA) * tipR, Math.sin(tipA) * tipR], round: true });
 
     if (i === 2) {
-      // 6 点钟底部缺口（notchA = +90°）：护城河直线外扩围合三角形半月堡水湾
+      // 6 o'clock bottom notch (notchA = +90 deg): moat flares straight outward around the triangular ravelin basin
       const bayShoulderX = 64 + offset * 0.9;
       const bayShoulderZ = 178 + offset * 0.45;
       raw.push({ p: [bayShoulderX, bayShoulderZ], round: false });
@@ -120,7 +120,7 @@ function makeMoatContourWithBay(offset: number): Array<[number, number]> {
     }
   }
 
-  // 仅对外尖角施加轻微 11 m 圆角过渡，其余所有长边保持绝对笔直
+  // Apply a subtle 11m fillet only at outer tips; keep all long banks strictly straight
   const out: Array<[number, number]> = [];
   const fillet = 11;
   for (let i = 0; i < raw.length; i++) {
@@ -149,7 +149,7 @@ function makeMoatContourWithBay(offset: number): Array<[number, number]> {
   return out;
 }
 
-/** 构造直边实心多边形挤出体 */
+/** Builds a straight-edged solid extruded polygon */
 function makeSolidPolygon(pts: Array<[number, number]>, height: number, bevel = 0): THREE.BufferGeometry {
   const shape = new THREE.Shape();
   pts.forEach(([x, z], i) => {
@@ -168,7 +168,7 @@ function makeSolidPolygon(pts: Array<[number, number]>, height: number, bevel = 
   return geo;
 }
 
-/** 构造直边中空多边形环 */
+/** Builds a straight-edged hollow polygon ring */
 function makeHollowPolygonWall(
   outerPts: Array<[number, number]>,
   innerPts: Array<[number, number]>,
@@ -200,7 +200,7 @@ function makeHollowPolygonWall(
 }
 
 /**
- * 构造带缺口的分段式梯形土垒（在 6 点钟大手门与 11 点钟裏门处干脆断开，不挡道路）
+ * Builds segmented trapezoidal earthworks with clean road gaps at 6 o'clock Otemon and 11 o'clock Uramon gates
  */
 function buildOpenRampartStrip(
   outerPts: Array<[number, number]>,
@@ -227,7 +227,7 @@ function buildOpenRampartStrip(
   return makeSolidPolygon(poly, height, bevel);
 }
 
-/** 构造和风入母屋造（歇山）屋顶 */
+/** Builds a Japanese irimoya (hip-and-gable) roof */
 function addIrimoyaRoof(
   parent: THREE.Object3D,
   tileMat: THREE.Material,
@@ -250,26 +250,26 @@ function addIrimoyaRoof(
 }
 
 /**
- * 函馆五棱郭（Goryōkaku · 日本北海道函馆）
- * 对照春季航拍实景图 1:1 精细重校布局与比例：
- * 1. 等宽深青色星形护城河（~30 m 均匀河宽、笔直外岸、微圆外尖角）与底部直边三角形半月堡水湾
- * 2. 25 顶点沃邦内收棱堡石垣 + 三级明快橄榄绿梯形土垒堤坝 + 堤顶米色步道 + 大手门/裏门真实缺口与目隠し土垒
- * 3. 连续饱满的环堡染井吉野樱花海（紧贴石垣外平台与西/南外岸）+ 东侧两段浓密深绿松林防风带
- * 4. 紧凑考究的中央「箱馆奉行所」与左侧白墙「兵粮库」、大面积明亮东南草坪与米色砂石广场步径
- * 5. 三座真实桥梁布局（西侧斜入「一之桥」、正中直通「二之桥」、11 点钟「裏门桥」）与南侧 107 m 纤细五棱郭塔
+ * Goryokaku (Hakodate, Hokkaido, Japan)
+ * Calibrated 1:1 to spring aerial photography:
+ * 1. Uniform-width deep-teal star moat (~30m wide, straight outer banks, softly rounded outer tips) and triangular ravelin basin
+ * 2. 25-vertex Vauban stone ramparts + 3-tier olive-green trapezoidal earthworks + beige crest paths + Otemon/Uramon gate gaps and screen rampart
+ * 3. Continuous lush Somei-Yoshino cherry-blossom rings along the rampart apron and W/S outer banks + dense dark-green pine windbreaks on the east
+ * 4. Compact Hakodate Bugyosho magistrate office, white-walled Hyoryoko armory, wide bright SE lawn, and beige gravel walkways
+ * 5. Three authentic bridges (angled Ichinohashi, straight Ninohashi, 11 o'clock Uramon Bridge) and the slender 107m Goryokaku Tower to the south
  */
 export function createGoryokaku(kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
   root.name = "goryokaku";
 
-  // 整体对齐至函馆实景方位（使 +Z 对齐西南半月堡轴线，与默认视角完美契合）
+  // Align overall fort orientation to Hakodate real-world heading (+Z along SW ravelin axis)
   const fortGrp = new THREE.Group();
   fortGrp.rotation.y = (4 * Math.PI) / 5; // +144°
   root.add(fortGrp);
 
   const towerTex = makeTowerGlassTextures();
 
-  // 材质：明快真实的春季航拍色调（拒绝过暗发黑草地）
+  // Materials: crisp, true-to-life spring aerial palette
   const moatWaterMat = new THREE.MeshPhysicalMaterial({
     color: 0x164e5f,
     roughness: 0.09,
@@ -314,14 +314,14 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
     metersPerTile: 7,
   });
 
-  // 丰富层次的樱花与松林材质（紧密叠合呈饱满林带而非散点）
+  // Layered cherry-blossom and pine-grove materials (overlapping into lush bands rather than sparse dots)
   const sakuraBaseMat = new THREE.MeshStandardMaterial({ color: 0xedb8cb, roughness: 0.86, metalness: 0.02 });
   const sakuraLightMat = new THREE.MeshStandardMaterial({ color: 0xf7d7e2, roughness: 0.84, metalness: 0.02 });
   const sakuraDeepMat = new THREE.MeshStandardMaterial({ color: 0xdca0b7, roughness: 0.88, metalness: 0.02 });
   const pineDarkMat = new THREE.MeshStandardMaterial({ color: 0x244726, roughness: 0.91, metalness: 0.02 });
   const pineMidMat = new THREE.MeshStandardMaterial({ color: 0x335d31, roughness: 0.9, metalness: 0.02 });
 
-  // 箱馆奉行所与兵粮库材质
+  // Hakodate Bugyosho and Hyoryoko armory materials
   const charredWoodMat = stone(0x282624, 0.88, 0.04);
   const hinokiWoodMat = stone(0x9e7248, 0.82, 0.05);
   const plasterMat = stone(0xf3f0ea, 0.84, 0.02);
@@ -336,7 +336,7 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
   const bridgeWoodMat = stone(0xc9bda9, 0.85, 0.04);
   const redRoofMat = stone(0xc83737, 0.72, 0.08);
 
-  // 五棱郭塔实景材质
+  // Authentic Goryokaku Tower materials
   const towerWhiteMat = new THREE.MeshPhysicalMaterial({
     color: 0xf5f7fa,
     roughness: 0.28,
@@ -356,7 +356,7 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
   });
 
   // =========================================================================
-  // 1. 等宽星形护城河 + 笔直石砌外堤 + 公园外缘绿带
+  // 1. Uniform-width star moat + straight stone outer embankment + outer park greenbelt
   // =========================================================================
   const waterPts = makeMoatContourWithBay(0);
   const bankStonePts = makeMoatContourWithBay(6.5);
@@ -378,7 +378,7 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
   fortGrp.add(moatWater);
 
   // =========================================================================
-  // 2. 25 顶点沃邦内收棱堡石垣 + 明快郭内草坪 + 梯形星形土垒（含双门真实缺口）
+  // 2. 25-vertex Vauban stone ramparts + bright inner lawn + trapezoidal star earthworks (with authentic twin gate gaps)
   // =========================================================================
   const islandPts = makeVaubanIslandPoints(1.0);
   const stoneIsland = new THREE.Mesh(makeSolidPolygon(islandPts, 4.5, 0.12), stoneWallMat);
@@ -391,9 +391,9 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
   parkLawn.userData.skipLines = true;
   fortGrp.add(parkLawn);
 
-  // 梯形星形土垒：在 6 点钟大手门（点 14 -> 15 之间）与 11 点钟裏门（点 24 -> 0 之间）干脆断开
-  // 段 A：从索引 0（11 点钟右缘）顺时针绕经 12/2/4 点钟棱堡至索引 14（6 点钟大手门右缘）
-  // 段 B：从索引 15（6 点钟大手门左缘）顺时针绕经 7/9 点钟棱堡至索引 24（11 点钟左缘）
+  // Trapezoidal star earthworks: clean breaks at 6 o'clock Otemon (between pts 14 -> 15) and 11 o'clock Uramon (between pts 24 -> 0)
+  // Segment A: index 0 (11 o'clock right edge) clockwise past 12/2/4 o'clock bastions to index 14 (6 o'clock Otemon right edge)
+  // Segment B: index 15 (6 o'clock Otemon left edge) clockwise past 7/9 o'clock bastions to index 24 (11 o'clock left edge)
   const rOuter1 = makeVaubanIslandPoints(0.90);
   const rInner1 = makeVaubanIslandPoints(0.715);
   const rOuter2 = makeVaubanIslandPoints(0.865);
@@ -422,23 +422,23 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
     tier3.userData.skipLines = true;
     fortGrp.add(tier3);
 
-    // 堤顶连续米色步道（航拍图上极清晰的浅色星形折线，严格高于顶面杜绝闪烁）
+    // Continuous beige crest walkway atop the earthworks (elevated slightly to prevent z-fighting)
     const crestPath = new THREE.Mesh(buildOpenRampartStrip(pathOuter, pathInner, sIdx, eIdx, 0.22, 0), gravelMat);
     crestPath.position.y = 9.76;
     crestPath.userData.skipLines = true;
     fortGrp.add(crestPath);
   }
 
-  // 大手门石砌门颊与郭内正门后方标志性「目隠し土垒（遮蔽屏风墙）」
+  // Otemon stone gate cheeks and iconic inner screen embankment (Mekakushi Dorui)
   box(fortGrp, stoneWallMat, 7.5, 4.6, 15, -13, 4.8, 94);
   box(fortGrp, stoneWallMat, 7.5, 4.6, 15, 13, 4.8, 94);
   box(fortGrp, stoneWallMat, 25, 2.2, 7.2, 1, 4.8, 72);
   box(fortGrp, rampartUpperMat, 23, 2.0, 5.4, 1, 7.0, 72);
 
   // =========================================================================
-  // 3. 郭内精细布局：东南开阔大草坪、米色砂石广场与步径、紧凑箱馆奉行所、左侧兵粮库
+  // 3. Detailed inner fort layout: wide SE lawn, beige gravel plaza & paths, compact Hakodate Bugyosho, west Hyoryoko armory
   // =========================================================================
-  // 东南大草坪（航拍图右下角标志性明亮绿地）
+  // Wide southeast open lawn (distinctive bright green expanse in lower-right aerial view)
   const seLawnPts: Array<[number, number]> = [
     [10, 62],
     [42, 60],
@@ -452,7 +452,7 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
   seLawn.userData.skipLines = true;
   fortGrp.add(seLawn);
 
-  // 主入口笔直砂石轴道 -> 中央奉行所砂石前庭 -> 西北裏门桥轴道 + 环草坪步道
+  // Straight entry gravel axis -> central Bugyosho gravel forecourt -> NW Uramon Bridge axis + loop lawn path
   box(fortGrp, gravelMat, 11.5, 0.2, 40, 0, 5.02, 92);
   const plazaPts: Array<[number, number]> = [
     [-26, 62],
@@ -467,7 +467,7 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
   plaza.userData.skipLines = true;
   fortGrp.add(plaza);
 
-  // 环绕东南大草坪的弧形游步道
+  // Curved promenade path ringing the southeast lawn
   const curvePathPts: Array<[number, number]> = [
     [12, 66],
     [45, 63],
@@ -486,7 +486,7 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
     fortGrp.add(seg);
   }
 
-  // 通往 11 点钟裏门桥的笔直西北步道
+  // Straight northwest walkway leading to the 11 o'clock Uramon Bridge
   const nwAngle = -Math.PI / 2 - Math.PI / 5; // -126°
   const nwPath = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.18, 108), gravelMat);
   nwPath.position.set(Math.cos(nwAngle) * 62 - 6, 5.12, Math.sin(nwAngle) * 62 - 4);
@@ -494,35 +494,35 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
   nwPath.userData.skipLines = true;
   fortGrp.add(nwPath);
 
-  // 紧凑考究的中央「箱馆奉行所」（对照航拍图：比例精巧、略呈斜向坐落于中央砂石庭院北侧）
+  // Compact Hakodate Bugyosho magistrate office (angled slightly on the north side of the central gravel court)
   const office = new THREE.Group();
   office.position.set(-4, 5.14, -10);
-  office.rotation.y = 0.48; // ~27° 斜向布局，贴合实景
-  // 主厅（34 × 20 m，炭黑下墙 + 桧木格窗 + 白漆喰上墙 + 褐灰歇山顶）
+  office.rotation.y = 0.48; // ~27 deg angled orientation matching site layout
+  // Main hall (34 x 20m, dark charcoal lower walls + cypress lattice windows + white plaster upper walls + grey-brown irimoya roof)
   box(office, charredWoodMat, 34, 2.2, 20, 0, 0, 0);
   box(office, hinokiWoodMat, 34.2, 1.4, 20.2, 0, 2.2, 0);
   box(office, shojiGlowMat, 30, 1.2, 20.4, 0, 2.3, 0);
   box(office, plasterMat, 34, 1.4, 20, 0, 3.6, 0);
   addIrimoyaRoof(office, bugyoTileMat, ridgeCharcoalMat, 0, 5.0, 0, 39, 25, 6.2);
-  // 前玄关与车寄廊檐
+  // Front entrance porch (genkan) and carriage-porch canopy
   box(office, hinokiWoodMat, 12, 3.4, 7, 0, 0, 12);
   box(office, plasterMat, 11.4, 1.2, 6.4, 0, 3.4, 12);
   addIrimoyaRoof(office, bugyoTileMat, ridgeCharcoalMat, 0, 4.4, 12, 15, 10, 3.8);
   box(office, bugyoTileMat, 14, 0.5, 5.5, 0, 2.8, 16);
-  // 中央双层「太鼓橹」
+  // Central two-story drum tower (Taiko-yagura)
   box(office, charredWoodMat, 7.6, 2.6, 7.6, 0, 9.5, 0);
   box(office, bugyoTileMat, 9.8, 0.6, 9.8, 0, 12.0, 0);
   box(office, plasterMat, 5.8, 2.5, 5.8, 0, 12.6, 0);
   box(office, shojiGlowMat, 4.2, 1.5, 6.0, 0, 13.0, 0);
   box(office, shojiGlowMat, 6.0, 1.5, 4.2, 0, 13.0, 0);
   addIrimoyaRoof(office, bugyoTileMat, ridgeCharcoalMat, 0, 15.0, 0, 9.4, 9.4, 2.6);
-  // 东侧配殿
+  // East side annex
   box(office, charredWoodMat, 15, 2.0, 11, 21, 0, -3);
   box(office, plasterMat, 15, 1.7, 11, 21, 2.0, -3);
   addIrimoyaRoof(office, bugyoTileMat, ridgeCharcoalMat, 21, 3.7, -3, 18, 14, 3.8);
   fortGrp.add(office);
 
-  // 左侧（西侧）细长深色瓦顶「兵粮库 / 附属长屋」（对照航拍图中庭左侧细长深灰屋顶建筑）
+  // Long narrow dark-tiled Hyoryoko armory / storehouse on the west side of the central court
   const storehouse = new THREE.Group();
   storehouse.position.set(-46, 5.12, 22);
   storehouse.rotation.y = 0.24;
@@ -532,7 +532,7 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
   fortGrp.add(storehouse);
 
   // =========================================================================
-  // 4. 半月堡（馬出塁）与三座实景桥梁（一之桥、二之桥、11 点钟裏门桥）
+  // 4. Ravelin (Umadashi-rui) and three authentic bridges (Ichinohashi, Ninohashi, 11 o'clock Uramon Bridge)
   // =========================================================================
   const ravPts: Array<[number, number]> = [
     [-34, 178],
@@ -554,7 +554,7 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
   ravGrass.userData.skipLines = true;
   fortGrp.add(ravGrass);
 
-  // 半月堡北缘米色广场与右上角小红顶休憩亭（航拍图半月堡右上清晰可见一抹亮红）
+  // Beige gravel plaza on the north edge of the ravelin and small red-roofed rest pavilion at its upper-right corner
   box(fortGrp, gravelMat, 56, 0.2, 11, 0, 4.48, 183);
   box(fortGrp, plasterMat, 7.5, 3.2, 5.5, 21, 4.5, 182);
   addIrimoyaRoof(fortGrp, redRoofMat, ridgeCharcoalMat, 21, 7.7, 182, 9.5, 7.5, 2.4);
@@ -569,15 +569,15 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
     box(bg, plasterMat, 0.42, 0.95, len, width / 2 - 0.3, 0.85, 0);
     fortGrp.add(bg);
   };
-  // 二之桥：从半月堡正中笔直向北跨河入 6 点钟大手门
+  // Ninohashi Bridge: runs straight north from the ravelin center across the moat into the 6 o'clock Otemon Gate
   addBridge(0, 179, 0, 110, 7.2);
-  // 一之桥：从左侧（西岸）略斜向右上方跨过左支河道，与二之桥在半月堡入口处衔接
+  // Ichinohashi Bridge: crosses diagonally from the west outer bank to meet Ninohashi at the ravelin entrance
   addBridge(-66, 195, -10, 181, 6.8);
-  // 裏门桥：11 点钟方向笔直跨越护城河连接西北门
+  // Uramon Bridge: crosses the moat straight at 11 o'clock to the northwest rear gate
   addBridge(Math.cos(nwAngle) * 110, Math.sin(nwAngle) * 110, Math.cos(nwAngle) * 172, Math.sin(nwAngle) * 172, 5.4);
 
   // =========================================================================
-  // 5. 连续饱满的环堡樱花海 + 东侧深绿松林带 + 中央松柏林（紧密叠合，拒绝孤立圆点！）
+  // 5. Continuous lush cherry-blossom rings + east dark-green pine windbreaks + central pine grove (tightly overlapped canopies)
   // =========================================================================
   const sakuraBase: Array<[number, number, number, number, number]> = [];
   const sakuraLight: Array<[number, number, number, number, number]> = [];
@@ -592,7 +592,7 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
     else sakuraDeep.push([x, y, z, rXZ, rY]);
   };
 
-  // (a) 沿 25 顶点石垣外平台（护城河水岸与绿土垒之间）紧密叠合的双层连续樱花花海
+  // (a) Double-layered continuous cherry-blossom band along the 25-vertex rampart apron (between moat edge and earthworks)
   const bermPts = makeVaubanIslandPoints(0.955);
   const slopeSakuraPts = makeVaubanIslandPoints(0.915);
   const sampleDenseRibbon = (
@@ -603,7 +603,7 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
     skipGate = true,
   ) => {
     for (let i = 0; i < poly.length; i++) {
-      // 避开 6 点钟大手门与 11 点钟裏门桥头
+      // Leave gaps at the 6 o'clock Otemon and 11 o'clock Uramon bridgeheads
       if (skipGate && (i === 14 || i === 24)) continue;
       const a = poly[i];
       const b = poly[(i + 1) % poly.length];
@@ -623,7 +623,7 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
   sampleDenseRibbon(bermPts, 4.7, 4.4, 5.2, true);
   sampleDenseRibbon(slopeSakuraPts, 6.4, 5.4, 4.4, true);
 
-  // (b) 沿护城河外岸的分区绿化（严格对照航拍图：西/南/西北为茂密樱花带，东北/东南为浓密深绿松林防风带！）
+  // (b) Zoned outer-bank foliage (dense cherry blossoms on W/S/NW banks; thick dark-green pine windbreaks on NE/SE banks)
   const outerPlantPts = makeMoatContourWithBay(12);
   const outerPlantPts2 = makeMoatContourWithBay(18.5);
   const sampleOuterBank = (poly: Array<[number, number]>, spacing: number, baseR: number) => {
@@ -636,10 +636,10 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
         const t = s / steps;
         const tx = a[0] + (b[0] - a[0]) * t;
         const tz = a[1] + (b[1] - a[1]) * t;
-        // 避开一之桥西侧桥头与裏门桥北侧桥头
+        // Leave gaps at the west Ichinohashi bridgehead and north Uramon bridgehead
         if (Math.hypot(tx + 66, tz - 195) < 12) continue;
         if (Math.hypot(tx - Math.cos(nwAngle) * 172, tz - Math.sin(nwAngle) * 172) < 10) continue;
-        // 东侧（右上 NE 与右下 E/SE）：厚重浓密的深绿松林带
+        // East side (NE and E/SE): dense dark-green pine windbreak belt
         const isEastPineBelt = tx > 48 && tz > -210 && tz < 150;
         const sc = baseR * (0.88 + ((i * 11 + s * 7) % 5) * 0.08);
         if (isEastPineBelt) {
@@ -654,7 +654,7 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
   sampleOuterBank(outerPlantPts, 5.2, 5.4);
   sampleOuterBank(outerPlantPts2, 6.2, 5.8);
 
-  // (c) 郭内中央松柏林（紧贴奉行所北侧与右侧，与右下开阔大草坪形成鲜明对比）
+  // (c) Central inner pine grove (framing the north and east sides of the Bugyosho, contrasting with the open SE lawn)
   const groveCenters: Array<[number, number, number]> = [
     [-6, -42, 24],
     [16, -34, 22],
@@ -670,7 +670,7 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
         if (Math.hypot(dx, dz) > rad) continue;
         const tx = cx + dx + (((g * 7 + Math.round(dx)) % 5) - 2) * 0.9;
         const tz = cz + dz + (((g * 11 + Math.round(dz)) % 5) - 2) * 0.9;
-        // 避免遮挡奉行所主体与中央前庭
+        // Avoid blocking the Bugyosho main hall and central forecourt
         if (tx > -22 && tx < 16 && tz > -26 && tz < 6) continue;
         const sc = 4.6 + (Math.abs(Math.round(tx + tz)) % 4) * 0.85;
         if ((Math.round(tx) + Math.round(tz)) % 2 === 0) pineDark.push([tx, 4.9, tz, sc, sc * 1.05]);
@@ -679,7 +679,7 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 半月堡点缀樱花簇
+  // Accent cherry-blossom clusters on the ravelin
   pushSakura(-10, 7.0, 206, 5.2, 3.8, 1);
   pushSakura(10, 7.0, 198, 4.6, 3.4, 2);
   pushSakura(0, 7.0, 222, 4.2, 3.2, 3);
@@ -707,25 +707,25 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
   buildFoliage(pineMid, pineMidMat);
 
   // =========================================================================
-  // 6. 107 m 纤细修长五棱郭塔（位于西南一之桥入口广场外侧，严格校准真实高宽比）
+  // 6. Slender 107m Goryokaku Tower (outside the SW Ichinohashi entrance plaza, calibrated to real aspect ratio)
   // =========================================================================
   const towerGrp = new THREE.Group();
   towerGrp.position.set(-48, 0, 326);
-  // 现代白色低层中庭裙楼（32 × 28 × 13.5 m）
+  // Modern low-rise white atrium podium (32 x 28 x 13.5m)
   box(towerGrp, towerBaseDarkMat, 32, 3.2, 28, 0, 0, 0);
   box(towerGrp, towerWhiteMat, 30.5, 10.5, 26.5, 0, 3.2, 0);
   box(towerGrp, towerGlassMat, 11, 9.6, 27.0, 8, 3.6, 0);
-  // 纤细锐利的正五边形纯白塔身（y = 13.5 ~ 78 m，半径 4.3 m 收分至 3.7 m）
+  // Slender crisp regular-pentagonal pure-white shaft (y = 13.5 ~ 78m, tapering from 4.3m to 3.7m radius)
   cyl(towerGrp, towerWhiteMat, 3.7, 4.3, 64.5, 0, 13.5, 0, 5);
-  // 五瓣折面白色支撑领（y = 77 ~ 85 m）
+  // Five-faceted white structural collar (y = 77 ~ 85m)
   cyl(towerGrp, towerWhiteMat, 10.4, 4.1, 8.0, 0, 77.0, 0, 5);
-  // 上宽下窄倒五棱台蓝银玻璃展望台（y = 85 ~ 96.5 m）
+  // Inverted pentagonal frustum blue-silver glass observation deck (y = 85 ~ 96.5m)
   const obsGeo = new THREE.CylinderGeometry(16.2, 10.6, 11.5, 5);
   const obsMesh = new THREE.Mesh(obsGeo, towerGlassMat);
   obsMesh.position.y = 90.75;
   obsMesh.userData.keepUv = true;
   towerGrp.add(obsMesh);
-  // 展望台屋顶与 107 m 避雷针尖塔
+  // Observation deck roof and 107m lightning-rod spire
   cyl(towerGrp, towerWhiteMat, 13.2, 16.4, 2.0, 0, 96.5, 0, 5);
   cyl(towerGrp, towerWhiteMat, 0.28, 1.2, 8.5, 0, 98.5, 0, 8);
   const beaconMat = new THREE.MeshStandardMaterial({
@@ -741,7 +741,7 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
   fortGrp.add(towerGrp);
 
   // =========================================================================
-  // 7. 夜间「五棱星之梦（Goryōsei no Yume）」沿 25 顶点石垣精准勾勒的暖金星形灯链
+  // 7. Nighttime "Goryosei no Yume" warm-gold star-shaped light chain tracing the 25-vertex ramparts
   // =========================================================================
   const starBulbMat = new THREE.MeshStandardMaterial({
     color: 0xfff7ed,
@@ -773,7 +773,7 @@ export function createGoryokaku(kit: SurfaceKit): THREE.Group {
   bulbInst.userData.skipLines = true;
   fortGrp.add(bulbInst);
 
-  // 护城河岸线柔和低位暖黄连续轮廓灯带（与星形灯珠共同勾勒冬季「五棱星之梦」星形光环）
+  // Soft low warm-amber continuous moat-edge contour strip complementing the winter "Goryosei no Yume" star illumination
   const moatRibbonMat = new THREE.MeshStandardMaterial({
     color: 0xfef3c7,
     emissive: new THREE.Color(0xffc966),

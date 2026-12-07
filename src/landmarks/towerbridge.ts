@@ -3,7 +3,7 @@ import { type SurfaceKit } from "../surfaces";
 import { box, cyl, stone } from "./_shared";
 
 /**
- * 归一化 ExtrudeGeometry 世界尺度 UV（避免材质拉伸或密铺失真）
+ * Normalizes ExtrudeGeometry UVs to world scale to prevent texture stretching or tiling distortion.
  */
 function scaleWorldUvs(geo: THREE.BufferGeometry, metersPerTile: number): void {
   const uv = geo.attributes.uv as THREE.BufferAttribute | undefined;
@@ -15,7 +15,7 @@ function scaleWorldUvs(geo: THREE.BufferGeometry, metersPerTile: number): void {
 }
 
 /**
- * 真实通透哥特尖拱门洞石墙（左右门柱 + 上部尖拱拱肩，车行道从拱下真实穿过，绝不使用反色 archSlab）
+ * Open Gothic pointed-arch stone portal wall (flanking piers + upper pointed-arch spandrel; roadway passes cleanly underneath).
  */
 function gothicArchPortalGeo(
   width: number,
@@ -52,7 +52,7 @@ function gothicArchPortalGeo(
 }
 
 /**
- * 程序化生成康沃尔花岗岩 / 波特兰石砌墙基础贴图与同步凹凸贴图（用于主塔底层门洞、角塔与桥墩护面）
+ * Procedurally generates Cornish granite / Portland stone masonry albedo and matching bump maps (tower bases, turrets, and pier cladding).
  */
 function makePortlandStoneMaps(): {
   map: THREE.CanvasTexture;
@@ -96,7 +96,7 @@ function makePortlandStoneMaps(): {
     bctx.fillRect(0, r * rowH, size, 2);
   }
 
-  // 柔和风化雨痕与石材微颗粒
+  // Subtle weathering streaks and fine stone grain
   for (let i = 0; i < 420; i++) {
     const px = (i * 97) % size;
     const py = (i * 53) % size;
@@ -117,7 +117,7 @@ function makePortlandStoneMaps(): {
 }
 
 /**
- * 程序化生成维多利亚哥特石砌立面、夜间窗格与同步凹凸贴图（匹配伦敦塔桥实景波特兰石色调）
+ * Procedurally generates Victorian Gothic stone facade, nighttime windows, and matching bump maps in authentic Portland stone tones.
  */
 function makeGothicStoneMaps(): {
   dayMap: THREE.CanvasTexture;
@@ -136,7 +136,7 @@ function makeGothicStoneMaps(): {
     ctx.fillStyle = night ? "#1b1712" : "#c1bab0";
     ctx.fillRect(0, 0, size, size);
 
-    // 克制低反差石块水平砌缝
+    // Subtle low-contrast horizontal ashlar mortar courses
     const rows = 24;
     const rowH = size / rows;
     for (let r = 0; r < rows; r++) {
@@ -156,11 +156,11 @@ function makeGothicStoneMaps(): {
       ctx.fillRect(0, r * rowH, size, 1.4);
     }
 
-    // 三联维多利亚哥特尖拱花窗（四层排布）
+    // Triple Victorian Gothic pointed-arch lancet windows across four stories
     const floorYs = [72, 188, 304, 412];
     const colXs = [110, 256, 402];
     for (const fy of floorYs) {
-      // 层间装饰石线脚与下方轻度风化投影
+      // Inter-story decorative string courses with subtle weathering shadow beneath
       ctx.fillStyle = night ? "#292218" : "#d8d1c4";
       ctx.fillRect(0, fy + 44, size, 8);
       if (!night) {
@@ -169,7 +169,7 @@ function makeGothicStoneMaps(): {
       }
 
       for (const cx of colXs) {
-        // 深色哥特尖拱石框
+        // Dark Gothic pointed-arch stone surround
         ctx.fillStyle = night ? "#12100d" : "#787268";
         ctx.beginPath();
         ctx.moveTo(cx - 28, fy + 38);
@@ -180,7 +180,7 @@ function makeGothicStoneMaps(): {
         ctx.closePath();
         ctx.fill();
 
-        // 窗玻璃（夜间暖金发光 / 日间深蓝灰反光）
+        // Window glazing (warm gold glow at night / dark blue-gray reflection by day)
         ctx.fillStyle = night ? "#ffbe55" : "#2b3947";
         ctx.beginPath();
         ctx.moveTo(cx - 22, fy + 34);
@@ -191,7 +191,7 @@ function makeGothicStoneMaps(): {
         ctx.closePath();
         ctx.fill();
 
-        // 哥特竖棂与横棂
+        // Gothic mullions and transoms
         ctx.fillStyle = night ? "#3a2812" : "#bdb6a8";
         ctx.fillRect(cx - 2, fy - 34, 4, 68);
         ctx.fillRect(cx - 22, fy + 4, 44, 3);
@@ -204,7 +204,7 @@ function makeGothicStoneMaps(): {
     return tex;
   };
 
-  // 同步凹凸贴图（石块凸起、砌缝凹陷、窗洞深凹、窗棂微凸、层间线脚凸起）
+  // Matching bump map (raised blocks, recessed joints, deep window reveals, subtle mullions, projecting string courses)
   const bcv = document.createElement("canvas");
   bcv.width = size;
   bcv.height = size;
@@ -268,10 +268,10 @@ function makeGothicStoneMaps(): {
 }
 
 /**
- * 伦敦塔桥（Tower Bridge）实景校准 1:1 真实世界尺度版：
- * - 真实通透哥特尖拱车行门洞（gothicArchPortalGeo），彻底消除反色黑块 archSlab，车行道自然穿拱而过
- * - 同步凹凸贴图（bumpMap）维多利亚波特兰石砌面与四层哥特尖拱花窗（keepUv = true）
- * - 校准实景标志性维多利亚天青蓝（#4688a6）钢构涂装、中央开启桥跨下挂钢拱肋、44 m 高空双层玻璃步道与双股悬索巨链
+ * Tower Bridge (London) — photo-calibrated 1:1 true-scale edition:
+ * - True open Gothic pointed-arch roadway portals (gothicArchPortalGeo) with continuous carriageway
+ * - Bump-mapped Victorian Portland stone masonry and four-story Gothic lancet windows (keepUv = true)
+ * - Signature Victorian sky-teal (#4688a6) steelwork, underslung central bascule arch ribs, 44 m twin high-level glass walkways, and twin suspension chains
  */
 export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -307,7 +307,7 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
     roughness: 0.56,
     metalness: 0.22,
   });
-  // 校准实景维多利亚天青蓝（Heritage Tower Bridge Sky-Teal Blue）
+  // Heritage Tower Bridge sky-teal blue paint
   const towerBlue = new THREE.MeshStandardMaterial({
     color: 0x4688a6,
     roughness: 0.42,
@@ -355,7 +355,7 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
     roughness: 0.2,
   });
 
-  // 1:1 真实工程尺度（单位：米；box() 的 y 参数为底面标高）
+  // 1:1 engineering scale in meters (box() y parameter is bottom elevation)
   const deckY = 10.5;
   const towerZ = 38.5;
   const abutZ = 122.0;
@@ -363,7 +363,7 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
   const deckW = 18.4;
   const chainX = 9.5;
 
-  // 1. 两侧固定悬索边跨与中央双叶开启桥面（含蓝白主梁、装饰镶边与双侧人行道）
+  // 1. Side suspension spans and central twin-leaf bascule deck (blue/white girders, trim, and sidewalks)
   const buildDeckSpan = (zCenter: number, len: number, isBascule: boolean) => {
     box(root, roadMat, deckW - 3.0, 0.8, len, 0, deckY, zCenter);
     for (const sx of [-1, 1]) {
@@ -389,7 +389,7 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
   buildDeckSpan(-15.5, 30.2, true);
   buildDeckSpan(15.5, 30.2, true);
   box(root, bridgeWhite, deckW + 0.4, 0.24, 0.5, 0, deckY + 0.85, 0);
-  // 主塔哥特门洞内车行道与白虚线贯通铺装（消除桥墩顶面露白，让车行道自然穿拱而过）
+  // Continuous asphalt roadway and dashed centerlines through the Gothic tower portals
   for (const sz of [-1, 1]) {
     const tz = sz * towerZ;
     box(root, roadMat, 10.6, 0.14, 17.6, 0, 11.42, tz);
@@ -398,7 +398,7 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 1.2 中央双叶开启桥跨下挂钢拱肋（实景塔桥侧面最具辨识度的优美弧形钢拱轮廓）
+  // 1.2 Underslung steel arch ribs beneath the central bascule span
   for (const sx of [-1, 1]) {
     const archPts: THREE.Vector3[] = [];
     const steps = 24;
@@ -415,7 +415,7 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
     archRib.userData.skipLines = true;
     root.add(archRib);
 
-    // 拱肋上方白色垂吊立柱（spandrel struts）
+    // White vertical spandrel struts above the arch ribs
     for (let z = -26; z <= 26; z += 4.33) {
       if (Math.abs(z) < 2) continue;
       const u = z / halfSpan;
@@ -425,13 +425,13 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 2. 两座 65 m 维多利亚哥特主塔（严格按底面标高逐层叠筑）
+  // 2. Two 65 m Victorian Gothic main towers stacked by bottom elevation
   const mainPortalGeo = gothicArchPortalGeo(11.8, 13.6, 1.8, 0.65, 7.6, 11.8);
   const buildMainTower = (tz: number) => {
     const g = new THREE.Group();
     g.position.set(0, 0, tz);
 
-    // 2.1 水中花岗岩船形巨型桥墩
+    // 2.1 Boat-shaped granite river piers
     box(g, pierGranite, 30, 9.1, 16.5, 0, 0, 0);
     box(g, stoneShadow, 31.4, 1.4, 17.8, 0, 9.1, 0);
     box(g, stoneTrim, 32.4, 0.9, 18.6, 0, 10.5, 0);
@@ -446,7 +446,7 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
       g.add(cwCap);
     }
 
-    // 2.2 车行拱门底层（y = 11.4 ~ 25.0 m）：两侧厚重门柱 + 真实通透哥特尖拱门洞
+    // 2.2 Roadway portal base (y = 11.4–25.0 m): heavy piers + open Gothic pointed-arch portals
     for (const sx of [-1, 1]) {
       box(g, stoneMain, 5.4, 13.6, 13.4, sx * 8.6, 11.4, 0);
       box(g, stoneTrim, 5.9, 0.7, 14.0, sx * 8.6, 11.4, 0);
@@ -458,14 +458,14 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
       portal.userData.keepUv = true;
       g.add(portal);
     }
-    // 拱门顶装饰石檐口与皇室纹章金饰带（y = 25.0 ~ 27.6 m）
+    // Decorative stone cornice and gilded royal crest band above portal (y = 25.0–27.6 m)
     box(g, stoneMain, 22.8, 1.8, 13.8, 0, 25.0, 0);
     box(g, stoneTrim, 23.8, 0.9, 14.8, 0, 26.8, 0);
     for (const sz of [-1, 1]) {
       box(g, goldAccent, 3.2, 1.3, 0.35, 0, 25.2, sz * 7.05);
     }
 
-    // 2.3 主塔身中段四层哥特立面（y = 27.7 ~ 50.2 m，带同步凹凸石砌与尖拱花窗贴图）
+    // 2.3 Four-story mid-tower Gothic facades (y = 27.7–50.2 m, bump-mapped ashlar & lancet windows)
     const bodyGeo = new THREE.BoxGeometry(20.6, 22.5, 12.6);
     const bodyMesh = new THREE.Mesh(bodyGeo, towerFacadeMat);
     bodyMesh.position.set(0, 27.7 + 22.5 / 2, 0);
@@ -483,7 +483,7 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
       }
     }
 
-    // 2.4 四角八角形维多利亚角塔
+    // 2.4 Four octagonal Victorian corner turrets
     for (const sx of [-1, 1]) {
       for (const sz of [-1, 1]) {
         const tx = sx * 10.3;
@@ -499,7 +499,7 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
       }
     }
 
-    // 2.5 主塔陡峭维多利亚双坡石板大屋顶与老虎窗 + 金色屋脊皇冠
+    // 2.5 Steep Victorian pitched slate roofs, dormers, and gilded ridge cresting
     const roofGeo = new THREE.ConeGeometry(13.2, 12.2, 4);
     roofGeo.rotateY(Math.PI / 4);
     roofGeo.scale(1.06, 1.0, 0.64);
@@ -527,7 +527,7 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
   buildMainTower(-towerZ);
   buildMainTower(towerZ);
 
-  // 3. 44 m 高空双层钢桁架玻璃步道（含 Warren 交叉斜腹杆 InstancedMesh）
+  // 3. 44 m twin high-level steel-truss glass walkways (with instanced Warren diagonal bracing)
   const diagMatrices: THREE.Matrix4[] = [];
   const tmpObj = new THREE.Object3D();
   for (const sx of [-1, 1]) {
@@ -567,7 +567,7 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
   diagInst.instanceMatrix.needsUpdate = true;
   root.add(diagInst);
 
-  // 4. 两岸维多利亚哥特锚碇矮塔（z = ±122 m，同样升级为真实通透哥特尖拱门洞）
+  // 4. Victorian Gothic abutment towers on both banks (z = ±122 m, with open Gothic pointed-arch portals)
   const abutPortalGeo = gothicArchPortalGeo(13.4, 15.2, 2.8, 0.75, 8.6, 13.0);
   for (const sz of [-1, 1]) {
     const az = sz * abutZ;
@@ -589,7 +589,7 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
     box(root, stoneTrim, 23.2, 0.85, 11.0, 0, 26.6, az);
   }
 
-  // 5. 双股维多利亚天青蓝巨型悬索钢链 + 白色垂直吊杆 + 夜间链灯
+  // 5. Twin Victorian sky-teal suspension chains + white vertical suspender rods + chain lights
   const suspItems: Array<{ x: number; y0: number; y1: number; z: number }> = [];
   const ledItems: Array<{ x: number; y: number; z: number }> = [];
 
@@ -654,7 +654,7 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
   ledInst.userData.skipLines = true;
   root.add(ledInst);
 
-  // 维多利亚复古路灯柱与暖光球灯
+  // Vintage Victorian lamp posts with warm globe lights
   for (let z = -112; z <= 112; z += 16) {
     if (Math.abs(Math.abs(z) - towerZ) < 11) continue;
     for (const sx of [-1, 1]) {
@@ -667,7 +667,7 @@ export function createTowerBridge(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 6. 夜间景观照明
+  // 6. Nighttime architectural lighting
   const northTowerLight = new THREE.PointLight(0xffd699, 0, 140, 1.65);
   northTowerLight.position.set(24, 40, towerZ);
   const southTowerLight = new THREE.PointLight(0xffd699, 0, 140, 1.65);

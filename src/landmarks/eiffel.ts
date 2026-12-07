@@ -3,9 +3,10 @@ import { type SurfaceKit } from "../surfaces";
 import { stone, box } from "./_shared";
 
 /**
- * 轻量级钢结构桁架几何合并累加器：
- * 将数百至数千根角柱、次弦杆、X 型腹杆与连系梁合并为少量 BufferGeometry，
- * 同时保留精确面法线、UV 与 Crisp Box Edge（配合 _lines.ts 生成锻铁轮廓线）。
+ * Lightweight steel-truss geometry merge accumulator:
+ * Batches hundreds to thousands of corner posts, secondary chords, X-braces, and tie beams
+ * into a few BufferGeometries while preserving exact face normals, UVs, and crisp box edges
+ * (paired with _lines.ts for wrought-iron outlines).
  */
 class IronTrussAccumulator {
   private positions: number[] = [];
@@ -89,12 +90,12 @@ class IronTrussAccumulator {
   }
 }
 
-/** 真实埃菲尔铁塔平滑指数收分腿心偏移 & 单腿半宽曲线 (y: 0 ~ 276m) */
+/** Authentic Eiffel Tower exponential taper curves for leg-center offset and single-leg half-width (y: 0 ~ 276m) */
 function eiffelLegProfile(y: number): { center: number; halfW: number } {
-  // 关键高程控制点：地面(0) -> 一层(57) -> 二层(115) -> 汇合区(192) -> 顶层(276)
+  // Key elevation control points: ground (0) -> 1st floor (57) -> 2nd floor (115) -> convergence (192) -> summit (276)
   if (y <= 57) {
     const t = y / 57;
-    // 微凹指数曲线：下宽上收
+    // Gently concave exponential curve: wide at base, tapering upward
     const center = 48.0 * (1 - t) + 24.2 * t - 3.6 * Math.sin(t * Math.PI);
     const halfW = 11.2 * (1 - t) + 6.6 * t - 0.8 * Math.sin(t * Math.PI);
     return { center, halfW };
@@ -116,7 +117,7 @@ function upperShaftHalfW(y: number): number {
   return 9.2 * (1 - t) + 5.2 * t - 0.55 * Math.sin(t * Math.PI);
 }
 
-/** 获取单条腿截面上的 4 个角点 (index 0..3 CCW around leg center) */
+/** Returns the 4 corner points of a single leg cross-section (index 0..3 CCW around leg center) */
 function legCorners(y: number, sx: number, sz: number): THREE.Vector3[] {
   const { center, halfW } = eiffelLegProfile(y);
   const cx = sx * center;
@@ -129,7 +130,7 @@ function legCorners(y: number, sx: number, sz: number): THREE.Vector3[] {
   ];
 }
 
-/** 在一对矩形截面的四面内添加双分格 X 型格构腹杆、次弦杆与环梁 */
+/** Adds double-subdivided X-braced lattice webs, secondary chords, and ring beams across all 4 faces between two rectangular sections */
 function appendTaperedTrussStage(
   acc: IronTrussAccumulator,
   bCorners: THREE.Vector3[],
@@ -139,7 +140,7 @@ function appendTaperedTrussStage(
   subdivideFace: boolean,
   withInternalDiaphragm: boolean,
 ) {
-  // 4 根主斜角弦杆
+  // 4 primary inclined corner chords
   for (let c = 0; c < 4; c++) {
     acc.addStrut(bCorners[c], tCorners[c], chordW);
   }
@@ -151,7 +152,7 @@ function appendTaperedTrussStage(
     const t0 = tCorners[side];
     const t1 = tCorners[next];
 
-    // 底部及中部水平环箍梁
+    // Bottom and mid-height horizontal ring beams
     acc.addStrut(b0, b1, braceW * 1.15);
 
     if (subdivideFace) {
@@ -161,11 +162,11 @@ function appendTaperedTrussStage(
       const m1 = new THREE.Vector3().lerpVectors(b1, t1, 0.5);
       const mm = new THREE.Vector3().lerpVectors(bm, tm, 0.5);
 
-      // 次级竖向中脊柱 + 半高水平横梁
+      // Secondary vertical center post + mid-height horizontal crossbeam
       acc.addStrut(bm, tm, braceW * 0.92);
       acc.addStrut(m0, m1, braceW * 0.85);
 
-      // 4 格密布 X 型交叉斜撑，极大增强锻铁密实血肉感
+      // 4 dense X-braced diagonal panels for rich wrought-iron solidity
       acc.addStrut(b0, mm, braceW * 0.72);
       acc.addStrut(bm, m0, braceW * 0.72);
       acc.addStrut(bm, m1, braceW * 0.72);
@@ -191,7 +192,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
   root.name = "eiffel";
 
-  // 熟铁骨架日间材质 (Wrought Iron Puddled Antique Bronze)
+  // Daytime puddled wrought-iron antique bronze material
   const ironDay = new THREE.MeshStandardMaterial({
     color: 0x4a3c2c,
     roughness: 0.65,
@@ -245,9 +246,9 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
   const upperAcc = new IronTrussAccumulator();
   const detailAcc = new IronTrussAccumulator();
 
-  // 1. 直接贴合战神广场卫星底图（y = 0），去除外围多余绿荫大底座
+  // 1. Sits directly on Champ de Mars satellite ground (y = 0) with no extra green base
 
-  // 2. 四足大型花岗岩减震基墩 + 四条弯曲线格构空间桁架巨柱 (y = 3 ~ 55m)
+  // 2. Four massive granite shock-absorbing piers + four curved lattice space-truss legs (y = 3 ~ 55m)
   const signs: Array<[number, number]> = [
     [-1, -1],
     [1, -1],
@@ -260,7 +261,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
     const px = sx * p0.center;
     const pz = sz * p0.center;
 
-    // 阶梯式花岗岩基墩（贴合脚掌外廓）
+    // Stepped granite foundation piers conforming to leg footprints
     const ped1 = box(root, masonryMat, 27, 3.1, 27, px, 0, pz);
     ped1.userData.skipLines = true;
     const ped2 = box(root, masonryMat, 23.5, 2.2, 23.5, px, 3.1, pz);
@@ -277,7 +278,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
       appendTaperedTrussStage(lowerAcc, bC, tC, 1.45 - s * 0.06, 0.62, true, s % 2 === 1);
     }
 
-    // 腿芯内部斜向轨道电梯导轨双桁架 + 爬升中缆车厢体
+    // Inclined elevator track twin trusses inside leg cores + ascending funicular cars
     const bCenter = new THREE.Vector3(sx * eiffelLegProfile(5).center, 5, sz * eiffelLegProfile(5).center);
     const tCenter = new THREE.Vector3(sx * eiffelLegProfile(55).center, 55, sz * eiffelLegProfile(55).center);
     const tangentOffset = new THREE.Vector3(-sz * 1.4, 0, sx * 1.4);
@@ -286,7 +287,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
       const rB = tCenter.clone().addScaledVector(tangentOffset, sideSgn);
       lowerAcc.addStrut(rA, rB, 0.72);
     }
-    // 沿斜轨横梯桁架支撑
+    // Transverse ladder truss supports along inclined track
     for (let k = 1; k < 10; k++) {
       const ft = k / 10;
       const midPt = new THREE.Vector3().lerpVectors(bCenter, tCenter, ft);
@@ -296,7 +297,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
         0.52,
       );
     }
-    // 东西腿内可见爬升双层玻璃轿厢
+    // Visible double-deck glass elevator cars ascending inside east/west legs
     if (sx !== sz) {
       const liftFrac = sx > 0 ? 0.42 : 0.68;
       const liftPos = new THREE.Vector3().lerpVectors(bCenter, tCenter, liftFrac);
@@ -306,7 +307,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 3. 贴合四腿倾斜面的四面镂空锻铁花丝大拱券 (True Fitted Open-Lattice Arches, y = 4 ~ 42m)
+  // 3. True fitted open-lattice wrought-iron arches on all four inclined faces (y = 4 ~ 42m)
   const archFaces = [
     { axis: "x" as const, sign: -1 },
     { axis: "x" as const, sign: 1 },
@@ -336,26 +337,26 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
         const y0 = Math.max(4, archPeak * (1 - t0 * t0));
         const y1 = Math.max(4, archPeak * (1 - t1 * t1));
 
-        // 拱腹下缘双肋弦杆
+        // Double lower arch-intrados chords
         const a0 = ptOnArch(t0, y0, off);
         const a1 = ptOnArch(t1, y1, off);
         lowerAcc.addStrut(a0, a1, 1.05);
 
-        // 拱上缘承重挑梁 (位于 y = 48.5m 一层裙底以下)
+        // Upper arch load-bearing spandrel beam (beneath 1st-floor skirt at y = 48.5m)
         const topY0 = Math.min(archDeckY, y0 + 6.5 + 8.5 * t0 * t0);
         const topY1 = Math.min(archDeckY, y1 + 6.5 + 8.5 * t1 * t1);
         const b0 = ptOnArch(t0, topY0, off);
         const b1 = ptOnArch(t1, topY1, off);
         lowerAcc.addStrut(b0, b1, 0.85);
 
-        // 辐射状腹杆与拱肩花饰 X 交叉网格
+        // Radial web struts and filigree X-braced spandrel lattice
         lowerAcc.addStrut(a0, b0, 0.68);
         lowerAcc.addStrut(a0, b1, 0.48);
         lowerAcc.addStrut(a1, b0, 0.48);
       }
     }
 
-    // 前后双片拱肋之间的横联撑杆
+    // Transverse tie struts between front and back arch ribs
     for (let i = 1; i < segs; i++) {
       const t = (i / segs) * 2 - 1;
       const yA = Math.max(4, archPeak * (1 - t * t));
@@ -366,7 +367,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
       );
     }
 
-    // 拱顶中央金色徽章环饰
+    // Central golden medallion ring at arch crown
     const topMid = ptOnArch(0, archPeak - 1.2, 0);
     const rosette = new THREE.Mesh(
       new THREE.CylinderGeometry(2.6, 2.6, thicknessHalf * 2 + 1.2, 16),
@@ -378,13 +379,13 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
     root.add(rosette);
   }
 
-  // 4. 一层宏伟镂空回廊大观景台 (Platform 1, y = 52 ~ 67m，中庭真实留空 + 四周悬挑托架裙廊)
+  // 4. Grand open-courtyard 1st-floor observation deck (Platform 1, y = 52 ~ 67m, true central opening + cantilevered perimeter brackets)
   const p1OuterW = 72;
   const p1InnerW = 28;
-  const ringBarW = (p1OuterW - p1InnerW) / 2; // 22m 宽环廊
+  const ringBarW = (p1OuterW - p1InnerW) / 2; // 22m wide perimeter gallery
   const ringMidOff = (p1OuterW + p1InnerW) / 4; // 25m
 
-  // 四条环廊组成带真实中央采光天井的一层主甲板 (无一整块扁平实心饼!)
+  // Four perimeter galleries forming the 1st-floor main deck around a true open central lightwell
   const ringBars = [
     { w: p1OuterW, d: ringBarW, x: 0, z: -ringMidOff },
     { w: p1OuterW, d: ringBarW, x: 0, z: ringMidOff },
@@ -395,23 +396,23 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
     const slab = box(root, deckMat, rb.w, 2.8, rb.d, rb.x, 56.2, rb.z);
     slab.userData.skipLines = true;
   }
-  // 中央玻璃漫步走廊十字钢梁
+  // Cross steel beams for the central glass walkway
   detailAcc.addBox(0, 57.6, 0, p1InnerW, 0.9, 3.2);
   detailAcc.addBox(0, 57.6, 0, 3.2, 0.9, p1InnerW);
 
-  // 一层外悬挑弧形牛腿斜撑 & 外立面拱廊柱列 (Cantilevered Under-Skirt Brackets)
+  // Cantilevered curved under-skirt brackets and exterior arcade columns
   for (const rotY of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
     const fg = new THREE.Group();
-    // 72 位法国科学家金色铭文装饰带 + 外圈重型锻铁围梁
+    // Golden frieze of 72 French scientists + heavy perimeter wrought-iron girder
     box(fg, goldSpireMat, 68, 1.9, 0.6, 0, 57.6, 36.2);
     box(fg, ironDay, 72.5, 1.2, 1.4, 0, 59.3, 35.8);
-    // 天井内圈围栏
+    // Inner lightwell parapet railing
     box(fg, ironDay, p1InnerW + 1.2, 1.1, 0.7, 0, 59.0, p1InnerW / 2);
 
-    // 每面 9 组镂空钢构弧廊立柱与斜撑托架
+    // 9 sets of open steel arcade columns and angled support brackets per face
     for (let k = -4; k <= 4; k++) {
       const gx = k * 7.5;
-      // 台基外挑底部斜向牛腿支架
+      // Inclined under-deck cantilevered corbel brackets
       const b1 = new THREE.Vector3(gx, 52.0, 29.0);
       const t1 = new THREE.Vector3(gx, 56.2, 36.0);
       const b2 = new THREE.Vector3(gx, 56.2, 29.0);
@@ -421,7 +422,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
       detailAcc.addStrut(v1, v2, 0.78);
       detailAcc.addStrut(v1, v3, 0.65);
 
-      // 观景层护栏竖梃
+      // Observation-deck balustrade mullions
       const rB = new THREE.Vector3(gx, 59.0, 35.8).applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY);
       const rT = new THREE.Vector3(gx, 62.0, 35.8).applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY);
       detailAcc.addStrut(rB, rT, 0.52);
@@ -430,7 +431,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
     root.add(fg);
   }
 
-  // 一层四角法式四坡屋顶全景玻璃展厅 (Corner Pavilions + Pitched Mansard Roofs)
+  // Four corner French mansard-roofed panoramic glass pavilions
   for (const sx of [-22, 22]) {
     for (const sz of [-22, 22]) {
       const pav = box(root, glassDay, 13.5, 5.2, 13.5, sx, 59.0, sz);
@@ -438,7 +439,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
       glassMeshes.push(pav);
 
       detailAcc.addBox(sx, 64.5, sz, 14.6, 0.85, 14.6);
-      // 坡顶四隅加劲钢屋架
+      // Corner stiffening steel roof trusses on mansard roofs
       const apex = new THREE.Vector3(sx, 68.4, sz);
       for (const [cx, cz] of [[-7, -7], [7, -7], [7, 7], [-7, 7]]) {
         detailAcc.addStrut(new THREE.Vector3(sx + cx, 64.8, sz + cz), apex, 0.58);
@@ -446,7 +447,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 5. 一至二层弧线收敛段 (y = 58.5 ~ 114m，每腿 8 级双密 X 型格构 + 中央倾斜电梯塔与盘旋楼梯)
+  // 5. 1st-to-2nd floor curved convergence section (y = 58.5 ~ 114m, 8 tiers of double-dense X-lattice per leg + central inclined elevator shaft and spiral stair)
   for (const [sx, sz] of signs) {
     const midStages = 8;
     const yStart = 58.5;
@@ -460,7 +461,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 一至二层中央核心：双垂直/斜向快速电梯井道骨架 + 中央旋梯桁架 + 3 道内部水平风撑格构横桥
+  // Central core between 1st and 2nd floors: twin express elevator shaft frames + spiral stair truss + 3 internal horizontal wind-bracing lattice bridges
   const coreCols = [[-3.4, -3.4], [3.4, -3.4], [3.4, 3.4], [-3.4, 3.4]];
   for (const [cx, cz] of coreCols) {
     midAcc.addStrut(new THREE.Vector3(cx, 57, cz), new THREE.Vector3(cx * 0.82, 115, cz * 0.82), 0.72);
@@ -475,20 +476,20 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
     appendTaperedTrussStage(midAcc, bPts, tPts, 0.65, 0.42, false, k % 2 === 0);
   }
 
-  // 3 道贯穿四腿的立体空间水平加劲联结格构桥 (y = 74m, 90m, 104m)
+  // 3 3D horizontal stiffening lattice bridges spanning all four legs (y = 74m, 90m, 104m)
   for (const hy of [74, 90, 104]) {
     const prof = eiffelLegProfile(hy);
     const outerSpan = prof.center * 2;
     const off = prof.center;
     const deckDrop = 2.6;
-    // 外圈双层平面桁架梁 + 斜向撑入中央电梯核心
+    // Double-layer perimeter planar truss girders + diagonal struts into central elevator core
     for (const yLev of [hy - deckDrop / 2, hy + deckDrop / 2]) {
       midAcc.addBox(0, yLev, -off, outerSpan, 0.85, 0.85);
       midAcc.addBox(0, yLev, off, outerSpan, 0.85, 0.85);
       midAcc.addBox(-off, yLev, 0, 0.85, 0.85, outerSpan);
       midAcc.addBox(off, yLev, 0, 0.85, 0.85, outerSpan);
     }
-    // 纵深桁架腹杆与四向辐射拉杆
+    // Deep-truss web struts and four-way radial tie rods
     const steps = 6;
     for (let i = 0; i < steps; i++) {
       const a0 = -off + (i / steps) * outerSpan;
@@ -516,17 +517,17 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
         );
       }
     }
-    // 十字连向中央核心井道的刚性腹杆
+    // Rigid cross-web struts linking to central core shaft
     midAcc.addStrut(new THREE.Vector3(-off, hy, 0), new THREE.Vector3(off, hy, 0), 0.72);
     midAcc.addStrut(new THREE.Vector3(0, hy, -off), new THREE.Vector3(0, hy, off), 0.72);
   }
 
-  // 6. 二层双层观景平台与儒勒·凡尔纳全景厅 (Platform 2, y = 113 ~ 125m)
+  // 6. 2nd-floor double-deck observation platform and Le Jules Verne panoramic hall (Platform 2, y = 113 ~ 125m)
   const p2Outer = box(root, deckMat, 44, 2.8, 44, 0, 114.2, 0);
   p2Outer.userData.skipLines = true;
   detailAcc.addBox(0, 117.2, 0, 45.4, 1.1, 45.4);
 
-  // 二层四角与四边斜向外挑承托牛腿桁架群
+  // Cantilevered angled corbel truss clusters along 2nd-floor corners and edges
   for (const [sx, sz] of signs) {
     midAcc.addStrut(
       new THREE.Vector3(sx * 14.5, 108.5, sz * 14.5),
@@ -543,7 +544,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 凡尔纳餐厅全景玻璃核心 + 密排窗框立柱
+  // Jules Verne restaurant panoramic glass core + closely spaced window mullions
   const p2Core = box(root, glassDay, 28, 5.2, 28, 0, 117.6, 0);
   p2Core.userData.keepUv = true;
   glassMeshes.push(p2Core);
@@ -555,12 +556,12 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
     detailAcc.addBox(-14.1, 120.2, off, 0.45, 5.2, 0.45);
   }
 
-  // 二层上层露天观景台与金色护栏
+  // Upper open-air 2nd-floor observation deck with golden railing
   const p2UpperDeck = box(root, deckMat, 33, 1.1, 33, 0, 122.8, 0);
   p2UpperDeck.userData.skipLines = true;
   box(root, goldSpireMat, 33.8, 0.9, 33.8, 0, 123.9, 0);
 
-  // 7. 平滑自然汇合段 (y = 123 ~ 192m，10 级弧线斜柱优雅并拢 + 镂空拱券与双层空中走廊)
+  // 7. Smooth natural convergence section (y = 123 ~ 192m, 10 tiers of curved inclined columns merging + open arches and double skywalks)
   for (const [sx, sz] of signs) {
     const convStages = 10;
     const yStart = 123.5;
@@ -574,7 +575,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 二层上方四面镂空锻铁过渡拱券 (y = 124 ~ 146m)
+  // Open wrought-iron transition arches on all four faces above 2nd floor (y = 124 ~ 146m)
   for (const af of archFaces) {
     const segs = 12;
     const baseA = 124;
@@ -611,7 +612,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 汇合段内部双快速电梯井道 & 阶梯连系观景平台 (y = 152m, 174m, 192m)
+  // Twin express elevator shafts and stepped intermediate observation platforms inside convergence section (y = 152m, 174m, 192m)
   for (const [ex, ez] of [[-2.0, -2.0], [2.0, -2.0], [2.0, 2.0], [-2.0, 2.0]]) {
     upperAcc.addStrut(new THREE.Vector3(ex, 123, ez), new THREE.Vector3(ex * 0.85, 276, ez * 0.85), 0.56);
   }
@@ -626,7 +627,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
     upperAcc.addBox(0, ringY, 0, rw, 1.3, rw);
   }
 
-  // 8. 主塔身合拢上段 (y = 192 ~ 276m，14 级双密菱形格构壁面 + 多层悬挑检修环廊)
+  // 8. Merged upper tower shaft (y = 192 ~ 276m, 14 tiers of double-dense diamond lattice walls + cantilevered maintenance galleries)
   const spireStages = 14;
   const spireBaseY = 192;
   const spireTopY = 276;
@@ -649,7 +650,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
     ];
     appendTaperedTrussStage(upperAcc, bCorners, tCorners, 0.82 - s * 0.015, 0.42, true, s % 2 === 1);
 
-    // 标志性外悬挑环廊与铁艺安全护栏 (y = 216, 240, 264m)
+    // Iconic cantilevered maintenance galleries with iron safety railings (y = 216, 240, 264m)
     if (s === 4 || s === 8 || s === 12) {
       const balW = hwB * 2 + 2.6;
       detailAcc.addBox(0, yB, 0, balW, 0.95, balW);
@@ -660,8 +661,8 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 9. 三层顶层观景台、埃菲尔私人密室与格构广播桅杆 (y = 276 ~ 330m，严密衔接且无多余光束！)
-  // 底部外挑辐射铁艺牛腿篮筐
+  // 9. 3rd-floor summit deck, Eiffel private apartment, and lattice broadcast mast (y = 276 ~ 330m, tight fit without extra searchlight beams)
+  // Lower cantilevered radial wrought-iron corbel basket
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
     detailAcc.addStrut(
@@ -680,7 +681,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
   root.add(p3Lower);
   glassMeshes.push(p3Lower);
 
-  // 顶层玻璃廊外圈细密铁艺窗框竖梃
+  // Fine wrought-iron window mullions wrapping the summit glass gallery
   for (let i = 0; i < 18; i++) {
     const a = (i / 18) * Math.PI * 2;
     detailAcc.addStrut(
@@ -724,7 +725,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
   lantern.position.set(0, 298.2, 0);
   root.add(lantern);
 
-  // 顶部镂空菱形桁架广播天线塔 (y = 301 ~ 330m)
+  // Top open diamond-truss broadcast antenna mast (y = 301 ~ 330m)
   const mastStages = 6;
   const mastY0 = 301.0;
   const mastY1 = 326.0;
@@ -747,7 +748,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
     ];
     appendTaperedTrussStage(detailAcc, bC, tC, 0.34, 0.22, false, false);
   }
-  // 细尖避雷针尖顶
+  // Slender lightning-rod pinnacle
   const mastTip = new THREE.Mesh(
     new THREE.CylinderGeometry(0.18, 0.52, 4.5, 8),
     goldSpireMat,
@@ -755,7 +756,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
   mastTip.position.set(0, 328.0, 0);
   root.add(mastTip);
 
-  // 环形微波广播发射皿框
+  // Circular microwave broadcast dish ring frame
   for (const dy of [306, 313, 320]) {
     const dishRing = new THREE.Mesh(
       new THREE.TorusGeometry(dy === 306 ? 2.6 : dy === 313 ? 2.1 : 1.6, 0.22, 6, 16),
@@ -773,14 +774,14 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
   redBeacon.position.set(0, 330.2, 0);
   root.add(redBeacon);
 
-  // 将所有合批完成的熟铁格构骨架加入场景与夜间灯光列表
+  // Add all batched wrought-iron lattice meshes to the scene and night-lighting list
   for (const acc of [lowerAcc, midAcc, upperAcc, detailAcc]) {
     const mesh = acc.toMesh(ironDay);
     root.add(mesh);
     ironMeshes.push(mesh);
   }
 
-  // 10. 夜间建筑泛光照明（保留优雅暖金塔身照明，不含多余顶层探照光束）
+  // 10. Nighttime architectural floodlighting (warm golden tower illumination without extra summit beams)
   const flood1 = new THREE.PointLight(0xf59e0b, 0, 130, 1.6);
   flood1.position.set(0, 42, 0);
   root.add(flood1);
@@ -793,7 +794,7 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
   flood3.position.set(0, 278, 0);
   root.add(flood3);
 
-  // 12. 整点星光闪烁特效（Sparkle Lights：3 组错相闪烁的暖白星点分布于铁塔骨架）
+  // 12. Hourly sparkle lights effect (3 staggered-phase groups of warm-white twinkles across the tower frame)
   const sparkleGroups: Array<{ mat: THREE.MeshBasicMaterial; phase: number }> = [];
   const sparkleGroupNodes: THREE.Group[] = [];
   const sparkleGeo = new THREE.OctahedronGeometry(0.95, 0);
@@ -852,5 +853,5 @@ export function createEiffelTower(_kit: SurfaceKit): THREE.Group {
 }
 
 // ─────────────────────────────────────────────────────────
-// 希腊雅典帕特农神庙 (Parthenon, Acropolis of Athens)
+// Parthenon (Acropolis of Athens, Greece)
 // ─────────────────────────────────────────────────────────

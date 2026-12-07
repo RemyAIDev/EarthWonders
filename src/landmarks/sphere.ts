@@ -10,7 +10,7 @@ function makeExosphereLedTexture(): THREE.CanvasTexture {
   c.height = h;
   const g = c.getContext("2d")!;
 
-  // 深邃宇宙星云底色
+  // Deep cosmic nebula base
   const bg = g.createLinearGradient(0, 0, 0, h);
   bg.addColorStop(0.0, "#0b1938");
   bg.addColorStop(0.32, "#0ea5e9");
@@ -20,7 +20,7 @@ function makeExosphereLedTexture(): THREE.CanvasTexture {
   g.fillStyle = bg;
   g.fillRect(0, 0, w, h);
 
-  // 霓虹光带与科幻地球大气弧线
+  // Neon light bands and sci-fi planetary atmosphere arcs
   for (let i = 0; i < 6; i++) {
     const y = h * (0.2 + i * 0.11);
     const grad = g.createLinearGradient(0, y - 24, w, y + 24);
@@ -33,7 +33,7 @@ function makeExosphereLedTexture(): THREE.CanvasTexture {
     g.fillRect(0, y - 10, w, 18);
   }
 
-  // LED 像素点阵网格质感（模拟 120 万颗外球面 LED 冰球灯）
+  // LED pixel matrix texture (simulating 1.2 million exterior LED pucks)
   g.fillStyle = "rgba(8, 13, 28, 0.34)";
   for (let y = 0; y < h; y += 8) {
     g.fillRect(0, y, w, 2);
@@ -42,7 +42,7 @@ function makeExosphereLedTexture(): THREE.CanvasTexture {
     g.fillRect(x, 0, 2, h);
   }
 
-  // 高亮科幻能量光斑
+  // Bright sci-fi energy flares
   const glow = g.createRadialGradient(w * 0.5, h * 0.42, 12, w * 0.5, h * 0.42, 165);
   glow.addColorStop(0, "rgba(255, 255, 255, 0.92)");
   glow.addColorStop(0.35, "rgba(56, 189, 248, 0.68)");
@@ -58,9 +58,9 @@ function makeExosphereLedTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 拉斯维加斯球形剧场（Sphere Las Vegas）
- * 真实比例：直径 157 米、高 112 米的全球最大球形 LED 建筑（Exosphere），
- * 搭配外围环形下沉广场、威尼斯人连廊桥与夜间全亮科幻发光球壳。
+ * Sphere Las Vegas
+ * True-to-scale 157 m diameter, 112 m tall spherical LED structure (Exosphere),
+ * with a sunken circular plaza, Venetian pedestrian bridge, and luminous night shell.
  */
 export function createSphereLasVegas(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -77,22 +77,22 @@ export function createSphereLasVegas(_kit: SurfaceKit): THREE.Group {
     metalness: 0.65,
   });
 
-  // 1. 建筑广场与环形底座
+  // 1. Plaza and circular base
   cyl(root, plazaMat, 96, 102, 2.4, 0, 0, 0, 48);
   cyl(root, podiumMat, 74, 78, 8.0, 0, 2.2, 0, 48);
 
-  // 2. 157m 直径 Exosphere 巨型球形 LED 主体（半径 78.5m，顶高 ~112m）
+  // 2. 157 m diameter Exosphere LED dome (radius 78.5 m, apex ~112 m)
   const ledTex = makeExosphereLedTexture();
   const sphereMat = new THREE.MeshStandardMaterial({
     map: ledTex,
     emissiveMap: ledTex,
     emissive: new THREE.Color(0xffffff),
-    emissiveIntensity: 0.38, // 白天仍清晰可见的超高亮户外 LED
+    emissiveIntensity: 0.38, // Ultra-bright outdoor LEDs clearly visible in daylight
     roughness: 0.28,
     metalness: 0.32,
   });
 
-  // 球心高度 33.5m，顶部 33.5 + 78.5 = 112m，底部稳固嵌入广场台座
+  // Sphere center at y=33.5 m, apex at 33.5 + 78.5 = 112 m, base embedded in plaza plinth
   const sphereGeo = new THREE.SphereGeometry(78.5, 48, 32, 0, Math.PI * 2, 0, Math.PI * 0.65);
   const sphereMesh = new THREE.Mesh(sphereGeo, sphereMat);
   sphereMesh.position.set(0, 33.5, 0);
@@ -100,7 +100,7 @@ export function createSphereLasVegas(_kit: SurfaceKit): THREE.Group {
   sphereMesh.userData.keepUv = true;
   root.add(sphereMesh);
 
-  // 轻微外露的测地线结构环（强化球体空间尺度感）
+  // Subtle exposed geodesic structural rings to accentuate spherical scale
   const cageMat = new THREE.MeshStandardMaterial({
     color: 0x0f172a,
     roughness: 0.4,
@@ -117,11 +117,11 @@ export function createSphereLasVegas(_kit: SurfaceKit): THREE.Group {
   cageMesh.userData.skipLines = true;
   root.add(cageMesh);
 
-  // 3. 通往威尼斯人度假村的高架玻璃连廊与主入口雨棚
+  // 3. Elevated glass pedestrian bridge to The Venetian and main entrance canopy
   box(root, bridgeMat, 12, 6.5, 46, -68, 8.5, 42);
   box(root, podiumMat, 32, 6.0, 18, 0, 3.0, 74);
 
-  // 广场环形霓虹灯带
+  // Circular plaza neon strip
   const rimGlowMat = new THREE.MeshStandardMaterial({
     color: 0x38bdf8,
     emissive: 0x38bdf8,
@@ -134,7 +134,7 @@ export function createSphereLasVegas(_kit: SurfaceKit): THREE.Group {
   rimRing.userData.skipLines = true;
   root.add(rimRing);
 
-  // 周边广场克制低位暖白柱灯
+  // Subtle low warm-white plaza bollards
   const plazaLampMat = new THREE.MeshStandardMaterial({
     color: 0x334155,
     emissive: new THREE.Color(0xfde68a),
@@ -153,12 +153,12 @@ export function createSphereLasVegas(_kit: SurfaceKit): THREE.Group {
   nightLight.position.set(0, 118, 0);
   root.add(nightLight);
 
-  // Exosphere 动态星云与几何彩光缓慢轮换流动
+  // Slowly cycling Exosphere nebula and geometric color shifts
   const exoPalette = [
-    new THREE.Color(0xe0f2fe), // 冰蓝星云
-    new THREE.Color(0xf5d0fe), // 霓虹紫粉
-    new THREE.Color(0xfef08a), // 日冕暖金
-    new THREE.Color(0x99f6e4), // 极光青绿
+    new THREE.Color(0xe0f2fe), // Ice-blue nebula
+    new THREE.Color(0xf5d0fe), // Neon magenta
+    new THREE.Color(0xfef08a), // Solar corona gold
+    new THREE.Color(0x99f6e4), // Aurora teal
   ];
   const exoTint = new THREE.Color(0xffffff);
   let sphereTime = 0;

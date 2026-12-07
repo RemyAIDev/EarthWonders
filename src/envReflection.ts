@@ -116,22 +116,22 @@ const SKY_FRAGMENT_SHADER = /* glsl */ `
       col = mix(uHorizon, uMidSky, lowMix);
       col = mix(col, uZenith, highMix);
     } else {
-      // 地平线以下快速过渡到深色地表，让竖直玻璃幕墙在水平线处产生锐利的明暗反射分界
+      // Transition quickly to dark ground below the horizon so vertical glass facades show a crisp horizon reflection split
       float gMix = smoothstep(0.0, -0.18, y);
       col = mix(uHorizon * 0.42, uGround, gMix);
     }
 
-    // 紧贴地平线的明亮天际辉光带
+    // Bright horizon glow band just above the horizon
     float horizonBand = exp(-abs(y - 0.03) * 16.0);
     col += uCityGlow * horizonBand * uCityGlowStrength;
 
-    // 太阳/月亮高光盘与外围大气散射晕轮
+    // Sun/moon highlight disc and surrounding atmospheric scattering halo
     float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
     float sunHalo = pow(sunDot, 8.0) * 0.36 * uSunBoost;
     float sunDisc = smoothstep(uSunSize, min(0.999, uSunSize + 0.025), sunDot) * uSunBoost;
     col += uSunColor * (sunHalo + sunDisc);
 
-    // 清晰的高空条状云反射纹理，增强曲面与斜切玻璃幕墙的镜面流动感
+    // Crisp high-altitude striated cloud reflections to enhance specular flow on curved and angled glass facades
     float waveA = sin(dir.x * 7.5 + dir.z * 4.5) * 0.5 + 0.5;
     float waveB = cos(dir.x * 13.0 - dir.z * 9.0 + y * 5.0) * 0.5 + 0.5;
     float cloudBand = smoothstep(0.42, 0.82, waveA * 0.65 + waveB * 0.35);
@@ -147,9 +147,9 @@ const _rotQuat = new THREE.Quaternion();
 const _rotEuler = new THREE.Euler();
 
 /**
- * 程序化天空环境反射管理器（基于 Three.js PMREMGenerator）。
- * 按晨曦 / 正午 / 黄昏 / 夜景懒生成并缓存 4 张轻量 PMREM 环境贴图，
- * 并支持在 Tellux ECEF 三维地球中按当前地标的局部 ENU 地表矩阵自动旋转对齐天顶（`scene.environmentRotation`）。
+ * Procedural sky environment reflection manager (powered by Three.js PMREMGenerator).
+ * Lazily generates and caches 4 lightweight PMREM environment maps (dawn / noon / dusk / night),
+ * and aligns the zenith to the active landmark's local ENU surface frame on the Tellux ECEF globe (`scene.environmentRotation`).
  */
 export class SkyEnvironmentManager {
   private readonly renderer: THREE.WebGLRenderer;
@@ -211,8 +211,8 @@ export class SkyEnvironmentManager {
   }
 
   /**
-   * 将 PMREM 天空穹顶的 +Y 天顶轴旋转对齐至 Tellux 地球上当前地标的局部 ENU 地表法线坐标系。
-   * 解决在 ECEF 坐标系下中低纬度或南半球地标反射天空倾斜/倒置的问题。
+   * Rotate the PMREM sky dome's +Y zenith axis to align with the active landmark's local ENU surface normal on the Tellux globe.
+   * Fixes tilted or inverted sky reflections for mid/low-latitude and Southern Hemisphere landmarks in ECEF coordinates.
    */
   public setSurfaceAlignment(surfaceMatrix: THREE.Matrix4 | null): void {
     if (this.disposed) return;

@@ -17,8 +17,8 @@ export function withMeterUvs(id: string, build: (kit: SurfaceKit) => THREE.Group
 }
 
 /**
- * 43 座地标的动态 import 加载器定义。
- * 每一个地标均为独立代码块（Chunk），按需下载并执行。
+ * Dynamic import loaders for 43 landmarks.
+ * Each landmark is split into an independent code chunk downloaded and executed on demand.
  */
 export const LANDMARK_LOADERS: Record<string, () => Promise<LandmarkBuilder>> = {
   giza: async () => withMeterUvs("giza", (await import("./giza")).createGiza),
@@ -77,7 +77,7 @@ export const LANDMARK_LOADERS: Record<string, () => Promise<LandmarkBuilder>> = 
 const _builderCache = new Map<string, LandmarkBuilder>();
 
 /**
- * 异步按需加载单个地标的构建器（带内存缓存）
+ * Lazily loads a single landmark builder on demand (with in-memory caching)
  */
 export async function loadLandmarkBuilder(id: string): Promise<LandmarkBuilder | undefined> {
   if (_builderCache.has(id)) {
@@ -91,7 +91,7 @@ export async function loadLandmarkBuilder(id: string): Promise<LandmarkBuilder |
 }
 
 /**
- * 预加载所有地标模块
+ * Preloads all landmark modules
  */
 export async function preloadAllLandmarks(): Promise<void> {
   const ids = Object.keys(LANDMARK_LOADERS);

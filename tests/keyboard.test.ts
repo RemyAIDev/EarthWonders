@@ -66,10 +66,10 @@ describe("Keyboard Shortcuts Boundary Handling", () => {
       const textTarget = new FakeInputElement("text");
       const buttonTarget = new FakeButtonElement();
 
-      // 滑块聚焦时方向键不应触发全局快捷键
+      // Arrow keys should not trigger global shortcuts while a range slider is focused
       keydown({ target: rangeTarget, key: "ArrowRight", code: "ArrowRight", preventDefault: vi.fn() });
 
-      // 滑块聚焦时 R / O / Esc / Space 应正常触发
+      // R / O / Esc / Space should still trigger normally while a range slider is focused
       keydown({ target: rangeTarget, key: "r", code: "KeyR", preventDefault: vi.fn() });
       keydown({ target: rangeTarget, key: "o", code: "KeyO", preventDefault: vi.fn() });
       keydown({ target: rangeTarget, key: "Escape", code: "Escape", preventDefault: vi.fn() });
@@ -82,7 +82,7 @@ describe("Keyboard Shortcuts Boundary Handling", () => {
       expect(onToggleTimelapse).toHaveBeenCalledTimes(1);
       expect(spaceEvt.preventDefault).toHaveBeenCalledTimes(1);
 
-      // 普通文本输入框与按钮上的 Space 不应被拦截抢占
+      // Space should not be intercepted on regular text inputs or buttons
       keydown({ target: textTarget, key: "r", code: "KeyR", preventDefault: vi.fn() });
       keydown({ target: buttonTarget, key: " ", code: "Space", preventDefault: vi.fn() });
       expect(onRealtimeSolar).toHaveBeenCalledTimes(1);

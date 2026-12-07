@@ -3,9 +3,9 @@ import { mapped, type SurfaceKit } from "../surfaces";
 import { box, cyl, stone } from "./_shared";
 
 /**
- * 1024×1024 彭特利库斯蜜糖金大理石（Pentelic Marble）同步漫反射 + 凹凸贴图：
- * - 古希腊精准干砌大理石砌块层理与标志性蜜糖暖金氧化铁色晕
- * - 地中海两千年风化斑驳、微裂纹与局部灰褐水渍
+ * 1024x1024 honey-gold Pentelic marble diffuse + bump map:
+ * - Precision ancient Greek dry-laid marble ashlar courses with signature warm iron-oxide honey patina
+ * - Two millennia of Mediterranean weathering, micro-fissures, and subtle gray-brown stains
  */
 function makePentelicMarbleMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
   const w = 1024;
@@ -25,7 +25,7 @@ function makePentelicMarbleMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
   btx.fillStyle = "#848484";
   btx.fillRect(0, 0, w, h);
 
-  // 1. 柔和精密大块干砌大理石（低色差，避免生硬棋盘格感）
+  // 1. Soft precision large dry-laid marble blocks (low contrast to avoid rigid checkerboard look)
   const rows = 8;
   const rowH = h / rows;
   for (let r = 0; r < rows; r++) {
@@ -50,7 +50,7 @@ function makePentelicMarbleMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
     btx.fillRect(0, y, w, 2);
   }
 
-  // 2. 柔和的彭特利库斯蜜金氧化云斑与自然风化渐变
+  // 2. Soft Pentelic honey-gold oxidation clouds and natural weathering gradient
   let seed = 2107;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
@@ -83,8 +83,8 @@ function makePentelicMarbleMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
 }
 
 /**
- * 512×512 帕特农多立克石柱专用柱鼓大理石贴图：
- * 真实石柱由 10~11 块整圆彭特利库斯大理石柱鼓叠砌而成，无竖向砖缝，仅保留柔和蜜金云斑与极浅水平柱鼓接缝
+ * 512x512 Parthenon Doric column drum marble texture:
+ * Real columns are stacked from 10-11 circular Pentelic marble drums with no vertical joints, only soft honey veining and faint horizontal drum seams
  */
 function makePentelicColumnMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
   const w = 512;
@@ -104,7 +104,7 @@ function makePentelicColumnMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
   btx.fillStyle = "#828282";
   btx.fillRect(0, 0, w, h);
 
-  // 柔和有机氧化云斑（绝无规则方块色差）
+  // Soft organic oxidation mottling (no regular blocky contrast)
   let seed = 8841;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
@@ -124,7 +124,7 @@ function makePentelicColumnMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
     ctx.fill();
   }
 
-  // 10 道极细、极柔和的水平柱鼓叠砌微缝
+  // 10 fine, subtle horizontal column-drum stack seams
   const drums = 10;
   for (let d = 1; d < drums; d++) {
     const y = (d / drums) * h;
@@ -147,8 +147,8 @@ function makePentelicColumnMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
 }
 
 /**
- * 512×256 多立克三槽板与排档间饰浮雕贴图（Triglyphs & Metopes）：
- * 同步漫反射 + 高对比凹凸深度图，清晰呈现三道竖向刻槽与排档间神话浮雕
+ * 512x256 Doric triglyph and metope relief texture:
+ * Paired diffuse + high-contrast bump map clearly articulating three vertical channels and mythological metope reliefs
  */
 function makeDoricFriezeMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
   const w = 512;
@@ -168,7 +168,7 @@ function makeDoricFriezeMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Canva
   btx.fillStyle = "#787878";
   btx.fillRect(0, 0, w, h);
 
-  // 顶部与底部装饰带（Taenia / Regula）
+  // Top and bottom trim bands (taenia / regula)
   ctx.fillStyle = "#dfd0b4";
   ctx.fillRect(0, 0, w, 24);
   ctx.fillRect(0, h - 22, w, 22);
@@ -176,11 +176,11 @@ function makeDoricFriezeMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Canva
   btx.fillRect(0, 0, w, 24);
   btx.fillRect(0, h - 22, w, 22);
 
-  // 2 组完整的「三槽板 Triglyph + 排档间饰 Metope」循环
+  // 2 complete triglyph + metope repeat cycles
   const unitW = w / 2;
   for (let u = 0; u < 2; u++) {
     const ux = u * unitW;
-    // A. 三槽板（Triglyph：左半 96px，三条深凿竖槽）
+    // A. Triglyph (left 96 px, three deeply carved vertical channels)
     const tw = 92;
     ctx.fillStyle = "#d9c7a8";
     ctx.fillRect(ux + 4, 24, tw, h - 46);
@@ -194,7 +194,7 @@ function makeDoricFriezeMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Canva
       btx.fillRect(gx, 32, 12, h - 62);
     }
 
-    // B. 排档间饰（Metope：凹入方框内雕神话人物/半人马浮雕剪影）
+    // B. Metope (recessed square panel with mythological figure/centaur relief silhouettes)
     const mx = ux + tw + 12;
     const mw = unitW - tw - 20;
     ctx.fillStyle = "#b8a382";
@@ -202,7 +202,7 @@ function makeDoricFriezeMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Canva
     btx.fillStyle = "#565656";
     btx.fillRect(mx, 28, mw, h - 54);
 
-    // 浮雕动态人物/马匹剪影
+    // Dynamic relief figure/horse silhouettes
     ctx.fillStyle = "#ded0b4";
     btx.fillStyle = "#dedede";
     const cx = mx + mw * 0.5;
@@ -236,8 +236,8 @@ function makeDoricFriezeMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Canva
 }
 
 /**
- * 构建真实 20 凹槽多立克收分柱身（含古典卷杀 Entasis 微弧鼓肚与真实凹槽棱线光影）：
- * 底面位于 y = 0，顶面位于 y = height
+ * Builds a true 20-flute tapered Doric column shaft (with classical entasis bulge and crisp arris highlights):
+ * Base at y = 0, top at y = height
  */
 function createFlutedDoricColumnGeometry(
   rTop: number,
@@ -246,7 +246,7 @@ function createFlutedDoricColumnGeometry(
   flutes = 20,
   heightSegs = 6,
 ): THREE.BufferGeometry {
-  const radialSegs = flutes * 2; // 每道凹槽由「尖棱 + 凹谷」构成，形成真实 20 槽锯齿高光
+  const radialSegs = flutes * 2; // Each flute pairs a sharp arris ridge with a concave trough for authentic 20-flute highlights
   const geo = new THREE.CylinderGeometry(rTop, rBot, height, radialSegs, heightSegs, false);
   geo.translate(0, height / 2, 0);
   const pos = geo.getAttribute("position");
@@ -255,12 +255,12 @@ function createFlutedDoricColumnGeometry(
     const y = pos.getY(i);
     const z = pos.getZ(i);
     const r = Math.hypot(x, z);
-    if (r < 0.05) continue; // 跳过上下端盖中心点
+    if (r < 0.05) continue; // Skip top and bottom cap center vertices
     const t = THREE.MathUtils.clamp(y / Math.max(0.01, height), 0, 1);
-    // 古希腊多立克经典微弧收分（Entasis：中段微鼓 +2.4%）
+    // Classical Greek Doric entasis (gentle mid-shaft convex swell +2.4%)
     const entasis = 1.0 + Math.sin(t * Math.PI) * 0.024;
     const ang = Math.atan2(z, x);
-    // 20 道锋利凹槽（凹谷向内凹入 4.8%）
+    // 20 crisp flutes (troughs recessed 4.8%)
     const fluteWave = Math.abs(Math.sin(ang * (flutes * 0.5)));
     const fluteScale = 1.0 - 0.048 * (1.0 - fluteWave);
     const s = entasis * fluteScale;
@@ -273,7 +273,7 @@ function createFlutedDoricColumnGeometry(
 }
 
 /**
- * 多立克柱头光滑弧面钟形圆盘（Echinus）+ 颈环（Annulets）
+ * Smooth curved Doric echinus cushion capital + necking annulets
  */
 function createDoricEchinusGeometry(rNeck: number, rTop: number, height: number): THREE.LatheGeometry {
   const pts = [
@@ -291,11 +291,11 @@ function createDoricEchinusGeometry(rNeck: number, rTop: number, height: number)
 }
 
 /**
- * 雅典帕特农神庙 (Parthenon · Acropolis of Athens) — 实景破损现状高精度重构：
- * - 1024×1024 彭特利库斯蜜糖金大理石 + 512×256 三槽板/排档间饰浮雕双同步凹凸贴图
- * - 真实 20 凹槽 + 古典微弧收分（Entasis）多立克柱身 + 车削弧面 Echinus 柱头与冠板
- * - 严格还原 1687 年爆炸后的露天遗迹现状：西山花残存浮雕雕像、东山花双残角、南柱廊大缺口与倒塌 20 槽柱鼓
- * - 内殿（Cella）高低错落风化残垣与雅典娜空石基座，零 Z-fighting
+ * Parthenon (Acropolis of Athens) - high-accuracy reconstruction of its present ruined state:
+ * - 1024x1024 honey-gold Pentelic marble + 512x256 triglyph/metope relief diffuse & bump maps
+ * - True 20-flute Doric columns with entasis + lathe-turned echinus capitals and abaci
+ * - Faithful to the post-1687 explosion open-air ruin: west pediment with remnant sculptures, east pediment corner fragments, south colonnade breach, and fallen 20-flute drums
+ * - Stepped weathered Cella ruins and empty Athena pedestal, zero z-fighting
  */
 export function createParthenon(kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -369,7 +369,7 @@ export function createParthenon(kit: SurfaceKit): THREE.Group {
   const triglyphMat = stone(0xc6b190, 0.84, 0.03);
 
   // =========================================================================
-  // 1. 三阶彭特利库斯大理石柱基台座（Crepidoma，y = 0 ~ 1.65 m，69.5 m × 31.0 m）
+  // 1. Three-stepped Pentelic marble crepidoma base (y = 0 ~ 1.65 m, 69.5 m x 31.0 m)
   // =========================================================================
   const len = 69.5;
   const wid = 31.0;
@@ -379,7 +379,7 @@ export function createParthenon(kit: SurfaceKit): THREE.Group {
   const stylobateY = 1.65;
 
   // =========================================================================
-  // 2. 8 × 17 外围真实 20 凹槽多立克柱廊（共享几何体复用，高性能）
+  // 2. 8 x 17 outer peristyle of true 20-flute Doric columns (shared geometry for high performance)
   // =========================================================================
   const colH = 10.4;
   const xSpan = 65.4;
@@ -424,7 +424,7 @@ export function createParthenon(kit: SurfaceKit): THREE.Group {
       colMesh.userData.skipLines = true;
       root.add(colMesh);
 
-      // 折断残柱顶部斜切风化柱鼓
+      // Angled weathered top drum on broken columns
       const fracDrum = new THREE.Mesh(
         createFlutedDoricColumnGeometry(rTop * 0.9, rTop * 1.01, 0.52, 20, 1),
         marbleColWeathered,
@@ -436,7 +436,7 @@ export function createParthenon(kit: SurfaceKit): THREE.Group {
     }
   };
 
-  // 南侧（j = 7）1687 年爆炸破损缺口；北侧（j = 0）大体修复完好仅中东段局部缺损
+  // South flank (j = 7) 1687 explosion breach; north flank (j = 0) largely restored with minor mid-east gap
   const southRatios: Record<number, number> = { 6: 0.62, 7: 0.18, 8: 0.04, 9: 0.14, 10: 0.46, 11: 0.72 };
   const northRatios: Record<number, number> = { 10: 0.58, 11: 0.38 };
 
@@ -452,7 +452,7 @@ export function createParthenon(kit: SurfaceKit): THREE.Group {
   }
 
   // =========================================================================
-  // 3. 残断多立克檐部（过梁 Architrave + 雕刻三槽排档檐壁 Frieze + 挑檐 Cornice）
+  // 3. Ruined Doric entablature (architrave + sculpted triglyph/metope frieze + cornice)
   // =========================================================================
   const entabY = stylobateY + colH + 0.72; // 12.77 m
 
@@ -461,7 +461,7 @@ export function createParthenon(kit: SurfaceKit): THREE.Group {
     const cx = (xStart + xEnd) / 2;
     box(root, marbleMain, segLen, 1.32, 1.85, cx, entabY, z);
     box(root, friezeMat, segLen - 0.16, 1.32, 1.74, cx, entabY + 1.32, z);
-    // 立体凸出三槽雕饰块（Triglyphs）
+    // Projecting 3D triglyph relief blocks
     for (let tx = xStart + 0.95; tx < xEnd - 0.8; tx += 2.08) {
       box(root, triglyphMat, 0.52, 1.24, 1.86, tx, entabY + 1.36, z);
     }
@@ -473,7 +473,7 @@ export function createParthenon(kit: SurfaceKit): THREE.Group {
   const addEntablatureSegmentZ = (zStart: number, zEnd: number, x: number, withCornice = true) => {
     const segLen = zEnd - zStart;
     const cz = (zStart + zEnd) / 2;
-    // 东西向微降 0.03 m 彻底避免与南北檐部转角共面 Z-fighting
+    // Offset east/west spans down 0.03 m to prevent coplanar corner z-fighting with north/south entablatures
     box(root, marbleMain, 1.85, 1.29, segLen, x, entabY, cz);
     box(root, friezeMat, 1.74, 1.29, segLen - 0.16, x, entabY + 1.32, cz);
     for (let tz = zStart + 0.95; tz < zEnd - 0.8; tz += 2.0) {
@@ -484,23 +484,23 @@ export function createParthenon(kit: SurfaceKit): THREE.Group {
     }
   };
 
-  // 西立面与东立面檐部完整保留
+  // West and east facade entablatures preserved intact
   addEntablatureSegmentZ(-zSpan / 2 - 0.95, zSpan / 2 + 0.95, colX(0), true);
   addEntablatureSegmentZ(-zSpan / 2 - 0.95, zSpan / 2 + 0.95, colX(colsX - 1), true);
-  // 北侧檐部与南侧檐部按真实遗址缺口断开
+  // North and south entablatures broken to match actual site gaps
   addEntablatureSegmentX(colX(0) - 0.95, colX(9) + 0.85, colZ(0), true);
   addEntablatureSegmentX(colX(12) - 0.85, colX(colsX - 1) + 0.95, colZ(0), true);
   addEntablatureSegmentX(colX(0) - 0.95, colX(5) + 0.8, colZ(colsZ - 1), true);
   addEntablatureSegmentX(colX(12) - 0.8, colX(colsX - 1) + 0.95, colZ(colsZ - 1), false);
 
   // =========================================================================
-  // 4. 破损东西山花（带残存山花圆雕群像与斜挑檐）
+  // 4. Ruined east and west pediments (with remnant pediment sculptures and raking cornice)
   // =========================================================================
   const pedBaseY = entabY + 3.22;
   const pedHalfW = zSpan / 2 + 1.1;
   const pedH = 3.7;
 
-  // A. 西山花（左半边与中段保存，右侧残缺，檐台上立有风化山花群雕残像）
+  // A. West pediment (left half and center preserved, right side missing, weathered sculptures on ledge)
   const westPedShape = new THREE.Shape();
   westPedShape.moveTo(-pedHalfW, 0);
   westPedShape.lineTo(-1.8, pedH * 0.88);
@@ -528,7 +528,7 @@ export function createParthenon(kit: SurfaceKit): THREE.Group {
   westPedMesh.position.set(colX(0) - 0.75, pedBaseY, 0);
   root.add(westPedMesh);
 
-  // 西山花南侧完好斜挑檐（Raking Cornice，严格贴合 rotateY(π/2) 后 z ∈ [+1.8, +pedHalfW] 的山花斜边）
+  // Intact south raking cornice of west pediment (aligned to z in [+1.8, +pedHalfW] after rotateY(pi/2))
   const leftRakeLen = Math.hypot(pedHalfW - 1.8, pedH * 0.88) + 0.4;
   const leftRakeAng = Math.atan2(pedH * 0.88, pedHalfW - 1.8);
   const westRake = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.45, leftRakeLen), marbleMain);
@@ -536,7 +536,7 @@ export function createParthenon(kit: SurfaceKit): THREE.Group {
   westRake.rotation.x = leftRakeAng;
   root.add(westRake);
 
-  // 西山花檐台上残存古典神像圆雕残躯（雅典娜与波塞冬之争遗址雕塑感）
+  // Remnant classical sculpture torsos on the west pediment ledge (Contest of Athena and Poseidon)
   for (const [sz, sh, sr] of [
     [9.2, 1.35, 0.42],
     [6.2, 1.85, 0.48],
@@ -551,7 +551,7 @@ export function createParthenon(kit: SurfaceKit): THREE.Group {
     root.add(statue);
   }
 
-  // B. 东山花：仅保留南北两端标志性残角三角石块
+  // B. East pediment: only the iconic north and south triangular corner fragments remain
   for (const side of [-1, 1] as const) {
     const cornerShape = new THREE.Shape();
     cornerShape.moveTo(side * pedHalfW, 0);
@@ -570,7 +570,7 @@ export function createParthenon(kit: SurfaceKit): THREE.Group {
   }
 
   // =========================================================================
-  // 5. 露天破损内殿残垣（Cella / Naos）与空雅典娜基座
+  // 5. Open-air ruined Cella (Naos) walls and empty Athena pedestal
   // =========================================================================
   const innerZSpan = 19.6;
   for (let k = 0; k < 6; k++) {
@@ -586,33 +586,33 @@ export function createParthenon(kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 西内殿隔墙残垣
+  // West Cella cross-wall ruin
   box(root, marbleWarm, 1.4, 7.6, 6.2, -19.5, stylobateY, -6.9);
   box(root, marbleWarm, 1.4, 7.2, 6.2, -19.5, stylobateY, 6.9);
   box(root, marbleWeathered, 1.35, 3.4, 2.2, -19.5, stylobateY, -2.9);
   box(root, marbleWeathered, 1.35, 2.8, 2.2, -19.5, stylobateY, 2.9);
 
-  // 北内殿墙残垣（阶梯状风化轮廓）
+  // North Cella wall ruin (stepped weathered silhouette)
   box(root, marbleWarm, 12.0, 6.2, 1.35, -13.0, stylobateY, -9.8);
   box(root, marbleWeathered, 11.5, 4.4, 1.35, -1.2, stylobateY, -9.8);
   box(root, marbleWeathered, 9.5, 2.6, 1.35, 9.5, stylobateY, -9.8);
   box(root, marbleWarm, 7.2, 4.8, 1.35, 18.2, stylobateY, -9.8);
 
-  // 南内殿墙残垣
+  // South Cella wall ruin
   box(root, marbleWarm, 10.5, 4.5, 1.35, -13.8, stylobateY, 9.8);
   box(root, marbleWeathered, 7.5, 1.9, 1.35, -4.6, stylobateY, 9.8);
   box(root, marbleWeathered, 8.0, 2.2, 1.35, 16.5, stylobateY, 9.8);
 
-  // 东侧内殿门墙残墩
+  // East Cella portal wall pier remnants
   box(root, marbleWeathered, 1.4, 4.6, 5.4, 21.8, stylobateY, -7.2);
   box(root, marbleWeathered, 1.4, 3.8, 5.4, 21.8, stylobateY, 7.2);
 
-  // 雅典娜·帕特农神像空石基座
+  // Empty stone pedestal of Athena Parthenos
   box(root, marbleDark, 7.4, 0.7, 4.8, 2.5, stylobateY, 0);
   box(root, marbleWeathered, 6.2, 0.55, 3.8, 2.5, stylobateY + 0.7, 0);
 
   // =========================================================================
-  // 6. 散落台面的倒塌 20 凹槽大理石柱鼓与考古石块
+  // 6. Fallen 20-flute marble column drums and archaeological blocks scattered on the stylobate
   // =========================================================================
   const drumGeo = createFlutedDoricColumnGeometry(0.84, 0.86, 1.15, 20, 1);
   const fallenDrums: Array<[number, number, number, number]> = [
@@ -650,7 +650,7 @@ export function createParthenon(kit: SurfaceKit): THREE.Group {
   }
 
   // =========================================================================
-  // 7. 夜间雅典卫城多向暖金擦墙仰射光
+  // 7. Nighttime multi-directional warm-gold Acropolis grazing uplights
   // =========================================================================
   const templeTarget = new THREE.Object3D();
   templeTarget.position.set(0, stylobateY + 8.5, 0);

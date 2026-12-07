@@ -3,8 +3,8 @@ import { type SurfaceKit } from "../surfaces";
 import { stone, box } from "./_shared";
 
 /**
- * 1024×1024 科科瓦多山救世基督像「岁月风化皂石（Weathered Soapstone Tesserae）」贴图：
- * 还原里约山顶九十余年热带风雨侵蚀后的温润灰褐石色、柔和雨水垂流渍痕、局部微苔褐斑与细腻微三角皂石肌理。
+ * 1024x1024 Mount Corcovado Christ the Redeemer weathered soapstone tesserae texture:
+ * Captures 90+ years of tropical mountain weathering with warm gray-brown stone patina, soft rainwater streaks, subtle moss mottling, and fine triangular soapstone tiles.
  */
 function makeSoapstoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
   const w = 1024;
@@ -19,7 +19,7 @@ function makeSoapstoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasT
   b.height = h;
   const btx = b.getContext("2d")!;
 
-  // 沉稳温润的风化灰绿米石基色（彻底告别刺眼惨白）
+  // Grounded, warm weathered gray-green cream stone base (avoids harsh stark white)
   ctx.fillStyle = "#b8b5a7";
   ctx.fillRect(0, 0, w, h);
   btx.fillStyle = "#808080";
@@ -31,7 +31,7 @@ function makeSoapstoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasT
     return (seed - 1) / 2147483646;
   };
 
-  // 1. 大尺度自然侵蚀云斑（暖褐矿物斑、湿润灰青斑与日晒浅石斑）
+  // 1. Broad natural erosion mottling (warm brown mineral patches, damp gray-slate stains, and sun-bleached pale spots)
   for (let i = 0; i < 280; i++) {
     const px = rand() * w;
     const py = rand() * h;
@@ -39,11 +39,11 @@ function makeSoapstoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasT
     const pick = rand();
     const grad = ctx.createRadialGradient(px, py, 0, px, py, rad);
     if (pick < 0.42) {
-      grad.addColorStop(0, "rgba(92, 89, 78, 0.16)"); // 深风化灰褐侵蚀
+      grad.addColorStop(0, "rgba(92, 89, 78, 0.16)"); // Deep weathered gray-brown erosion
     } else if (pick < 0.72) {
-      grad.addColorStop(0, "rgba(104, 108, 92, 0.14)"); // 热带山雾微绿灰苔渍
+      grad.addColorStop(0, "rgba(104, 108, 92, 0.14)"); // Subtle greenish-gray mountain mist moss stains
     } else {
-      grad.addColorStop(0, "rgba(208, 204, 192, 0.13)"); // 日晒浅皂石露白
+      grad.addColorStop(0, "rgba(208, 204, 192, 0.13)"); // Sun-bleached pale soapstone highlights
     }
     grad.addColorStop(1, "rgba(184, 181, 167, 0)");
     ctx.fillStyle = grad;
@@ -52,7 +52,7 @@ function makeSoapstoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasT
     ctx.fill();
   }
 
-  // 2. 羽化边缘的热带雨水自然冲刷流痕（柔和漫流，绝无生硬矩形条）
+  // 2. Feathered tropical rainwater runoff streaks (soft organic wash, no hard rectangular bars)
   for (let i = 0; i < 65; i++) {
     const sx = rand() * w;
     const sy = rand() * h;
@@ -72,7 +72,7 @@ function makeSoapstoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasT
     ctx.restore();
   }
 
-  // 3. 极细腻的皂石小三角贴片微肌理（低对比，近看可见精致马赛克拼贴与微侵蚀凹凸）
+  // 3. Ultra-fine triangular soapstone mosaic tesserae micro-texture (low contrast, subtle tile relief up close)
   const step = 32;
   ctx.strokeStyle = "rgba(88, 85, 76, 0.11)";
   ctx.lineWidth = 1;
@@ -111,8 +111,8 @@ function makeSoapstoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasT
 }
 
 /**
- * 构建救世基督像下段「多立克柱式深槽长袍（Fluted Lower Tunic）」：
- * 严格还原实景下半身笔直深邃的 Art Deco 竖向柱槽衣褶。
+ * Build Christ the Redeemer's lower fluted Doric-column tunic:
+ * Captures the straight, deep Art Deco vertical drapery flutes of the lower robe.
  */
 function createFlutedTunicGeometry(height: number): THREE.BufferGeometry {
   const geo = new THREE.CylinderGeometry(1, 1, height, 48, 10, false);
@@ -137,8 +137,8 @@ function createFlutedTunicGeometry(height: number): THREE.BufferGeometry {
 }
 
 /**
- * 构建救世基督像上段「Art Deco 雕塑披风与胸肩躯干（Sculpted Upper Mantle & Torso）」：
- * 挺拔修长的黄金比例体量（28.7 m 雕像主体），胸口对角大披风折带立体分明。
+ * Build Christ the Redeemer's upper Art Deco sculpted mantle and torso:
+ * Tall, slender heroic proportions (28.7 m statue body) with crisp diagonal chest mantle folds.
  */
 function createArtDecoTorsoGeometry(height: number): THREE.BufferGeometry {
   const geo = new THREE.CylinderGeometry(1, 1, height, 48, 32, false);
@@ -156,7 +156,7 @@ function createArtDecoTorsoGeometry(height: number): THREE.BufferGeometry {
     const cosA = Math.cos(ang);
     const sinA = Math.sin(ang);
 
-    // 挺拔利落的 Art Deco 雕塑扁平胸背体量（彻底消除臃肿桶状鼓胸，与双袖厚度自然融为一体）
+    // Crisp, slender Art Deco flattened chest/back volume (avoids barrel-chested bulk and blends cleanly into sleeve depth)
     let rx: number;
     let rz: number;
     if (t < 0.82) {
@@ -174,19 +174,19 @@ function createArtDecoTorsoGeometry(height: number): THREE.BufferGeometry {
       rz = 0.82 + (1.24 - 0.82) * dome;
     }
 
-    // 1. 实景标志性「连袖 U 形垂领披风折带」（自两肩袖口向胸下优雅垂坠的克制浅浮雕）
+    // 1. Signature sleeve-to-sleeve U-shaped draped collar fold (subtle bas-relief curving from both shoulders across the chest)
     const frontFactor = Math.max(0, sinA);
     const uDrapeTargetT = 0.72 + Math.pow(Math.abs(cosA), 1.6) * 0.14;
     const uDrape = Math.exp(-Math.pow((t - uDrapeTargetT) / 0.075, 2)) * 0.26 * frontFactor;
 
-    // 2. 自右胸斜向左腰、与实景航拍一致的利落 Art Deco 垂褶（克制幅度，不显鼓胀）
+    // 2. Crisp diagonal Art Deco fold sweeping from right chest to left waist (restrained depth, never bulbous)
     const diagPhase = t - 0.42 + cosA * 0.34;
     const diagFold = Math.exp(-Math.pow(diagPhase / 0.12, 2)) * 0.16 * frontFactor * (t < 0.7 ? 1 : 0);
     const vertFolds =
       (Math.sin(ang * 12) * 0.08 + Math.cos(ang * 6 - t * 1.4) * 0.07) *
       (1 - Math.max(0, (t - 0.78) / 0.22));
 
-    // 下摆按实景左低右高利落斜切
+    // Angled hemline sloping higher on the right per reference photos
     let ny = y;
     if (t < 0.12) {
       const hemWeight = 1 - t / 0.12;
@@ -206,14 +206,14 @@ function createArtDecoTorsoGeometry(height: number): THREE.BufferGeometry {
 }
 
 /**
- * 构建救世基督像「Art Deco 垂袖几何体（Sculpted Tapered Sleeve）」：
- * 与 28.7 m 挺拔身躯严格匹配（肩部 y = 34.8 m，翼展约 28.6 m）。
+ * Build Christ the Redeemer's sculpted tapered Art Deco sleeve geometry:
+ * Proportioned to the 28.7 m torso (shoulder at y = 34.8 m, ~28.6 m arm span).
  */
 function createArtDecoSleeveGeometry(side: -1 | 1): THREE.BufferGeometry {
   const segsX = 18;
   const segsY = 12;
-  const startX = 1.45; // 深度内嵌衔接肩胸躯干，消除生硬接缝台阶
-  const len = 10.8; // |x| 从 1.45 延展至 12.25 m
+  const startX = 1.45; // Inset deeply into the shoulder/torso junction to eliminate any seam step
+  const len = 10.8; // |x| extends from 1.45 m to 12.25 m
   const geo = new THREE.BoxGeometry(len, 1, 1, segsX, segsY, 6);
   const pos = geo.getAttribute("position");
 
@@ -225,18 +225,18 @@ function createArtDecoSleeveGeometry(side: -1 | 1): THREE.BufferGeometry {
     const u = THREE.MathUtils.clamp((side * lx + len / 2) / len, 0, 1);
     const v = ly + 0.5;
 
-    // 肩部与躯干肩线平顺衔接，向腕部微微优雅下倾
+    // Shoulder line blends smoothly from torso and slopes gently downward toward the wrist
     const topY = 34.62 - u * 0.48;
     const botY = 28.4 + Math.pow(u, 0.84) * 3.75;
     const wy = THREE.MathUtils.lerp(botY, topY, v);
 
-    // 厚度精准匹配扁平胸背（肩部 ~2.55 m 全厚 -> 袖口 ~1.22 m），自然过渡无断层
+    // Depth matches the flattened torso (~2.55 m at shoulder tapering to ~1.22 m at cuff) for a seamless transition
     const baseThick =
       THREE.MathUtils.lerp(0.88, 2.52, Math.pow(v, 0.62)) * THREE.MathUtils.lerp(1.0, 0.52, u);
     const pleatWave = Math.sin(u * Math.PI * 8) * 0.11 * (1 - v * 0.5);
     const wz = lz * (baseThick + pleatWave);
 
-    // 顶部平滑圆拱衔接肩臂
+    // Smooth rounded upper arch along shoulder and arm
     const archY = v > 0.78 ? Math.cos(lz * Math.PI) * 0.24 * ((v - 0.78) / 0.22) : 0;
 
     pos.setX(i, side * (startX + u * len));
@@ -249,8 +249,8 @@ function createArtDecoSleeveGeometry(side: -1 | 1): THREE.BufferGeometry {
 }
 
 /**
- * 构建精确 1:8 古典英雄比例的救世基督像头部与中分波浪长发（高约 3.6 m）：
- * 缩小原偏大头身比，保持 Art Deco 慈悲低首俯瞰面庞与无缝发冠。
+ * Build Christ the Redeemer's 1:8 classical heroic-proportion head and parted wavy hair (~3.6 m tall):
+ * Refined head-to-body ratio with compassionate downward gaze and seamless swept hair hood.
  */
 function createChristHeadGroup(
   soap: THREE.MeshStandardMaterial,
@@ -258,12 +258,12 @@ function createChristHeadGroup(
   shadow: THREE.MeshStandardMaterial,
 ): THREE.Group {
   const headGroup = new THREE.Group();
-  // 严格对照侧面实景图：头部前探并慈悲低首约 22°，颈部顺畅衔接
+  // Per side-profile photos: head leans forward and bows ~22 deg compassionately with a smooth neck transition
   headGroup.position.set(0, 37.1, 0.72);
   headGroup.rotation.x = 0.42;
   headGroup.scale.setScalar(0.76);
 
-  // 1. 一体化雕塑颅面与收尖胡须下颌（将下颌与胡须自然融于同一网格，绝无分离圆球感）
+  // 1. Unified sculpted cranium, face, and tapered bearded jaw (single continuous mesh with no detached sphere artifacts)
   const skullGeo = new THREE.SphereGeometry(1.78, 30, 26);
   const pos = skullGeo.getAttribute("position");
   for (let i = 0; i < pos.count; i++) {
@@ -274,7 +274,7 @@ function createChristHeadGroup(
     y *= 1.18;
     z *= 0.96;
     if (z > 0.35 && y < -0.35) {
-      // 顺滑收束的 Art Deco 尖圆胡须下颌轮廓（呼应实景侧面剪影）
+      // Smoothly tapered Art Deco pointed beard and jawline profile
       const k = Math.min(1, (-y - 0.35) / 1.75);
       x *= 1 - k * 0.34;
       y -= k * 0.55;
@@ -294,7 +294,7 @@ function createChristHeadGroup(
   skull.userData.skipLines = true;
   headGroup.add(skull);
 
-  // 实心雕塑鼻梁（无缝嵌合面部，告别空心环缝）
+  // Solid sculpted nose bridge integrated seamlessly into the face
   const nose = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.22, 0.92, 6), soap);
   nose.scale.set(0.85, 1.0, 1.35);
   nose.position.set(0, 0.06, 1.62);
@@ -302,7 +302,7 @@ function createChristHeadGroup(
   nose.userData.skipLines = true;
   headGroup.add(nose);
 
-  // 柔和上唇胡须线条
+  // Soft sculpted mustache line
   const stacheCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-0.54, -0.84, 1.42),
     new THREE.Vector3(-0.22, -0.7, 1.66),
@@ -314,8 +314,8 @@ function createChristHeadGroup(
   stache.userData.skipLines = true;
   headGroup.add(stache);
 
-  // 2. 实景标志性「单网格一体化后披长发斗篷（Seamless Swept-Back Hair Hood）」：
-  // 完整对照侧面实景图：单一连续网格自圆润颅顶顺滑向后下延展融入肩背，彻底消除圆柱台阶与贴管断层
+  // 2. Signature single-mesh seamless swept-back hair hood:
+  // One continuous mesh flowing smoothly from the rounded crown down behind the ears into the shoulders, avoiding stepped cylinder seams
   const hoodGeo = new THREE.SphereGeometry(1.94, 32, 26);
   const hPos = hoodGeo.getAttribute("position");
   for (let i = 0; i < hPos.count; i++) {
@@ -325,7 +325,7 @@ function createChristHeadGroup(
     x *= 0.88;
     y *= 1.1;
     z *= 1.02;
-    // 前额/脸庞区域内收退让，露出端庄面部；后脑与双侧耳后顺滑向下后方拉伸成厚重披肩发瀑
+    // Recess forehead/face area to frame the visage cleanly while sweeping thick wavy hair down behind the head and ears
     if (z > 0.45 && y < 1.35) {
       const faceMask = Math.min(1, (z - 0.45) / 1.1) * Math.min(1, (1.35 - y) / 1.4);
       z -= faceMask * 0.95;
@@ -333,7 +333,7 @@ function createChristHeadGroup(
     if (y < 0.2 && z < 0.55) {
       const backWeight = Math.min(1, (0.55 - z) / 1.6);
       const downK = Math.min(1, (0.2 - y) / 2.2);
-      // 顺滑向下拉长至肩背，并随低首角度向后柔和外展
+      // Flow smoothly down to the shoulders and flare gently back with the bowed head angle
       y -= downK * backWeight * 2.15;
       z -= downK * backWeight * 0.88;
       x *= 1 + downK * backWeight * 0.24;
@@ -366,16 +366,16 @@ function createChristHeadGroup(
 }
 
 /**
- * 构建精准校准姿态的「救世基督降福圣手」：
- * 掌心自然向前微倾（迎向里约城与世人），五指舒展修长并带自然柔和微弯，拇指斜向前上方张开。
+ * Build the calibrated blessing hand of Christ the Redeemer:
+ * Palm faces slightly forward toward Rio, with slender gently curved fingers and a naturally relaxed thumb.
  */
 function createBlessingHand(side: -1 | 1, soap: THREE.MeshStandardMaterial): THREE.Group {
   const handGroup = new THREE.Group();
-  // 紧密衔接手腕，无拼接缝隙
+  // Tight wrist junction with no visible gap
   handGroup.position.set(side * 13.18, 33.8, 0.05);
   handGroup.rotation.set(0.12, side * 0.06, side * -0.04);
 
-  // 饱满雕塑感掌体（对照实景特写：端庄厚实、自然圆润）
+  // Full, rounded sculptural palm volume
   const palmGeo = new THREE.SphereGeometry(0.68, 16, 12);
   const palm = new THREE.Mesh(palmGeo, soap);
   palm.scale.set(1.22, 0.88, 0.42);
@@ -383,7 +383,7 @@ function createBlessingHand(side: -1 | 1, soap: THREE.MeshStandardMaterial): THR
   palm.userData.skipLines = true;
   handGroup.add(palm);
 
-  // 四指紧密并拢、平直舒展并向掌心方向微微柔和内扣（完全还原实景特写降福手势）
+  // Four fingers held closely together, extending straight with a gentle inward curve toward the palm
   const fingerSpecs = [
     { y: 0.3, len: 1.12, thick: 0.125 },
     { y: 0.1, len: 1.24, thick: 0.13 },
@@ -406,7 +406,7 @@ function createBlessingHand(side: -1 | 1, soap: THREE.MeshStandardMaterial): THR
     handGroup.add(tip);
   }
 
-  // 拇指轻靠于食指上方自然微曲（不再大角度上翘）
+  // Thumb resting naturally alongside the index finger with a gentle bend
   const thumbCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(side * 0.22, 0.36, 0.08),
     new THREE.Vector3(side * 0.62, 0.54, 0.22),
@@ -425,11 +425,11 @@ function createBlessingHand(side: -1 | 1, soap: THREE.MeshStandardMaterial): THR
 }
 
 /**
- * 里约热内卢救世基督像（Christ the Redeemer · 巴西科科瓦多山）
- * 严格按实景 30 m 雕像 / 8 m 深灰礼拜堂基座的真实英雄比例重构：
- * - 岁月侵蚀温润风化皂石贴图（雨水流痕 + 微苔褐斑 + 细腻微三角马赛克）
- * - 紧凑克制的科科瓦多山顶弧形观景露台、正面阶梯与深炭灰八角礼拜堂基座
- * - 1:8 古典比例慈悲低首头部、18 槽柱式下袍、Art Deco 胸前对角大披风、凌厉垂袖与校准姿态降福圣手
+ * Christ the Redeemer (Mount Corcovado, Rio de Janeiro, Brazil)
+ * Reconstructed to authentic heroic proportions (30 m statue / 8 m dark-gray chapel pedestal):
+ * - Weathered soapstone tesserae texture (rainwater streaks, subtle moss mottling, fine triangular tiles)
+ * - Compact Mount Corcovado summit curved viewing terrace, front stairs, and dark charcoal chamfered octagonal chapel pedestal
+ * - 1:8 heroic-proportion bowed head, 18-flute columnar lower tunic, diagonal Art Deco chest mantle, tapered sleeves, and blessing hands
  */
 export function createChrist(_kit: SurfaceKit) {
   const root = new THREE.Group();
@@ -441,7 +441,7 @@ export function createChrist(_kit: SurfaceKit) {
     map: soapMap,
     bumpMap: soapBump,
     bumpScale: 0.45,
-    color: 0xc8c5b8, // 温润岁月风化石灰调（非刺眼纯白）
+    color: 0xc8c5b8, // Warm weathered limestone/soapstone tone (never harsh pure white)
     roughness: 0.76,
     metalness: 0.02,
   });
@@ -465,7 +465,7 @@ export function createChrist(_kit: SurfaceKit) {
   const rock = stone(0x5c5951, 0.94);
 
   // =========================================================================
-  // 1. 紧凑比例的科科瓦多山顶岩基、弧形观景平台与正面礼仪阶梯（y = 0 ~ 4.4 m）
+  // 1. Compact Mount Corcovado summit rock base, curved viewing terrace, and front ceremonial stairs (y = 0 to 4.4 m)
   // =========================================================================
   const mountainBase = new THREE.Mesh(new THREE.CylinderGeometry(16.8, 21.5, 2.8, 16), rock);
   mountainBase.position.set(0, 1.4, 0);
@@ -509,7 +509,7 @@ export function createChrist(_kit: SurfaceKit) {
   }
 
   // =========================================================================
-  // 2. 精准缩小的深炭灰八角切角礼拜堂基座（y = 4.4 ~ 11.8 m，高 7.4 m，宽 9.4 m）
+  // 2. Proportioned dark charcoal chamfered octagonal chapel pedestal (y = 4.4 to 11.8 m, 7.4 m tall, 9.4 m wide)
   // =========================================================================
   const pedGeo = new THREE.CylinderGeometry(4.55, 4.95, 6.4, 8);
   pedGeo.rotateY(Math.PI / 8);
@@ -529,19 +529,19 @@ export function createChrist(_kit: SurfaceKit) {
   pedCap.position.set(0, 11.1, 0);
   root.add(pedCap);
 
-  // 雕像脚下双层风化皂石台座（y = 11.4 ~ 12.2 m）
+  // Two-tier weathered soapstone plinth beneath the statue's feet (y = 11.4 to 12.2 m)
   box(root, soapDark, 6.6, 0.45, 5.4, 0, 11.4, 0);
   box(root, soap, 5.6, 0.38, 4.6, 0, 11.85, 0);
 
-  // 后侧圣母小堂深凹入口 & 正面简洁铜牌
+  // Recessed rear Chapel of Our Lady of Aparecida entrance & simple front bronze plaque
   box(root, darkPedTrim, 2.8, 3.8, 0.55, 0, 4.7, -4.6);
   box(root, stone(0x161412, 0.96), 1.9, 3.1, 0.35, 0, 4.7, -4.78);
   box(root, darkPedTrim, 2.7, 1.65, 0.18, 0, 7.2, 4.5);
 
   // =========================================================================
-  // 3. 救世基督像雕塑本体（y = 12.2 ~ 39.2 m，雕像高 27 m，与底座形成 3.7:1 真实英雄比例）
+  // 3. Christ the Redeemer statue body (y = 12.2 to 39.2 m, 27 m statue forming a 3.7:1 heroic ratio with the pedestal)
   // =========================================================================
-  // A. 下段 18 槽多立克柱式长袍（y = 12.2 ~ 22.0 m）
+  // A. Lower 18-flute Doric-column tunic (y = 12.2 to 22.0 m)
   const lowerTunic = new THREE.Mesh(createFlutedTunicGeometry(9.8), soap);
   lowerTunic.position.set(0, 12.2, 0);
   lowerTunic.userData.skipLines = true;
@@ -555,14 +555,14 @@ export function createChrist(_kit: SurfaceKit) {
     root.add(foot);
   }
 
-  // B. 上段 Art Deco 对角大披风与胸肩躯干（微前倾 2°，营造慈悲俯瞰姿态）
+  // B. Upper Art Deco diagonal mantle and torso (tilted 2 deg forward for a compassionate downward gaze)
   const upperTorso = new THREE.Mesh(createArtDecoTorsoGeometry(15.2), soap);
   upperTorso.position.set(0, 20.4, 0);
   upperTorso.rotation.x = 0.035;
   upperTorso.userData.skipLines = true;
   root.add(upperTorso);
 
-  // 胸口上方圣心浅浮雕（精准贴合扁平胸面）
+  // Sacred Heart bas-relief on the chest (fitted flush to the flattened chest plane)
   const heart = new THREE.Mesh(new THREE.SphereGeometry(0.46, 12, 10), soapDark);
   heart.scale.set(0.92, 1.15, 0.34);
   heart.position.set(0, 32.35, 1.82);
@@ -577,13 +577,13 @@ export function createChrist(_kit: SurfaceKit) {
   neck.userData.skipLines = true;
   root.add(neck);
 
-  // C. 左右 Art Deco 垂袖、前臂与降福圣手（以肩部为轴微微向前合拢 ~7°、微下垂，呈现温柔拥抱世人的怀抱感）
+  // C. Left/right Art Deco tapered sleeves, forearms, and blessing hands (angled ~7 deg forward and slightly downward in an embracing gesture)
   for (const side of [-1, 1] as const) {
     const armPivot = new THREE.Group();
     const pivotX = side * 2.25;
     const pivotY = 34.2;
     armPivot.position.set(pivotX, pivotY, 0.32);
-    // side=+1 (+X 臂) 绕 Y 负旋转向 +Z 前拥；side=-1 (-X 臂) 绕 Y 正旋转向 +Z 前拥
+    // side=+1 (+X arm) rotates negative around Y toward +Z; side=-1 (-X arm) rotates positive around Y toward +Z
     armPivot.rotation.set(0.03, side * -0.125, side * -0.025);
 
     const sleeveGeo = createArtDecoSleeveGeometry(side);
@@ -611,11 +611,11 @@ export function createChrist(_kit: SurfaceKit) {
     root.add(armPivot);
   }
 
-  // D. 1:8 英雄比例慈悲低首头部与波浪长发
+  // D. 1:8 heroic-proportion bowed head and wavy hair
   root.add(createChristHeadGroup(soap, soapDark, shadow));
 
   // =========================================================================
-  // 4. 科科瓦多山顶标志性夜间投光灯、圣母小堂暖光与露台地灯
+  // 4. Iconic Corcovado summit nighttime floodlights, warm chapel glow, and terrace uplights
   // =========================================================================
   const chapelGlowMat = new THREE.MeshStandardMaterial({
     color: 0xfde68a,

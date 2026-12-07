@@ -21,10 +21,10 @@ export interface FlightProfile {
 }
 
 /**
- * 按当前相机与目标地标之间的实际空间距离动态计算飞行弧高与时长：
- * - 同城短跳（<= 15 km，如拉德芳斯 ↔ 凯旋门 / 埃菲尔、哈利法塔 ↔ 未来博物馆）：低空直飞，绝不拉回太空
- * - 区域中程（15 ~ 500 km）：中低空平滑弧线
- * - 跨国/跨洲远跳（> 500 km）：保留高空大弧线与默认巡航时长
+ * Dynamically compute flight arc altitude and duration from the actual distance between camera and target:
+ * - Same-city short hop (<= 15 km, e.g. La Defense <-> Arc de Triomphe / Eiffel, Burj Khalifa <-> Museum of the Future): low direct flight without pulling back to space
+ * - Regional mid-range (15-500 km): smooth low-to-mid arc
+ * - International / intercontinental (> 500 km): high-altitude arc with default cruise duration
  */
 export function computeFlightProfile(
   cameraPos: THREE.Vector3 | null | undefined,
@@ -186,7 +186,7 @@ export class FlightController {
       const camPos = (this.viewer.camera as { raw?: THREE.Camera } | undefined)?.raw?.position ?? null;
       const profile = computeFlightProfile(camPos, targetPivot, wonder.flyDuration || 4.5);
 
-      // 超时保底：防止移动端 WebGL 降频或跨半球大跳转时 flyToTarget 回调丢失导致巡礼永久卡死
+      // Timeout fallback: prevents tour stalls if flyToTarget callback is dropped during mobile WebGL throttling or cross-hemisphere hops
       const durationMs = Math.max(1500, profile.duration * 1000);
       const watchdog = setTimeout(() => {
         console.warn(`flyToWonder(${wonder.id}) watchdog triggered after ${durationMs + FLIGHT_WATCHDOG_BUFFER_MS}ms`);

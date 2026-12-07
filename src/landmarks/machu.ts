@@ -3,7 +3,7 @@ import { mapped, type SurfaceKit } from "../surfaces";
 import { type Mat, box, trapDoorGeo, stone } from "./_shared";
 
 /**
- * 归一化 ExtrudeGeometry 世界尺度 UV，避免山墙与太阳神庙弧墙贴图失真
+ * Normalizes world-scale UVs on ExtrudeGeometry to prevent texture distortion on gables and the Temple of the Sun curved wall
  */
 function scaleWorldUvs(geo: THREE.BufferGeometry, metersPerTile: number): void {
   const uv = geo.attributes.uv as THREE.BufferAttribute | undefined;
@@ -15,8 +15,8 @@ function scaleWorldUvs(geo: THREE.BufferGeometry, metersPerTile: number): void {
 }
 
 /**
- * 程序化生成 1024×1024 印加多边形干砌安第斯花岗岩贴图与同步凹凸贴图
- * （还原实景风化灰石、潮湿深暗砖缝、自然滋生的砖缝青苔与安第斯高原地衣）
+ * Procedurally generates 1024x1024 Inca polygonal dry-stone Andean granite diffuse + bump maps
+ * (weathered gray stone, dark damp mortar joints, natural crevice moss, and highland lichen)
  */
 function makeIncaGraniteMaps(): {
   map: THREE.CanvasTexture;
@@ -120,7 +120,7 @@ function makeIncaGraniteMaps(): {
     curY += rh;
   }
 
-  // 砖缝青苔
+  // Crevice moss
   for (const jr of jointRects) {
     if (rand() < 0.72) {
       const mx = jr.x + rand() * jr.w;
@@ -197,7 +197,7 @@ function makeIncaGraniteMaps(): {
 }
 
 /**
- * 露天断壁残垣印加花岗岩石墙院落（无屋顶、高密度多院落排布、带标志性三角山墙残尖与梯形门窗）
+ * Open-air ruined Inca granite courtyard walls (roofless, densely clustered, with iconic triangular gable peaks and trapezoidal doorways/windows)
  */
 function ruinedStoneBlock(
   parent: THREE.Object3D,
@@ -283,7 +283,7 @@ function ruinedStoneBlock(
 }
 
 /**
- * 带印加花岗岩挡土墙的绿草梯田层
+ * Grass-topped agricultural terrace tier with Inca granite retaining wall
  */
 function steppedTerrace(
   parent: THREE.Object3D,
@@ -310,7 +310,7 @@ function steppedTerrace(
 }
 
 /**
- * 程序化生成安第斯山脊绿峰（瓦伊纳比丘 / 瓦丘比丘）
+ * Procedurally generates green Andean ridge peaks (Huayna Picchu / Huchuy Picchu)
  */
 function makeAndeanPeakGeo(
   radius: number,
@@ -343,7 +343,7 @@ function makeAndeanPeakGeo(
 }
 
 /**
- * 独立安第斯云雾林孤树（圣广场实景标志性点缀）
+ * Solitary Andean cloud-forest tree (iconic accent on the Sacred Plaza)
  */
 function addAndeanTree(
   parent: THREE.Object3D,
@@ -374,13 +374,13 @@ function addAndeanTree(
 }
 
 /**
- * 马丘比丘（Machu Picchu）实景平衡与热点精准锚定版：
- * - 100% 精确对齐 hotspots.ts 三大热点坐标：
- *   1) 拴日石天象观测台 [-28, 30, -22]
- *   2) 太阳神庙弧形神墙 [-25, 25, 10]
- *   3) 立体农业梯田群   [-14, 16, 48]
- * - 保留饱满密集、层次丰富的印加无顶石墙院落群（西侧王室/神圣区 18 组 + 东侧城市居住区 17 组），同时留出疏朗开阔的中央圣广场大草坪与碎石步道
- * - 克制梯田体量与坡度衔接：南端 5 层自然跌落农业梯田 + 西崖 4 层紧贴陡坡梯田 + 西北 4 层鞍部梯田，绝不喧宾夺主，且零山体穿模
+ * Machu Picchu - balanced real-world layout with exact hotspot alignment:
+ * - 100% aligned with the three hotspots in hotspots.ts:
+ *   1) Intihuatana solar observatory [-28, 30, -22]
+ *   2) Curved wall of the Temple of the Sun [-25, 25, 10]
+ *   3) Stepped agricultural terraces [-14, 16, 48]
+ * - Dense, layered roofless Inca stone courtyards (18 west royal/sacred clusters + 17 east urban clusters) framing an open central Sacred Plaza lawn and gravel path
+ * - Restrained terrace proportions and slope transitions: 5 south foreground terraces, 4 steep west-cliff terraces, and 4 northwest saddle terraces with zero terrain clipping
  */
 export function createMachuPicchu(kit: SurfaceKit) {
   const root = new THREE.Group();
@@ -417,7 +417,7 @@ export function createMachuPicchu(kit: SurfaceKit) {
   const peakCliffMat = mapped(kit.grass, { color: 0x5b6355, roughness: 0.95, metersPerTile: 16, bumpScale: 0.82 });
 
   // =========================================================================
-  // 1. 狭长山脊基座坡体（严格低于全部梯田与台地，顺南坡与东崖自然收坡，绝不吞没梯田）
+  // 1. Narrow ridge base slope (strictly below all terraces and platforms, tapering naturally along south slope and east cliff)
   // =========================================================================
   const ridgeBaseGeo = new THREE.CylinderGeometry(48, 68, 9.0, 32, 4);
   const rPos = ridgeBaseGeo.attributes.position as THREE.BufferAttribute;
@@ -435,7 +435,7 @@ export function createMachuPicchu(kit: SurfaceKit) {
     const hFrac = (y + 4.5) / 9.0;
     if (hFrac > 0.02) {
       const worldZ = sz + 4;
-      let targetTop = 8.4; // 严格低于东侧下阶 9.4m 与前景梯田
+      let targetTop = 8.4; // Strictly below the east lower tier (9.4 m) and foreground terraces
       if (worldZ > 36) {
         const tSouth = THREE.MathUtils.clamp((worldZ - 36) / 36, 0, 1);
         targetTop = THREE.MathUtils.lerp(8.4, 1.6, tSouth);
@@ -457,14 +457,14 @@ export function createMachuPicchu(kit: SurfaceKit) {
   root.add(ridgeBase);
 
   // =========================================================================
-  // 2. 中央疏朗圣广场大草坪带（较旧版放宽至 22–24 m，留出标志性开放绿坪与西缘碎石步道）
+  // 2. Open central Sacred Plaza lawn (widened to 22-24 m for the iconic green expanse and western gravel footpath)
   // =========================================================================
   steppedTerrace(root, grassMeadow, graniteLight, 23, 15.2, 20, 2, 0, 22, 0, 0.12);
   steppedTerrace(root, grassBright, graniteLight, 24, 14.0, 22, 1.5, 0, 2, 0, 0.12);
   steppedTerrace(root, grassMeadow, graniteLight, 24, 12.8, 22, 1, 0, -19, 0, 0.12);
   steppedTerrace(root, grassBright, graniteLight, 21, 11.6, 18, 0.5, 0, -37, 0, 0.12);
 
-  // 圣广场西缘四段逐级贴合的土黄碎石步道
+  // Four stepped ochre gravel footpath segments along the western edge of the Sacred Plaza
   for (const [tx, ty, tz, tlen] of [
     [-8.2, 15.24, 22, 19.6],
     [-9.2, 14.04, 2, 21.6],
@@ -473,18 +473,18 @@ export function createMachuPicchu(kit: SurfaceKit) {
   ]) {
     box(root, trailMat, 1.6, 0.12, tlen, tx, ty, tz);
   }
-  // 圣广场标志性孤树
+  // Iconic solitary tree on the Sacred Plaza
   addAndeanTree(root, trunkMat, canopyMat, 9.2, 14.0, -4, 1.05);
   addAndeanTree(root, trunkMat, canopyMat, -6.4, 12.8, -24, 0.85);
 
   // =========================================================================
-  // 3. 西侧高位王室与神圣城区（饱满密集院落群 + 精确锚定太阳神庙 [-25,25,10] 与拴日石 [-28,30,-22]）
+  // 3. Elevated west royal and sacred sector (dense courtyards + exact anchors for Temple of the Sun [-25,25,10] and Intihuatana [-28,30,-22])
   // =========================================================================
   steppedTerrace(root, grass, graniteMid, 14.5, 16.6, 70, -14.5, 0, 4);
   steppedTerrace(root, grassBright, graniteLight, 14.5, 19.6, 66, -26.5, 0, 5);
   steppedTerrace(root, grass, graniteMid, 11.5, 22.4, 44, -36.5, 0, 4);
 
-  // 西区下阶 6 座密集断壁院落（紧邻圣广场步道西侧，呈清晰印加院落网格）
+  // West lower tier: 6 dense ruined courtyards bordering the Sacred Plaza footpath in a clear Inca grid
   const westLowerZ = [32, 22, 12, 1, -10, -21];
   westLowerZ.forEach((z, idx) => {
     ruinedStoneBlock(
@@ -504,10 +504,10 @@ export function createMachuPicchu(kit: SurfaceKit) {
     );
   });
 
-  // 西区中阶 4 座王室院落 + 太阳神庙（精确锚定 x=-25, z=10）+ 三窗神庙（x=-25, z=-11）
+  // West mid tier: 4 royal courtyards + Temple of the Sun (x=-25, z=10) + Temple of the Three Windows (x=-25, z=-11)
   const westMidZ = [31, 21, 10, -1, -11, -22];
   westMidZ.forEach((z, idx) => {
-    if (idx === 2 || idx === 4 || idx === 5) return; // 留给太阳神庙、三窗神庙与拴日石
+    if (idx === 2 || idx === 4 || idx === 5) return; // Reserved for Temple of the Sun, Temple of the Three Windows, and Intihuatana
     ruinedStoneBlock(
       root,
       idx % 2 === 0 ? graniteMid : graniteLight,
@@ -525,7 +525,7 @@ export function createMachuPicchu(kit: SurfaceKit) {
     );
   });
 
-  // 太阳神庙（Torreón，精确对齐热点 [-25, 25, 10]）
+  // Temple of the Sun (Torreon, aligned to hotspot [-25, 25, 10])
   const sun = new THREE.Group();
   const arcShape = new THREE.Shape();
   arcShape.absarc(0, 0, 5.6, 0, Math.PI * 1.28, false);
@@ -547,7 +547,7 @@ export function createMachuPicchu(kit: SurfaceKit) {
   sun.position.set(-25, 19.6, 10);
   root.add(sun);
 
-  // 三窗神庙（紧邻神圣广场，东向俯瞰圣广场）
+  // Temple of the Three Windows (adjacent to the Sacred Plaza, facing east)
   const three = new THREE.Group();
   box(three, graniteLight, 13.0, 5.6, 1.4, 0, 0, 0);
   for (const wx of [-4.0, 0, 4.0]) {
@@ -560,7 +560,7 @@ export function createMachuPicchu(kit: SurfaceKit) {
   three.position.set(-25, 19.6, -11);
   root.add(three);
 
-  // 西区顶阶 3 座高位石墙院落 + 拴日石天文高台（精确对齐热点 [-28, 30, -22]）
+  // West top tier: 3 elevated stone courtyards + Intihuatana astronomical platform (aligned to hotspot [-28, 30, -22])
   for (const [idx, z] of [22, 11, 0].entries()) {
     ruinedStoneBlock(
       root,
@@ -588,13 +588,13 @@ export function createMachuPicchu(kit: SurfaceKit) {
   root.add(inti);
 
   // =========================================================================
-  // 4. 东侧主城区建筑群（3 级阶梯饱满排布：三门广场 + Ayllu 居住区 + 临崖残墙）
+  // 4. East main urban sector (3 stepped tiers: Three Doorways Plaza + Ayllu residential quarters + cliffside ruins)
   // =========================================================================
   steppedTerrace(root, grass, graniteLight, 15.5, 13.8, 72, 21.5, 0, -2);
   steppedTerrace(root, grassBright, graniteMid, 13.5, 11.2, 64, 34.5, 0, -4);
   steppedTerrace(root, grass, graniteDark, 9.0, 9.4, 42, 43.5, 0, -6);
 
-  // 东区上阶 7 座密集院落
+  // East upper tier: 7 dense courtyards
   const eastUpperZ = [28, 18, 8, -2, -12, -22, -32];
   eastUpperZ.forEach((z, idx) => {
     ruinedStoneBlock(
@@ -614,7 +614,7 @@ export function createMachuPicchu(kit: SurfaceKit) {
     );
   });
 
-  // 东区中阶 6 座阶梯院落
+  // East mid tier: 6 stepped courtyards
   const eastMidZ = [21, 11, 1, -9, -19, -29];
   eastMidZ.forEach((z, idx) => {
     ruinedStoneBlock(
@@ -634,7 +634,7 @@ export function createMachuPicchu(kit: SurfaceKit) {
     );
   });
 
-  // 东区临崖外缘 3 座小巧石院（强化东侧层层跌落的古城层次）
+  // East cliffside outer edge: 3 compact stone courtyards accenting the cascading eastern profile
   for (const [idx, z] of [8, -5, -18].entries()) {
     ruinedStoneBlock(
       root,
@@ -654,9 +654,9 @@ export function createMachuPicchu(kit: SurfaceKit) {
   }
 
   // =========================================================================
-  // 5. 克制、贴合实景比例的梯田系统（精确锚定热点 [-14, 16, 48]，不喧宾夺主）
+  // 5. Proportionate terrace system (aligned to hotspot [-14, 16, 48] without overpowering the citadel)
   // =========================================================================
-  // A. 南端前景 5 层农业梯田（z = 42 -> 60，宽幅自然收窄，热点 [-14, 16, 48] 稳落于梯田群正中）
+  // A. 5 south foreground agricultural terraces (z = 42 -> 60, tapering naturally with hotspot [-14, 16, 48] centered)
   for (let i = 0; i < 5; i++) {
     steppedTerrace(
       root,
@@ -671,12 +671,12 @@ export function createMachuPicchu(kit: SurfaceKit) {
       -0.06,
     );
   }
-  // 前景西南角守卫屋遗迹（无屋顶断壁残墙）+ 邻侧 2 组守卫残墙
+  // Foreground southwest Guardhouse ruin (roofless walls) + 2 adjacent guard wall ruins
   ruinedStoneBlock(root, graniteLight, graniteMid, grass, darkShadow, 7.2, 4.8, 3.6, -26, 14.4, 42.5, 0.08, 120);
   ruinedStoneBlock(root, graniteMid, graniteDark, grassBright, darkShadow, 10.5, 4.6, 4.0, -9, 14.4, 42.2, -0.04, 121);
   ruinedStoneBlock(root, graniteLight, graniteDark, grass, darkShadow, 10.0, 4.6, 3.8, 8, 14.4, 41.8, -0.06, 122);
 
-  // B. 西侧紧贴陡崖的 4 层窄幅弧形梯田（点缀西崖，绝不抢占主城视觉重心）
+  // B. 4 narrow curved terraces hugging the steep western cliff (accenting the cliff without stealing focus)
   for (let i = 0; i < 4; i++) {
     steppedTerrace(
       root,
@@ -692,7 +692,7 @@ export function createMachuPicchu(kit: SurfaceKit) {
     );
   }
 
-  // C. 西北鞍部 4 层梯田 + 北端入口残墙与茅草小屋
+  // C. 4 northwest saddle terraces + north entrance ruins and thatched hut
   for (let i = 0; i < 4; i++) {
     steppedTerrace(
       root,
@@ -711,7 +711,7 @@ export function createMachuPicchu(kit: SurfaceKit) {
   ruinedStoneBlock(root, graniteMid, graniteLight, grassBright, darkShadow, 6.6, 4.6, 3.3, 1, 11.6, -44, -0.05, 131);
 
   // =========================================================================
-  // 6. 瓦伊纳比丘（Huayna Picchu）与左侧瓦丘比丘双峰
+  // 6. Huayna Picchu and adjacent Huchuy Picchu twin peaks
   // =========================================================================
   const huayna = new THREE.Group();
   const mainPeak = new THREE.Mesh(makeAndeanPeakGeo(42, 132, 30, 16, 3), peakMat);
@@ -737,7 +737,7 @@ export function createMachuPicchu(kit: SurfaceKit) {
   root.add(huayna);
 
   // =========================================================================
-  // 7. 山脊崖边云雾林灌木点缀（严格贴合低坡脚，杜绝悬空）
+  // 7. Cloud-forest shrubs along cliff edges (grounded firmly on lower slopes with zero floating)
   // =========================================================================
   const foliageMat = stone(0x2a4e24, 0.94, 0.02);
   const foliageGeo = new THREE.DodecahedronGeometry(2.5, 1);
@@ -764,7 +764,7 @@ export function createMachuPicchu(kit: SurfaceKit) {
   root.add(foliageInst);
 
   // =========================================================================
-  // 8. 静谧星夜模式（暗夜保护：安第斯冷银蓝月光塑造梯田与圣山剪影）
+  // 8. Tranquil starlight mode (dark-sky preservation: cool silver-blue Andean moonlight sculpting terraces and sacred peaks)
   // =========================================================================
   const plazaWarm = new THREE.PointLight(0xffcb7d, 0, 140, 1.65);
   plazaWarm.position.set(0, 34, 4);

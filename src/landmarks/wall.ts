@@ -12,8 +12,8 @@ import {
 } from "./_shared";
 
 /**
- * 1024×1024 八达岭明代青砖与花岗岩条石同步漫反射 + 凹凸贴图：
- * 严格对照八达岭实景照片：下部浅灰花岗岩大条石基脚 + 上部沉稳青灰城砖砌体 + 自然山风雨水风化云斑。
+ * 1024x1024 Badaling Ming gray-brick & granite ashlar diffuse + matching bump maps:
+ * Light-gray granite foundation blocks below, weathered Ming blue-gray brick masonry above, with natural mountain rain mottling.
  */
 function makeGreatWallBrickMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
   const w = 1024;
@@ -39,7 +39,7 @@ function makeGreatWallBrickMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
     return (seed - 1) / 2147483646;
   };
 
-  // 1. 柔和低色差明代青灰城砖层理（避免刺眼杂乱网格）
+  // 1. Subtle low-contrast Ming blue-gray brick courses (avoiding harsh noisy grid)
   const rows = 18;
   const rowH = h / rows;
   for (let r = 0; r < rows; r++) {
@@ -63,7 +63,7 @@ function makeGreatWallBrickMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
     btx.fillRect(0, y, w, 2.2);
   }
 
-  // 2. 燕山风化云斑与微弱雨水垂流渍痕
+  // 2. Yanshan mountain weathering mottling and faint vertical rain streaks
   for (let i = 0; i < 180; i++) {
     const px = rand() * w;
     const py = rand() * h;
@@ -91,7 +91,7 @@ function makeGreatWallBrickMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
 }
 
 /**
- * 构建真实圆拱券门/箭窗阴影洞口（实心圆顶拱形体，彻底替代反相黑框 archSlab）
+ * Builds rounded-arch portal and embrasure recess geometry (solid arched dark recess replacing flat black boxes).
  */
 function createArchedOpening(w: number, h: number, depth: number, mat: Mat): THREE.Mesh {
   const r = w / 2;
@@ -120,39 +120,39 @@ function addWatchTower(
 ) {
   const tower = new THREE.Group();
 
-  // 1. 略微收分的下层花岗岩条石墩台（y = 0 ~ 8.5 m）
+  // 1. Slightly battered lower granite ashlar base (y = 0–8.5 m)
   const baseBlock = new THREE.Mesh(frustumGeo(14.4, 13.4, 8.5), granite);
   tower.add(baseBlock);
 
-  // 2. 层间挑出青砖腰檐线脚（y = 8.45 ~ 8.95 m）
+  // 2. Projecting blue-brick belt cornice (y = 8.45–8.95 m)
   box(tower, brickDark, 13.9, 0.45, 11.4, 0, 8.45, 0);
 
-  // 3. 上层明代青砖空心敌楼楼身（y = 8.9 ~ 13.8 m，略微收分）
+  // 3. Slightly battered upper Ming blue-brick hollow watchtower body (y = 8.9–13.8 m)
   box(tower, brick, 13.0, 4.9, 10.6, 0, 8.9, 0);
 
-  // 马道贯通券门（前后 ±Z 两侧，供守军沿城墙通行）
+  // Through-passage arched portals on front/rear (±Z) along the wall walkway
   for (const sz of [-1, 1] as const) {
     const portal = createArchedOpening(2.4, 3.4, 0.5, voidMat);
     portal.position.set(0, 8.92, sz * 5.25);
     tower.add(portal);
-    // 券门外圈青砖拱框
+    // Outer blue-brick arch surround
     box(tower, brickDark, 3.0, 0.24, 0.35, 0, 12.35, sz * 5.3);
   }
 
-  // 四面三联圆拱箭窗（严格对照八达岭实景敌楼每面 3 扇圆拱箭窗！）
+  // Triple arched embrasure windows on all four faces (matching Badaling watchtowers)
   for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
     const face = new THREE.Group();
     const isLong = yaw % Math.PI === 0;
     const zFace = isLong ? -5.28 : -6.48;
     const xs = isLong ? [-3.4, 0, 3.4] : [-2.6, 0, 2.6];
     for (const x of xs) {
-      // 上层圆拱箭窗（前后贯通马道面跳过中窗避免与券门重叠）
+      // Upper arched arrow windows (skip center window on ±Z passage faces to avoid portal overlap)
       if (!(isLong && x === 0)) {
         const win = createArchedOpening(1.1, 1.85, 0.42, voidMat);
         win.position.set(x, 10.15, zFace);
         face.add(win);
       }
-      // 下层小射孔
+      // Lower loopholes
       const slit = createArchedOpening(0.58, 1.15, 0.38, voidMat);
       slit.position.set(x, 3.2, zFace - 0.25);
       face.add(slit);
@@ -161,7 +161,7 @@ function addWatchTower(
     tower.add(face);
   }
 
-  // 4. 顶层挑檐与四周围合垛口女儿墙（y = 13.8 ~ 15.6 m）
+  // 4. Top eaves and perimeter crenellated parapet (y = 13.8–15.6 m)
   box(tower, brickDark, 13.6, 0.42, 11.2, 0, 13.8, 0);
   squareParapet(tower, brick, 13.2, 14.22, 0.62, 0.95, 1.35, 10.8);
   if (withHut) {
@@ -234,7 +234,7 @@ function addBeaconTower(
     beacon.add(face);
   }
 
-  // 羊马墙与实心圆拱门洞
+  // Low perimeter enclosure wall with arched entrance
   const yard = 21.5;
   const yardH = 4.2;
   const yardT = 1.15;
@@ -255,11 +255,10 @@ function addBeaconTower(
 }
 
 /**
- * 八达岭长城（Great Wall of China · 北京延庆）
- * 严格对照八达岭实景照片重构：
- * - 明代青灰城砖 + 花岗岩条石同步凹凸贴图（沉稳燕山青灰调，告别生硬偏红砖色）
- * - 绵延起伏的梯形花岗岩城墙、石砌马道、内侧宇墙与外侧高密明代垛口（每段 6 齿连续齿墙）
- * - 骑墙二层空心敌楼（每面三联真实圆拱箭窗与贯通券门，彻底消除反相黑框）与峰顶独立烽火台
+ * Great Wall of China — Badaling section (Yanqing, Beijing):
+ * - Ming gray-brick & granite ashlar textures with synchronized bump maps in authentic Yanshan gray-taupe tones
+ * - Undulating trapezoidal granite curtain wall, paved walkway, inner parapet, and dense outer Ming crenels (6 merlons per segment)
+ * - Straddling two-story hollow watchtowers (triple arched embrasures per face & through portals) and standalone hilltop beacon tower
  */
 export function createGreatWall(kit: SurfaceKit) {
   const root = new THREE.Group();
@@ -271,7 +270,7 @@ export function createGreatWall(kit: SurfaceKit) {
     map: brickMap,
     bumpMap: brickBump,
     bumpScale: 0.58,
-    color: 0xb2a592, // 实景八达岭日晒暖灰褐明代城砖
+    color: 0xb2a592, // Sun-weathered warm gray-taupe Badaling Ming wall bricks
     roughness: 0.9,
     metalness: 0.02,
   });
@@ -281,7 +280,7 @@ export function createGreatWall(kit: SurfaceKit) {
     map: brickMap,
     bumpMap: brickBump,
     bumpScale: 0.52,
-    color: 0xc5b8a3, // 实景燕山暖灰黄花岗岩条石墙基
+    color: 0xc5b8a3, // Yanshan warm gray-buff granite foundation blocks
     roughness: 0.88,
     metalness: 0.02,
   });
@@ -291,7 +290,7 @@ export function createGreatWall(kit: SurfaceKit) {
     map: brickMap,
     bumpMap: brickBump,
     bumpScale: 0.55,
-    color: 0x918574, // 暖深灰褐檐口与垛口压顶石
+    color: 0x918574, // Warm dark gray-brown cornice and merlon coping stone
     roughness: 0.92,
     metalness: 0.02,
   });
@@ -306,7 +305,7 @@ export function createGreatWall(kit: SurfaceKit) {
   const wallH = 8.6;
   const dummy = new THREE.Object3D();
 
-  // 每段外侧 6 道高密明代垛口（间隔约 2.9 m，高度还原八达岭连绵锯齿城垛）
+  // 6 dense outer Ming merlons per segment (~2.9 m spacing for Badaling's continuous crenellations)
   const merlonsPerSeg = 6;
   const merlonGeo = new THREE.BoxGeometry(0.68, 1.05, 1.45);
   const merlons = new THREE.InstancedMesh(merlonGeo, brick, segments * merlonsPerSeg);
@@ -334,19 +333,19 @@ export function createGreatWall(kit: SurfaceKit) {
     const yaw = Math.atan2(dx, dz);
     const pitch = -Math.atan2(dy, horiz);
 
-    // 梯形花岗岩条石城墙主体
+    // Trapezoidal granite ashlar wall body
     const mesh = new THREE.Mesh(trapWallGeo(seg + 0.55, wallH, 7.4, 5.2), granite);
     mesh.position.set((p0.x + p1.x) / 2, (p0.y + p1.y) / 2, (p0.z + p1.z) / 2);
     mesh.rotation.set(pitch, yaw, 0, "YXZ");
     root.add(mesh);
 
-    // 青砖马道铺面
+    // Gray-brick paved walkway
     const walk = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.28, seg + 0.1), brickDark);
     walk.position.set((p0.x + p1.x) / 2, (p0.y + p1.y) / 2 + wallH + 0.12, (p0.z + p1.z) / 2);
     walk.rotation.set(pitch, yaw, 0, "YXZ");
     root.add(walk);
 
-    // 内侧低矮宇墙（Parapet）
+    // Low inner parapet wall
     const inner = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.15, seg + 0.1), brick);
     inner.position.set(
       (p0.x + p1.x) / 2 - Math.cos(yaw) * 2.25,
@@ -356,7 +355,7 @@ export function createGreatWall(kit: SurfaceKit) {
     inner.rotation.set(pitch, yaw, 0, "YXZ");
     root.add(inner);
 
-    // 外侧连续矮垛墙基（承托上方 6 道高密锯齿垛口）
+    // Continuous outer breastwork supporting the 6 merlons above
     const outerBase = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.95, seg + 0.1), brick);
     outerBase.position.set(
       (p0.x + p1.x) / 2 + Math.cos(yaw) * 2.28,
@@ -408,7 +407,7 @@ export function createGreatWall(kit: SurfaceKit) {
   merlons.userData.skipLines = true;
   root.add(merlons);
 
-  // 八达岭夜长城景观照明：城墙沿线暖金灯火、敌楼暖光与低位洗墙光带
+  // Badaling Night Great Wall lighting: warm gold pathway lights, watchtower uplights, and low wall washes
   const lanternMat = new THREE.MeshStandardMaterial({
     color: 0xffedd5,
     emissive: 0xffa726,

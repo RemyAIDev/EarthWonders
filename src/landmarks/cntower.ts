@@ -3,7 +3,7 @@ import { type SurfaceKit } from "../surfaces";
 import { box, cyl, stone } from "./_shared";
 
 /**
- * 程序化生成 CN Tower 346m 主观景圆盘与 447m 太空舱的全景玻璃窗格贴图
+ * Procedurally generate panoramic glazing textures for CN Tower's 346 m Main Pod and 447 m SkyPod
  */
 function makePodWindowTexture(isNight: boolean): THREE.CanvasTexture {
   const w = 512;
@@ -48,8 +48,8 @@ function makePodWindowTexture(isNight: boolean): THREE.CanvasTexture {
 }
 
 /**
- * 构造单翼连续光滑收分的滑模混凝土扶壁（Lofted BufferGeometry，32 层平滑放样，彻底消除锯齿阶梯）
- * 截面为带斜切倒角的外凸翼墙，沿高度 y = 0 -> 342 m 平滑收分
+ * Build a single wing's smooth continuously tapered slip-formed concrete buttress (lofted BufferGeometry, 32 smooth rings, zero stepped jaggies)
+ * Cross-section is a chamfered projecting wing wall tapering smoothly from y = 0 to 342 m
  */
 function buildSmoothButtressGeometry(
   yStart: number,
@@ -58,7 +58,7 @@ function buildSmoothButtressGeometry(
   halfThickFn: (t: number) => number,
   vSegs = 32,
 ): THREE.BufferGeometry {
-  // 6 顶点闭合截面环（顺时针/逆时针一致）：内根左 -> 外肩左 -> 外鼻左 -> 外鼻右 -> 外肩右 -> 内根右
+  // 6-vertex closed cross-section loop: inner-root-left -> outer-shoulder-left -> outer-nose-left -> outer-nose-right -> outer-shoulder-right -> inner-root-right
   const rings: THREE.Vector3[][] = [];
   for (let i = 0; i <= vSegs; i++) {
     const t = i / vSegs;
@@ -95,7 +95,7 @@ function buildSmoothButtressGeometry(
       const b = i * ringPts + jNext;
       const c = (i + 1) * ringPts + j;
       const d = (i + 1) * ringPts + jNext;
-      // 修正为外法线严格朝外绕序（此前顺时针环配 a,c,b 导致法线朝内被背面剔除）
+      // Fix winding for strict outward-facing normals (preventing inward backface culling)
       idx.push(a, b, c, b, d, c);
     }
   }
@@ -108,12 +108,12 @@ function buildSmoothButtressGeometry(
 }
 
 /**
- * 加拿大国家电视塔（CN Tower · 加拿大多伦多）
- * 1:1 真实比例与光滑滑模混凝土重构版（总高 553.3 米）：
- * - 连续平滑放样（Lofted）Y 形三翼收分混凝土主塔身（0–342 m），彻底消除分段锯齿阶梯
- * - 三座外挂透明玻璃观光电梯竖井与轿厢 + 紧贴平滑外脊曲线的夜间垂直 LED 灯带
- * - 346 m 光滑圆润弧面七层主观景圆盘（Main Pod / 360 旋转餐厅 / 白色雷达罩弧底）
- * - 447 m 太空舱（SkyPod）+ 102 m 银白流线型广播发射钢天线与航空红灯
+ * CN Tower (Toronto, Canada)
+ * 1:1 true-scale smooth slip-formed concrete reconstruction (553.3 m total height):
+ * - Continuously lofted Y-shaped three-wing tapered concrete shaft (0-342 m) with zero stepped discontinuities
+ * - Three exterior glass-fronted elevator shafts with cabs + vertical LED light strips hugging the smooth outer buttress ridges
+ * - Smooth curved 7-level 346 m Main Pod (360 rotating restaurant + white radome underbowl)
+ * - 447 m SkyPod + 102 m streamlined silver-white broadcast antenna mast with red aviation beacons
  */
 export function createCnTower(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -163,16 +163,16 @@ export function createCnTower(_kit: SurfaceKit): THREE.Group {
     metalness: 0.50,
   });
 
-  // 1. 贴地底层环形玻璃入口裙房（去除多余巨型灰圆底盘，直接植根 y = 0）
+  // 1. Ground-level circular glass entrance pavilion (sits directly at y = 0 without an oversized gray disc base)
   cyl(root, concreteDark, 24, 27, 6.2, 0, 0, 0, 24);
   const baseGlass = cyl(root, glassMat, 25.2, 26.2, 4.8, 0, 0.6, 0, 28);
   baseGlass.userData.keepUv = true;
   cyl(root, podWhiteMat, 26.5, 25.8, 1.1, 0, 6.2, 0, 28);
 
-  // 2. 核心光滑收分六边形混凝土主筒（0 -> 446 m）
+  // 2. Smooth tapered hexagonal central concrete core (0 -> 446 m)
   cyl(root, concreteMat, 6.0, 11.8, 446, 0, 0, 0, 12);
 
-  // 3. 标志性 Y 形三翼连续光滑滑模混凝土扶壁（0 -> 342 m）+ 外挂玻璃电梯竖井 + 贴脊平滑 LED 灯带
+  // 3. Signature Y-shaped three-wing smooth slip-formed concrete buttresses (0 -> 342 m) + exterior glass elevator shafts + ridge LED strips
   const ledMat = new THREE.MeshStandardMaterial({
     color: 0xe2e8f0,
     emissive: 0x38bdf8,
@@ -188,12 +188,12 @@ export function createCnTower(_kit: SurfaceKit): THREE.Group {
     metalness: 0.2,
   });
 
-  // 平滑双曲线收分函数：底部外伸 26.5 m，随高度柔顺连续收拢至 342 m 处的 8.4 m
+  // Smooth hyperbolic taper: 26.5 m base reach tapering continuously to 8.4 m at 342 m
   const wingOutreach = (t: number) => 8.4 + 18.1 * Math.pow(1 - t, 1.55);
   const wingHalfThick = (t: number) => 3.2 - t * 1.35;
   const smoothWingGeo = buildSmoothButtressGeometry(0, 342, wingOutreach, wingHalfThick, 36);
 
-  // 构造紧贴平滑外脊曲线的上下两段无缝 LED 灯带几何
+  // Build upper and lower seamless LED strip geometries hugging the smooth outer ridge curve
   const makeSpineLedTube = (tStart: number, tEnd: number, radius: number) => {
     const pts: THREE.Vector3[] = [];
     const steps = 16;
@@ -214,19 +214,19 @@ export function createCnTower(_kit: SurfaceKit): THREE.Group {
     const armGroup = new THREE.Group();
     armGroup.rotation.y = ang;
 
-    // 单体连续光滑混凝土翼墙（零阶梯锯齿）
+    // Single continuous smooth concrete wing wall (zero stepped jaggies)
     const wingMesh = new THREE.Mesh(smoothWingGeo, concreteMat);
     wingMesh.userData.skipLines = true;
     armGroup.add(wingMesh);
 
-    // 紧贴三翼外脊曲线的垂直 LED 灯带
+    // Vertical LED light strips hugging the three outer wing ridges
     const ledLower = new THREE.Mesh(ledLowerGeo, ledMat);
     ledLower.userData.skipLines = true;
     const ledUpper = new THREE.Mesh(ledUpperGeo, ledWarmMat);
     ledUpper.userData.skipLines = true;
     armGroup.add(ledLower, ledUpper);
 
-    // 外挂玻璃观光电梯竖井（嵌于三翼之间）
+    // Exterior glass-fronted elevator shafts nested between the three wings
     const shaftGroup = new THREE.Group();
     shaftGroup.rotation.y = Math.PI / 3;
     const shaftFrame = box(shaftGroup, concreteDark, 3.4, 336, 2.4, 0, 4, 8.2);
@@ -239,9 +239,9 @@ export function createCnTower(_kit: SurfaceKit): THREE.Group {
     root.add(armGroup);
   }
 
-  // 4. 346 m 光滑圆润主观景圆盘（Main Pod：平滑白色弧形雷达罩底碗 + 玻璃观景环 + 白色顶盖）
+  // 4. 346 m smooth curved Main Pod (white curved radome underbowl + panoramic glazing + white crown)
   const podY = 336;
-  // 平滑弧形白色底部托碗与雷达罩（LatheGeometry 连续曲面，完全还原实景顺滑圆盘轮廓）
+  // Smooth curved white radome underbowl (continuous LatheGeometry matching the real saucer silhouette)
   const underBowlPts = [
     new THREE.Vector2(8.8, 0),
     new THREE.Vector2(10.8, 2.5),
@@ -256,15 +256,15 @@ export function createCnTower(_kit: SurfaceKit): THREE.Group {
   underBowlMesh.userData.skipLines = true;
   root.add(underBowlMesh);
 
-  // 下观景层与 360° 旋转餐厅玻璃环
+  // Lower observation level and 360 rotating restaurant glass ring
   const mainGlass1 = cyl(root, glassMat, 25.0, 24.4, 8.8, 0, podY + 15.0, 0, 40);
   mainGlass1.userData.keepUv = true;
-  // 中腰平滑白色环带（EdgeWalk 室外空中漫步环道）
+  // Smooth white mid-belt (outdoor EdgeWalk ring)
   cyl(root, podWhiteMat, 25.6, 25.4, 3.4, 0, podY + 23.8, 0, 40);
-  // 上层玻璃观景带
+  // Upper glass observation band
   const mainGlass2 = cyl(root, glassMat, 23.2, 24.8, 5.8, 0, podY + 27.2, 0, 40);
   mainGlass2.userData.keepUv = true;
-  // 圆盘顶部光滑弧面白色穹盖
+  // Smooth curved white saucer dome cap
   const topCapPts = [
     new THREE.Vector2(23.4, 0),
     new THREE.Vector2(22.4, 2.2),
@@ -278,13 +278,13 @@ export function createCnTower(_kit: SurfaceKit): THREE.Group {
   topCapMesh.userData.skipLines = true;
   root.add(topCapMesh);
 
-  // 5. 447 m 太空舱（SkyPod，光滑圆润造型）
+  // 5. 447 m SkyPod (smooth rounded profile)
   cyl(root, podWhiteMat, 9.4, 6.4, 4.8, 0, 441.2, 0, 28);
   const skyGlass = cyl(root, glassMat, 9.5, 9.5, 5.0, 0, 446.0, 0, 28);
   skyGlass.userData.keepUv = true;
   cyl(root, podWhiteMat, 4.6, 9.5, 4.8, 0, 451.0, 0, 28);
 
-  // 6. 102 m 流线型银白广播电视发射钢天线（455.8 m -> 553.3 m，对照实景洁白银灰分段）
+  // 6. 102 m streamlined silver-white broadcast antenna mast (455.8 m -> 553.3 m, segmented white/silver finish)
   const antennaSegs: Array<[number, number, number, number, THREE.Material]> = [
     [455.8, 28, 3.2, 4.4, antennaMat],
     [483.8, 24, 2.1, 3.2, antennaAccentMat],
@@ -296,7 +296,7 @@ export function createCnTower(_kit: SurfaceKit): THREE.Group {
     cyl(root, mat, rt, rb, h, 0, y0, 0, 16);
   }
 
-  // 塔尖及天线中段航空障碍红灯
+  // Mast-tip and mid-antenna red aviation obstruction beacons
   const beaconMat = new THREE.MeshStandardMaterial({
     color: 0xff3b30,
     emissive: 0xff2d20,
@@ -308,7 +308,7 @@ export function createCnTower(_kit: SurfaceKit): THREE.Group {
   beacon.userData.skipLines = true;
   root.add(beacon);
 
-  // 观景圆盘外缘动态 LED 环带（346m EdgeWalk 环道上下沿）
+  // Dynamic perimeter LED rings on the Main Pod (upper and lower edges of the 346 m EdgeWalk ring)
   const podRingLedMat = new THREE.MeshStandardMaterial({
     color: 0xe2e8f0,
     emissive: 0x38bdf8,
@@ -324,7 +324,7 @@ export function createCnTower(_kit: SurfaceKit): THREE.Group {
     root.add(rMesh);
   }
 
-  // CN 塔标志性夜间动态渐变灯效（青蓝 -> 幻紫 -> 翡翠 -> 珊瑚金缓慢流动）
+  // CN Tower signature animated nighttime gradient lighting (cyan -> violet -> emerald -> coral gold slow flow)
   const cnPalette = [
     new THREE.Color(0x38bdf8),
     new THREE.Color(0xc084fc),

@@ -7,9 +7,9 @@ export function createFastTelescope(_kit: SurfaceKit): THREE.Group {
 
   const dishRadius = 250;
   const rimHeight = 95;
-  const dishBottom = 15; // 凹面反射面中心高程 15m，圈梁高程 95m（净凹深 80m）
+  const dishBottom = 15; // Concave reflector center at y = 15m, ring beam at y = 95m (80m net dish depth)
 
-  // 1. 500m 口径主反射面（严格凹面朝天：中心低、边缘高，直接依托真实大窝凼喀斯特洼坑地形）
+  // 1. 500m-aperture primary reflector (concave skyward: low center, high rim, seated directly in the Dawodang karst depression)
   const dishPts: THREE.Vector2[] = [];
   const segments = 64;
   for (let i = 0; i <= segments; i++) {
@@ -32,7 +32,7 @@ export function createFastTelescope(_kit: SurfaceKit): THREE.Group {
   dishMesh.castShadow = true;
   group.add(dishMesh);
 
-  // 同心环索（沿凹面贴合分布）
+  // Concentric ring cables conforming to the concave dish
   const ringMat = new THREE.LineBasicMaterial({ color: 0x4f718f, opacity: 0.65, transparent: true });
   for (let r = 35; r <= dishRadius - 8; r += 32) {
     const ringGeo = new THREE.BufferGeometry();
@@ -47,7 +47,7 @@ export function createFastTelescope(_kit: SurfaceKit): THREE.Group {
     group.add(new THREE.Line(ringGeo, ringMat));
   }
 
-  // 径向主索网格线（自中心向圈梁放射）
+  // Radial main cable grid lines (radiating from center to ring beam)
   const radialMat = new THREE.LineBasicMaterial({ color: 0x4f718f, opacity: 0.5, transparent: true });
   for (let i = 0; i < 24; i++) {
     const a = (i * 2 * Math.PI) / 24;
@@ -62,7 +62,7 @@ export function createFastTelescope(_kit: SurfaceKit): THREE.Group {
     group.add(new THREE.Line(radGeo, radialMat));
   }
 
-  // 3. Circular Ring Beam (圈梁)
+  // 3. Circular Ring Beam
   const beamMat = new THREE.MeshStandardMaterial({
     color: 0xaec0ce,
     metalness: 0.28,
@@ -88,7 +88,7 @@ export function createFastTelescope(_kit: SurfaceKit): THREE.Group {
     group.add(pier);
   }
 
-  // 4. Six Feed-Cabin Support Towers (6 馈源支撑塔：基础承台落地至 y=0，上部塔身至 y=205m)
+  // 4. Six Feed-Cabin Support Towers (foundation caps down to y = 0, upper shafts up to y = 205m)
   const towerCount = 6;
   const towerRadius = dishRadius + 22;
   const towerH = 110;
@@ -130,7 +130,7 @@ export function createFastTelescope(_kit: SurfaceKit): THREE.Group {
     towerTops.push(new THREE.Vector3(tx, ty + towerH, tz));
   }
 
-  // 5. Center Suspended Feed Cabin (馈源舱)
+  // 5. Center Suspended Feed Cabin
   const cabinPos = new THREE.Vector3(0, rimHeight + 50, 0);
   const cabinMat = new THREE.MeshStandardMaterial({
     color: 0xf8fafc,
@@ -169,13 +169,13 @@ export function createFastTelescope(_kit: SurfaceKit): THREE.Group {
     group.add(beacon);
   }
 
-  // 夜间射电天文台星夜蓝调反射照明
+  // Subtle starry-night cool-blue reflection lighting for the radio observatory
   const cabinNightLight = new THREE.PointLight(0x38bdf8, 0, 320, 1.3);
   cabinNightLight.position.set(cabinPos.x, cabinPos.y - 6, cabinPos.z);
   group.add(cabinNightLight);
 
   group.userData.hasInspection = true;
-  // 射电天文暗夜保护模式：严禁强泛光，反射面与塔架自然承接冷银蓝月光，仅保留六座塔顶红色航标灯
+  // Radio-astronomy dark-sky protection mode: no harsh floodlights; reflector and towers catch cool silver-blue moonlight, keeping only red aviation beacons on the six tower tops
   group.userData.setNightMode = (night: boolean) => {
     dishMat.color.setHex(night ? 0x64748b : 0xcbd5e1);
     dishMat.emissive.setHex(0x000000);

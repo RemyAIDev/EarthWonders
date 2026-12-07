@@ -10,7 +10,7 @@ export interface PostcardCaptureOptions {
 }
 
 /**
- * 格式化经纬度为标准大地测量坐标字符串 (如 48°53'34"N · 2°14'09"E)
+ * Format latitude/longitude as a standard geodetic coordinate string (e.g. 48°53'34"N · 2°14'09"E).
  */
 function drawFittedText(
   ctx: CanvasRenderingContext2D,
@@ -50,7 +50,7 @@ export function formatCoordinates(lat: number, lon: number): string {
 }
 
 /**
- * 合成并渲染一张极简高雅的博物馆画报/拍立得风格旅行明信片
+ * Composite and render a minimalist museum-poster / Polaroid-style travel postcard.
  */
 export function generatePostcard(options: PostcardCaptureOptions): HTMLCanvasElement {
   const { wonder, glCanvas, solarTimeText, isWireframe, isNight } = options;
@@ -67,14 +67,14 @@ export function generatePostcard(options: PostcardCaptureOptions): HTMLCanvasEle
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
 
-  // 1. 卡片哑光深色背景与典雅金属质感边框
+  // 1. Matte dark card background and refined metallic border
   const bgGrad = ctx.createLinearGradient(0, 0, 0, cardH);
   bgGrad.addColorStop(0, "#0d1322");
   bgGrad.addColorStop(1, "#070a12");
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, cardW, cardH);
 
-  // 外边框微光线
+  // Subtle outer frame highlight
   ctx.strokeStyle = "rgba(56, 189, 248, 0.22)";
   ctx.lineWidth = 1.5;
   ctx.strokeRect(10, 10, cardW - 20, cardH - 20);
@@ -83,7 +83,7 @@ export function generatePostcard(options: PostcardCaptureOptions): HTMLCanvasEle
   ctx.lineWidth = 1;
   ctx.strokeRect(16, 16, cardW - 32, cardH - 32);
 
-  // 2. 绘制 3D 渲染画面 (Cover 填充)
+  // 2. Draw 3D rendered viewport image (cover fill)
   const srcW = glCanvas.width || 1;
   const srcH = glCanvas.height || 1;
   const srcAspect = srcW / srcH;
@@ -98,7 +98,7 @@ export function generatePostcard(options: PostcardCaptureOptions): HTMLCanvasEle
     sY = (srcH - sH) / 2;
   }
 
-  // 画面外阴影
+  // Outer image drop shadow
   ctx.save();
   ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
   ctx.shadowBlur = 18;
@@ -107,63 +107,63 @@ export function generatePostcard(options: PostcardCaptureOptions): HTMLCanvasEle
   ctx.fillRect(padding, padding, photoW, photoH);
   ctx.restore();
 
-  // 绘制视口画面
+  // Draw viewport frame
   try {
     ctx.drawImage(glCanvas, sX, sY, sW, sH, padding, padding, photoW, photoH);
   } catch {
-    // 降级填充纯黑底
+    // Fallback solid black fill
     ctx.fillStyle = "#1e293b";
     ctx.fillRect(padding, padding, photoW, photoH);
   }
 
-  // 画面边框金线与角落裁切标
+  // Gold image frame line and corner crop marks
   ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
   ctx.lineWidth = 1;
   ctx.strokeRect(padding, padding, photoW, photoH);
 
-  // 四角相框角标 (L型标)
+  // Four-corner L-shaped frame marks
   ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
   ctx.lineWidth = 2;
   const cornerSize = 14;
-  // 左上
+  // Top-left
   ctx.beginPath();
   ctx.moveTo(padding + cornerSize, padding);
   ctx.lineTo(padding, padding);
   ctx.lineTo(padding, padding + cornerSize);
   ctx.stroke();
-  // 右上
+  // Top-right
   ctx.beginPath();
   ctx.moveTo(padding + photoW - cornerSize, padding);
   ctx.lineTo(padding + photoW, padding);
   ctx.lineTo(padding + photoW, padding + cornerSize);
   ctx.stroke();
-  // 左下
+  // Bottom-left
   ctx.beginPath();
   ctx.moveTo(padding, padding + photoH - cornerSize);
   ctx.lineTo(padding, padding + photoH);
   ctx.lineTo(padding + cornerSize, padding + photoH);
   ctx.stroke();
-  // 右下
+  // Bottom-right
   ctx.beginPath();
   ctx.moveTo(padding + photoW - cornerSize, padding + photoH);
   ctx.lineTo(padding + photoW, padding + photoH);
   ctx.lineTo(padding + photoW, padding + photoH - cornerSize);
   ctx.stroke();
 
-  // 3. 画面水印标记 (右下微缩水印)
+  // 3. Subtle bottom-right image watermark
   ctx.font = "11px sans-serif";
   ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
   ctx.textAlign = "right";
   ctx.fillText("TELLUX 3D ENGINE · PROCEDURAL ARCHITECTURE", padding + photoW - 12, padding + photoH - 12);
 
-  // 4. 底部排版区域 (从 y = 744 起)
+  // 4. Bottom typography area (starting at y = 744)
   const textStartY = 744;
 
   const localeMeta = getLocaleMeta();
   const leftMaxWidth = cardW - padding * 2 - 220;
 
-  // 左侧主要信息
-  // A. 分类胶囊
+  // Left primary info
+  // A. Category pill
   const catText = getCategoryFullLabel(wonder.category);
   ctx.font = `bold 12px ${localeMeta.fontStack}`;
   ctx.textAlign = "left";
@@ -171,7 +171,7 @@ export function generatePostcard(options: PostcardCaptureOptions): HTMLCanvasEle
   ctx.fillText(catText.toUpperCase(), padding, textStartY, leftMaxWidth);
 
   const locWonder = getLocalizedWonder(wonder);
-  // B. 地标主标题（按宽度自动缩字，防止英/日长名撞击右侧印章）
+  // B. Landmark title (auto-shrink font to fit width so long EN/JA names don't collide with the right stamp)
   ctx.fillStyle = "#f8fafc";
   drawFittedText(
     ctx,
@@ -185,7 +185,7 @@ export function generatePostcard(options: PostcardCaptureOptions): HTMLCanvasEle
     localeMeta.fontStack,
   );
 
-  // C. 副标题与年代
+  // C. Subtitle and era
   ctx.fillStyle = "#94a3b8";
   drawFittedText(
     ctx,
@@ -199,16 +199,16 @@ export function generatePostcard(options: PostcardCaptureOptions): HTMLCanvasEle
     localeMeta.fontStack,
   );
 
-  // D. 经纬度与位置地名
+  // D. Coordinates and location
   const coordStr = formatCoordinates(wonder.latitude, wonder.longitude);
   ctx.font = "13px 'SF Mono', Consolas, monospace";
   ctx.fillStyle = "#38bdf8";
   ctx.fillText(`📍 ${coordStr}  |  ${locWonder.place}`, padding, textStartY + 88, leftMaxWidth);
 
-  // 右侧徽章与模式印章
+  // Right badge and mode stamp
   const rightX = cardW - padding;
 
-  // 模式与光照指示标签
+  // Mode and lighting indicator tag
   let modeBadge = isWireframe
     ? t("postcard.modeWireframe")
     : isNight
@@ -223,7 +223,7 @@ export function generatePostcard(options: PostcardCaptureOptions): HTMLCanvasEle
   ctx.fillStyle = "#e2e8f0";
   ctx.fillText(modeBadge, rightX, textStartY + 6);
 
-  // 品牌大印戳 (环形设计徽记)
+  // Circular brand emblem stamp
   const stampCenterX = rightX - 55;
   const stampCenterY = textStartY + 58;
   const stampR = 34;
@@ -251,7 +251,7 @@ export function generatePostcard(options: PostcardCaptureOptions): HTMLCanvasEle
   ctx.fillStyle = "#38bdf8";
   ctx.fillText("OFFICIAL", stampCenterX, stampCenterY + 16);
 
-  // 编号印章 (如 INDEX #18)
+  // Index stamp (e.g. INDEX #18)
   ctx.font = "bold 13px monospace";
   ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
   ctx.textAlign = "right";
@@ -275,7 +275,7 @@ export function closePostcardModal(): boolean {
 }
 
 /**
- * 弹出明信片预览与下载弹窗
+ * Open the postcard preview and download modal.
  */
 export function showPostcardModal(canvas: HTMLCanvasElement, wonder: Wonder) {
   let modal = document.getElementById("postcard-modal");

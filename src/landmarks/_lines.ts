@@ -9,151 +9,151 @@ interface LandmarkLinePalette {
 
 const LANDMARK_LINE_PALETTES: Record<string, LandmarkLinePalette> = {
   giza: {
-    color: 0x3d2b1a, // 埃及暖赭石深影缝隙色
+    color: 0x3d2b1a, // Warm Egyptian ochre deep-shadow crevice tone
     opacity: 0.88,
     thresholdAngle: 24,
     minDiagonal: 0.8,
   },
   wall: {
-    color: 0x221e1a, // 明长城灰砖青苔勾缝深色
+    color: 0x221e1a, // Ming Great Wall gray brick and mossy mortar dark line
     opacity: 0.84,
     thresholdAngle: 22,
     minDiagonal: 0.7,
   },
   petra: {
-    color: 0x381812, // 佩特拉纳巴泰红砂岩深渊裂谷暗红深色
+    color: 0x381812, // Petra Nabataean red sandstone canyon dark crimson shadow
     opacity: 0.86,
     thresholdAngle: 22,
     minDiagonal: 0.6,
   },
   colosseum: {
-    color: 0x34291c, // 罗马白灰华石千年风化阴影线
+    color: 0x34291c, // Roman travertine weathered shadow line
     opacity: 0.82,
     thresholdAngle: 24,
     minDiagonal: 0.8,
   },
   chichen: {
-    color: 0x2c271e, // 玛雅雨林石灰岩苍老刻线
+    color: 0x2c271e, // Mayan rainforest limestone aged carved line
     opacity: 0.86,
     thresholdAngle: 22,
     minDiagonal: 0.7,
   },
   machu: {
-    color: 0x222629, // 安第斯山脉花岗岩玄武岩冷深刻线
+    color: 0x222629, // Andean granite and basalt cool deep line
     opacity: 0.84,
     thresholdAngle: 22,
     minDiagonal: 0.6,
   },
   taj: {
-    color: 0x3e4950, // 莫卧儿白色大理石雕凿清冷灰蓝阴影线
+    color: 0x3e4950, // Mughal white marble carved cool gray-blue shadow line
     opacity: 0.72,
     thresholdAngle: 24,
     minDiagonal: 0.8,
   },
   christ: {
-    color: 0x30383d, // 里约基督像滑石马赛克折纸风立体衣褶线
+    color: 0x30383d, // Rio Christ the Redeemer soapstone mosaic origami-style drapery fold line
     opacity: 0.78,
     thresholdAngle: 24,
     minDiagonal: 0.6,
   },
   pentagon: {
-    color: 0x243248, // 五角大楼混凝土分格线
+    color: 0x243248, // Pentagon concrete panel joint line
     opacity: 0.8,
     thresholdAngle: 25,
     minDiagonal: 1.0,
   },
   fast: {
-    color: 0x1f3c55, // 中国天眼钢结构圈梁与桁架线
+    color: 0x1f3c55, // China FAST steel ring beam and truss line
     opacity: 0.75,
     thresholdAngle: 20,
     minDiagonal: 1.0,
   },
   burj: {
-    color: 0x334155, // 哈利法塔竖向幕墙棱线
+    color: 0x334155, // Burj Khalifa vertical curtain-wall fin line
     opacity: 0.8,
     thresholdAngle: 22,
     minDiagonal: 1.5,
   },
   apple: {
-    color: 0x1e293b, // 苹果总部极简主义深色幕墙与纯白悬挑水平线
+    color: 0x1e293b, // Apple Park minimalist dark curtain wall and pure-white horizontal canopy line
     opacity: 0.75,
     thresholdAngle: 24,
     minDiagonal: 1.0,
   },
   sydney: {
-    color: 0x334155, // 悉尼歌剧院建筑素描深板岩素雅轮廓线
+    color: 0x334155, // Sydney Opera House architectural sketch dark-slate outline
     opacity: 0.72,
     thresholdAngle: 25,
     minDiagonal: 0.8,
   },
   globalcenter: {
-    color: 0x0369a1, // 成都环球中心海鸥波浪挑檐与幕墙分格锐利深蓝轮廓线
+    color: 0x0369a1, // Chengdu Global Center gull-wing wave canopy and crisp dark-blue curtain-wall grid line
     opacity: 0.85,
     thresholdAngle: 22,
     minDiagonal: 1.0,
   },
   hzmb: {
-    color: 0x1e293b, // 港珠澳大桥斜拉索塔与人工岛外围护岸轮廓线
+    color: 0x1e293b, // Hong Kong-Zhuhai-Macao Bridge cable-stayed towers and artificial island revetment outline
     opacity: 0.85,
     thresholdAngle: 20,
     minDiagonal: 1.0,
   },
   goldengate: {
-    color: 0x7c2d12, // 金门大桥国际橘钢桁架与主缆深影轮廓线
+    color: 0x7c2d12, // Golden Gate Bridge International Orange steel truss and main cable shadow outline
     opacity: 0.88,
     thresholdAngle: 22,
     minDiagonal: 1.0,
   },
   svalbard: {
-    color: 0x0f172a, // 斯瓦尔巴末日种子库混凝土入口巨石楔形棱角与极地岩层锐利刻线
+    color: 0x0f172a, // Svalbard Global Seed Vault concrete wedge monolith entrance and polar rock strata line
     opacity: 0.92,
     thresholdAngle: 18,
     minDiagonal: 0.4,
   },
   liberty: {
-    color: 0x164e3f, // 自由女神像氧化铜绿折线与古典星形要塞深影轮廓线
+    color: 0x164e3f, // Statue of Liberty patinated copper folds and star-fortress shadow outline
     opacity: 0.86,
     thresholdAngle: 22,
     minDiagonal: 0.5,
   },
   defense: {
-    color: 0x1e293b, // 拉德芳斯新凯旋门超立方体白色大理石边线与幕墙分格锐线
+    color: 0x1e293b, // Grande Arche de la Defense hypercube white marble edge and crisp curtain-wall grid line
     opacity: 0.88,
     thresholdAngle: 20,
     minDiagonal: 0.8,
   },
   eiffel: {
-    color: 0x5c4218, // 埃菲尔铁塔熟铁格构与三层观景台深影轮廓线
+    color: 0x5c4218, // Eiffel Tower wrought-iron lattice and three-tier observation deck shadow outline
     opacity: 0.88,
     thresholdAngle: 20,
     minDiagonal: 0.6,
   },
   parthenon: {
-    color: 0x573b18, // 雅典帕特农神庙多立克柱凹槽与三角楣大理石轮廓线
+    color: 0x573b18, // Athens Parthenon Doric column fluting and marble pediment outline
     opacity: 0.86,
     thresholdAngle: 22,
     minDiagonal: 0.5,
   },
   futuremuseum: {
-    color: 0x0f172a, // 迪拜未来博物馆不锈钢曲面分格与斜撑桁架锐线
+    color: 0x0f172a, // Dubai Museum of the Future stainless-steel curved panels and diagrid truss line
     opacity: 0.90,
     thresholdAngle: 18,
     minDiagonal: 0.6,
   },
   sagrada: {
-    color: 0x452306, // 圣家堂蜂巢钟楼、自然主义立面与树状柱分枝深影线条
+    color: 0x452306, // Sagrada Familia honeycomb bell towers, naturalistic facades, and branching tree-column shadow lines
     opacity: 0.88,
     thresholdAngle: 20,
     minDiagonal: 0.5,
   },
   himeji: {
-    color: 0x1e242d, // 姬路城黑瓦当瓦垄与纯白漆喰反曲飞檐深影轮廓线
+    color: 0x1e242d, // Himeji Castle black roof tiles and pure-white plaster curved eaves shadow outline
     opacity: 0.86,
     thresholdAngle: 22,
     minDiagonal: 0.5,
   },
   triomphe: {
-    color: 0x3b3126, // 巴黎凯旋门暖灰卢泰西亚石灰岩建筑线脚与檐口暗影刻线
+    color: 0x3b3126, // Paris Arc de Triomphe warm-gray Lutetian limestone moldings and cornice shadow line
     opacity: 0.78,
     thresholdAngle: 24,
     minDiagonal: 0.65,
@@ -186,7 +186,7 @@ export function attachLandmarkLines(root: THREE.Group, wonderId: string) {
   const palette = LANDMARK_LINE_PALETTES[wonderId];
   if (!palette) return root;
 
-  // 启用父级网格 polygonOffset 后轮廓线不再被半遮挡，按 0.34 系数柔化为自然建筑暗缝，消除厚重漫画描边感
+  // With parent mesh polygonOffset enabled, outlines are no longer half-occluded; soften by 0.34x into natural architectural seams instead of heavy cartoon strokes
   const effectiveOpacity = Math.min(0.32, Number((palette.opacity * 0.34).toFixed(2)));
   const lineMat = getLineMaterial(palette.color, effectiveOpacity);
   const minDiag = palette.minDiagonal ?? 0.6;
@@ -217,8 +217,8 @@ export function attachLandmarkLines(root: THREE.Group, wonderId: string) {
     }
 
     if (edgesGeo.getAttribute("position") && edgesGeo.getAttribute("position").count > 0) {
-      // WebGL 规范中 gl.polygonOffset 仅对三角形填充面生效、对 GL_LINES 无效；
-      // 必须将父级网格的填充面沿深度微推 (+1)，才能彻底消除所有地标的轮廓线闪烁。
+      // Per WebGL spec, gl.polygonOffset only affects filled triangles, not GL_LINES;
+      // push parent mesh filled faces slightly back in depth (+1) to eliminate outline flickering on all landmarks.
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       for (const m of mats) {
         if (m && !m.polygonOffset) {

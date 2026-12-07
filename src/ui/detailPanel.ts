@@ -39,7 +39,7 @@ export class DetailPanelController {
       this.toggleMinimize();
     });
 
-    // 当卡片处于最小化药丸态时，点击药丸主体可快速展开
+    // When minimized to a pill, clicking the pill body quickly expands the card
     headingRow?.addEventListener("click", () => {
       if (this.isMinimizedState) {
         this.expand();
@@ -126,7 +126,7 @@ export class DetailPanelController {
     if (detailEn) detailEn.textContent = loc.secondaryName ? `${loc.secondaryName} · ${loc.place}` : loc.place;
     if (detailBlurb) detailBlurb.textContent = loc.blurb;
 
-    // 渲染技术与工程规格参数 (Specs)
+    // Render technical and engineering specifications (Specs)
     if (specsEl) {
       if (loc.specs && Object.keys(loc.specs).length > 0) {
         specsEl.replaceChildren();
@@ -148,7 +148,7 @@ export class DetailPanelController {
       }
     }
 
-    // 深度工程剖析栏 (Pentagon3D 模式)
+    // Deep engineering cutaway section (Pentagon3D mode)
     if (inspectBar) {
       if (wonder.hasInspection) {
         inspectBar.classList.remove("hidden");
@@ -158,7 +158,7 @@ export class DetailPanelController {
     }
     this.resetInspectionMode();
 
-    // 实景对照照片渲染与安全加载
+    // Real-world reference photo rendering and safe loading
     const photo = getReferencePhoto(wonder.id);
     if (comparisonEl && comparisonImage && comparisonSource && comparisonCredit) {
       if (photo) {
@@ -171,7 +171,7 @@ export class DetailPanelController {
         const token = ++this.photoLoadToken;
         let triedFallback = false;
 
-        // 立即隐藏并清空上一地标的旧照片，杜绝飞行途中照片串位
+        // Immediately hide and clear the previous landmark's photo to prevent mismatched images mid-flight
         comparisonImage.onload = null;
         comparisonImage.onerror = null;
         comparisonImage.classList.add("image-unavailable");

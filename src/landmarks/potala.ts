@@ -3,7 +3,7 @@ import { mapped, type SurfaceKit } from "../surfaces";
 import { box, cyl, stone } from "./_shared";
 
 /**
- * 程序化生成高原晴空金属反射贴图（赋予布达拉宫金顶真实的藏式鎏金铜瓦光泽）
+ * Procedurally generates a highland clear-sky metallic reflection map (giving the Potala Palace's golden roofs authentic gilded bronze luster)
  */
 function makeTibetGoldEnvMap(): THREE.CanvasTexture {
   const w = 256;
@@ -27,7 +27,7 @@ function makeTibetGoldEnvMap(): THREE.CanvasTexture {
 }
 
 /**
- * 程序化生成布达拉宫藏式墙面贴图（白宫石灰白 / 红宫赭红 / 僧舍明黄 + 标志性梯形黑框藏窗 + 顶部暗褐白玛草檐带）
+ * Procedurally generates Tibetan palace wall textures (White Palace limewash / Red Palace ochre-red / monk quarters yellow + iconic black-framed trapezoidal windows + dark-brown bemacog frieze)
  */
 function makeTibetanFacadeTexture(wallHex: string, friezeHex: string, windowRows = 3): {
   map: THREE.CanvasTexture;
@@ -43,13 +43,13 @@ function makeTibetanFacadeTexture(wallHex: string, friezeHex: string, windowRows
   g.fillStyle = wallHex;
   g.fillRect(0, 0, w, h);
 
-  // 微弱手工抹灰肌理
+  // Subtle hand-plastered stucco texture
   for (let y = 0; y < h; y += 8) {
     g.fillStyle = y % 16 === 0 ? "rgba(0,0,0,0.035)" : "rgba(255,255,255,0.04)";
     g.fillRect(0, y, w, 4);
   }
 
-  // 顶部标志性暗红褐「白玛草」墙檐带 + 细金线装饰
+  // Signature dark maroon-brown bemacog (willow-twig) top frieze band + fine gold trim
   g.fillStyle = friezeHex;
   g.fillRect(0, 0, w, 28);
   g.fillStyle = "#d9a94b";
@@ -107,7 +107,7 @@ function makeTibetanFacadeTexture(wallHex: string, friezeHex: string, windowRows
   return { map, emissiveMap };
 }
 
-/** 构造向上微收的藏式梯形碉楼体量（保留清晰立面 UV） */
+/** Builds an upwardly tapered Tibetan trapezoidal fortress volume (preserving crisp facade UVs) */
 function addBatteredBlock(
   parent: THREE.Object3D,
   mat: THREE.Material,
@@ -135,7 +135,7 @@ function addBatteredBlock(
   return mesh;
 }
 
-/** 构造布达拉宫红宫顶部的汉藏合璧鎏金歇山金顶（Golden Dharma Roof） */
+/** Builds a Sino-Tibetan gilded hip-and-gable golden roof (Golden Dharma Roof) atop the Red Palace */
 function addGoldenRoof(
   parent: THREE.Object3D,
   goldMat: THREE.Material,
@@ -160,8 +160,8 @@ function addGoldenRoof(
 }
 
 /**
- * 构造单段布达拉宫南坡「阶梯状垛口护墙 + 可见石阶通道 + 实心白石挡土基墙」
- * 从 (x0, y0, z0) 连续攀升至 (x1, y1, z1)，自动生成清晰踏步路径、前侧白色阶梯护墙与深褐压顶
+ * Builds a single south-slope stepped-crenellation rampart, visible stone stair path, and solid white retaining wall
+ * Climbs continuously from (x0, y0, z0) to (x1, y1, z1) with clear stepped treads, front white stepped parapet, and dark-brown coping
  */
 function addZigzagStairFlight(
   parent: THREE.Object3D,
@@ -198,13 +198,13 @@ function addZigzagStairFlight(
     grp.position.set(cx, 0, cz);
     grp.rotation.y = yaw;
 
-    // 1. 实心白色挡土基墙（直落山坡底部 y = 0，杜绝悬空）
+    // 1. Solid white retaining base wall extending down to y = 0 (prevents any floating)
     const baseH = Math.max(2.0, cy);
     const baseWall = new THREE.Mesh(new THREE.BoxGeometry(width, baseH, segLen), whiteWallMat);
     baseWall.position.set(0, baseH / 2, 0);
     grp.add(baseWall);
 
-    // 2. 清晰可见的暖灰褐石砌阶梯通道（带双级微踏步，从俯仰视角可清楚辨识路径走向）
+    // 2. Visible warm gray-brown stone staircase path (with stepped treads legible from elevated and low angles)
     const pathW = width - 1.5;
     const stepH = Math.max(0.35, Math.abs(dy) / (tiers * 2));
     const stepA = new THREE.Mesh(new THREE.BoxGeometry(pathW, 0.42, segLen * 0.54), pathMat);
@@ -213,7 +213,7 @@ function addZigzagStairFlight(
     stepB.position.set(0, cy + 0.21 + stepH * 0.25, segLen * 0.23);
     grp.add(stepA, stepB);
 
-    // 3. 外侧（朝南）标志性阶梯状白色垛口护墙 + 深红褐白玛草压顶
+    // 3. Outer (south-facing) signature stepped white crenellated parapet + dark maroon-brown bemacog coping
     const frontX = frontSign * (width / 2 - 0.52);
     const parapetH = 2.05;
     const frontParapet = new THREE.Mesh(new THREE.BoxGeometry(1.04, parapetH, segLen), whiteWallMat);
@@ -222,7 +222,7 @@ function addZigzagStairFlight(
     frontCap.position.set(frontX, cy + parapetH + 0.23, 0);
     grp.add(frontParapet, frontCap);
 
-    // 4. 内侧（靠山）低矮白色护缘，强化通道边界
+    // 4. Inner (hillside) low white curb defining the staircase edge
     const backX = -frontSign * (width / 2 - 0.38);
     const backCurb = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.95, segLen), whiteWallMat);
     backCurb.position.set(backX, cy + 0.475, 0);
@@ -232,7 +232,7 @@ function addZigzagStairFlight(
   }
 }
 
-/** 构造之字形阶梯折返处的石砌转角平台与白色护墙 */
+/** Builds a stone switchback landing platform and white parapet at zigzag staircase turns */
 function addStairLanding(
   parent: THREE.Object3D,
   whiteWallMat: THREE.Material,
@@ -247,19 +247,19 @@ function addStairLanding(
   const baseH = Math.max(2.0, y);
   box(parent, whiteWallMat, w, baseH, d, x, 0, z);
   box(parent, pathMat, w - 1.4, 0.45, d - 1.4, x, y, z);
-  // 朝南外沿护墙与深褐压顶
+  // South-facing outer parapet and dark-brown coping
   box(parent, whiteWallMat, w, 2.1, 1.05, x, y, z - d / 2 + 0.52);
   box(parent, copingMat, w + 0.16, 0.48, 1.18, x, y + 2.1, z - d / 2 + 0.52);
 }
 
 /**
- * 布达拉宫（Potala Palace · 中国西藏拉萨红山）
- * 严格对照药王山正面全景实景重构「西高东低、依崖拔起、层叠倾泻」的真实上下落差（总高 ~122 m）：
- * - 坐标系（modelHeading = 10°）：面向正北主立面时，+X = 西（左高峭壁），-X = 东（右低阶梯跌落），-Z = 南（布达拉宫广场）
- * - 陡峭雄浑的玛布日山（红山，西高 64 m 向东缓降至 18 m）
- * - 最西端峭壁标志性「纯白圆柱角楼」与高位西白宫 -> 正中宏伟连绵的「纯白无窗实心巨墙」
- * - 巨墙之上陡然拔起的巍峨赭红「红宫」（y = 74 ~ 118 m）+ 东侧明黄高楼（强巴康）+ 集中连片鎏金金顶
- * - 东翼白宫沿山脊大幅阶梯跌落（88 m -> 64 m -> 42 m）+ 贯穿南坡陡崖的大落差白色「之字形」仪仗石阶
+ * Potala Palace (Marpo Ri / Red Hill, Lhasa, Tibet, China)
+ * Reconstructed from Chakpori panoramic views with authentic west-high, east-low cascading elevation (~122 m total height):
+ * - Coordinate system (modelHeading = 10 deg): facing the north main facade, +X = west (high cliff on left), -X = east (stepped descent on right), -Z = south (Potala Square)
+ * - Steep Marpo Ri (Red Hill, descending from 64 m in the west to 18 m in the east)
+ * - Western cliff's iconic white cylindrical corner tower & upper West White Palace -> vast central windowless white retaining wall
+ * - Towering ochre-red Red Palace rising above the white wall (y = 74 ~ 118 m) + bright-yellow Jampa Khang hall on the east + clustered gilded golden roofs
+ * - East White Palace cascading sharply along the ridge (88 m -> 64 m -> 42 m) + sweeping white zigzag ceremonial staircases across the south cliff
  */
 export function createPotalaPalace(kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -309,15 +309,15 @@ export function createPotalaPalace(kit: SurfaceKit): THREE.Group {
     envMapIntensity: 1.55,
   });
 
-  // 1. 玛布日山（红山陡崖）：真实呈现「西高陡峭、东低缓降」的高差山脊（y = 0 ~ 66 m）
+  // 1. Marpo Ri (Red Hill steep cliff): authentic west-high steep crag descending eastward (y = 0 ~ 66 m)
   const hillNodes: Array<[number, number, number, number, number, number]> = [
-    // [x (+X=西左, -X=东右), z, rTop, rBot, height, scaleZ]
-    [82, 8, 38, 78, 62, 0.62],     // 西侧高耸峭壁（托举圆柱角楼与高位西白宫）
-    [22, 12, 54, 102, 66, 0.56],   // 中央主峰（托举红宫与白宫巨墙）
-    [-36, 10, 48, 92, 52, 0.58],   // 中东山肩（托举东白宫中上段）
-    [-88, 12, 36, 76, 36, 0.6],    // 东坡跌落段
-    [-132, 14, 24, 54, 22, 0.62],  // 最东端山脚缓坡
-    [122, 10, 22, 56, 46, 0.64],   // 西崖外侧岩脊
+    // [x (+X = west/left, -X = east/right), z, rTop, rBot, height, scaleZ]
+    [82, 8, 38, 78, 62, 0.62],     // High western cliff supporting the cylindrical corner tower and upper West White Palace
+    [22, 12, 54, 102, 66, 0.56],   // Central main peak supporting the Red Palace and massive White Palace wall
+    [-36, 10, 48, 92, 52, 0.58],   // Mid-east ridge shoulder supporting the upper-mid East White Palace
+    [-88, 12, 36, 76, 36, 0.6],    // Eastern stepped descent slope
+    [-132, 14, 24, 54, 22, 0.62],  // Far-east foothill gentle slope
+    [122, 10, 22, 56, 46, 0.64],   // Outer western cliff rock ridge
   ];
   for (let i = 0; i < hillNodes.length; i++) {
     const [hx, hz, rt, rb, hh, sz] = hillNodes[i];
@@ -330,84 +330,84 @@ export function createPotalaPalace(kit: SurfaceKit): THREE.Group {
     root.add(mound);
   }
 
-  // 2. 西侧峭壁高区（+X 左侧）：标志性「纯白圆柱角楼」+ 高位西白宫（与红宫几乎等高连成雄伟西翼）
-  // 实景最左端醒目的纯白圆柱碉楼
+  // 2. High western cliff zone (+X left): iconic pure-white cylindrical corner tower + upper West White Palace (nearly level with the Red Palace)
+  // Prominent pure-white cylindrical watchtower at the far-left edge
   cyl(root, whiteWallPlain, 10.5, 11.8, 38, 98, 62, 12, 18);
   cyl(root, redWallPlain, 10.7, 10.7, 2.6, 98, 98.5, 12, 18);
-  // 西白宫高崖主楼（紧贴峭壁边缘，双层黑框窗廊 + 下方纯白高墙）
+  // Upper West White Palace main hall (hugging the cliff edge with two-tier black-framed window galleries over a tall white wall)
   addBatteredBlock(root, whiteWallPlain, 56, 20, 32, 74, 54, -4, 0.91);
   addBatteredBlock(root, whitePalaceMat, 54, 16, 30, 74, 72, -3, 0.92);
   addBatteredBlock(root, whiteWallPlain, 32, 18, 22, 112, 46, 2, 0.9);
   addBatteredBlock(root, whitePalaceMat, 28, 12, 20, 86, 86, 8, 0.93);
 
-  // 3. 正中宏伟连绵的「纯白无窗实心巨墙」（德央厦高台下墙，x = -46 ~ +44，高耸纯白极富压迫感）
+  // 3. Monumental central windowless pure-white retaining wall (below Deyangshar terrace, x = -46 ~ +44)
   addBatteredBlock(root, whiteWallPlain, 96, 34, 34, -2, 42, -18, 0.9);
-  // 巨墙顶端的双层黑框窗白宫廊院
+  // Two-tier black-framed window White Palace gallery atop the retaining wall
   addBatteredBlock(root, whitePalaceMat, 92, 14, 28, -2, 74, -16, 0.92);
-  // 正中前凸高台塔楼（白宫中轴突出的黑窗高层体量，对应实景照片中段醒目凸起）
+  // Central projecting tall pavilion (prominent dark-windowed mid-axis projection matching reference photos)
   addBatteredBlock(root, whiteWallPlain, 24, 36, 16, -24, 42, -26, 0.92);
   addBatteredBlock(root, whitePalaceMat, 22, 18, 14, -24, 76, -24, 0.93);
 
-  // 4. 居高统领全宫的巍峨赭红「红宫」（Potrang Marpo：自白宫巨墙之上陡然拔起至 y = 117 m！）
+  // 4. Towering ochre-red Red Palace (Potrang Marpo) crowning the complex up to y = 117 m
   addBatteredBlock(root, redPalaceMat, 74, 42, 42, 22, 74, 8, 0.9);
   addBatteredBlock(root, redPalaceMat, 56, 16, 34, 24, 102, 10, 0.93);
-  // 红宫东侧紧邻的标志性明黄高楼（强巴康，高耸醒目）
+  // Iconic bright-yellow tall hall (Jampa Khang) immediately east of the Red Palace
   addBatteredBlock(root, yellowPalaceMat, 24, 30, 28, -24, 76, 4, 0.92);
-  // 红宫西侧衔接明黄小殿
+  // Small bright-yellow pavilion flanking the west side of the Red Palace
   addBatteredBlock(root, yellowPalaceMat, 18, 20, 24, 64, 82, 8, 0.92);
 
-  // 5. 红宫屋脊集中连片的 7 座鎏金铜瓦歇山金顶（y = 114 ~ 125 m，熠熠生辉）
-  addGoldenRoof(root, goldRoofMat, redWallPlain, 22, 116, 10, 20, 15, 8.6);  // 中央主金顶（五世达赖灵塔殿）
+  // 5. Seven clustered gilded bronze hip-and-gable golden roofs crowning the Red Palace (y = 114 ~ 125 m)
+  addGoldenRoof(root, goldRoofMat, redWallPlain, 22, 116, 10, 20, 15, 8.6);  // Central main golden roof (Stupa Hall of the 5th Dalai Lama)
   addGoldenRoof(root, goldRoofMat, redWallPlain, 2, 114, 10, 15, 12, 7.0);
   addGoldenRoof(root, goldRoofMat, redWallPlain, 42, 114, 10, 15, 12, 7.0);
   addGoldenRoof(root, goldRoofMat, redWallPlain, 56, 110, 8, 13, 10, 6.0);
   addGoldenRoof(root, goldRoofMat, redWallPlain, 22, 110, -4, 14, 10, 6.2);
-  addGoldenRoof(root, goldRoofMat, redWallPlain, -24, 105, 4, 13, 10, 5.8);  // 明黄强巴康金顶
-  addGoldenRoof(root, goldRoofMat, redWallPlain, -58, 88, -6, 11, 9, 4.8);   // 东白宫日光殿金顶
+  addGoldenRoof(root, goldRoofMat, redWallPlain, -24, 105, 4, 13, 10, 5.8);  // Bright-yellow Jampa Khang golden roof
+  addGoldenRoof(root, goldRoofMat, redWallPlain, -58, 88, -6, 11, 9, 4.8);   // East White Palace Sunlight Hall golden roof
 
-  // 6. 东翼白宫大幅阶梯跌落群（-X 右侧：顺山脊自 88 m -> 64 m -> 42 m -> 24 m 逐级倾泻）
-  // 东白宫上段
+  // 6. East White Palace cascading down the ridge (-X right: stepping down 88 m -> 64 m -> 42 m -> 24 m)
+  // Upper East White Palace section
   addBatteredBlock(root, whiteWallPlain, 52, 28, 36, -64, 38, -8, 0.9);
   addBatteredBlock(root, whitePalaceMat, 48, 16, 32, -64, 64, -7, 0.92);
   addBatteredBlock(root, whitePalaceMat, 28, 12, 24, -56, 78, -4, 0.93);
-  // 东白宫中下段大幅跌落
+  // Lower-mid East White Palace major step-down
   addBatteredBlock(root, whiteWallPlain, 38, 22, 28, -104, 24, -10, 0.9);
   addBatteredBlock(root, whitePalaceMat, 34, 14, 24, -104, 44, -9, 0.92);
-  // 最东端山脚白楼（东大门/雪城延伸）
+  // Far-east foothill white building (East Gate / Shol extension)
   addBatteredBlock(root, whiteWallPlain, 30, 14, 22, -134, 10, -14, 0.92);
   addBatteredBlock(root, whitePalaceMat, 26, 10, 18, -134, 22, -13, 0.93);
 
-  // 7. 宫前南坡左右交错的「之字形」仪仗主阶梯群（紧贴红山陡崖，东西两组三折反向交错攀升）
-  // 中轴山脚仪仗汇聚平台（东西两翼主阶梯由此分流交错上山）
+  // 7. Interlocking south-slope zigzag ceremonial staircases (hugging Red Hill in mirrored three-flight east and west switchbacks)
+  // Central foothill ceremonial gathering terrace where east and west staircases split
   addStairLanding(root, whiteWallPlain, redWallPlain, stairPathMat, 0, 5.5, -51.5, 18, 8.2);
 
-  // 【东翼（右侧 -X）三折交错之字主阶梯】：左下->右上 折返 右下->左上 再折返 左下->右上 直抵东白宫
-  // 东翼第一折（前景主梯：自中南入口向东上攀升 ↗）
+  // [East wing (-X right) three-flight zigzag staircase]: climbs east -> switches west -> switches east up to East White Palace
+  // East wing flight 1 (foreground main stair climbing east from south-central entry)
   addZigzagStairFlight(root, whiteWallPlain, redWallPlain, stairPathMat, -7, 5.5, -51.0, -104, 24.5, -42.5, 5.4, 18);
   addStairLanding(root, whiteWallPlain, redWallPlain, stairPathMat, -106, 24.5, -39.2, 10.5, 9.2);
-  // 东大门山脚引阶（自最东山脚向西汇入东翼第一折转角平台）
+  // East Gate foothill approach stair joining the east flight-1 landing from the far east
   addZigzagStairFlight(root, whiteWallPlain, redWallPlain, stairPathMat, -136, 3.5, -35.0, -108, 24.5, -40.5, 4.6, 10);
-  // 东翼第二折（中段反向折返：自东转角向西上攀升 ↖，与第一折形成经典交错之字）
+  // East wing flight 2 (mid switchback climbing west from the east landing)
   addZigzagStairFlight(root, whiteWallPlain, redWallPlain, stairPathMat, -102, 24.5, -35.8, -10, 42.5, -32.2, 5.2, 16);
-  // 东翼第三折（上段再次折返：自中坡汇聚台向东上攀升 ↗，直通东白宫与德央厦平台）
+  // East wing flight 3 (upper switchback climbing east from mid-slope terrace to East White Palace & Deyangshar)
   addZigzagStairFlight(root, whiteWallPlain, redWallPlain, stairPathMat, -14, 42.5, -26.8, -86, 59.5, -19.5, 4.8, 14);
 
-  // 【西翼（左侧 +X）三折交错之字主阶梯】：右下->左上 折返 左下->右上 再折返 右下->左上 直抵西白宫峭壁
-  // 西翼第一折（前景主梯：自中南入口向西上攀升 ↖）
+  // [West wing (+X left) three-flight zigzag staircase]: climbs west -> switches east -> switches west up to West White Palace cliff
+  // West wing flight 1 (foreground main stair climbing west from south-central entry)
   addZigzagStairFlight(root, whiteWallPlain, redWallPlain, stairPathMat, 7, 5.5, -51.0, 86, 24.0, -43.0, 5.4, 16);
   addStairLanding(root, whiteWallPlain, redWallPlain, stairPathMat, 88, 24.0, -39.8, 10.5, 9.2);
-  // 西翼第二折（中段反向折返：自西转角向东上攀升 ↗，与第一折交错呼应）
+  // West wing flight 2 (mid switchback climbing east from the west landing)
   addZigzagStairFlight(root, whiteWallPlain, redWallPlain, stairPathMat, 84, 24.0, -36.5, 10, 42.5, -32.2, 5.2, 15);
-  // 西翼第三折（上段再次折返：自中坡汇聚台向西上攀升 ↖，沿峭壁直抵高位西白宫）
+  // West wing flight 3 (upper switchback climbing west from mid-slope terrace along the cliff to upper West White Palace)
   addZigzagStairFlight(root, whiteWallPlain, redWallPlain, stairPathMat, 14, 42.5, -26.8, 92, 62.0, -18.5, 4.8, 15);
 
-  // 中轴半山仪仗汇聚大平台（衔接东西两翼第二折与第三折，消除中缝断层，还原南坡中段庄严石台）
+  // Central mid-slope ceremonial landing terrace bridging east and west flights 2 and 3
   addStairLanding(root, whiteWallPlain, redWallPlain, stairPathMat, 0, 42.5, -30.0, 28, 9.5);
-  // 山腰之字阶梯转折内侧点缀的明黄与白色小殿群（对应实景南坡腰部建筑层次，不遮挡主阶梯路径）
+  // Small yellow and white pavilions nestled inside the mid-slope staircase turns (adding depth without blocking the stairs)
   addBatteredBlock(root, yellowPalaceMat, 22, 13, 12, -38, 24, -36, 0.92);
   addBatteredBlock(root, whitePalaceMat, 22, 12, 12, 42, 23, -37, 0.92);
 
-  // 8. 夜间高原暖金宫墙投光（还原拉萨布达拉宫广场夜景的庄严金白红层次）
+  // 8. Nighttime warm-gold plateau palace wall uplighting (highlighting the solemn gold, white, and red tiers)
   const southMainLight = new THREE.PointLight(0xffdca0, 0, 260, 1.65);
   southMainLight.position.set(0, 72, -82);
   const redCrownLight = new THREE.PointLight(0xffcf82, 0, 190, 1.65);

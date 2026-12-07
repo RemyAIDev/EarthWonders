@@ -257,10 +257,28 @@ try {
       "BUG-05: Escape did not close postcard modal"
     );
     const statusAfterEsc = await page.$eval("#status", (el) => el.textContent || "");
-    assert.ok(!statusAfterEsc.includes("返回太空"), `BUG-05: Escape also triggered flyToSpace (${statusAfterEsc})`);
+    assert.ok(
+      !statusAfterEsc.includes("返回太空") && !statusAfterEsc.toLowerCase().includes("returning to space"),
+      `BUG-05: Escape also triggered flyToSpace (${statusAfterEsc})`
+    );
     console.log("[BUG-05] postcard Escape priority close verified.");
 
-    // BUG-06 & BUG-07: Sydney translation & generic inspection title
+    // BUG-06 & BUG-07: Sydney translation (check active locale & zh-CN) & generic inspection title
+    const enTexts = await page.evaluate(() => {
+      const sydney = Array.from(document.querySelectorAll("#wonder-list button")).find(
+        (el) => el.textContent?.includes("Sydney Opera House") || el.textContent?.includes("悉尼歌剧院")
+      );
+      const inspTitle = document.querySelector(".inspection-title")?.textContent?.trim() || "";
+      return { sydneyText: sydney?.textContent?.trim() || "", inspTitle };
+    });
+    assert.ok(
+      enTexts.sydneyText.includes("Bennelong Point") || enTexts.sydneyText.includes("悉尼贝尼朗角"),
+      `BUG-06: unexpected Sydney text: ${enTexts.sydneyText}`
+    );
+    assert.ok(!enTexts.inspTitle.includes("Pentagon3D"), `BUG-07: Pentagon3D still in title: ${enTexts.inspTitle}`);
+    // Also verify zh-CN locale switch renders expected Chinese Sydney copy
+    await page.click('#lang-switcher button[data-locale="zh-CN"]');
+    await new Promise((r) => setTimeout(r, 400));
     const texts = await page.evaluate(() => {
       const sydney = Array.from(document.querySelectorAll("#wonder-list button")).find((el) =>
         el.textContent?.includes("悉尼歌剧院")
@@ -268,8 +286,7 @@ try {
       const inspTitle = document.querySelector(".inspection-title")?.textContent?.trim() || "";
       return { sydneyText: sydney?.textContent?.trim() || "", inspTitle };
     });
-    assert.ok(texts.sydneyText.includes("悉尼贝尼朗角"), `BUG-06: unexpected Sydney text: ${texts.sydneyText}`);
-    assert.ok(!texts.inspTitle.includes("Pentagon3D"), `BUG-07: Pentagon3D still in title: ${texts.inspTitle}`);
+    assert.ok(texts.sydneyText.includes("悉尼贝尼朗角"), `BUG-06 (zh-CN): unexpected Sydney text: ${texts.sydneyText}`);
     console.log(`[BUG-06] Sydney: ${texts.sydneyText}`);
     console.log(`[BUG-07] Inspection title: ${texts.inspTitle}`);
 

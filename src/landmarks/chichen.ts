@@ -3,8 +3,8 @@ import { type SurfaceKit } from "../surfaces";
 import { box, cyl, frustumGeo, stone } from "./_shared";
 
 /**
- * 1024×1024 犹加敦风化玛雅石灰岩（Yucatán Weathered Limestone）同步漫反射 + 凹凸贴图：
- * 严格对照奇琴伊察实景照片：日晒银灰米白石灰岩基底 + 柔和低色差精砌块 + 热带雨林灰黑地衣风化渍痕。
+ * 1024x1024 Yucatan weathered Mayan limestone synced diffuse + bump texture:
+ * Matched to Chichen Itza reference photos: sun-bleached silver-gray cream limestone base + subtle ashlar courses + tropical gray-black lichen weathering.
  */
 function makeMayanLimestoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
   const w = 1024;
@@ -30,7 +30,7 @@ function makeMayanLimestoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
     return (seed - 1) / 2147483646;
   };
 
-  // 1. 柔和低对比玛雅石灰岩砌石层理（避免刺眼色块交替）
+  // 1. Soft, low-contrast Mayan limestone ashlar masonry courses (avoids harsh checkerboard contrast)
   const rows = 12;
   const rowH = h / rows;
   for (let r = 0; r < rows; r++) {
@@ -54,7 +54,7 @@ function makeMayanLimestoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
     btx.fillRect(0, y, w, 2.5);
   }
 
-  // 2. 热带雨林气候特有的灰黑地衣斑驳与雨水漫流风化
+  // 2. Tropical rainforest gray-black lichen mottling and rain-wash weathering
   for (let i = 0; i < 220; i++) {
     const px = rand() * w;
     const py = rand() * h;
@@ -82,7 +82,7 @@ function makeMayanLimestoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
 }
 
 /**
- * 构建北侧阶梯底端雕塑感「库库尔坎羽蛇神石首（Sculpted Kukulkan Serpent Head）」
+ * Build the sculpted Kukulkan Feathered Serpent stone head at the base of the north balustrade
  */
 function addSculptedSerpentHead(
   parent: THREE.Object3D,
@@ -94,11 +94,11 @@ function addSculptedSerpentHead(
   const g = new THREE.Group();
   g.position.set(x, 0, z);
 
-  // 底座与下颌
+  // Plinth and lower jaw
   box(g, mat, 1.55, 0.45, 2.5, 0, 0, -0.35);
-  // 张开的巨口深影
+  // Deep shadow inside open jaws
   box(g, darkMat, 1.15, 0.72, 1.5, 0, 0.45, -0.75);
-  // 两侧獠牙
+  // Flanking fangs
   for (const fx of [-0.46, 0.46]) {
     const fang = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.45, 6), mat);
     fang.rotation.x = Math.PI;
@@ -106,10 +106,10 @@ function addSculptedSerpentHead(
     fang.userData.skipLines = true;
     g.add(fang);
   }
-  // 上颌、卷曲鼻吻与眉骨
+  // Upper jaw, curled snout, and brow ridge
   box(g, mat, 1.65, 0.78, 2.35, 0, 1.05, -0.25);
   box(g, mat, 1.35, 0.52, 0.8, 0, 1.72, -0.75);
-  // 羽蛇冠饰与颈部羽领（Feathered Collar）
+  // Feathered crest and neck collar
   box(g, mat, 2.05, 2.15, 0.78, 0, 0.1, 0.78);
   for (const ex of [-0.62, 0.62]) {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), darkMat);
@@ -121,12 +121,12 @@ function addSculptedSerpentHead(
 }
 
 /**
- * 奇琴伊察 · 库库尔坎羽蛇神金字塔（El Castillo）、大球场、武士神庙与蜗牛天文台
- * 严格对照犹加敦实景照片重构：
- * - 日晒银灰米白风化玛雅石灰岩贴图 + 热带雨林灰黑地衣斑驳
- * - 9 层收分玛雅梯台 + 每层多组标志性凹入矩形石框（52 块玛雅历法浮雕框）
- * - 顶层库库尔坎神殿：北侧三开间羽蛇双柱门廊、Puuc 三层挑檐雕带与查克雨神面具浮雕（去除不符实景的高大屋冠）
- * - 四面 91 级高密石阶与连续斜坡护墙（Alfardas）+ 北侧雕塑羽蛇神头
+ * Chichen Itza — Temple of Kukulkan (El Castillo), Great Ball Court, Temple of the Warriors, and El Caracol Observatory
+ * Reconstructed from Yucatan reference photography:
+ * - Sun-bleached silver-cream weathered Mayan limestone texture with tropical lichen mottling
+ * - 9 stepped battered terraces with recessed rectangular calendar panels (52 Mayan calendar panels)
+ * - Summit Temple of Kukulkan: triple-bay north feathered-serpent portico, triple Puuc cornice friezes, and Chaac rain-god masks (accurate flat roof profile)
+ * - Four 91-step steep stone staircases with continuous sloped balustrades (alfardas) + sculpted north serpent heads
  */
 export function createChichenItza(_kit: SurfaceKit) {
   const root = new THREE.Group();
@@ -168,31 +168,31 @@ export function createChichenItza(_kit: SurfaceKit) {
   const chamberMat = stone(0x1f1c18, 0.96, 0.02);
 
   // =========================================================================
-  // 1. 库库尔坎金字塔 9 层收分梯台 + 每层标志性凹入玛雅矩形石框（52 Panels）
+  // 1. Temple of Kukulkan 9 battered terrace tiers + signature recessed Mayan rectangular panels (52 panels)
   // =========================================================================
   let y = 0;
   let size = 55.3;
   const tierH = 2.65;
 
-  // 严格对照实景照片：每层为约 75° 陡峭微收分石墙（单侧仅收 0.72 m）+ 1.45 m 宽平直水平梯台过道
-  const wallTaper = 1.44; // 顶宽 = size - 1.44（单侧收分 0.72 m，倾角 ~75°）
+  // Per reference photos: each tier is a steep ~75 deg battered stone wall (0.72 m batter per side) + 1.45 m flat terrace walkway
+  const wallTaper = 1.44; // Top width = size - 1.44 (0.72 m batter per side, ~75 deg slope)
   const wallBatterAng = Math.atan2(wallTaper * 0.5, tierH);
 
   for (let i = 0; i < 9; i++) {
     const topSize = size - wallTaper;
-    const next = size - 4.35; // 下一层向内退台，形成清晰水平阶梯平台
+    const next = size - 4.35; // Step inward for the next tier to form crisp horizontal terrace ledges
     const layerMat = i % 3 === 1 ? limeWeathered : lime;
     const layer = new THREE.Mesh(frustumGeo(size, topSize, tierH), layerMat);
     layer.position.y = y;
     root.add(layer);
 
-    // 顶部微挑檐压顶石条（紧贴 75° 陡墙顶缘）
+    // Subtle projecting top cornice coping along the 75 deg battered wall rim
     const cornice = new THREE.Mesh(frustumGeo(topSize + 0.36, topSize + 0.24, 0.3), limeLight);
     cornice.position.y = y + tierH - 0.28;
     cornice.userData.skipLines = true;
     root.add(cornice);
 
-    // 四面贴合 75° 陡墙斜面的玛雅凹入矩形嵌板（52 块历法石框）
+    // Recessed Mayan rectangular panels flush against all four 75 deg battered faces (52 calendar panels)
     const midHalf = (size + topSize) * 0.25;
     const wingStart = 6.0;
     const wingEnd = midHalf - 1.3;
@@ -209,7 +209,7 @@ export function createChichenItza(_kit: SurfaceKit) {
             const px = side * (wingStart + (k + 0.5) * slotW);
             const panelHolder = new THREE.Group();
             panelHolder.position.set(px, y + tierH * 0.48, -midHalf - 0.04);
-            panelHolder.rotation.x = wallBatterAng; // 精准贴合 75° 陡墙倾角！
+            panelHolder.rotation.x = wallBatterAng; // Tilt flush to match the 75 deg battered wall slope
 
             const frame = new THREE.Mesh(new THREE.BoxGeometry(pW + 0.28, 1.78, 0.2), limeLight);
             frame.userData.skipLines = true;
@@ -230,29 +230,29 @@ export function createChichenItza(_kit: SurfaceKit) {
   }
 
   // =========================================================================
-  // 2. 顶层库库尔坎神殿（严格对照实景：平顶三层 Puuc 挑檐 + 北侧三开间羽蛇双柱门廊）
+  // 2. Summit Temple of Kukulkan (flat roof with triple Puuc cornices + north triple-bay serpent-column portico)
   // =========================================================================
   const topY = y;
   box(root, limeLight, 15.2, 0.52, 15.2, 0, topY, 0);
   box(root, lime, 13.8, 5.8, 13.8, 0, topY + 0.52, 0);
 
-  // Puuc / Toltec 三道标志性水平挑檐雕带与查克雨神浮雕额枋
+  // Signature Puuc/Toltec triple horizontal projecting cornice bands and Chaac mask frieze
   box(root, limeLight, 14.35, 0.36, 14.35, 0, topY + 4.15, 0);
   box(root, limeWeathered, 14.1, 1.12, 14.1, 0, topY + 4.51, 0);
   box(root, limeLight, 14.65, 0.48, 14.65, 0, topY + 5.63, 0);
-  // 顶缘残存小型锯齿女儿墙石饰（Merlons，低矮克制，呼应实景平顶轮廓）
+  // Low surviving roof-edge crenellated merlons (restrained, preserving the flat summit silhouette)
   for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
     const mGrp = new THREE.Group();
     for (let m = -5.4; m <= 5.4; m += 2.7) {
       box(mGrp, limeWeathered, 0.55, 0.42, 0.32, m, topY + 6.11, -6.95);
     }
-    // 每面额枋中央查克雨神面具浮雕石块
+    // Central Chaac rain-god relief mask block on each frieze face
     box(mGrp, limeLight, 2.1, 0.92, 0.34, 0, topY + 4.6, -7.12);
     mGrp.rotation.y = yaw;
     root.add(mGrp);
   }
 
-  // 北侧主入口（-Z）：宽阔三开间深暗门廊 + 2 根粗壮羽蛇石柱（严格对照实景图左侧北立面！）
+  // North main entrance (-Z): wide triple-bay dark portico with 2 stout feathered-serpent columns
   box(root, limeLight, 6.8, 4.15, 0.65, 0, topY + 0.52, -6.78);
   box(root, chamberMat, 5.8, 3.65, 1.6, 0, topY + 0.52, -6.45);
   for (const sx of [-1.25, 1.25]) {
@@ -260,7 +260,7 @@ export function createChichenItza(_kit: SurfaceKit) {
     box(root, limeLight, 1.02, 0.34, 1.02, sx, topY + 3.88, -6.82);
   }
 
-  // 东、南、西三面：单扇深凹矩形神殿门洞（对照实景图右侧西立面）
+  // East, south, and west facades: single recessed rectangular temple doorway
   for (const yaw of [Math.PI / 2, Math.PI, -Math.PI / 2]) {
     const door = new THREE.Group();
     box(door, limeLight, 3.4, 3.95, 0.55, 0, topY + 0.52, -6.78);
@@ -270,7 +270,7 @@ export function createChichenItza(_kit: SurfaceKit) {
   }
 
   // =========================================================================
-  // 3. 四面 91 级高密石阶 + 连续斜坡护墙（Alfardas）+ 北侧雕塑羽蛇神头
+  // 3. Four 91-step steep stone staircases + continuous sloped balustrades (alfardas) + north serpent heads
   // =========================================================================
   const stairZ0 = -31.2;
   const stairZ1 = -9.6;
@@ -284,7 +284,7 @@ export function createChichenItza(_kit: SurfaceKit) {
   for (const dir of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
     const stair = new THREE.Group();
 
-    // 阶梯斜坡实体底板
+    // Solid sloped staircase backing ramp
     const rampGeo = new THREE.BoxGeometry(8.6, 1.4, stairLen);
     const ramp = new THREE.Mesh(rampGeo, lime);
     ramp.position.set(0, stairMidY - 0.65, stairMidZ + 0.45);
@@ -292,7 +292,7 @@ export function createChichenItza(_kit: SurfaceKit) {
     ramp.userData.skipLines = true;
     stair.add(ramp);
 
-    // 64 道高密灰白风化石阶（InstancedMesh 高性能）
+    // 64 densely packed weathered stone stair treads (InstancedMesh for performance)
     const stepCount = 64;
     const stepGeo = new THREE.BoxGeometry(8.4, 0.44, 0.72);
     const stepInst = new THREE.InstancedMesh(stepGeo, limeWeathered, stepCount);
@@ -307,7 +307,7 @@ export function createChichenItza(_kit: SurfaceKit) {
     stepInst.userData.skipLines = true;
     stair.add(stepInst);
 
-    // 两侧连续斜坡护墙（Alfardas）
+    // Flanking continuous sloped balustrades (alfardas)
     for (const sx of [-1, 1]) {
       const alfGeo = new THREE.BoxGeometry(1.18, 1.9, stairLen + 0.55);
       const alf = new THREE.Mesh(alfGeo, limeLight);
@@ -326,7 +326,7 @@ export function createChichenItza(_kit: SurfaceKit) {
   }
 
   // =========================================================================
-  // 4. 大球场、蜗牛天文台、武士神庙千柱廊与犹加敦热带丛林树冠外环
+  // 4. Great Ball Court, El Caracol Observatory, Temple of the Warriors colonnade, and surrounding Yucatan jungle canopy ring
   // =========================================================================
   const court = new THREE.Group();
   for (const sx of [-1, 1]) {
@@ -417,7 +417,7 @@ export function createChichenItza(_kit: SurfaceKit) {
   root.add(treeInst);
 
   // =========================================================================
-  // 5. 夜间模式（Kukulkan Nights 玛雅声光擦光）
+  // 5. Night mode (Kukulkan Nights Mayan light-and-sound grazing illumination)
   // =========================================================================
   const pyramidTarget = new THREE.Object3D();
   pyramidTarget.position.set(0, topY * 0.55, 0);

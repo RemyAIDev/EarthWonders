@@ -3,8 +3,8 @@ import type { LocaleCode, LocaleMeta } from "./types";
 export const DEFAULT_LOCALE: LocaleCode = "en";
 
 /**
- * 可扩展 LTR 语言注册表：
- * 后续扩展法语 / 德语 / 西班牙语 / 韩语等，只需新增语言目录并在此登记元数据。
+ * Extensible LTR locale registry:
+ * To add French, German, Spanish, Korean, etc., add a locale directory and register its metadata here.
  */
 export const LOCALE_REGISTRY: readonly LocaleMeta[] = [
   {

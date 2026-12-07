@@ -24,23 +24,23 @@ export class LandmarkOrbitManager {
   private pivotPos = new THREE.Vector3();
   private originalPivot = new THREE.Vector3();
 
-  // 坐标系基向量 (当地椭球切面 ENU)
+  // Local coordinate basis vectors (local ellipsoid tangent plane ENU)
   private _up = new THREE.Vector3();
   private _north = new THREE.Vector3();
   private _east = new THREE.Vector3();
 
-  // 当前与目标姿态状态
+  // Current and target pose state
   private currentDist = 150;
   private targetDist = 150;
-  private currentHeading = 0; // 度 (0 = 北, 90 = 东, 180 = 南, 270 = 西)
+  private currentHeading = 0; // Degrees (0 = North, 90 = East, 180 = South, 270 = West)
   private targetHeading = 0;
-  private currentPitch = -15; // 度 (俯视通常为 -10 到 -85)
+  private currentPitch = -15; // Degrees (top-down typically -10 to -85)
   private targetPitch = -15;
 
   private minDistance = 20;
   private maxDistance = 1500;
-  private minPitch = -88; // 垂直正顶
-  private maxPitch = 5; // 稍微仰视，防钻地
+  private minPitch = -88; // Straight top-down nadir
+  private maxPitch = 5; // Slight upward tilt without clipping underground
 
   private isActiveState = false;
   private isPointerDown = false;
@@ -51,7 +51,7 @@ export class LandmarkOrbitManager {
   private initialPinchDist = 0;
   private initialPinchZoom = 150;
 
-  // 临时向量
+  // Scratch vectors
   private _camPos = new THREE.Vector3();
   private _dir = new THREE.Vector3();
   private _horiz = new THREE.Vector3();
@@ -60,7 +60,7 @@ export class LandmarkOrbitManager {
   private _look = new THREE.Vector3();
   private _tempVec = new THREE.Vector3();
 
-  // UI 元素引用
+  // UI element references
   private uiRoot: HTMLElement | null = null;
   private compassDial: HTMLElement | null = null;
   private distLabel: HTMLElement | null = null;
@@ -110,17 +110,17 @@ export class LandmarkOrbitManager {
   }
 
   /**
-   * 激活地标检视模式，锁定建筑质心
+   * Activate landmark inspection mode and lock onto the structure's centroid.
    */
   public activate(wonder: Wonder, pivot: THREE.Vector3): void {
     this.currentWonder = wonder;
     this.pivotPos.copy(pivot);
     this.originalPivot.copy(pivot);
 
-    // 计算当地基底向量 (Up, North, East)
+    // Compute local basis vectors (Up, North, East)
     this.computeLocalBasis(pivot);
 
-    // 根据当前相机真实位置，逆解当前 heading, pitch, distance
+    // Back-solve current heading, pitch, and distance from the actual camera position
     const camera = this.viewer.camera.raw;
     this._camPos.copy(camera.position);
     this._dir.subVectors(this._camPos, this.pivotPos);
@@ -132,13 +132,13 @@ export class LandmarkOrbitManager {
     this.currentDist = THREE.MathUtils.clamp(dist, this.minDistance, this.maxDistance);
     this.targetDist = this.currentDist;
 
-    // 逆解 pitch (elevation)
+    // Back-solve pitch (elevation)
     const sinElev = THREE.MathUtils.clamp(this._dir.dot(this._up) / (dist || 1), -1, 1);
     const elevRad = Math.asin(sinElev);
     this.currentPitch = THREE.MathUtils.clamp(-THREE.MathUtils.radToDeg(elevRad), this.minPitch, this.maxPitch);
     this.targetPitch = this.currentPitch;
 
-    // 逆解 heading
+    // Back-solve heading
     this._horiz.copy(this._dir).addScaledVector(this._up, -this._dir.dot(this._up));
     if (this._horiz.lengthSq() > 1e-4) {
       this._horiz.normalize();
@@ -152,7 +152,7 @@ export class LandmarkOrbitManager {
     }
     this.targetHeading = this.currentHeading;
 
-    // 暂时接管 Tellux 原生控制器
+    // Temporarily take over from native Tellux controls
     this.viewer.controls.enabled = false;
     resetControlsInertia(this.viewer);
 
@@ -172,7 +172,7 @@ export class LandmarkOrbitManager {
   }
 
   /**
-   * 退出地标模式，平滑归还控制权给全局漫游控制器
+   * Exit landmark mode and smoothly hand control back to the global globe controller.
    */
   public deactivate(): void {
     if (!this.isActiveState) return;
@@ -182,7 +182,7 @@ export class LandmarkOrbitManager {
     this.isPointerDown = false;
 
     if (this.uiRoot) {
-      // 保持罗盘在太空全局漫游视角下依然可见
+      // Keep the compass visible in global space roaming view
       this.uiRoot.classList.remove("hidden");
       this.uiRoot.classList.add("visible");
     }
@@ -193,16 +193,16 @@ export class LandmarkOrbitManager {
       dockDivider?.classList.add("hidden");
     }
 
-    // 归还 Tellux 原生控制器
+    // Hand control back to native Tellux controls
     this.viewer.controls.enabled = true;
     resetControlsInertia(this.viewer);
   }
 
   /**
-   * 计算指定点在地球椭球表面的局部切空间基底 (ENU: East-North-Up)
+   * Compute the local tangent-space basis (ENU: East-North-Up) on the Earth ellipsoid at the given point.
    */
   private computeLocalBasis(point: THREE.Vector3): void {
-    // 表面法线 (Up)
+    // Surface normal (Up)
     const rawControls = (this.viewer.controls as unknown as { raw?: { getUpDirection?: (pt: THREE.Vector3, res: THREE.Vector3) => void } })?.raw
       ?? (this.viewer.controls as unknown as { getUpDirection?: (pt: THREE.Vector3, res: THREE.Vector3) => void });
 
@@ -212,22 +212,22 @@ export class LandmarkOrbitManager {
       this._up.copy(point).normalize();
     }
 
-    // 地球自转轴极向为世界坐标系 (0, 0, 1) [WGS84 Height 轴]
+    // Earth's rotation axis is world (0, 0, 1) [WGS84 Z-axis]
     const earthPolarAxis = new THREE.Vector3(0, 0, 1);
-    // 若点接近两极，则采用替代轴
+    // Use an alternate reference axis near the poles
     if (Math.abs(this._up.dot(earthPolarAxis)) > 0.999) {
       earthPolarAxis.set(0, 1, 0);
     }
 
-    // 北向切线向量：将极轴投影到地表切平面
+    // North tangent vector: project the polar axis onto the local tangent plane
     this._north.copy(earthPolarAxis).addScaledVector(this._up, -earthPolarAxis.dot(this._up)).normalize();
 
-    // 东向切线向量：East = North × Up
+    // East tangent vector: East = North x Up
     this._east.crossVectors(this._north, this._up).normalize();
   }
 
   /**
-   * 快捷构图预设切换
+   * Quick camera composition preset switch.
    */
   public setPreset(preset: ViewPreset): void {
     if (!this.currentWonder) return;
@@ -238,10 +238,10 @@ export class LandmarkOrbitManager {
       this.targetDist = this.currentWonder.flyDistance ?? 150;
       this.pivotPos.copy(this.originalPivot);
     } else if (preset === "topdown") {
-      this.targetPitch = -88; // 垂直正顶俯视
+      this.targetPitch = -88; // Straight top-down view
       this.targetDist = (this.currentWonder.flyDistance ?? 150) * 1.35;
     } else if (preset === "eyelevel") {
-      this.targetPitch = -2; // 地表人眼仰视
+      this.targetPitch = -2; // Ground-level eye-height upward view
       this.targetDist = Math.max(this.minDistance, (this.currentWonder.flyDistance ?? 150) * 0.65);
     }
 
@@ -249,7 +249,7 @@ export class LandmarkOrbitManager {
   }
 
   /**
-   * 罗盘点击一键回正正北
+   * Reset orientation to due north on compass click.
    */
   public alignNorth(): void {
     if (!this.isActiveState) {
@@ -260,7 +260,7 @@ export class LandmarkOrbitManager {
   }
 
   /**
-   * 聚焦特定构件热点（平滑过渡，不打断轨道状态）
+   * Focus on a specific architectural hotspot (smooth transition without interrupting orbit state).
    */
   public focusOnHotspot(worldPos: THREE.Vector3, distance?: number, pitch?: number, heading?: number): void {
     if (!this.isActiveState) return;
@@ -277,7 +277,7 @@ export class LandmarkOrbitManager {
   }
 
   /**
-   * 退出热点特写，复位回建筑整体全貌
+   * Exit hotspot close-up and reset to the full landmark overview.
    */
   public resetToOverview(): void {
     if (!this.isActiveState || !this.currentWonder) return;
@@ -290,7 +290,7 @@ export class LandmarkOrbitManager {
   }
 
   /**
-   * 太空漫游视角下同步更新 3D 罗盘指向（指向地理北极点）
+   * Update the 3D compass heading in global space view (pointing toward geographic north).
    */
   public updateSpaceCompass(camera: THREE.Camera): void {
     if (this.isActiveState || !this.compassDial) return;
@@ -301,21 +301,21 @@ export class LandmarkOrbitManager {
     const dy = this._projNorth.y - this._projCenter.y;
     let angleDeg = 0;
     if (Math.hypot(dx, dy) > 0.001) {
-      // NDC 中 +y 为上，+x 为右；屏幕角度自正上方顺时针旋转
+      // In NDC, +y is up and +x is right; screen angle rotates clockwise from top
       angleDeg = -THREE.MathUtils.radToDeg(Math.atan2(dx, dy));
     }
     this.compassDial.style.transform = `rotate(${angleDeg.toFixed(1)}deg)`;
   }
 
   /**
-   * 步进推拉距离
+   * Step camera zoom distance in or out.
    */
   public zoomBy(deltaDist: number): void {
     this.targetDist = THREE.MathUtils.clamp(this.targetDist + deltaDist, this.minDistance, this.maxDistance);
   }
 
   /**
-   * 帧更新：平滑插值镜头位置与姿态并同步 UI
+   * Per-frame update: smoothly interpolate camera position/orientation and sync UI.
    */
   public update(deltaTime: number): void {
     if (!this.isActiveState || !this.currentWonder) return;
@@ -323,34 +323,34 @@ export class LandmarkOrbitManager {
     const dt = Math.min(deltaTime, 0.08);
     const lerpFactor = 1.0 - Math.exp(-12.0 * dt);
 
-    // 平滑插值 (EMA 阻尼)
+    // Smooth interpolation (EMA damping)
     this.currentDist = THREE.MathUtils.lerp(this.currentDist, this.targetDist, lerpFactor);
     this.currentHeading = THREE.MathUtils.lerp(this.currentHeading, this.targetHeading, lerpFactor);
     this.currentPitch = THREE.MathUtils.lerp(this.currentPitch, this.targetPitch, lerpFactor);
 
-    // 根据 (Heading, Pitch, Dist) 计算当地空间位置
+    // Compute local-space position from (Heading, Pitch, Dist)
     const hRad = THREE.MathUtils.degToRad(this.currentHeading);
     const elevDeg = -this.currentPitch;
     const elevRad = THREE.MathUtils.degToRad(elevDeg);
 
-    // 水平方向向量 (由目标指向相机的反向视线方向)
+    // Horizontal direction vector (reverse view ray from target to camera)
     this._horiz
       .copy(this._north)
       .multiplyScalar(-Math.cos(hRad))
       .addScaledVector(this._east, -Math.sin(hRad));
 
-    // 综合俯仰高度的单位视线方向
+    // Unit view direction combining pitch elevation
     this._dir
       .copy(this._horiz)
       .multiplyScalar(Math.cos(elevRad))
       .addScaledVector(this._up, Math.sin(elevRad))
       .normalize();
 
-    // 计算相机世界坐标并定位
+    // Compute camera world position and apply it
     const camera = this.viewer.camera.raw;
     camera.position.copy(this.pivotPos).addScaledVector(this._dir, this.currentDist);
 
-    // 严密构造正交旋转矩阵，锁定地球地表水平地平线
+    // Build an exact orthonormal rotation matrix to lock the local surface horizon
     this._look.subVectors(this.pivotPos, camera.position).normalize();
     this._right.crossVectors(this._look, this._up).normalize();
     this._upCam.crossVectors(this._right, this._look).normalize();
@@ -360,7 +360,7 @@ export class LandmarkOrbitManager {
     camera.quaternion.setFromRotationMatrix(camera.matrix);
     camera.updateMatrixWorld(true);
 
-    // 同步刷新 UI 罗盘与距离标签
+    // Refresh UI compass and distance readout
     if (this.compassDial) {
       const needleAngle = -this.currentHeading;
       this.compassDial.style.transform = `rotate(${needleAngle.toFixed(1)}deg)`;
@@ -381,7 +381,7 @@ export class LandmarkOrbitManager {
   }
 
   /**
-   * 绑定手势交互事件：左键 360° 环视、滚轮线性推拉、右键切面平移、移动端多指手势
+   * Bind gesture events: left-drag 360-deg orbit, wheel linear zoom, right-drag tangent pan, and mobile multi-touch.
    */
   private bindDOMEvents(): void {
     if (typeof window === "undefined" || !this.container || typeof this.container.addEventListener !== "function") return;
@@ -394,7 +394,7 @@ export class LandmarkOrbitManager {
       this.activePointerId = null;
     };
 
-    // 滚轮推拉
+    // Wheel zoom
     el.addEventListener(
       "wheel",
       (e) => {
@@ -412,7 +412,7 @@ export class LandmarkOrbitManager {
       { passive: false, signal },
     );
 
-    // 环视模式下禁止右键触发系统菜单打断拖拽
+    // Suppress right-click context menu in orbit mode so it doesn't interrupt dragging
     el.addEventListener(
       "contextmenu",
       (e) => {
@@ -422,13 +422,13 @@ export class LandmarkOrbitManager {
       { signal },
     );
 
-    // 指针按下 (PointerDown)
+    // PointerDown
     el.addEventListener(
       "pointerdown",
       (e) => {
         if (!this.isActiveState) return;
 
-        // 如果点击在 UI 浮层上，不拦截
+        // Do not intercept clicks on UI overlays
         if ((e.target as HTMLElement).closest(".viewport-controls") || (e.target as HTMLElement).closest(".hud") || (e.target as HTMLElement).closest(".solar-dock")) {
           return;
         }
@@ -436,7 +436,7 @@ export class LandmarkOrbitManager {
         try {
           el.setPointerCapture?.(e.pointerId);
         } catch {
-          // 忽略模拟或非标准指针捕获异常
+          // Ignore simulated or non-standard pointer capture errors
         }
 
         this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -448,7 +448,7 @@ export class LandmarkOrbitManager {
           this.lastPointerPos.x = e.clientX;
           this.lastPointerPos.y = e.clientY;
         } else if (this.activePointers.size === 2) {
-          // 双指触控开始 (Pinch / Pan)
+          // Two-finger touch start (Pinch / Pan)
           const pts = Array.from(this.activePointers.values());
           this.initialPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
           this.initialPinchZoom = this.targetDist;
@@ -457,13 +457,13 @@ export class LandmarkOrbitManager {
       { signal },
     );
 
-    // 指针移动 (PointerMove)
+    // PointerMove
     window.addEventListener(
       "pointermove",
       (e) => {
         if (!this.isActiveState || !this.isPointerDown) return;
 
-        // 鼠标按键已在画布外释放时及时清理，避免恢复悬停后残留黏连拖拽
+        // Clean up if mouse button was released outside the canvas to avoid sticky drags on re-entry
         if (e.pointerType === "mouse" && e.buttons === 0) {
           clearPointerState();
           return;
@@ -473,7 +473,7 @@ export class LandmarkOrbitManager {
           this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         }
 
-        // 双指触控：缩放 + 平移
+        // Two-finger touch: pinch zoom + pan
         if (this.activePointers.size === 2) {
           const pts = Array.from(this.activePointers.values());
           const currentPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
@@ -484,7 +484,7 @@ export class LandmarkOrbitManager {
           return;
         }
 
-        // 单指 / 鼠标单键移动
+        // Single-finger / single-button mouse move
         if (e.pointerId !== this.activePointerId) return;
 
         const dx = e.clientX - this.lastPointerPos.x;
@@ -496,7 +496,7 @@ export class LandmarkOrbitManager {
           this.updatePresetActiveState(null);
         }
 
-        // 鼠标右键 (2) 或中键 (1) -> 切平面平移 (Pan)
+        // Right (2) or middle (1) mouse button -> tangent-plane pan
         if (this.pointerButton === 2 || this.pointerButton === 1) {
           const panSpeed = this.currentDist * 0.0016;
           this.pivotPos.addScaledVector(this._right, -dx * panSpeed);
@@ -504,7 +504,7 @@ export class LandmarkOrbitManager {
           return;
         }
 
-        // 默认（鼠标左键或单指触摸）-> 连续 360° 轨道环视（不做 % 360 截断，避免跨正北 0°/360° 时反向回弹）
+        // Default (left mouse or single-finger touch) -> continuous 360-deg orbit (no % 360 wrap to avoid reverse snap across 0/360 deg)
         const rotSpeed = 0.35;
         this.targetHeading -= dx * rotSpeed;
         this.targetPitch = THREE.MathUtils.clamp(this.targetPitch - dy * rotSpeed, this.minPitch, this.maxPitch);
@@ -512,7 +512,7 @@ export class LandmarkOrbitManager {
       { signal },
     );
 
-    // 指针抬起 / 取消
+    // PointerUp / PointerCancel
     const handlePointerUp = (e: PointerEvent) => {
       try {
         if (el.hasPointerCapture?.(e.pointerId)) {
@@ -540,7 +540,7 @@ export class LandmarkOrbitManager {
     window.addEventListener("pointercancel", handlePointerUp, { signal });
     window.addEventListener("blur", clearPointerState, { signal });
 
-    // 键盘快捷键 (F 键复位, N 键回正正北)
+    // Keyboard shortcuts (F to reset view, N to align north)
     window.addEventListener(
       "keydown",
       (e) => {
@@ -560,7 +560,7 @@ export class LandmarkOrbitManager {
   }
 
   /**
-   * 构建并注入视口悬浮操控工具条 DOM (独立罗盘仪 + 底部控制台机位联动)
+   * Build and inject viewport floating control DOM (standalone compass gizmo + bottom dock camera presets).
    */
   private createUI(): void {
     if (typeof document === "undefined") return;
@@ -570,7 +570,7 @@ export class LandmarkOrbitManager {
       controlsDiv.id = "viewport-controls";
       controlsDiv.className = "viewport-controls visible";
       controlsDiv.innerHTML = `
-        <!-- 独立视口 3D 罗盘仪 (Compass Gizmo) -->
+        <!-- Standalone viewport 3D compass gizmo -->
         <button id="compass-gizmo" class="compass-gizmo" type="button" title="点击罗盘回正正北朝上 (North) [N]">
           <div class="compass-dial" id="compass-dial">
             <div class="compass-needle-n">N</div>
@@ -595,15 +595,15 @@ export class LandmarkOrbitManager {
     this.compassDial = document.getElementById("compass-dial");
     this.distLabel = document.getElementById("zoom-dist-label");
 
-    // 绑定底部统一控制台机位预设按钮
+    // Bind bottom unified dock camera preset buttons
     this.presetButtons.golden = document.getElementById("dock-preset-golden") ?? document.getElementById("btn-preset-golden");
     this.presetButtons.topdown = document.getElementById("dock-preset-top") ?? document.getElementById("btn-preset-top");
     this.presetButtons.eyelevel = document.getElementById("dock-preset-eye") ?? document.getElementById("btn-preset-eye");
 
-    // 罗盘事件绑定
+    // Bind compass click event
     document.getElementById("compass-gizmo")?.addEventListener("click", () => this.alignNorth());
 
-    // 底部机位预设事件绑定
+    // Bind bottom camera preset events
     this.presetButtons.golden?.addEventListener("click", () => this.setPreset("golden"));
     this.presetButtons.topdown?.addEventListener("click", () => this.setPreset("topdown"));
     this.presetButtons.eyelevel?.addEventListener("click", () => this.setPreset("eyelevel"));

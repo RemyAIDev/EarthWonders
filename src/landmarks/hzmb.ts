@@ -5,7 +5,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
   const group = new THREE.Group();
   group.name = "HZMB";
 
-  // 1. 材质定义 (Materials)
+  // 1. Materials
 
   const islandConcreteMat = new THREE.MeshStandardMaterial({
     color: 0xe2e8f0,
@@ -13,27 +13,27 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
     metalness: 0.1,
   });
   const revetmentMat = new THREE.MeshStandardMaterial({
-    color: 0x475569, // 消浪扭王字块斜坡护岸
+    color: 0x475569, // Accropode wave-breaker armor revetment slope
     roughness: 0.92,
     metalness: 0.06,
   });
   const armorToeMat = new THREE.MeshStandardMaterial({
-    color: 0x334155, // 水线扭王字块脚堤深灰混凝土
+    color: 0x334155, // Dark-grey waterline Accropode toe-armor concrete
     roughness: 0.95,
     metalness: 0.04,
   });
   const bridgeMat = new THREE.MeshStandardMaterial({
-    color: 0xf8fafc, // 高强预制白灰结构混凝土/抗盐雾涂层
+    color: 0xf8fafc, // High-strength precast off-white structural concrete with salt-spray coating
     roughness: 0.32,
     metalness: 0.18,
   });
   const glassDayMat = new THREE.MeshStandardMaterial({
-    color: 0x38bdf8, // 碧蓝海洋全景隔热幕墙玻璃（低金属度避免无 envMap 时发黑）
+    color: 0x38bdf8, // Ocean-blue panoramic insulated curtain-wall glass (low metalness avoids dark look without envMap)
     roughness: 0.16,
     metalness: 0.28,
   });
   const glassNightMat = new THREE.MeshStandardMaterial({
-    color: 0x1e293b, // 夜间深色玻璃衬底 + 温暖室内办公/展厅暖白内透
+    color: 0x1e293b, // Nighttime dark glass backing + warm-white interior office/exhibition glow
     emissive: 0xffe4a8,
     emissiveIntensity: 1.45,
     roughness: 0.22,
@@ -49,12 +49,12 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
     metalness: 0.08,
   });
   const redRoadMat = new THREE.MeshStandardMaterial({
-    color: 0xb91c1c, // 标志性深红陶粒抗滑降速路面
+    color: 0xb91c1c, // Signature deep-red ceramic-aggregate anti-skid deceleration pavement
     roughness: 0.82,
     metalness: 0.05,
   });
   const plazaGoldMat = new THREE.MeshStandardMaterial({
-    color: 0xd6c4b2, // 揽胜观景广场米黄花岗岩铺装
+    color: 0xd6c4b2, // Beige granite paving for the bow scenic observation plaza
     roughness: 0.72,
     metalness: 0.1,
   });
@@ -78,13 +78,13 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
     emissiveIntensity: 0.0,
   });
   const louverMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff, // 纯白高光反射遮阳门架
+    color: 0xffffff, // Pure-white glossy reflective sun-shading portal frames
     roughness: 0.22,
     metalness: 0.15,
   });
 
 
-  // 2. 真实蚝贝造型东人工岛 (Aerodynamic Oyster Shell Island Deck)
+  // 2. Authentic Aerodynamic Oyster-Shell East Artificial Island Deck
   const shape = new THREE.Shape();
   shape.moveTo(0, 230);
   shape.bezierCurveTo(48, 225, 78, 185, 88, 130);
@@ -96,7 +96,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
   shape.bezierCurveTo(-96, -20, -96, 75, -88, 130);
   shape.bezierCurveTo(-78, 185, -48, 225, 0, 230);
 
-  // 岛面高程基台
+  // Island deck elevation plinth
   const deckGeo = new THREE.ExtrudeGeometry(shape, { depth: 7.2, bevelEnabled: false });
   deckGeo.rotateX(Math.PI / 2);
   deckGeo.translate(0, 7.2, 0);
@@ -104,7 +104,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
   islandDeck.userData.skipLines = true;
   group.add(islandDeck);
 
-  // 消浪扭王字块斜坡护岸 (Wave-breaker Armor Revetment Slope) & 防浪墙 (Seawall Crest Parapet)
+  // Wave-breaker Accropode armor revetment slope & seawall crest parapet
   const pts = shape.getSpacedPoints(180);
   const revPos: number[] = [];
   const toePos: number[] = [];
@@ -121,15 +121,15 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
     const nx = -dy / len;
     const nz = dx / len;
 
-    // 斜坡护岸顶点: 顶缘(y=7.2m)与海平面水线(y=0.0m, 外延11.5m)
+    // Revetment slope vertices: crest (y=7.2m) to waterline (y=0.0m, +11.5m outward)
     revPos.push(cur.x, 7.2, cur.y);
     revPos.push(cur.x + nx * 11.5, 0.0, cur.y + nz * 11.5);
 
-    // 水下消浪扭王字块脚堤 (Toe armor: 外延11.5m ~ 16.5m, y=0.0m ~ 0.8m)
+    // Submerged Accropode toe armor (+11.5m ~ 16.5m outward, y=0.0m ~ 0.8m)
     toePos.push(cur.x + nx * 11.5, 0.6, cur.y + nz * 11.5);
     toePos.push(cur.x + nx * 16.5, 0.0, cur.y + nz * 16.5);
 
-    // 白色防浪墙顶点: 外缘与内缘 (y=7.2m ~ 8.3m, 厚0.8m)
+    // White seawall parapet vertices: outer and inner faces (y=7.2m ~ 8.3m, 0.8m thick)
     wallPos.push(cur.x, 7.2, cur.y);
     wallPos.push(cur.x, 8.3, cur.y);
     wallPos.push(cur.x - nx * 0.8, 8.3, cur.y - nz * 0.8);
@@ -183,7 +183,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
   parapetMesh.userData.skipLines = true;
   group.add(parapetMesh);
 
-  // 岛上外环巡检通行路面
+  // Perimeter inspection road looping around the island
   const ringRoadGeo = new THREE.RingGeometry(76, 83, 60);
   ringRoadGeo.scale(1.02, 2.55, 1.0);
   ringRoadGeo.rotateX(-Math.PI / 2);
@@ -192,7 +192,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
   ringRoad.userData.skipLines = true;
   group.add(ringRoad);
 
-  // 岛心左右侧景观绿化带
+  // Landscaped greenery strips flanking the island center
   const lawnLeftGeo = new THREE.CylinderGeometry(25, 25, 0.2, 32);
   lawnLeftGeo.scale(0.8, 1, 3.2);
   const lawnLeft = new THREE.Mesh(lawnLeftGeo, lawnMat);
@@ -202,8 +202,8 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
   lawnRight.position.set(45, 7.3, -50);
   group.add(lawnLeft, lawnRight);
 
-  // 3. 香港接线跨海预应力连续箱梁高架桥 (Hong Kong Link Marine Box-Girder Viaduct)
-  // 杜绝断层或飞索塔，无缝连接岛尾 (z = -275m) 直达外海 (z = -1185m)
+  // 3. Hong Kong Link Marine Prestressed Continuous Box-Girder Viaduct
+  // Seamless connection from island tail (z = -275m) out to open sea (z = -1185m), no gaps or stray towers
   const VIADUCT_START_Z = -275;
   const VIADUCT_END_Z = -1185;
   const pierSpacing = 65;
@@ -212,7 +212,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
     viaductStations.push(sz);
   }
 
-  // 构建各跨连续双箱预制梁节段 (Continuous Box-Girder Spans)
+  // Build continuous twin-box precast girder spans
   for (let i = 0; i < viaductStations.length - 1; i++) {
     const z0 = viaductStations[i];
     const z1 = viaductStations[i + 1];
@@ -226,7 +226,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
     const spanDeckY = (y0 + y1) / 2;
     const slopeAngle = Math.atan2(y1 - y0, spanLen);
 
-    // 左右幅预制节段双箱梁
+    // Left and right precast segmental twin box girders
     const spanGeo = new THREE.BoxGeometry(14.2, 3.2, spanLen + 0.4);
     spanGeo.rotateX(slopeAngle);
 
@@ -236,7 +236,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
     rightGirder.position.set(8.5, spanDeckY - 0.2, spanCenterZ);
     group.add(leftGirder, rightGirder);
 
-    // 沥青行车道路面
+    // Asphalt carriageway deck
     const roadGeo = new THREE.BoxGeometry(31.5, 0.4, spanLen + 0.4);
     roadGeo.rotateX(slopeAngle);
     const roadMesh = new THREE.Mesh(roadGeo, roadMat);
@@ -244,7 +244,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
     roadMesh.userData.skipLines = true;
     group.add(roadMesh);
 
-    // 中央防撞护栏与两侧防护墙
+    // Central crash barrier and outer guard walls
     const medGeo = new THREE.BoxGeometry(1.2, 1.1, spanLen + 0.4);
     medGeo.rotateX(slopeAngle);
     const medMesh = new THREE.Mesh(medGeo, barrierMat);
@@ -259,7 +259,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
     rightParapet.position.set(15.6, spanDeckY + 2.05, spanCenterZ);
     group.add(medMesh, leftParapet, rightParapet);
 
-    // 跨中中央路灯杆
+    // Mid-span central streetlight poles
     const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 5.0, 8), metalMat);
     lampPole.position.set(0, spanDeckY + 4.5, spanCenterZ);
     const lampHead = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 8), lampGlowMat);
@@ -268,19 +268,19 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
     group.add(lampPole, lampHead);
   }
 
-  // 各墩位海中承台与高强耐腐蚀双肢桥墩 (Piers at Each Station)
+  // Marine pile caps and corrosion-resistant twin-column piers at each station
   for (let i = 1; i < viaductStations.length; i++) {
     const pz = viaductStations[i];
     const t = Math.min(1.0, (-275 - pz) / 220);
     const deckY = 7.2 + t * 7.8;
 
-    // 海中承台 / 沉箱基础 (Pile Cap at Waterline)
+    // Marine pile cap / caisson foundation at waterline
     const capGeo = new THREE.BoxGeometry(32, 3.2, 8.5);
     const cap = new THREE.Mesh(capGeo, islandConcreteMat);
     cap.position.set(0, 1.6, pz);
     group.add(cap);
 
-    // 双肢流线型耐海水腐蚀高强混凝土桥墩
+    // Streamlined seawater-resistant high-strength concrete twin pier columns
     const colHeight = Math.max(2.0, deckY - 4.5);
     const colGeo = new THREE.CylinderGeometry(2.4, 2.8, colHeight, 16);
     colGeo.scale(1.0, 1.0, 1.4);
@@ -290,14 +290,14 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
     rightCol.position.set(8.5, 3.2 + colHeight / 2, pz);
     group.add(leftCol, rightCol);
 
-    // 墩顶横梁与支座垫块 (Pier Crosshead Diaphragm)
+    // Pier crosshead diaphragm and bearing pads
     const crosshead = new THREE.Mesh(new THREE.BoxGeometry(30, 1.6, 6.0), islandConcreteMat);
     crosshead.position.set(0, deckY - 1.2, pz);
     group.add(crosshead);
   }
 
-  // 4. 岛尾着陆过渡段与红色抗滑降速引道 (Approach Road & Red Anti-skid Deceleration Zone)
-  // 接合岛尾处 (z = -275m)
+  // 4. Island-Tail Landing Transition & Red Anti-Skid Deceleration Zone
+  // Joins the island tail at z = -275m
   const approachRoad = new THREE.Mesh(new THREE.BoxGeometry(31.5, 0.35, 75), roadMat);
   approachRoad.position.set(0, 7.35, -237.5);
   approachRoad.userData.skipLines = true;
@@ -306,19 +306,19 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
   approachMedian.userData.skipLines = true;
   group.add(approachRoad, approachMedian);
 
-  // 标志性深红色高摩擦陶粒抗滑降速路面
+  // Signature deep-red high-friction ceramic-aggregate deceleration pavement
   const redApproach = new THREE.Mesh(new THREE.BoxGeometry(27, 0.38, 40), redRoadMat);
   redApproach.position.set(0, 7.39, -180);
   redApproach.userData.skipLines = true;
   group.add(redApproach);
 
-  // 5. 沉管隧道入口敞开段与 15 道白色连续减光罩群 (Subsea Tunnel Ramp & 15 Louver Pergolas)
+  // 5. Immersed-Tube Subsea Tunnel Open Ramp & 15 White Light-Filtering Louver Pergolas
   const troughLen = 135;
   const troughCenterZ = -92.5;
-  const troughDrop = 11.7; // 7.2m 降至 -4.5m
+  const troughDrop = 11.7; // Descends from 7.2m to -4.5m
   const rampSlopeAngle = Math.atan2(troughDrop, troughLen);
 
-  // 钢筋混凝土防洪挡浪深基槽侧壁 (Trough Concrete Retaining Walls)
+  // Reinforced-concrete flood-barrier deep trough retaining walls
   const wallLGeo = new THREE.BoxGeometry(1.8, 12, troughLen);
   const wallL = new THREE.Mesh(wallLGeo, islandConcreteMat);
   wallL.position.set(-14.8, 1.5, troughCenterZ);
@@ -326,7 +326,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
   wallR.position.set(14.8, 1.5, troughCenterZ);
   group.add(wallL, wallR);
 
-  // 敞开段红陶粒斜坡入海路面 (+rampSlopeAngle: z 越大 y 越低，由 7.2m 准确俯冲至 -4.5m)
+  // Open-ramp red anti-skid roadway diving into the sea (+rampSlopeAngle: lower y as z increases, 7.2m down to -4.5m)
   const rampFloorGeo = new THREE.BoxGeometry(28, 0.5, troughLen);
   rampFloorGeo.rotateX(rampSlopeAngle);
   const rampFloor = new THREE.Mesh(rampFloorGeo, redRoadMat);
@@ -334,20 +334,20 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
   rampFloor.userData.skipLines = true;
   group.add(rampFloor);
 
-  // 15 道白色门式连续减光罩拱棚群 (15 White Light-Filtering Portal Frames)
+  // 15 continuous white portal light-filtering pergola frames
   const pergolaGroup = new THREE.Group();
   for (let i = 0; i < 15; i++) {
     const pz = -155 + i * 8.6;
     const frac = i / 14;
     const roadY = 7.2 - frac * troughDrop;
-    const beamY = roadY + 5.6; // 恒定净空 5.6m
+    const beamY = roadY + 5.6; // Constant 5.6m vertical clearance
 
-    // 门式跨路主横梁 (厚实白漆门架)
+    // Overhead portal crossbeam (bold white-painted frame)
     const beam = new THREE.Mesh(new THREE.BoxGeometry(31.4, 1.4, 1.8), louverMat);
     beam.position.set(0, beamY, pz);
     pergolaGroup.add(beam);
 
-    // 左右承重立柱
+    // Left and right load-bearing columns
     const postHeight = 5.6;
     const postGeo = new THREE.BoxGeometry(1.5, postHeight, 1.8);
     const postL = new THREE.Mesh(postGeo, louverMat);
@@ -356,7 +356,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
     postR.position.set(14.2, roadY + postHeight / 2, pz);
     pergolaGroup.add(postL, postR);
 
-    // 横梁下方的 4 道水平百叶遮阳格栅叶片
+    // 4 horizontal sun-shading louver blades beneath the crossbeam
     for (let b = 1; b <= 4; b++) {
       const blade = new THREE.Mesh(new THREE.BoxGeometry(27.5, 0.22, 0.9), louverMat);
       blade.position.set(0, beamY - b * 0.45, pz);
@@ -365,7 +365,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
   }
   group.add(pergolaGroup);
 
-  // 沉管隧道暗埋段主洞门端墙与双孔隧道入口 (Tunnel Portal Headwall & Dual Bores)
+  // Tunnel portal headwall and dual immersed-tube bores
   const portalWall = new THREE.Mesh(new THREE.BoxGeometry(36, 14, 20), bridgeMat);
   portalWall.position.set(0, 2.5, -15);
   const boreMat = new THREE.MeshBasicMaterial({ color: 0x030712 });
@@ -375,13 +375,13 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
   boreRight.position.set(7.2, 0.0, -15);
   group.add(portalWall, boreLeft, boreRight);
 
-  // 6. 游轮型综合运营大楼与海事指挥塔 (Cruise-Ship Streamlined Terminal & Maritime Spire)
-  // 真实复现层叠退台白色甲板挑檐、深蓝海洋幕墙与圆锥形指挥塔
+  // 6. Cruise-Ship Streamlined Operations Terminal & Maritime Control Spire
+  // Replicates stepped cantilevered white deck overhangs, deep-blue marine curtain walls, and conical control spire
   const cruiseGroup = new THREE.Group();
   const bldgCenterZ = 105;
   const nightWindows: THREE.Mesh[] = [];
 
-  // 第 1 层: 裙楼大厅甲板 (Tier 1: z 35~175m, 长140m, 宽60m)
+  // Tier 1: Podium concourse deck (z 35~175m, 140m long, 60m wide)
   const t1Len = 140;
   const t1Width = 60;
   const t1Y = 7.2;
@@ -400,7 +400,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
   cruiseGroup.add(t1Glass);
   nightWindows.push(t1Glass);
 
-  // 第 2 层: 漫步观景甲板 (Tier 2: z 46~162m, 长116m, 宽48m)
+  // Tier 2: Promenade observation deck (z 46~162m, 116m long, 48m wide)
   const t2Len = 116;
   const t2Width = 48;
   const t2Y = t1Y + t1Height + 0.9;
@@ -419,7 +419,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
   cruiseGroup.add(t2Glass);
   nightWindows.push(t2Glass);
 
-  // 第 3 层: 驾驶桥楼上层甲板 (Tier 3: z 58~148m, 长90m, 宽38m)
+  // Tier 3: Bridge upper deck (z 58~148m, 90m long, 38m wide)
   const t3Len = 90;
   const t3Width = 38;
   const t3Y = t2Y + t2Height + 0.9;
@@ -438,7 +438,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
   cruiseGroup.add(t3Glass);
   nightWindows.push(t3Glass);
 
-  // 第 4 层: 顶部飞翼遮阳天幕与顶层观光厅 (Tier 4 Airfoil Roof Canopy)
+  // Tier 4: Airfoil shading roof canopy and rooftop viewing hall
   const t4Len = 64;
   const t4Width = 26;
   const t4Y = t3Y + t3Height + 0.9;
@@ -457,23 +457,23 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
   cruiseGroup.add(t4Glass);
   nightWindows.push(t4Glass);
 
-  // 白色圆锥形海事交通指挥控制塔 (Conical Maritime Traffic Control Spire)
+  // White conical maritime traffic control spire
   const towerConeGeo = new THREE.ConeGeometry(5.2, 12, 32);
   const towerCone = new THREE.Mesh(towerConeGeo, bridgeMat);
   towerCone.position.set(0, t4Y + t4Height + 7.0, bldgCenterZ + 10);
 
-  // 360 度全景环形雷达调度指挥透光窗
+  // 360-degree panoramic circular radar-control glazing
   const bridgeRingGeo = new THREE.TorusGeometry(3.6, 1.1, 16, 32);
   const bridgeRing = new THREE.Mesh(bridgeRingGeo, glassDayMat);
   bridgeRing.position.set(0, t4Y + t4Height + 9.5, bldgCenterZ + 10);
   bridgeRing.rotateX(Math.PI / 2);
   nightWindows.push(bridgeRing);
 
-  // 不锈钢通信与海事雷达天线桅杆
+  // Stainless-steel communications and marine radar antenna mast
   const spireMast = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.42, 16, 12), metalMat);
   spireMast.position.set(0, t4Y + t4Height + 20.0, bldgCenterZ + 10);
 
-  // 红色航空航空障碍指示信标 (Red Aviation Obstruction Beacon)
+  // Red aviation obstruction beacon
   const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 12), beaconMat);
   beacon.position.set(0, t4Y + t4Height + 28.0, bldgCenterZ + 10);
   beacon.userData.skipLines = true;
@@ -481,7 +481,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
   cruiseGroup.add(towerCone, bridgeRing, spireMast, beacon);
   group.add(cruiseGroup);
 
-  // 7. 岛头半圆形揽胜观景广场 (Bow Scenic Observation Plaza)
+  // 7. Semicircular Bow Scenic Observation Plaza
   const plazaGeo = new THREE.CylinderGeometry(28, 28, 0.3, 48);
   const plaza = new THREE.Mesh(plazaGeo, plazaGoldMat);
   plaza.position.set(0, 7.35, 198);
@@ -495,14 +495,14 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
   plazaLawn.userData.skipLines = true;
   group.add(plazaLawn);
 
-  // 8. 南侧海事综合救援巡航专用码头 (modelHeading=-75 下 +X 为南侧)
+  // 8. South-side Maritime Rescue & Patrol Wharf (+X is south under modelHeading=-75)
   const wharfGeo = new THREE.BoxGeometry(26, 3.8, 48);
   const wharf = new THREE.Mesh(wharfGeo, islandConcreteMat);
   wharf.position.set(98, 3.8, 10);
   wharf.userData.skipLines = true;
   group.add(wharf);
 
-  // 码头下部支撑桩基 (Marine Concrete Pilings)
+  // Marine concrete support pilings under the wharf
   for (let px = 90; px <= 106; px += 8) {
     for (let pz = -10; pz <= 30; pz += 12) {
       const piling = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 4.2, 12), islandConcreteMat);
@@ -511,7 +511,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 两艘海事救援巡逻艇 (Patrol Boats)
+  // Two maritime rescue patrol boats
   for (let b = 0; b < 2; b++) {
     const boatZ = -2 + b * 20;
     const boatHullGeo = new THREE.BoxGeometry(5.2, 2.2, 14);
@@ -522,7 +522,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
     group.add(boatHull, boatCabin);
   }
 
-  // 8b. 跨海高架桥与隧道敞开段连续暖白路灯带 + 岛头/码头红绿海事航标灯
+  // 8b. Continuous warm-white viaduct & tunnel-ramp streetlights + red/green marine navigation beacons at bow/wharf
   const roadStripMat = new THREE.MeshStandardMaterial({
     color: 0xfef9c3,
     emissive: new THREE.Color(0xfff1c1),
@@ -554,7 +554,7 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
     group.add(nav);
   }
 
-  // 9. 昼夜模式切换联动响应 (Day / Night Mode Handler)
+  // 9. Day / Night Mode Handler
   group.userData.setNightMode = (isNight: boolean) => {
     lampGlowMat.emissiveIntensity = isNight ? 2.6 : 0.0;
     roadStripMat.emissiveIntensity = isNight ? 1.85 : 0.0;
@@ -569,4 +569,4 @@ export function createHZMB(_kit: SurfaceKit): THREE.Group {
   return group;
 }
 
-// --- 16. 旧金山金门大桥 (Golden Gate Bridge) 精细化与精准南北朝向重构 ---
+// --- 16. Golden Gate Bridge (San Francisco) ---

@@ -1,5 +1,5 @@
 /**
- * 地标模块统一聚合入口。
- * 核心实现已拆解至 src/landmarks/ 目录下的 27 个独立模块与工具集。
+ * Unified entry point for landmark modules.
+ * Core implementations are split across 27 standalone modules and utilities under src/landmarks/.
  */
 export * from "./landmarks/index";

@@ -3,7 +3,7 @@ import { type SurfaceKit } from "../surfaces";
 import { box, cyl, stone } from "./_shared";
 
 /**
- * 伦佐·皮亚诺（Renzo Piano）1 号航站楼银钛波浪屋顶程序化纹理
+ * Procedural silver-titanium wave-roof texture for Renzo Piano's Terminal 1
  */
 function makeKixRoofTexture(): THREE.CanvasTexture {
   const w = 512;
@@ -21,7 +21,7 @@ function makeKixRoofTexture(): THREE.CanvasTexture {
   g.fillStyle = bg;
   g.fillRect(0, 0, w, h);
 
-  // 82,000 块不锈钢金属屋面板的纵向条纹接缝与天窗光带
+  // Longitudinal seam stripes and skylight bands across 82,000 stainless-steel roof panels
   for (let y = 0; y < h; y += 16) {
     g.fillStyle = "rgba(100, 116, 139, 0.28)";
     g.fillRect(0, y, w, 1.5);
@@ -42,7 +42,7 @@ function makeKixRoofTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 航站楼通透玻璃幕墙纹理（日间银蓝反光 / 夜间候机大厅暖白灯火）
+ * Transparent terminal glass curtain-wall texture (silver-blue daytime reflection / warm-white nighttime concourse glow)
  */
 function makeKixGlassTexture(isNight: boolean): THREE.CanvasTexture {
   const w = 512;
@@ -60,7 +60,7 @@ function makeKixGlassTexture(isNight: boolean): THREE.CanvasTexture {
     g.fillStyle = bg;
     g.fillRect(0, 0, w, h);
 
-    // 候机长廊多层暖白室内灯光带
+    // Multi-level warm-white interior lighting bands along the concourse
     for (const [ry, rh, color] of [
       [34, 54, "rgba(255, 238, 196, 0.85)"],
       [112, 62, "rgba(255, 245, 218, 0.92)"],
@@ -79,7 +79,7 @@ function makeKixGlassTexture(isNight: boolean): THREE.CanvasTexture {
     g.fillRect(0, 0, w, h);
   }
 
-  // 竖向钢结构幕墙立挺与水平楼板遮阳板
+  // Vertical steel curtain-wall mullions and horizontal floor-slab sunshades
   for (let x = 0; x < w; x += 24) {
     g.fillStyle = isNight ? "rgba(10, 18, 32, 0.72)" : "rgba(236, 244, 252, 0.78)";
     g.fillRect(x, 0, 3, h);
@@ -98,11 +98,11 @@ function makeKixGlassTexture(isNight: boolean): THREE.CanvasTexture {
 }
 
 /**
- * 构建伦佐·皮亚诺主楼经典流线型波浪翼面屋顶截面（沿 Z 轴宽度 140m，最高 38m）
+ * Builds Renzo Piano's iconic streamlined airfoil wave-roof cross-section (140m wide along Z, 38m max height)
  */
 function createMainRoofProfileShape(): THREE.Shape {
   const s = new THREE.Shape();
-  // X 为截面宽（对应最终旋转后的 Z 轴：-70m 陆侧 -> +70m 空侧）
+  // X is section width (maps to Z axis after rotation: -70m landside -> +70m airside)
   const pts: Array<[number, number]> = [
     [-72, 23.0],
     [-58, 29.5],
@@ -117,7 +117,7 @@ function createMainRoofProfileShape(): THREE.Shape {
   for (let i = 1; i < pts.length; i++) {
     s.lineTo(pts[i][0], pts[i][1]);
   }
-  // 屋顶厚度 2.2m，回折闭合
+  // 2.2m roof thickness, folded back to close the profile
   for (let i = pts.length - 1; i >= 0; i--) {
     s.lineTo(pts[i][0], pts[i][1] - 2.2);
   }
@@ -126,13 +126,13 @@ function createMainRoofProfileShape(): THREE.Shape {
 }
 
 /**
- * 44. 大阪关西国际机场（Kansai International Airport · KIX）高标准工程重构：
- * - 伦佐·皮亚诺设计的世界最长单体航站楼（1 号航站楼全长 1,672 m：318 m 波浪屋顶主楼 + 2×677 m 渐变翼形指廊）
- * - 38 座登机廊桥与 20 架停靠机坪的宽体/窄体客机（ANA 蓝 / JAL 红 / Peach 粉涂装）
- * - 86.4 m 雕塑感空中交通管制塔、JR/南海关西机场站、空中连廊与 Aeroplaza 综合体
- * - 一期 A 跑道（06R/24L · 3,500 m）与二期 B 跑道（06L/24R · 4,000 m）、2 号航站楼及跨海滑行联络桥
- * - 3,750 m 世界最长双层公铁两用钢桁架联络桥（Sky Gate Bridge R）
- * - 完整航空跑道/滑行道/进近灯光夜景系统（白/绿/红跑道灯 + 钴蓝滑行道灯 + 暖白航站楼幕墙）
+ * 44. Kansai International Airport (Osaka, KIX) engineering reconstruction:
+ * - World's longest single-building terminal designed by Renzo Piano (Terminal 1: 1,672m total = 318m wave-roof main hall + 2x677m tapering wing concourses)
+ * - 38 jet bridges and 20 parked widebody/narrowbody airliners (ANA blue / JAL red / Peach magenta liveries)
+ * - 86.4m sculptural ATC Control Tower, JR/Nankai Kansai Airport Station, skybridge, and Aeroplaza complex
+ * - Phase 1 Runway A (06R/24L, 3,500m), Phase 2 Runway B (06L/24R, 4,000m), Terminal 2, and connecting taxiway bridge
+ * - 3,750m world's longest double-deck road-rail steel truss bridge (Sky Gate Bridge R)
+ * - Complete nighttime airfield lighting (white/green/red runway lights + cobalt-blue taxiway lights + warm-white terminal glazing)
  */
 export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -184,19 +184,19 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
   const glassMeshes: THREE.Mesh[] = [];
 
   // =========================================================================
-  // 1. 伦佐·皮亚诺 1 号航站楼：318 m 波浪屋顶中央主楼（x = -159 .. +159, z = -70 .. +70）
+  // 1. Renzo Piano Terminal 1: 318m wave-roof central main hall (x = -159 .. +159, z = -70 .. +70)
   // =========================================================================
   const mainLen = 318;
   const roofShape = createMainRoofProfileShape();
   const mainRoofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: mainLen, bevelEnabled: false });
-  // 旋转使拉伸轴沿 X（-159 -> +159），截面沿 Z（-72 -> +72）
+  // Rotate so extrusion runs along X (-159 -> +159) and cross-section runs along Z (-72 -> +72)
   mainRoofGeo.rotateY(Math.PI / 2);
   mainRoofGeo.translate(-mainLen / 2, 0, 0);
   const mainRoof = new THREE.Mesh(mainRoofGeo, roofMat);
   mainRoof.userData.keepUv = true;
   root.add(mainRoof);
 
-  // 主楼屋顶外露 22 道弧形银钢桁架肋拱（Renzo Piano 标志性力学肋骨）
+  // 22 exposed curved silver-steel truss arch ribs on the main-hall roof (Renzo Piano signature structural ribs)
   const ribGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 1.8, bevelEnabled: false });
   ribGeo.rotateY(Math.PI / 2);
   for (let i = 0; i <= 20; i++) {
@@ -207,21 +207,21 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
     root.add(rib);
   }
 
-  // 主楼内部通透玻璃幕墙主体（4 层出发/到达大厅）
+  // Main-hall transparent glass curtain-wall body (4-level departures/arrivals concourse)
   const mainBody = new THREE.Mesh(new THREE.BoxGeometry(mainLen - 10, 24.0, 124), glassMatDay);
   mainBody.position.set(0, 12.0, 0);
   mainBody.userData.keepUv = true;
   glassMeshes.push(mainBody);
   root.add(mainBody);
 
-  // 主楼陆侧（-Z）双层高架出发/到达车道与玻璃雨棚
+  // Landside (-Z) double-deck elevated departures/arrivals roadway and glass canopy
   box(root, concreteMat, 360, 1.4, 24, 0, 9.2, -82);
   box(root, silverSteelMat, 280, 0.8, 16, 0, 16.5, -76);
-  // 高架桥墩
+  // Elevated roadway piers
   for (let px = -150; px <= 150; px += 30) {
     cyl(root, concreteMat, 1.1, 1.25, 9.2, px, 0, -82, 8);
   }
-  // 两侧弧形高架引道坡道
+  // Curved elevated approach ramps on both sides
   for (const side of [-1, 1] as const) {
     const ramp = new THREE.Mesh(new THREE.BoxGeometry(110, 1.2, 16), concreteMat);
     ramp.position.set(side * 228, 4.8, -88);
@@ -230,7 +230,7 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
   }
 
   // =========================================================================
-  // 2. 南北双翼指廊（各 677 m，总长精确 1,672 m，沿翼尖优雅微弧收分以保证塔台视线）
+  // 2. North and south wing concourses (677m each, exact 1,672m total length, gently curving and tapering for ATC sightlines)
   // =========================================================================
   const wingLen = 677;
   const segsPerWing = 8;
@@ -240,21 +240,21 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
     for (let s = 0; s < segsPerWing; s++) {
       const t0 = s / segsPerWing;
       const tMid = (s + 0.5) / segsPerWing;
-      // 高度从 26m 平滑收分至翼尖 14.5m，宽度从 38m 收分至 24m
+      // Height tapers smoothly from 26m to 14.5m at wingtips; width tapers from 38m to 24m
       const h = 25.5 - tMid * 11.0;
       const d = 38.0 - tMid * 13.5;
       const cx = side * (mainLen / 2 + tMid * wingLen);
-      // 伦佐·皮亚诺翼廊轻微弧向空侧（+Z），形成滑翔机展翼剪影
+      // Renzo Piano wing concourses curve subtly toward airside (+Z) in a glider-wing silhouette
       const cz = 18.0 + Math.sin(tMid * Math.PI * 0.5) * 16.0;
 
-      // 翼廊玻璃幕墙主楼
+      // Wing concourse glass curtain-wall body
       const wBody = new THREE.Mesh(new THREE.BoxGeometry(segLen + 0.6, h - 3.0, d - 3.5), glassMatDay);
       wBody.position.set(cx, (h - 3.0) / 2, cz);
       wBody.userData.keepUv = true;
       glassMeshes.push(wBody);
       root.add(wBody);
 
-      // 流线型浅拱银白翼形金属屋顶（平滑无缝延展，还原伦佐·皮亚诺滑翔机翼面）
+      // Streamlined shallow-arch silver-white airfoil metal roof (seamless glider-wing profile)
       const halfD = d * 0.54;
       const archH = 2.6 - tMid * 0.9;
       const wRoofShape = new THREE.Shape();
@@ -272,7 +272,7 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
       wRoof.userData.skipLines = true;
       root.add(wRoof);
 
-      // 翼廊屋顶横向银钢肋拱
+      // Transverse silver-steel roof ribs along the wing concourses
       const xRib = side * (mainLen / 2 + t0 * wingLen);
       const wRibGeo = new THREE.ExtrudeGeometry(wRoofShape, { depth: 1.2, bevelEnabled: false, curveSegments: 12 });
       wRibGeo.rotateY(Math.PI / 2);
@@ -284,7 +284,7 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
   }
 
   // =========================================================================
-  // 3. 38 座登机廊桥（Jet Bridges）+ 20 架国际/日航宽体客机（InstancedMesh 高性能精细建模）
+  // 3. 38 Jet Bridges + 20 international/Japanese widebody airliners (high-performance InstancedMesh)
   // =========================================================================
   const gatePositions: Array<{ x: number; z: number; wingZ: number }> = [];
   for (const side of [-1, 1] as const) {
@@ -318,13 +318,13 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
   pbbColInst.instanceMatrix.needsUpdate = true;
   root.add(pbbInst, pbbColInst);
 
-  // 停靠机坪的 20 架民航客机（机身 + 后掠主翼 + 尾翼 + 双发引擎，含 ANA 蓝 / JAL 红 / Peach 紫红垂尾）
+  // 20 parked commercial airliners (fuselage + swept wings + tail + twin engines, ANA blue / JAL red / Peach magenta tails)
   const planeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28, metalness: 0.18 });
   const tailMats = [
-    new THREE.MeshStandardMaterial({ color: 0x0f3b8c, roughness: 0.35 }), // ANA 全日空蓝
-    new THREE.MeshStandardMaterial({ color: 0xc8102e, roughness: 0.35 }), // JAL 日航红
-    new THREE.MeshStandardMaterial({ color: 0xc026d3, roughness: 0.35 }), // Peach 乐桃紫红
-    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 }), // 国际航司天蓝
+    new THREE.MeshStandardMaterial({ color: 0x0f3b8c, roughness: 0.35 }), // ANA blue
+    new THREE.MeshStandardMaterial({ color: 0xc8102e, roughness: 0.35 }), // JAL red
+    new THREE.MeshStandardMaterial({ color: 0xc026d3, roughness: 0.35 }), // Peach magenta
+    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 }), // International carrier sky blue
   ];
   const fuselageGeo = new THREE.CylinderGeometry(2.4, 2.4, 46, 12);
   fuselageGeo.rotateX(Math.PI / 2);
@@ -359,7 +359,7 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
     mainWing.position.set(0, 3.8, -2);
     ag.add(mainWing);
 
-    // 左右双发涡扇发动机短舱
+    // Left and right twin turbofan engine nacelles
     for (const ex of [-9.5, 9.5]) {
       const eng = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.25, 4.8, 10), darkSteelMat);
       eng.rotation.x = Math.PI / 2;
@@ -381,16 +381,16 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
   }
 
   // =========================================================================
-  // 4. 86.4 m 关西机场空中交通管制塔（Control Tower）+ 关西机场站 + Aeroplaza
+  // 4. 86.4m Kansai Airport ATC Control Tower + Kansai Airport Station + Aeroplaza
   // =========================================================================
   const towerGrp = new THREE.Group();
-  // 塔楼底层技术楼
+  // Tower base technical building
   box(towerGrp, concreteMat, 36, 14, 28, 0, 0, 0);
-  // 标志性倒锥微收分钢混塔身（高 70m）
+  // Iconic inverted-taper reinforced-concrete shaft (70m tall)
   cyl(towerGrp, silverSteelMat, 5.2, 7.6, 56, 0, 14, 0, 12);
-  // 顶部外挑控制层托盘
+  // Cantilevered upper control-level deck
   cyl(towerGrp, silverSteelMat, 10.6, 5.8, 5.2, 0, 70, 0, 8);
-  // 八边形倾斜全景玻璃指挥室（ATC Cab）
+  // Octagonal raked panoramic glass ATC cab
   const atcCabMat = new THREE.MeshStandardMaterial({
     color: 0x3b6e8c,
     emissive: 0xffd996,
@@ -401,7 +401,7 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
   const atcCab = new THREE.Mesh(new THREE.CylinderGeometry(11.4, 9.8, 5.4, 8), atcCabMat);
   atcCab.position.set(0, 77.9, 0);
   towerGrp.add(atcCab);
-  // 塔顶檐盖与白色球形气象/场面监视雷达罩（总高 86.4m）
+  // Tower roof cap and white spherical weather/surface radar radome (86.4m total height)
   cyl(towerGrp, silverSteelMat, 11.8, 11.8, 1.4, 0, 80.6, 0, 8);
   const radome = new THREE.Mesh(new THREE.SphereGeometry(2.8, 14, 10), planeWhiteMat);
   radome.position.set(0, 84.4, 0);
@@ -418,18 +418,18 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
   towerGrp.position.set(225, 0, -155);
   root.add(towerGrp);
 
-  // JR / 南海电铁关西机场站（Kansai Airport Station）与跨路玻璃连廊
+  // JR / Nankai Electric Railway Kansai Airport Station and cross-road glass skybridge
   box(root, silverSteelMat, 220, 14, 44, 0, 0, -142);
   const stationGlass = new THREE.Mesh(new THREE.BoxGeometry(214, 7.5, 45.2), glassMatDay);
   stationGlass.position.set(0, 9.0, -142);
   stationGlass.userData.keepUv = true;
   glassMeshes.push(stationGlass);
   root.add(stationGlass);
-  // 航站楼 <-> 铁路站 <-> Aeroplaza 玻璃空中连廊
+  // Glass aerial walkway linking Terminal 1 <-> Rail Station <-> Aeroplaza
   box(root, silverSteelMat, 34, 6.2, 68, 0, 10.5, -102);
   box(root, silverSteelMat, 28, 6.2, 54, 0, 10.5, -190);
 
-  // Aeroplaza 酒店及商业综合体（陆侧 z = -245）
+  // Aeroplaza hotel and commercial complex (landside z = -245)
   box(root, concreteMat, 186, 32, 64, 0, 0, -246);
   const aeroGlass = new THREE.Mesh(new THREE.BoxGeometry(180, 26, 65.4), glassMatDay);
   aeroGlass.position.set(0, 16, -246);
@@ -437,12 +437,12 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
   glassMeshes.push(aeroGlass);
   root.add(aeroGlass);
 
-  // 立体停车楼 P1 & P2（紧邻铁路站东西两侧）
+  // Multi-story parking garages P1 & P2 (flanking the rail station to east and west)
   box(root, concreteMat, 130, 18, 68, -220, 0, -155);
   box(root, concreteMat, 130, 18, 68, 220, 0, -240);
 
   // =========================================================================
-  // 5. 真实机场夜间光照：T1 停机坪高杆点状泛光群 + 跑道/滑行道离散红/绿/白/蓝信标灯阵
+  // 5. Authentic nighttime airport lighting: T1 apron high-mast floodlight clusters + discrete red/green/white/blue runway & taxiway beacons
   // =========================================================================
   const mastLampMat = new THREE.MeshStandardMaterial({
     color: 0xfef9c3,
@@ -457,7 +457,7 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
-  // 沿南北两翼指廊停机坪（z = +58）布置高杆点状泛光灯塔与地面光斑
+  // High-mast apron floodlight poles and ground pools along both wing concourses (z = +58)
   const mastXs = [-560, -400, -240, -90, 90, 240, 400, 560];
   for (const mx of mastXs) {
     cyl(root, silverSteelMat, 0.45, 0.72, 22, mx, 0, 58, 8);
@@ -473,7 +473,7 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
     root.add(pool);
   }
 
-  // 跑道与滑行道离散信标灯阵（白跑道边灯、绿入口灯、红末端灯、蓝滑行道灯）
+  // Discrete runway and taxiway beacon arrays (white runway edge, green threshold, red end, blue taxiway lights)
   const rwyWhiteMat = new THREE.MeshStandardMaterial({
     color: 0xf8fafc,
     emissive: new THREE.Color(0xf8fafc),
@@ -496,7 +496,7 @@ export function createKansaiAirport(_kit: SurfaceKit): THREE.Group {
   });
   const beaconDotGeo = new THREE.SphereGeometry(1.15, 6, 6);
 
-  // 平行主跑道（z = +260 与 z = +315）离散边灯与端头红绿信标
+  // Parallel main runways (z = +260 and z = +315) discrete edge lights and red/green threshold beacons
   for (let i = -9; i <= 9; i++) {
     const rx = i * 75;
     for (const rz of [260, 315]) {

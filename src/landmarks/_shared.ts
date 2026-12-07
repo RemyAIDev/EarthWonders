@@ -64,13 +64,13 @@ export function frustumGeo(base: number, top: number, height: number) {
     [-hb, 0, -hb], [hb, 0, -hb], [hb, 0, hb], [-hb, 0, hb],
     [-ht, height, -ht], [ht, height, -ht], [ht, height, ht], [-ht, height, ht],
   ];
-  // 4 个独立侧面 + 顶面（非索引化以提供清晰法线与标准 [0, 1] 面内 UV，避免 CanvasTexture 被拉扯）
+  // 4 separate side faces + top face (non-indexed for crisp normals and standard [0, 1] per-face UVs, avoiding CanvasTexture stretching)
   const quads: Array<[number, number, number, number]> = [
-    [1, 0, 4, 5], // -Z 面
-    [2, 1, 5, 6], // +X 面
-    [3, 2, 6, 7], // +Z 面
-    [0, 3, 7, 4], // -X 面
-    [4, 7, 6, 5], // +Y 顶面
+    [1, 0, 4, 5], // -Z face
+    [2, 1, 5, 6], // +X face
+    [3, 2, 6, 7], // +Z face
+    [0, 3, 7, 4], // -X face
+    [4, 7, 6, 5], // +Y top face
   ];
   const pos: number[] = [];
   const uvs: number[] = [];
@@ -385,10 +385,10 @@ export function templeCourt(
 }
 
 /**
- * 为金字塔四面交汇处构建高精度、极具3D立体感的交角大脊线与棱角过渡：
- * 1. 4 条从底座四角直至塔尖直通的骨架棱角线（LineSegments）；
- * 2. 4 条微倒角实体石棱柱（TubeGeometry），在阳光照射下产生自然明暗分界；
- * 3. 塔尖 Benben 小金字塔尖顶。
+ * Build crisp, 3D-pronounced corner ridges and beveled edge transitions where the four pyramid faces meet:
+ * 1. 4 continuous skeleton ridge lines from base corners to apex (LineSegments);
+ * 2. 4 subtle chamfered stone edge strips (TubeGeometry) for natural light/shadow breaks in sunlight;
+ * 3. Benben capstone pyramidion at the apex.
  */
 export function addPyramidArrisFeatures(
   group: THREE.Group,
@@ -408,14 +408,14 @@ export function addPyramidArrisFeatures(
     new THREE.Vector3(-hb, y0, hb),
   ];
 
-  // (A) 4 条贯穿至塔尖的骨架棱角线 + 底面周长线
+  // (A) 4 skeleton corner ridge lines to the apex + base perimeter lines
   const linePositions = new Float32Array([
-    // 4条对角大脊线
+    // 4 diagonal corner ridges
     corners[0].x, y0, corners[0].z,  0, topY, 0,
     corners[1].x, y0, corners[1].z,  0, topY, 0,
     corners[2].x, y0, corners[2].z,  0, topY, 0,
     corners[3].x, y0, corners[3].z,  0, topY, 0,
-    // 底边闭合框
+    // Closed base perimeter
     corners[0].x, y0, corners[0].z,  corners[1].x, y0, corners[1].z,
     corners[1].x, y0, corners[1].z,  corners[2].x, y0, corners[2].z,
     corners[2].x, y0, corners[2].z,  corners[3].x, y0, corners[3].z,
@@ -437,9 +437,9 @@ export function addPyramidArrisFeatures(
   skeleton.renderOrder = 2;
   group.add(skeleton);
 
-  // (B) 四角立体微倒角石棱（实体几何）：
-  // 在阳光漫反射下，形成向阳微亮、背光微暗的 45° 倒角棱带，
-  // 彻底打破两个三角面贴图平铺交汇无分割的平面感。
+  // (B) Solid chamfered corner stone strips:
+  // Under diffuse sunlight, creates a 45-degree beveled ridge that catches light on one side and shades the other,
+  // breaking up the flat seam where two tiled triangular faces meet.
   const ribRadius = Math.max(0.35, Math.min(1.2, base * 0.005));
   const ribMat = stone(ribColor, 0.92, 0.03);
   for (const c of corners) {
@@ -450,7 +450,7 @@ export function addPyramidArrisFeatures(
     group.add(ribMesh);
   }
 
-  // (C) 塔尖 Benben 顶石
+  // (C) Apex Benben capstone
   const capSize = Math.max(1.8, ribRadius * 3.6);
   const cap = new THREE.Mesh(pyramidGeo(capSize, capSize * 0.85), stone(ribColor, 0.88, 0.05));
   cap.position.set(0, topY - capSize * 0.25, 0);
@@ -483,7 +483,7 @@ export function coursedPyramid(
     size = next;
   }
 
-  // 强化四角大脊线与倒角立体棱柱
+  // Reinforce the four corner ridges and chamfered stone strips
   addPyramidArrisFeatures(group, base, height, y0);
 
   group.position.set(x, 0, z);
@@ -511,4 +511,4 @@ export function serpentHead(parent: THREE.Object3D, material: Mat, x: number, z:
   parent.add(head);
 }
 
-/** 吉萨：分层砌石、哈夫拉顶层塔拉灰岩、狮身人面像与堤道。 */
+/** Giza: stepped masonry courses, Khafre's Tura limestone cap, Great Sphinx, and causeway. */

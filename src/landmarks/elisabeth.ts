@@ -16,7 +16,7 @@ function makeStainlessCladdingTexture(): THREE.CanvasTexture {
   g.fillStyle = grad;
   g.fillRect(0, 0, w, h);
 
-  // 垂直不锈钢立边咬合接缝 (Standing-seam stainless cladding ribs)
+  // Vertical standing-seam stainless cladding ribs
   const cols = 16;
   const cw = w / cols;
   for (let i = 0; i < cols; i++) {
@@ -27,7 +27,7 @@ function makeStainlessCladdingTexture(): THREE.CanvasTexture {
     g.fillRect(x + 2, 0, 1.5, h);
   }
 
-  // 水平板片拼缝与铆钉线
+  // Horizontal panel seams and rivet lines
   const rows = 6;
   const rh = h / rows;
   for (let r = 0; r < rows; r++) {
@@ -54,7 +54,7 @@ function makeSolarPvTexture(): THREE.CanvasTexture {
   g.fillStyle = "#0b1a36";
   g.fillRect(0, 0, w, h);
 
-  // 单晶硅光伏电池片网格与银色汇流条
+  // Monocrystalline silicon PV cell grid and silver busbars
   const cols = 8;
   const rows = 12;
   const cw = w / cols;
@@ -85,9 +85,10 @@ function makeSolarPvTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 26. 比利时伊丽莎白公主南极站 (Princess Elisabeth Antarctica)
- * 全球首座“零排放”极地科考站：架空不锈钢多面体航天器式主楼、花岗岩冰原岛峰地基、
- * L 型技术车库附楼、建筑一体化光伏阵列、SATCOM 卫星天线与 9 座极地风力发电机群。
+ * 26. Princess Elisabeth Antarctica (Belgium)
+ * World's first "zero-emission" polar research station: elevated aerodynamic stainless-steel
+ * polyhedral main building on granite nunatak bedrock, L-shaped technical garage annex,
+ * building-integrated PV arrays, SATCOM dish, and 9 polar wind turbines.
  */
 export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   const group = new THREE.Group();
@@ -96,7 +97,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   const steelTex = makeStainlessCladdingTexture();
   const pvTex = makeSolarPvTexture();
 
-  // 基础材质
+  // Base materials
   const graniteMat = new THREE.MeshStandardMaterial({
     color: 0x3b3735,
     roughness: 0.92,
@@ -140,7 +141,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
     metalness: 0.35,
   });
 
-  // 昼夜切换动态材质
+  // Dynamic day/night materials
   const windowMat = new THREE.MeshStandardMaterial({
     color: 0x3b6ea5,
     roughness: 0.18,
@@ -171,11 +172,11 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   });
 
   // =========================================================================
-  // 1. 乌茨泰宁冰原岛峰（Utsteinen Nunatak）雪原台地与裸露花岗岩山脊
+  // 1. Utsteinen Nunatak snow plateau and exposed granite ridge
   // =========================================================================
-  // 去除外围大圆形雪盘，花岗岩冰原岛峰基岩直接植根南极雪原卫星底图（y = 0）
+  // No artificial circular snow disc; granite nunatak bedrock roots directly into Antarctic satellite ground (y = 0)
 
-  // 主楼下方隆起的花岗岩脊基岩（锚固钢支柱）
+  // Raised granite ridge bedrock beneath the main building (anchoring steel stilts)
   const ridgeRocks: Array<[number, number, number, number, number, number, number]> = [
     [0, 0.9, -2, 13.5, 2.2, 9.5, 0.12],
     [-9.5, 0.7, -4.5, 7.2, 1.8, 6.2, -0.35],
@@ -196,7 +197,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   }
 
   // =========================================================================
-  // 2. 架空镀锌钢构支腿与斜撑（抵御南极强下降风并防止积雪掩埋）
+  // 2. Elevated galvanized steel legs and diagonal braces (resisting katabatic winds and snowdrift burial)
   // =========================================================================
   const hullBottomY = 4.6;
   const strutCoords: Array<[number, number, number, number]> = [
@@ -221,22 +222,22 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
 
   for (const [bx, bz, tx, tz] of strutCoords) {
     group.add(makeStrut(new THREE.Vector3(bx, 1.1, bz), new THREE.Vector3(tx, hullBottomY + 0.3, tz), 0.24));
-    // 对称 V 形斜撑
+    // Symmetric V-shaped diagonal braces
     group.add(makeStrut(new THREE.Vector3(bx * 0.82, 1.2, bz), new THREE.Vector3(tx, hullBottomY + 0.3, tz), 0.16));
   }
-  // 底部环梁桁架
+  // Lower ring-beam truss
   const underFrame = new THREE.Mesh(new THREE.BoxGeometry(17.6, 0.55, 8.8), darkSteelMat);
   underFrame.position.set(0, hullBottomY - 0.1, -1.5);
   group.add(underFrame);
 
   // =========================================================================
-  // 3. 标志性流线多面体不锈钢主楼（空气动力学抗风外壳）
+  // 3. Iconic streamlined polyhedral stainless-steel main building (aerodynamic wind-resistant shell)
   // =========================================================================
   const mainHullGroup = new THREE.Group();
   mainHullGroup.position.set(0, hullBottomY, -1.5);
   group.add(mainHullGroup);
 
-  // 左右翼空气动力学八边形截面（沿 X 轴挤出，两端内收折角）
+  // Left/right wing aerodynamic octagonal cross-section (extruded along X, tapered at both ends)
   const wingProfile = new THREE.Shape();
   wingProfile.moveTo(-5.2, 0.0);
   wingProfile.lineTo(5.2, 0.0);
@@ -260,7 +261,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   const wingMesh = new THREE.Mesh(wingGeo, stainlessMat);
   mainHullGroup.add(wingMesh);
 
-  // 中央突出垂直核心塔（入口气闸 + 指挥瞭望舱 + 比利时国旗）
+  // Central projecting vertical core tower (entry airlock + command cupola + Belgian flag)
   const coreShape = new THREE.Shape();
   coreShape.moveTo(-2.4, -5.8);
   coreShape.lineTo(2.4, -5.8);
@@ -284,7 +285,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   coreMesh.position.set(0, -0.35, 0);
   mainHullGroup.add(coreMesh);
 
-  // 屋顶玻璃采光顶穹与设备观测平台
+  // Rooftop glass skylight dome and equipment observation platform
   const skylightBase = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.4, 1.25, 8), stainlessMat);
   skylightBase.position.set(0, 7.6, -0.5);
   mainHullGroup.add(skylightBase);
@@ -293,7 +294,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   skylightGlass.position.set(0, 8.35, -0.5);
   mainHullGroup.add(skylightGlass);
 
-  // 入口正面比利时三色国旗标牌（黑 / 黄 / 红）
+  // Belgian tricolor flag plaque at front entrance (black / yellow / red)
   const flagZ = 8.18;
   const flagY = 6.25;
   const flagColors = [0x111827, 0xfacc15, 0xdc2626];
@@ -307,7 +308,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
     mainHullGroup.add(stripe);
   });
 
-  // 入口红色保温气闸门与户外钢梯
+  // Red insulated entrance airlock door and exterior steel stairs
   const entryDoor = new THREE.Mesh(new THREE.BoxGeometry(1.45, 2.35, 0.14), accentRedMat);
   entryDoor.position.set(0, 1.45, 8.12);
   mainHullGroup.add(entryDoor);
@@ -317,7 +318,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   entryLight.userData.skipLines = true;
   mainHullGroup.add(entryLight);
 
-  // 入口钢构登站阶梯（通向地面雪坡）
+  // Exterior steel entry staircase leading down to the snow slope
   const stairPlatform = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.22, 1.8), darkSteelMat);
   stairPlatform.position.set(0, 0.2, 9.0);
   mainHullGroup.add(stairPlatform);
@@ -327,7 +328,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   stairRamp.rotation.x = 0.68;
   mainHullGroup.add(stairRamp);
 
-  // 三层中空保温全景观测窗（主翼前后立面 + 中央塔瞭望窗）
+  // Triple-glazed insulated panoramic observation windows (main wing facades + central tower cupola)
   const addWindowStrip = (x: number, y: number, z: number, w: number, h: number, rotY = 0) => {
     const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.16, h + 0.16, 0.16), darkSteelMat);
     frame.position.set(x, y, z);
@@ -342,23 +343,23 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
     mainHullGroup.add(glass);
   };
 
-  // 中央塔顶部三面瞭望窗
+  // Three-sided observation windows at top of central tower
   addWindowStrip(0, 4.35, 8.12, 1.5, 1.35, 0);
   addWindowStrip(-2.35, 4.35, 7.25, 1.15, 1.35, -0.58);
   addWindowStrip(2.35, 4.35, 7.25, 1.15, 1.35, 0.58);
 
-  // 左右翼前后立面连续观察窗带
+  // Continuous observation window ribbons on front/back of main wings
   for (const side of [-1, 1]) {
     for (let i = 0; i < 4; i++) {
       const wx = side * (4.7 + i * 1.75);
       addWindowStrip(wx, 2.35, 7.36, 1.25, 1.05, 0);
       addWindowStrip(wx, 2.35, -7.36, 1.25, 1.05, 0);
     }
-    // 翼端斜角窗
+    // Chamfered wing-tip windows
     addWindowStrip(side * 11.95, 2.35, 0, 2.8, 1.05, Math.PI / 2);
   }
 
-  // 主楼斜坡面建筑一体化光伏电池板（BIPV）
+  // Building-integrated photovoltaic panels (BIPV) on sloped main-building roofs
   const wingSlopeAngle = Math.atan2(2.1, 2.0); // ~46.4 deg
   for (const side of [-1, 1]) {
     const pvFront = new THREE.Mesh(new THREE.BoxGeometry(7.2, 2.1, 0.12), pvMat);
@@ -374,7 +375,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
     mainHullGroup.add(pvRear);
   }
 
-  // 屋顶气象观测桅杆与光热集热板
+  // Rooftop weather mast and solar-thermal collector panels
   const roofMast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 4.5, 8), darkSteelMat);
   roofMast.position.set(-4.2, 7.8, -1.5);
   mainHullGroup.add(roofMast);
@@ -393,23 +394,23 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   }
 
   // =========================================================================
-  // 4. L 型保温技术附楼与极地车库（实景标志性白色长条附楼 + 立面光伏墙）
+  // 4. L-shaped insulated technical annex and polar garage (iconic long white annex + facade PV wall)
   // =========================================================================
   const annexGroup = new THREE.Group();
   annexGroup.position.set(3.5, 0.2, 17.5);
   group.add(annexGroup);
 
-  // 主车库长廊（沿 X 轴展开）
+  // Main garage hall (extending along X axis)
   const garageMain = new THREE.Mesh(new THREE.BoxGeometry(30.0, 4.0, 8.2), annexWallMat);
   garageMain.position.set(0, 2.0, 0);
   annexGroup.add(garageMain);
 
-  // 垂直侧翼工作间
+  // Perpendicular side-wing workshop
   const garageWing = new THREE.Mesh(new THREE.BoxGeometry(8.4, 3.8, 12.5), annexWallMat);
   garageWing.position.set(14.0, 1.9, -6.2);
   annexGroup.add(garageWing);
 
-  // 车库正面立面光伏阵列（大面积深蓝立面光伏板）
+  // Front facade PV array (large deep-blue vertical solar wall)
   const facadePvLeft = new THREE.Mesh(new THREE.BoxGeometry(8.2, 2.8, 0.12), pvMat);
   facadePvLeft.position.set(-9.5, 2.1, 4.16);
   facadePvLeft.userData.skipLines = true;
@@ -420,7 +421,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   facadePvRight.userData.skipLines = true;
   annexGroup.add(facadePvRight);
 
-  // 车库敞开式检修门洞（夜间散发温暖橙光）
+  // Open garage maintenance bay door (emitting warm orange glow at night)
   const garageDoor = new THREE.Mesh(new THREE.BoxGeometry(4.6, 3.1, 0.25), hangarGlowMat);
   garageDoor.position.set(-2.0, 1.6, 4.08);
   garageDoor.userData.skipLines = true;
@@ -431,7 +432,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   garageLightBar.userData.skipLines = true;
   annexGroup.add(garageLightBar);
 
-  // 附楼屋顶倾斜光伏方阵
+  // Tilted rooftop PV arrays on the annex
   for (let i = 0; i < 4; i++) {
     const roofPv = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.6, 0.1), pvMat);
     roofPv.position.set(1.5 + i * 3.1, 4.65, 0.2);
@@ -440,13 +441,13 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
     annexGroup.add(roofPv);
   }
 
-  // 标志性天蓝色独立科考集装箱（停放于雪地坪）
+  // Iconic sky-blue freestanding research containers parked on the snow apron
   const scienceBox = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.9, 3.6), containerCyanMat);
   scienceBox.position.set(17.5, 1.65, 11.5);
   scienceBox.rotation.y = -0.22;
   annexGroup.add(scienceBox);
 
-  // 极地履带雪地车轮廓（Princess Elisabeth 补给车队）
+  // Tracked polar snowcat silhouettes (Princess Elisabeth supply convoy)
   const snowcat = new THREE.Group();
   snowcat.position.set(-5.5, 0.5, 9.8);
   snowcat.rotation.y = 0.35;
@@ -464,7 +465,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   annexGroup.add(snowcat);
 
   // =========================================================================
-  // 5. SATCOM 白色抛物面极地卫星通信天线
+  // 5. White parabolic SATCOM polar satellite dish
   // =========================================================================
   const satGroup = new THREE.Group();
   satGroup.position.set(-20.5, 0.2, 6.5);
@@ -478,7 +479,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   satColumn.position.y = 3.6;
   satGroup.add(satColumn);
 
-  // 抛物面天线锅（LatheGeometry）
+  // Parabolic dish reflector (LatheGeometry)
   const dishPts: THREE.Vector2[] = [];
   for (let i = 0; i <= 10; i++) {
     const r = (i / 10) * 3.1;
@@ -499,7 +500,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   dishMesh.userData.skipLines = true;
   dishAssembly.add(dishMesh);
 
-  // 馈源三脚支架与接收头
+  // Feed-horn tripod struts and receiver
   const feedHead = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.65, 10), darkSteelMat);
   feedHead.position.y = 2.05;
   dishAssembly.add(feedHead);
@@ -512,7 +513,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
   satGroup.add(dishAssembly);
 
   // =========================================================================
-  // 6. 9 座标志性极地风力发电机群（沿乌茨泰宁花岗岩山脊列阵）
+  // 6. Array of 9 iconic polar wind turbines (lined along the Utsteinen granite ridge)
   // =========================================================================
   const turbinePositions: Array<[number, number, number]> = [
     [-28, 0.2, -16],
@@ -557,7 +558,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
     }
     tGroup.add(rotor);
 
-    // 塔顶红色航空警示灯
+    // Red aviation warning beacon atop nacelle
     const warnLight = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), beaconMat);
     warnLight.position.set(0, 13.45, -0.3);
     warnLight.userData.skipLines = true;
@@ -566,7 +567,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
     group.add(tGroup);
   });
 
-  // 昼夜照明切换（窗光夜景 / 极夜航空信标 / 车库检修暖光）
+  // Day/night lighting switcher (night window glow / polar aviation beacons / warm garage bay light)
   group.userData.setNightMode = (isNight: boolean) => {
     if (isNight) {
       windowMat.color.setHex(0xffd27d);
@@ -603,7 +604,7 @@ export function createPrincessElisabethStation(_kit: SurfaceKit): THREE.Group {
     }
   };
 
-  // 保护自定义 CanvasTexture 网格不被 finishSurfaces() 默认 7m UV 覆盖
+  // Protect custom CanvasTexture meshes from finishSurfaces() default 7m UV override
   group.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
     if (mesh.isMesh && (mesh.material as THREE.MeshStandardMaterial)?.map instanceof THREE.CanvasTexture) {

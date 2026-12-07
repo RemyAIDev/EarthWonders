@@ -3,7 +3,7 @@ import { type SurfaceKit } from "../surfaces";
 import { box, cyl, stone } from "./_shared";
 
 /**
- * 程序化生成俄式红砖白石线脚墙面纹理（带拱形窄窗，支持昼/夜双贴图）
+ * Procedurally generates Russian red-brick wall texture with white-stone trim and narrow arched windows (day/night).
  */
 function makeRussianBrickMaps(night: boolean): { map: THREE.CanvasTexture | null; bumpMap: THREE.CanvasTexture | null } {
   if (typeof document === "undefined") return { map: null, bumpMap: null };
@@ -106,7 +106,7 @@ function makeRussianBrickMaps(night: boolean): { map: THREE.CanvasTexture | null
 }
 
 /**
- * 程序化生成无缝俄式红砖砌面贴图与同步凹凸贴图（无假窗，用于底层拱廊基座 Podklet、入口门廊与中央尖塔）
+ * Procedurally generates seamless Russian red-brick masonry and matching bump map (no windows; used for Podklet arcade base, porches, and central tent spire).
  */
 function makePlainRussianBrickMaps(): { map: THREE.CanvasTexture | null; bumpMap: THREE.CanvasTexture | null } {
   if (typeof document === "undefined") return { map: null, bumpMap: null };
@@ -122,7 +122,7 @@ function makePlainRussianBrickMaps(): { map: THREE.CanvasTexture | null; bumpMap
   const btx = bv.getContext("2d");
   if (!ctx || !btx) return { map: null, bumpMap: null };
 
-  // 统一与上层礼拜堂一致的莫斯科陶红砖与柔和灰缝色调（避免底层偏粉白）
+  // Match Moscow terracotta-red brick and soft gray mortar of upper chapels (avoiding a washed-out base)
   ctx.fillStyle = "#9c4738";
   ctx.fillRect(0, 0, w, h);
   btx.fillStyle = "#565656";
@@ -145,12 +145,12 @@ function makePlainRussianBrickMaps(): { map: THREE.CanvasTexture | null; bumpMap
       btx.fillStyle = `rgb(${bvVal},${bvVal},${bvVal})`;
       btx.fillRect(x + off + 1.5, r * rh + 1.5, bw - 3, rh - 3);
     }
-    // 细腻柔和的水平灰缝线（与上层礼拜堂协调一致）
+    // Fine, soft horizontal mortar joints matching upper chapels
     ctx.fillStyle = "rgba(232, 222, 208, 0.20)";
     ctx.fillRect(0, r * rh, w, 1.5);
   }
 
-  // 细微红砖历史风化与泛碱颗粒
+  // Subtle historic brick weathering and efflorescence speckle
   for (let i = 0; i < 650; i++) {
     const px = (i * 89) % w;
     const py = (i * 53) % h;
@@ -172,8 +172,9 @@ function makePlainRussianBrickMaps(): { map: THREE.CanvasTexture | null; bumpMap
 type DomePattern = "spiral" | "diamond" | "vertical" | "scales";
 
 /**
- * 程序化生成圣瓦西里大教堂标志性彩色洋葱头穹顶纹理：
- * 支持螺旋条纹（红白、蓝白、绿黄）、菠萝菱格（绿黄、红绿）、竖向棱肋（金绿、翠白）与彩釉鱼鳞
+ * Procedurally generates Saint Basil's signature polychrome onion-dome textures:
+ * spiral stripes (red/white, blue/white, green/yellow), pineapple diamonds (green/yellow, red/green),
+ * vertical ribs (gold/green, emerald/white), and glazed fish scales.
  */
 function makeOnionDomeTexture(
   pattern: DomePattern,
@@ -204,7 +205,7 @@ function makeOnionDomeTexture(
       ctx.closePath();
       ctx.fill();
     }
-    // 细金棱线勾勒螺旋立体脊
+    // Fine gold ridge lines accenting the 3D spiral
     ctx.strokeStyle = accent ?? "rgba(255,245,210,0.45)";
     ctx.lineWidth = 3;
     for (let i = -stripes; i < stripes * 2; i++) {
@@ -245,7 +246,7 @@ function makeOnionDomeTexture(
       ctx.fillRect(i * rw, 0, 2.5, 256);
     }
   } else {
-    // 彩釉波浪鱼鳞
+    // Glazed scalloped fish scales
     const cols = 14;
     const rows = 8;
     const cw = 512 / cols;
@@ -272,7 +273,7 @@ function makeOnionDomeTexture(
 }
 
 /**
- * 构建经典饱满俄式洋葱头穹顶 LatheGeometry（带底部收腰与顶部优雅尖颈）
+ * Builds a classic bulbous Russian onion-dome LatheGeometry with pinched base and graceful pointed neck.
  */
 function makeOnionDomeGeo(radius: number, height: number, radialSegs = 36, spiralTwist = 0): THREE.BufferGeometry {
   const pts: THREE.Vector2[] = [
@@ -286,7 +287,7 @@ function makeOnionDomeGeo(radius: number, height: number, radialSegs = 36, spira
     new THREE.Vector2(0.02, height),
   ];
   const geo = new THREE.LatheGeometry(pts, radialSegs);
-  // 雕刻 12 道立体棱瓣（含螺旋扭转，呼应圣瓦西里大教堂真实立体洋葱头棱纹）
+  // Sculpt 12 3D flutes (with optional spiral twist echoing Saint Basil's ribbed domes)
   const pos = geo.getAttribute("position");
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
@@ -308,19 +309,19 @@ function makeOnionDomeGeo(radius: number, height: number, radialSegs = 36, spira
 }
 
 /**
- * 构建俄式东正教三横杠镀金十字架
+ * Builds a gilded three-bar Russian Orthodox cross.
  */
 function addOrthodoxCross(parent: THREE.Object3D, goldMat: THREE.Material, x: number, y: number, z: number, scale = 1) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   g.scale.setScalar(scale);
-  // 底座金球（Яблоко）
+  // Base gilded orb (Yabloko / Яблоко)
   const orb = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), goldMat);
   orb.position.y = 0.35;
   g.add(orb);
-  // 主竖杆
+  // Main vertical shaft
   box(g, goldMat, 0.14, 3.2, 0.14, 0, 0.4, 0);
-  // 上短横杠、中长横杠、下斜短横杠
+  // Top short bar, middle long bar, lower slanted bar
   box(g, goldMat, 0.85, 0.12, 0.12, 0, 2.9, 0);
   box(g, goldMat, 1.65, 0.14, 0.14, 0, 2.25, 0);
   const slant = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.11, 0.11), goldMat);
@@ -331,14 +332,14 @@ function addOrthodoxCross(parent: THREE.Object3D, goldMat: THREE.Material, x: nu
 }
 
 /**
- * 莫斯科红场圣瓦西里大教堂（Saint Basil's Cathedral / Покровский собор）凯旋门级精细 1:1 真实世界尺度版：
- * - 总高 47.5 m，沿红场轴线（modelHeading: 342°，+Z 面向红场与米宁-波扎尔斯基雕像）精确校准
- * - 红砖白石拱廊基座（Podklet）+ 两座带绿釉尖顶的俄式门廊（Крыльцо）
- * - 中央 47.5 m 圣母代祷八角尖顶主教堂（三层白色俄式火焰山墙 Kokoshniki + 八棱红砖金脊尖塔 + 金色洋葱头与十字架）
- * - 周围 8 座独立礼拜堂（4 座大型正交八角主礼拜堂 + 4 座对角小礼拜堂）+ 1588 年增建的东北角第 10 座圣瓦西里礼拜堂
- * - 每座礼拜堂配备独一无二的程序化彩色旋纹/菱格/竖肋洋葱头穹顶（keepUv = true）与镀金东正教十字架
- * - 东南角标志性绿釉八角尖顶钟楼（Колокольня，带八面拱形开放钟室与悬挂青铜古钟）
- * - 红场前方花岗岩基座与米宁-波扎尔斯基青铜雕塑群 + Three.js r184 物理光强夜间莫斯科红场暖金泛光
+ * Saint Basil's Cathedral (Покровский собор), Red Square, Moscow — 1:1 true-scale detailed edition:
+ * - Total height 47.5 m, aligned to Red Square axis (modelHeading: 342°, +Z facing Red Square & Minin-Pozharsky monument)
+ * - Red-brick and white-stone arcade base (Podklet) + two green-tiled Russian porches (Крыльцо)
+ * - Central 47.5 m octagonal tent-roofed Church of the Intercession (three tiers of white Kokoshniki gables + octagonal red-brick spire with gold ribs + gilded onion dome & cross)
+ * - 8 surrounding chapels (4 tall cardinal octagonal chapels + 4 smaller diagonal chapels) + 10th chapel of Saint Basil added in 1588 at the NE corner
+ * - Each chapel features a unique procedural polychrome spiral/diamond/ribbed onion dome (keepUv = true) and gilded Orthodox cross
+ * - Iconic SE green-glazed octagonal tent-roof Bell Tower (Колокольня) with open 8-arched belfry and hanging bronze bell
+ * - Granite pedestal and bronze Minin & Pozharsky monument in front + Three.js r184 physically calibrated warm-gold Red Square floodlighting
  */
 export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -368,9 +369,9 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
   });
   brickSolidMat.userData.metersPerTile = 3.8;
   const brickDarkMat = stone(0x883124, 0.9, 0.04);
-  const whiteStoneMat = stone(0xf0e9dc, 0.72, 0.04); // 莫斯科经典白石线脚与火焰山墙
+  const whiteStoneMat = stone(0xf0e9dc, 0.72, 0.04); // Classic Moscow white-stone trim and kokoshniki gables
   const greenTileMat = new THREE.MeshStandardMaterial({
-    color: 0x1e6f48, // 俄式孔雀绿彩釉瓦片尖顶
+    color: 0x1e6f48, // Russian peacock-green glazed tile spire
     roughness: 0.36,
     metalness: 0.22,
   });
@@ -393,19 +394,19 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
     roughness: 0.3,
   });
 
-  // 1. 红场玄武岩微基台与圣瓦西里红砖拱廊底层（Podklet，y = 0 ~ 6.4 m）
-  // 去除外围方形灰石广场底座，教堂红砖底层直接贴合红场卫星底图（y = 0）
+  // 1. Red Square ground interface and red-brick arcade base (Podklet, y = 0–6.4 m)
+  // Omit square gray plaza slab so the red-brick base sits directly on Red Square imagery (y = 0)
 
-  // 八角十字形主底座台基（高 6.4 m）
+  // Cruciform-octagonal main plinth (height 6.4 m)
   box(root, brickSolidMat, 30, 6.42, 30, 0, 0.0, 0);
   box(root, brickSolidMat, 36, 6.12, 18, 0, 0.0, 0);
   box(root, brickSolidMat, 18, 6.08, 36, 0, 0.0, 0);
-  // 白石基座勒脚与拱廊挑檐（错开顶面标高 0.04m 彻底消除十字共面闪烁）
+  // White-stone base molding and arcade cornice (offset by 0.04 m to eliminate cruciform Z-fighting)
   box(root, whiteStoneMat, 31.2, 0.75, 31.2, 0, 6.42, 0);
   box(root, whiteStoneMat, 37.2, 0.66, 19.2, 0, 6.12, 0);
   box(root, whiteStoneMat, 19.2, 0.62, 37.2, 0, 6.12, 0);
 
-  // 底层四面真实深凹白石拱廊门洞（彻底替代反相 archSlab）
+  // Recessed white-stone arcade portals on all four sides (replacing inverted archSlab)
   const createRussianArch = (w: number, h: number, depth: number, mat: THREE.Material) => {
     const r = w / 2;
     const sh = new THREE.Shape();
@@ -440,7 +441,7 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
     root.add(sideG);
   }
 
-  // 两座标志性绿釉尖顶入口门廊（Крыльцо，分别位于面向红场的北西侧与西侧）
+  // Two signature green-spired entrance porches (Крыльцо) on the NW and W sides facing Red Square
   for (const [px, pz] of [
     [9.5, 16.5],
     [16.5, 8.5],
@@ -454,7 +455,7 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
     addOrthodoxCross(root, goldMat, px, 15.4, pz, 0.55);
   }
 
-  // 2. 辅助函数：围绕圆柱/八角塔身生成一圈白色火焰山墙（Kokoshniki / 俄式洋葱头装饰拱）
+  // 2. Helper: ring of white ogee gables (Kokoshniki) around cylindrical/octagonal drums
   const addKokoshnikRing = (
     parent: THREE.Object3D,
     count: number,
@@ -468,7 +469,7 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
       const g = new THREE.Group();
       g.position.set(Math.sin(ang) * ringRadius, y, Math.cos(ang) * ringRadius);
       g.rotation.y = ang;
-      // 圆润俄式葱形火焰拱（Kokoshnik：白石拱外廓 + 红砖深凹心）
+      // Rounded Russian ogee gable (Kokoshnik: white-stone arch rim + recessed red-brick core)
       const outer = createRussianArch(archW * 0.96, archH, 0.38, whiteStoneMat);
       g.add(outer);
       const inner = createRussianArch(archW * 0.62, archH * 0.72, 0.44, brickDarkMat);
@@ -478,28 +479,28 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
     }
   };
 
-  // 3. 中央 47.5 m 圣母代祷八角尖顶主教堂（Church of the Intercession）
+  // 3. Central 47.5 m octagonal tent-roof Church of the Intercession
   const centerGroup = new THREE.Group();
-  // 主八角红砖塔身（y = 6.8 ~ 25.5 m）
+  // Main octagonal red-brick tower shaft (y = 6.8–25.5 m)
   const centerShaft = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 6.4, 18.8, 8), brickFacadeMat);
   centerShaft.position.y = 6.8 + 9.4;
   centerShaft.userData.keepUv = true;
   centerGroup.add(centerShaft);
 
-  // 塔身白色八角腰线与三层层叠俄式火焰山墙（Kokoshniki）
+  // White octagonal belt courses and three stacked tiers of Kokoshniki gables
   cyl(centerGroup, whiteStoneMat, 6.1, 6.3, 0.85, 0, 14.5, 0, 8);
   cyl(centerGroup, whiteStoneMat, 5.8, 6.0, 0.9, 0, 24.8, 0, 8);
   addKokoshnikRing(centerGroup, 8, 5.5, 25.0, 3.8, 3.4);
   addKokoshnikRing(centerGroup, 8, 4.9, 27.0, 3.2, 2.8);
   addKokoshnikRing(centerGroup, 8, 4.3, 28.6, 2.6, 2.2);
 
-  // 高耸八棱红砖尖塔（Шатёр，y = 26.5 ~ 41.2 m）
+  // Tall octagonal red-brick tent spire (Шатёр, y = 26.5–41.2 m)
   const tentH = 14.8;
   const centralTent = new THREE.Mesh(new THREE.ConeGeometry(5.1, tentH, 8), brickSolidMat);
   centralTent.position.y = 26.5 + tentH / 2;
   centerGroup.add(centralTent);
 
-  // 尖塔表面三圈白石绿釉横向饰带 + 8 条金色垂脊线
+  // Three horizontal white-stone/green-glaze bands + 8 gilded vertical hip ribs
   for (const frac of [0.24, 0.52, 0.76]) {
     const r = 5.1 * (1 - frac) + 0.18;
     cyl(centerGroup, frac === 0.52 ? greenTileMat : whiteStoneMat, r - 0.12, r + 0.12, 0.65, 0, 26.5 + tentH * frac, 0, 8);
@@ -515,7 +516,7 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
     centerGroup.add(rib);
   }
 
-  // 塔顶八角采光鼓座 + 灿烂镀金洋葱头穹顶 + 东正教十字架（最高点 47.5 m）
+  // Top octagonal lantern drum + gilded onion dome + Orthodox cross (apex 47.5 m)
   cyl(centerGroup, whiteStoneMat, 1.65, 1.85, 2.4, 0, 40.4, 0, 8);
   const centralDome = new THREE.Mesh(makeOnionDomeGeo(2.35, 3.4, 24), goldMat);
   centralDome.position.y = 42.4;
@@ -523,7 +524,7 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
   addOrthodoxCross(centerGroup, goldMat, 0, 45.6, 0, 0.78);
   root.add(centerGroup);
 
-  // 4. 周围 8 座对称礼拜堂 + 第 10 座圣瓦西里礼拜堂（每座拥有独立高度、比例与标志性彩色穹顶图案）
+  // 4. 8 surrounding chapels + 10th Saint Basil Chapel (each with distinct height, proportion, and polychrome dome)
   const domeMats: THREE.MeshStandardMaterial[] = [];
 
   interface ChapelSpec {
@@ -543,27 +544,27 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
   }
 
   const chapels: ChapelSpec[] = [
-    // 四座大型正交八角主礼拜堂（东、西、南、北，高 ~33–36 m）
-    // 北侧主礼拜堂（+Z 面向红场）：标志性蓝白螺旋条纹穹顶
+    // Four large cardinal octagonal chapels (N, S, E, W, height ~33–36 m)
+    // North main chapel (+Z facing Red Square): iconic blue-and-white spiral dome
     { x: 0, z: 11.4, shaftR: 4.1, shaftH: 15.2, drumR: 2.6, drumH: 4.4, domeR: 3.9, domeH: 6.2, pattern: "spiral", colorA: "#1d5ca8", colorB: "#f8fafc", accent: "#93c5fd", sides: 8 },
-    // 南侧主礼拜堂（-Z）：标志性红白螺旋条纹穹顶
+    // South main chapel (-Z): iconic red-and-white spiral dome
     { x: 0, z: -11.4, shaftR: 4.1, shaftH: 15.0, drumR: 2.6, drumH: 4.3, domeR: 3.85, domeH: 6.1, pattern: "spiral", colorA: "#c82828", colorB: "#f8fafc", accent: "#fca5a5", sides: 8 },
-    // 西侧主礼拜堂（+X 靠近克里姆林宫）：绿黄菠萝菱格穹顶
+    // West main chapel (+X near Kremlin): green-and-yellow pineapple diamond dome
     { x: 11.4, z: 0, shaftR: 4.0, shaftH: 14.6, drumR: 2.55, drumH: 4.2, domeR: 3.8, domeH: 6.0, pattern: "diamond", colorA: "#1b7a46", colorB: "#eab308", accent: "#fef08a", sides: 8 },
-    // 东侧主礼拜堂（-X 靠近古姆百货）：绿白螺旋条纹穹顶
+    // East main chapel (-X near GUM): green-and-white spiral dome
     { x: -11.4, z: 0, shaftR: 4.0, shaftH: 14.8, drumR: 2.55, drumH: 4.3, domeR: 3.85, domeH: 6.1, pattern: "spiral", colorA: "#167a48", colorB: "#f5f5f4", accent: "#86efac", sides: 8 },
 
-    // 四座对角次礼拜堂（西北、东北、西南、东南，高 ~24–28 m，错落形成篝火升腾层次）
-    // 西北角：红绿菱格穹顶
+    // Four smaller diagonal chapels (NW, NE, SW, SE, height ~24–28 m) creating a rising flame silhouette
+    // NW corner: red-and-green diamond dome
     { x: 8.6, z: 8.6, shaftR: 2.95, shaftH: 11.2, drumR: 1.95, drumH: 3.2, domeR: 2.95, domeH: 4.8, pattern: "diamond", colorA: "#c92a2a", colorB: "#1e7a48", accent: "#fde047", sides: 8 },
-    // 东北角：金黄与翠绿竖肋穹顶
+    // NE corner: gold-and-emerald ribbed dome
     { x: -8.6, z: 8.6, shaftR: 2.95, shaftH: 11.4, drumR: 1.95, drumH: 3.2, domeR: 2.95, domeH: 4.9, pattern: "vertical", colorA: "#e6aa22", colorB: "#1b7444", accent: "#fef08a", sides: 8 },
-    // 西南角：红金彩釉鱼鳞穹顶
+    // SW corner: red-and-gold glazed scale dome
     { x: 8.6, z: -8.6, shaftR: 2.9, shaftH: 10.8, drumR: 1.9, drumH: 3.1, domeR: 2.85, domeH: 4.6, pattern: "scales", colorA: "#b91c1c", colorB: "#f59e0b", accent: "#fef3c7", sides: 8 },
-    // 东南角：蓝金竖肋穹顶
+    // SE corner: blue-and-gold ribbed dome
     { x: -8.6, z: -8.6, shaftR: 2.9, shaftH: 11.0, drumR: 1.9, drumH: 3.1, domeR: 2.9, domeH: 4.7, pattern: "vertical", colorA: "#1d4ed8", colorB: "#f5c445", accent: "#e0f2fe", sides: 8 },
 
-    // 第 10 座圣瓦西里礼拜堂（1588 年增建于东北外侧）：翠绿配金黄菱格小洋葱头
+    // 10th Saint Basil Chapel (added 1588 on outer NE): emerald-and-gold diamond mini onion dome
     { x: -12.8, z: 11.2, shaftR: 2.5, shaftH: 9.2, drumR: 1.65, drumH: 2.6, domeR: 2.45, domeH: 4.0, pattern: "diamond", colorA: "#15803d", colorB: "#facc15", accent: "#ffffff", sides: 8 },
   ];
 
@@ -571,7 +572,7 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
     const cg = new THREE.Group();
     cg.position.set(ch.x, 6.4, ch.z);
 
-    // 红砖塔身（带拱窗纹理）
+    // Red-brick tower shaft with arched window texture
     const shaft = new THREE.Mesh(
       new THREE.CylinderGeometry(ch.shaftR * 0.94, ch.shaftR * 1.04, ch.shaftH, ch.sides),
       brickFacadeMat,
@@ -580,15 +581,15 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
     shaft.userData.keepUv = true;
     cg.add(shaft);
 
-    // 塔身中段与顶部白石檐口环
+    // Mid-height and upper white-stone cornice rings
     cyl(cg, whiteStoneMat, ch.shaftR * 1.02, ch.shaftR * 1.06, 0.55, 0, ch.shaftH * 0.48, 0, ch.sides);
     cyl(cg, whiteStoneMat, ch.shaftR * 0.98, ch.shaftR * 1.04, 0.65, 0, ch.shaftH - 0.3, 0, ch.sides);
 
-    // 两层白色火焰山墙（Kokoshniki）
+    // Two tiers of white Kokoshniki gables
     addKokoshnikRing(cg, 8, ch.shaftR * 0.9, ch.shaftH - 0.1, ch.shaftR * 0.68, ch.shaftR * 0.62);
     addKokoshnikRing(cg, 8, ch.drumR * 1.08, ch.shaftH + 1.15, ch.drumR * 0.72, ch.drumR * 0.68);
 
-    // 穹顶圆柱鼓座（Барабан）+ 白石窗套
+    // Cylindrical dome drum (Барабан) + white-stone window surrounds
     const drumY = ch.shaftH + 0.6;
     const drum = new THREE.Mesh(
       new THREE.CylinderGeometry(ch.drumR, ch.drumR * 1.04, ch.drumH, 16),
@@ -599,7 +600,7 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
     cg.add(drum);
     cyl(cg, whiteStoneMat, ch.drumR * 1.08, ch.drumR * 1.08, 0.45, 0, drumY + ch.drumH - 0.25, 0, 16);
 
-    // 彩色程序化洋葱头穹顶（keepUv = true！）
+    // Polychrome procedural onion dome (keepUv = true)
     const domeTex = makeOnionDomeTexture(ch.pattern, ch.colorA, ch.colorB, ch.accent);
     const domeMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
@@ -616,32 +617,32 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
     domeMesh.userData.keepUv = true;
     cg.add(domeMesh);
 
-    // 镀金东正教十字架
+    // Gilded Orthodox cross
     addOrthodoxCross(cg, goldMat, 0, domeY + ch.domeH - 0.15, 0, ch.domeR / 3.9 * 0.82);
 
     root.add(cg);
   }
 
-  // 5. 东南角标志性绿釉八角尖顶钟楼（Bell Tower / Колокольня，高 ~35 m）
+  // 5. Iconic SE green-glazed octagonal tent-roof Bell Tower (Колокольня, height ~35 m)
   const bellGroup = new THREE.Group();
   bellGroup.position.set(-15.5, 0.0, -14.8);
-  // 红砖白角方形底层底座（y = 0 ~ 12.2 m）
+  // Square red-brick base with white quoins (y = 0–12.2 m)
   box(bellGroup, brickSolidMat, 9.2, 12.2, 9.2, 0, 0, 0);
   box(bellGroup, whiteStoneMat, 9.8, 0.75, 9.8, 0, 11.8, 0);
-  // 开放式八角钟室（8 根白石红砖柱 + 悬吊青铜古钟）
+  // Open octagonal belfry (8 white-stone/red-brick columns + hanging bronze bell)
   const belfryY = 12.5;
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
     cyl(bellGroup, whiteStoneMat, 0.48, 0.55, 5.8, Math.sin(a) * 3.5, belfryY, Math.cos(a) * 3.5, 8);
   }
-  // 钟室内悬挂的青铜大钟
+  // Large bronze bell suspended inside belfry
   const bell = new THREE.Mesh(new THREE.ConeGeometry(1.35, 2.2, 14), bronzeMat);
   bell.position.set(0, belfryY + 2.8, 0);
   bellGroup.add(bell);
   cyl(bellGroup, whiteStoneMat, 4.1, 4.3, 0.75, 0, belfryY + 5.7, 0, 8);
   addKokoshnikRing(bellGroup, 8, 3.85, belfryY + 6.2, 2.5, 2.1);
 
-  // 高耸孔雀绿彩釉八角尖顶（y = 18.8 ~ 30.8 m）
+  // Tall peacock-green glazed octagonal tent spire (y = 18.8–30.8 m)
   const bellTent = new THREE.Mesh(new THREE.ConeGeometry(3.85, 12.0, 8), greenTileMat);
   bellTent.position.y = 18.8 + 6.0;
   bellGroup.add(bellTent);
@@ -656,12 +657,12 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
   addOrthodoxCross(bellGroup, goldMat, 0, 33.7, 0, 0.55);
   root.add(bellGroup);
 
-  // 6. 红场前方米宁与波扎尔斯基青铜雕塑纪念碑（+Z 广场入口前）
+  // 6. Bronze Monument to Minin and Pozharsky in front of the cathedral (+Z)
   const monGroup = new THREE.Group();
   monGroup.position.set(0, 0.0, 24.5);
   box(monGroup, stone(0x8c7b72, 0.78, 0.08), 4.6, 0.8, 3.6, 0, 0, 0);
   box(monGroup, stone(0x7c665c, 0.72, 0.1), 3.4, 3.2, 2.4, 0, 0.8, 0);
-  // 双人青铜雕像简影
+  // Stylized dual bronze figure silhouette
   cyl(monGroup, bronzeMat, 0.52, 0.62, 2.6, -0.55, 4.0, 0, 8);
   cyl(monGroup, bronzeMat, 0.48, 0.58, 2.2, 0.6, 4.0, 0, 8);
   const h1 = new THREE.Mesh(new THREE.SphereGeometry(0.36, 8, 6), bronzeMat);
@@ -671,7 +672,7 @@ export function createSaintBasilsCathedral(_kit: SurfaceKit): THREE.Group {
   monGroup.add(h1, h2);
   root.add(monGroup);
 
-  // 7. 夜间莫斯科红场经典暖金建筑泛光照明（Three.js r184 物理光强）
+  // 7. Nighttime warm-gold Red Square architectural floodlighting (Three.js r184 physical intensities)
   const frontLight = new THREE.PointLight(0xffcf86, 0, 68, 1.65);
   frontLight.position.set(0, 20, 24);
   const westLight = new THREE.PointLight(0xffbe6b, 0, 62, 1.65);

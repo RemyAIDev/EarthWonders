@@ -1,20 +1,20 @@
 /**
- * 智能级联瓦片加载与快速超分重采样 (Fast Tile Fallback & Resampler)
+ * Smart Cascading Tile Loader & Fast Tile Fallback Resampler
  *
- * 核心目标：
- * 1. 解决偏远山区/海域（如马丘比丘等）ArcGIS 返回占位图或 404 的问题。
- * 2. 解决斜视角地标背后远景瓦片因超时、HTTP 429/5xx 限流、网络抖动或低层级（z <= 10）缺失导致的永久黑洞/不加载问题。
+ * Core goals:
+ * 1. Resolve ArcGIS placeholder tiles or 404s in remote mountain/ocean regions (e.g. Machu Picchu).
+ * 2. Eliminate permanent black holes on distant horizon tiles caused by timeouts, HTTP 429/5xx throttling, network jitter, or missing low zooms (z <= 10).
  *
- * 性能架构原则：
- * 1. 零开销透传 (Zero-overhead Pass-through)：
- *    对于正常高清卫星瓦片（HTTP 200、非文本错误页且 Content-Length > 3500 字节），直接原样返回原生 Response，
- *    完全走浏览器原生流式加载与硬盘缓存。
- * 2. 独立超时与短退避重试 (Bounded Timeout & Transient Retry)：
- *    为外网瓦片请求附加独立的 AbortController 超时上限（避免挂死连接长期占满 4/25 并发槽位），
- *    遇到超时、网络异常或 408/429/5xx 时先短退避重试 1 次；仍失败则立即回退到祖先重采样。
- * 3. 全层级祖先重采样兜底 (Full-range Coalesced Ancestor Reuse)：
- *    对任意层级 z >= 1（不再局限于 z >= 10）在内存中合并拉取最近可用祖先瓦片并重采样为 256x256 JPEG，
- *    优先复用已解码的 LRU 祖先位图，消除空白块并避免底层 DataCache 永久锁死在 rejected Promise。
+ * Performance architecture:
+ * 1. Zero-overhead Pass-through:
+ *    Normal HD satellite tiles (HTTP 200, non-text error page, Content-Length > 3500 bytes) return the native Response untouched,
+ *    using native browser streaming and disk cache.
+ * 2. Bounded Timeout & Transient Retry:
+ *    Attach an independent AbortController timeout to external tile requests (preventing hung connections from occupying 4/25 concurrency slots),
+ *    retry once after a short backoff on timeout, network error, or 408/429/5xx, then immediately fall back to ancestor resampling.
+ * 3. Full-range Coalesced Ancestor Reuse:
+ *    For any zoom z >= 1 (not just z >= 10), coalesce fetches for the nearest valid ancestor tile and resample to 256x256 JPEG,
+ *    reusing LRU-cached decoded bitmaps to eliminate blank gaps and prevent DataCache from locking on rejected Promises.
  */
 
 export interface TileCoords {
@@ -26,13 +26,13 @@ export interface TileCoords {
 }
 
 export interface TileProviderOptions {
-  /** 单次外部瓦片网络请求超时毫秒数（默认 9000ms） */
+  /** Timeout (ms) for a single external tile fetch (default 9000ms) */
   timeoutMs?: number;
-  /** 遇到临时网络错误或 408/429/5xx 的快速重试次数（默认 1 次） */
+  /** Fast retry count for transient network errors or HTTP 408/429/5xx (default 1) */
   retryCount?: number;
-  /** 重试退避基础等待毫秒数（默认 280ms） */
+  /** Base retry backoff delay in ms (default 280ms) */
   retryDelayMs?: number;
-  /** 可选自定义重采样回调（供无 DOM 单测注入） */
+  /** Optional custom resample callback (for injection in headless unit tests) */
   resampleTile?: (coords: TileCoords, originalFetch: typeof fetch, signal: AbortSignal | null) => Promise<ArrayBuffer | null>;
 }
 
@@ -42,7 +42,7 @@ const DEFAULT_TILE_TIMEOUT_MS = 9000;
 const DEFAULT_TRANSIENT_RETRIES = 1;
 const DEFAULT_RETRY_DELAY_MS = 280;
 
-// 缓存已解码的父级卫星图，供同区域多块子瓦片瞬间重采样（带 LRU 容量限制防内存无界增长）
+// Cache decoded parent satellite bitmaps for instant resampling of sibling child tiles (LRU-bounded to cap memory)
 const MAX_PARENT_BITMAP_CACHE = 96;
 const parentBitmapCache = new Map<string, ImageBitmap>();
 const inFlightParentFetches = new Map<string, Promise<ImageBitmap | null>>();
@@ -89,11 +89,11 @@ function coordKey(baseUrl: string, z: number, y: number, x: number): string {
   return `${baseUrl}${z}/${y}/${x}`;
 }
 
-// 占位图常见精确字节大小
+// Known exact byte sizes of placeholder tiles
 const PLACEHOLDER_EXACT_SIZES = new Set([2521, 1033, 2419, 2568, 2816]);
 
 /**
- * 快速 32 位 FNV-1a 哈希计算，替代庞大的历史 MD5 实现
+ * Fast 32-bit FNV-1a hash, replacing a bulky legacy MD5 implementation.
  */
 export function fastHash32(buffer: ArrayBuffer): number {
   const bytes = new Uint8Array(buffer);
@@ -106,7 +106,7 @@ export function fastHash32(buffer: ArrayBuffer): number {
 }
 
 /**
- * 判断给定瓦片数据是否为已知 ArcGIS 缺失占位图或无效空包
+ * Check whether tile bytes match a known ArcGIS missing-data placeholder or empty payload.
  */
 export function isPlaceholderTile(buffer: ArrayBuffer): boolean {
   const byteLen = buffer.byteLength;
@@ -156,7 +156,7 @@ export function shouldRetryTileStatus(status: number): boolean {
 }
 
 /**
- * 构建用于回退采样的祖先层级顺序（覆盖高、中、低所有 zoom >= 1 层级，避免 z <= 10 远景失去兜底）
+ * Build ancestor zoom fallback order (covering high, mid, and low levels down to z >= 1 so z <= 10 horizon tiles still have fallback).
  */
 export function buildFallbackLevels(z: number): number[] {
   if (!Number.isFinite(z) || z <= 0) return [];
@@ -251,7 +251,7 @@ async function fetchOnceWithTimeout(
 }
 
 /**
- * 获取指定祖先瓦片的解码位图（带内存缓存与并发请求合并）
+ * Fetch a decoded bitmap for an ancestor tile (with in-memory LRU cache and in-flight request coalescing).
  */
 async function getAncestorBitmap(
   baseUrl: string,
@@ -319,7 +319,7 @@ function checkOffscreenCanvas2DSupport(): boolean {
 }
 
 /**
- * 从祖先位图按四叉树象限截取并超分辨率合成 256x256 瓦片
+ * Crop the target quadtree quadrant from an ancestor bitmap and upscale-resample into a 256x256 tile.
  */
 async function resampleFromBitmap(
   ancestorBitmap: ImageBitmap,
@@ -364,7 +364,7 @@ async function resampleFromBitmap(
 }
 
 /**
- * 针对缺失、占位或网络失败瓦片，先零开销检索已缓存祖先位图，再按层级链拉取并重采样
+ * For missing, placeholder, or failed tiles, check cached ancestor bitmaps first (0ms), then fetch and resample up the zoom chain.
  */
 async function synthesizeFallbackTile(
   coords: TileCoords,
@@ -374,7 +374,7 @@ async function synthesizeFallbackTile(
 ): Promise<ArrayBuffer | null> {
   const { baseUrl, z, y, x, search } = coords;
 
-  // 1. 先检查最近几层祖先位图是否已在内存中命中（0ms 无网络兜底）
+  // 1. Check whether any nearby ancestor bitmap is already cached in memory (0ms zero-network fallback)
   const minCachedAncestor = Math.max(0, z - 6);
   for (let pz = z - 1; pz >= minCachedAncestor; pz--) {
     if (signal?.aborted) return null;
@@ -393,7 +393,7 @@ async function synthesizeFallbackTile(
     }
   }
 
-  // 2. 依次尝试从较近的祖先层级抓取并解码
+  // 2. Try fetching and decoding progressively coarser ancestor zooms
   const targetLevels = buildFallbackLevels(z);
   for (const pz of targetLevels) {
     if (signal?.aborted) return null;
@@ -406,7 +406,7 @@ async function synthesizeFallbackTile(
       try {
         return await resampleFromBitmap(ancestor, z, y, x, pz);
       } catch {
-        // 继续尝试更上一层
+        // Continue trying the next coarser zoom level
       }
     }
   }
@@ -415,7 +415,7 @@ async function synthesizeFallbackTile(
 }
 
 /**
- * 创建带超时控制、短退避重试与全层级重采样兜底的 fetch 处理器（方便单测与注入复用）
+ * Create a fetch handler with timeout control, short-backoff retry, and full-range ancestor resampling (injectable for tests).
  */
 export function createTileFetchHandler(
   originalFetch: typeof fetch,
@@ -458,12 +458,12 @@ export function createTileFetchHandler(
           const lenHeader = res.headers.get("content-length");
           const len = lenHeader ? parseInt(lenHeader, 10) : 0;
 
-          // (A) 正常高清卫星图直接零拷贝透传
+          // (A) Zero-copy pass-through for normal HD satellite imagery
           if (len > 3500 && !isNonImageContentType(contentType)) {
             return res;
           }
 
-          // (B) 小尺寸或未标明长度的响应需检验正文，排除占位图及 HTTP 200 伪装的文本/JSON 错误页
+          // (B) Inspect body of small or unknown-length responses to catch placeholders and HTTP 200 text/JSON error pages
           rawBuf = await res.arrayBuffer();
           if (
             rawBuf.byteLength > 0 &&
@@ -478,16 +478,16 @@ export function createTileFetchHandler(
             });
           }
 
-          // 命中占位图或错误文本页，无需重试同 URL，直接回退祖先重采样
+          // Placeholder or text error page hit: skip retrying the same URL and fall back to ancestor resampling
           break;
         }
 
-        // (C) 404 通常为固定缺块，无需重试直接进祖先重采样
+        // (C) 404 usually indicates a permanently missing tile; skip retry and go straight to ancestor resampling
         if (res.status === 404) {
           break;
         }
 
-        // (D) 408/425/429/5xx 等临时服务端异常：短退避后重试
+        // (D) Transient server errors (408/425/429/5xx): retry after a short backoff
         if (shouldRetryTileStatus(res.status) && attempt < retryCount) {
           await sleepWithSignal(retryDelayMs * (attempt + 1), signal);
           continue;
@@ -509,7 +509,7 @@ export function createTileFetchHandler(
       throw createAbortError();
     }
 
-    // 启动祖先快速重采样兜底（含 z <= 10 低层级及网络/5xx/429 异常）
+    // Trigger fast ancestor resampling fallback (including z <= 10 low zooms and network/5xx/429 failures)
     const synthesizedBuf = resampleFn
       ? await resampleFn(coords, originalFetch, signal ?? null)
       : await synthesizeFallbackTile(coords, originalFetch, signal, timeoutMs);
@@ -546,7 +546,7 @@ export function createTileFetchHandler(
 let providerInstalled = false;
 
 /**
- * 安装智能瓦片提供器拦截器
+ * Install the smart tile provider fetch interceptor.
  */
 export function installTileProvider(options: TileProviderOptions = {}): void {
   if (providerInstalled || typeof window === "undefined") return;

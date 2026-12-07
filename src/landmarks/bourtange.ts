@@ -3,13 +3,13 @@ import { mapped, type SurfaceKit } from "../surfaces";
 import { box, cyl, stone } from "./_shared";
 
 /**
- * 局部坐标系约定（配合 wonders.ts 中 modelHeading = 180°，与北向上实景卫星图 5.jpg 1:1 严格一致）：
- * - +X = 正东（East），-X = 正西（West），+Z = 正南（South），-Z = 正北（North）
- * 严格对照用户提供的 Google Maps 高清实景卫星图（5.jpg）精修 v6：
- * 1. 内城 25 顶点宽角沃邦五角星（~81° 饱满尖角）+ 精确平行 +21 m 狭窄主护城河
- * 2. 忠实还原 5.jpg 中外围不完整星形外堡结构：西北/东北双三角半月堡、东侧双翼皇冠外堡（带东凹口树丛小堡）、
- *    南侧长屋半月堡与外三角小半月堡，以及西南侧笔直贴合的林荫外堤（去除生硬的 360° 人工外环水圈！）
- * 3. 还原郭内细节：西北角风车棱堡后方浅色广场、中央广场浓密椴树环、东南棱堡大片深绿树冠、深蓝青色护城河水体
+ * Local coordinate convention (paired with modelHeading = 180 deg in wonders.ts, aligned 1:1 with north-up satellite reference 5.jpg):
+ * - +X = East, -X = West, +Z = South, -Z = North
+ * Refined v6 matched directly against high-res Google Maps satellite imagery (5.jpg):
+ * 1. Inner 25-vertex broad-angled Vauban pentagram (~81 deg full bastions) + exact parallel +21 m narrow main moat
+ * 2. Faithful incomplete outer star outworks: NW/NE triangular ravelins, eastern twin-wing crownwork (with east notch wooded redoubt),
+ *    southern longhouse ravelin and small outer triangular ravelin, and straight tree-lined SW glacis bank (removing any artificial 360 deg outer water ring)
+ * 3. Inner fort details: pale gravel square behind the NW windmill bastion, dense central linden tree ring, lush dark-green SE bastion canopy, deep blue-teal moat water
  */
 
 function ensureWinding(pts: Array<[number, number]>, ccw: boolean): Array<[number, number]> {
@@ -99,7 +99,7 @@ function intersectLines(
   return [p1[0] + t * d1x, p1[1] + t * d1z];
 }
 
-/** 1. 内城 25 顶点饱满宽角沃邦五角星（~81° 尖角，严格对齐 5.jpg 北偏西 16.5°） */
+/** 1. Inner 25-vertex broad-angled Vauban pentagram (~81 deg bastions, aligned 16.5 deg west of north per 5.jpg) */
 function makeInnerStarPoints(): Array<[number, number]> {
   const pts: Array<[number, number]> = [];
   const tipR = 152;
@@ -241,7 +241,7 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
   const fortGrp = new THREE.Group();
   root.add(fortGrp);
 
-  // 对照 5.jpg 调校的浓郁深青护城河水体与自然层次草坡材质
+  // Deep teal moat water and layered grass rampart materials calibrated to 5.jpg
   const moatWaterMat = new THREE.MeshPhysicalMaterial({
     color: 0x11384a,
     roughness: 0.08,
@@ -285,16 +285,16 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
     roughness: 0.25,
   });
 
-  // 对照 5.jpg 浓绿层次橡树/椴树树冠
+  // Deep layered oak/linden tree canopy calibrated to 5.jpg
   const treeDarkMat = new THREE.MeshStandardMaterial({ color: 0x244d21, roughness: 0.89, metalness: 0.02 });
   const treeMidMat = new THREE.MeshStandardMaterial({ color: 0x35642a, roughness: 0.87, metalness: 0.02 });
   const treeBrightMat = new THREE.MeshStandardMaterial({ color: 0x4f7f35, roughness: 0.85, metalness: 0.02 });
 
   // =========================================================================
-  // 1. 内城 25 顶点宽角五角星 + 严格平行 +21 m 偏移推导全部中层外堡与主护城河外岸
+  // 1. Inner 25-vertex pentagram + exact +21 m parallel offset deriving all middle outworks and outer moat bank
   // =========================================================================
   const star0 = makeInnerStarPoints();
-  const M = 21; // 实测等宽主护城河宽度（21 m）
+  const M = 21; // Measured uniform main moat width (21 m)
 
   const bPt = (i: number, k: number): [number, number] => star0[((i % 5) + 5) % 5 * 5 + k];
   const bTipOut = (i: number, d = M) => offsetCorner(bPt(i, 1), bPt(i, 2), bPt(i, 3), d);
@@ -336,7 +336,7 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
     ];
   };
 
-  // 西北三角半月堡（5.jpg 左上，紧贴棱堡 4 与棱堡 0 之间）
+  // NW triangular ravelin (top-left of 5.jpg, nestled between bastion 4 and bastion 0)
   const nwInnerApex = intersectLines(...bRightFaceOut(4, M), ...bLeftFaceOut(0, M));
   const nwRavBase: Array<[number, number]> = [
     [-172, -124],
@@ -345,7 +345,7 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
     [-136, -58],
   ];
 
-  // 东北三角半月堡（5.jpg 右上，紧贴棱堡 0 与棱堡 1 之间）
+  // NE triangular ravelin (top-right of 5.jpg, nestled between bastion 0 and bastion 1)
   const neInnerApex = intersectLines(...bRightFaceOut(0, M), ...bLeftFaceOut(1, M));
   const neRavBase: Array<[number, number]> = [
     [60, -182],
@@ -354,7 +354,7 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
     [16, -136],
   ];
 
-  // 东南三尖皇冠外堡（5.jpg 右侧与底部：严格平行包裹棱堡 2，仅留 21 m 窄河道！）
+  // SE three-pointed crownwork outwork (right and bottom of 5.jpg, wrapping bastion 2 in parallel with a 21 m narrow moat)
   const b2TipOut = bTipOut(2, M);
   const b2LeftCorner = intersectLines(...bRightFaceOut(1, M), ...bLeftFaceOut(2, M));
   const b2RightCorner = intersectLines(...bRightFaceOut(2, M), ...bLeftFaceOut(3, M));
@@ -385,7 +385,7 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
     [114, 248],
   ];
 
-  // 精确平行推导出主护城河外岸（每座外露棱堡与外堡均严格 21 m 等宽平行包裹！）
+  // Derive the outer main moat bank via exact 21 m parallel offset around every exposed bastion and outwork
   const t0 = bTipOut(0, M);
   const t1 = bTipOut(1, M);
   const t3 = bTipOut(3, M);
@@ -435,7 +435,7 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
     notch_nw_0,
   ];
 
-  // 对照 5.jpg：取消生硬的 360° 人工第二圈外河，仅保留干净利落的主护城河 + 宽厚林荫锯齿外堤（Bedekte Weg）！
+  // Per 5.jpg: omit an artificial 360 deg outer moat ring; keep only the crisp main moat + wide tree-lined zig-zag glacis (Bedekte Weg)
   const glacisOuterPts = offsetPolygon(mainMoatOuterPts, 30);
 
   const waterBed = new THREE.Mesh(makeSolidPolygon(mainMoatOuterPts, 0.35), moatWaterMat);
@@ -465,7 +465,7 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
   fortGrp.add(glacisPath);
 
   // =========================================================================
-  // 2. 构筑中层不完整星形外堡群（全部精确贴合 21 m 窄主护城河！）
+  // 2. Build middle incomplete star outworks (all tightly fitted to the 21 m narrow main moat)
   // =========================================================================
   const addFortIsland = (basePts: Array<[number, number]>, topH = 6.6) => {
     const rev = new THREE.Mesh(makeSolidPolygon(basePts, 1.9), timberRevetmentMat);
@@ -504,7 +504,7 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
   addDutchHouse(fortGrp, creamWallMat, terracottaMat2, windowGlowMat, 50, 6.45, -144, 11, 6.8, 3.2, 2.6, 0.35);
 
   // =========================================================================
-  // 3. 内城 25 顶点宽角沃邦五角星棱堡主岛 + 三级绿草土垒 + 巡逻步道
+  // 3. Inner 25-vertex Vauban pentagram main island + 3-tier grassy earthen ramparts + patrol walkway
   // =========================================================================
   const innerRevetment = new THREE.Mesh(makeSolidPolygon(star0, 2.2), timberRevetmentMat);
   innerRevetment.position.y = 2.2;
@@ -541,7 +541,7 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
   fortGrp.add(rampartPath);
 
   // =========================================================================
-  // 4. 北偏西棱堡：白色圆环 + 荷兰木质高杆风车（Vestingmolen）+ 古炮 + 水上木厕
+  // 4. NNW bastion: white circular pad + Dutch wooden post windmill (Vestingmolen) + cannons + over-water wooden latrine
   // =========================================================================
   const startAngle = (-106.5 * Math.PI) / 180;
   const millX = Math.cos(startAngle) * 112;
@@ -590,14 +590,14 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
   addLatrine(98, -28, 1.05);
 
   // =========================================================================
-  // 5. 内城核心：放射状红瓦荷兰村落 + 西北浅色广场（5.jpg 特征）+ 白尖顶教堂
+  // 5. Inner town core: radial red-tiled Dutch village + NW pale square (per 5.jpg) + white-steepled church
   // =========================================================================
   const innerVillageGround = new THREE.Mesh(makeSolidPolygon(offsetPolygon(star0, -23.5), 0.22), cobbleMat);
   innerVillageGround.position.y = 4.02;
   innerVillageGround.userData.skipLines = true;
   fortGrp.add(innerVillageGround);
 
-  // 5.jpg 西北象限浅色砾石小广场（风车棱堡内侧）
+  // NW quadrant pale gravel square (inside the windmill bastion)
   const nwYard = new THREE.Mesh(new THREE.BoxGeometry(26, 0.18, 24), whiteGravelMat);
   nwYard.position.set(-34, 4.16, -42);
   nwYard.rotation.y = 0.55;
@@ -682,7 +682,7 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
   fortGrp.add(church);
 
   // =========================================================================
-  // 6. 红木吊桥群
+  // 6. Red-timber drawbridges
   // =========================================================================
   const addDrawbridge = (x1: number, z1: number, x2: number, z2: number, withPortal = true) => {
     const len = Math.hypot(x2 - x1, z2 - z1);
@@ -706,7 +706,7 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
   addDrawbridge(34, -158, -10, -174, false);
 
   // =========================================================================
-  // 7. 浓郁连绵的林荫外堤树带 + 中央广场椴树环 + 东南棱堡浓密绿树（还原 5.jpg 植被分布！）
+  // 7. Continuous tree-lined outer glacis belt + central square linden ring + dense SE bastion woods (matching 5.jpg vegetation)
   // =========================================================================
   const darkTrees: Array<[number, number, number, number, number]> = [];
   const midTrees: Array<[number, number, number, number, number]> = [];
@@ -719,7 +719,7 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
     else brightTrees.push([x, y, z, rXZ, rY]);
   };
 
-  // 外堤浓密双排林荫带（西侧、西南侧与西北侧尤其茂密，贴合 5.jpg）
+  // Dense double-row tree belt along the outer embankment (thickest along west, southwest, and northwest sides)
   const treeRing1 = offsetPolygon(mainMoatOuterPts, 15);
   const treeRing2 = offsetPolygon(mainMoatOuterPts, 24);
   for (const [ringIdx, poly] of [treeRing1, treeRing2].entries()) {
@@ -740,12 +740,12 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 中央广场浓郁椴树圈
+  // Dense linden tree ring around the central square
   for (let i = 0; i < 12; i++) {
     const a = (i * Math.PI * 2) / 12 + 0.1;
     pushTree(Math.cos(a) * 17.5, 4.2, Math.sin(a) * 17.5, 3.8, 4.4, i * 7);
   }
-  // 东南棱堡内侧茂密深绿树冠群（对照 5.jpg 右下内堡大片深绿树林！）
+  // Dense dark-green tree canopy inside the SE bastion
   for (const [tx, tz, sc] of [
     [54, 48, 6.2],
     [66, 56, 5.8],
@@ -785,7 +785,7 @@ export function createBourtange(kit: SurfaceKit): THREE.Group {
   buildFoliage(brightTrees, treeBrightMat);
 
   // =========================================================================
-  // 8. 夜间欧洲古堡暖灯系统
+  // 8. Nighttime warm European fortress lighting
   // =========================================================================
   const lampPts: Array<[number, number, number]> = [];
   const lampRing = offsetPolygon(star0, -14.6);

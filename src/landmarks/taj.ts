@@ -10,10 +10,10 @@ import {
 } from "./_shared";
 
 /**
- * 泰姬陵标志性莫卧儿双层洋葱大穹顶轮廓（36 点平滑 LatheGeometry）：
- * - 底部与高鼓座半径精准衔接（不收尖）
- * - 向上饱满外鼓至最大腹径（约 1.15 倍鼓座半径）
- * - 再经优雅的 S 形反曲（ogee）平滑收束至顶端倒置莲花冠座
+ * Taj Mahal signature Mughal bulbous onion dome profile (smooth 36-point LatheGeometry):
+ * - Base joins the tall drum cleanly without pinching
+ * - Swells outward to max belly (~1.15x drum radius)
+ * - Sweeps smoothly via an ogee S-curve into the inverted lotus crown seat
  */
 function createTajDomeGeometry(baseR: number, bulgeR: number, height: number, radialSegs = 48): THREE.LatheGeometry {
   const profile: Array<[number, number]> = [
@@ -45,7 +45,7 @@ function createTajDomeGeometry(baseR: number, bulgeR: number, height: number, ra
 }
 
 /**
- * 泰姬陵穹顶顶部倒置莲花瓣冠（Padmakosa）
+ * Inverted lotus-petal crown (Padmakosa) atop the Taj Mahal dome.
  */
 function createInvertedLotusCrown(radius: number, height: number, petals = 24): THREE.Group {
   const g = new THREE.Group();
@@ -68,7 +68,7 @@ function createInvertedLotusCrown(radius: number, height: number, petals = 24): 
   baseMesh.userData.skipLines = true;
   g.add(baseMesh);
 
-  // 24 片立体倒覆莲瓣浮雕
+  // 24 sculpted inverted lotus petals
   const ridgeMat = new THREE.MeshStandardMaterial({
     color: 0xe6ddd0,
     roughness: 0.42,
@@ -87,7 +87,7 @@ function createInvertedLotusCrown(radius: number, height: number, petals = 24): 
 }
 
 /**
- * 莫卧儿镀金青铜宝顶（Kalasha Finial）：多层宝瓶球体 + 新月 + 尖顶
+ * Mughal gilded bronze finial (Kalasha): stacked orbs + crescent + spear tip.
  */
 function createKalashaFinial(scale = 1.0): THREE.Group {
   const g = new THREE.Group();
@@ -106,7 +106,7 @@ function createKalashaFinial(scale = 1.0): THREE.Group {
     orb.userData.skipLines = true;
     g.add(orb);
   }
-  // 顶部新月弧
+  // Upper crescent arc
   const crescent = new THREE.Mesh(
     new THREE.TorusGeometry(0.62 * scale, 0.1 * scale, 8, 18, Math.PI * 1.15),
     mat,
@@ -115,7 +115,7 @@ function createKalashaFinial(scale = 1.0): THREE.Group {
   crescent.rotation.z = Math.PI * 0.92;
   crescent.userData.skipLines = true;
   g.add(crescent);
-  // 尖矛
+  // Spear tip
   const tip = new THREE.Mesh(new THREE.ConeGeometry(0.16 * scale, 2.2 * scale, 8), mat);
   tip.position.y = 7.4 * scale;
   tip.userData.skipLines = true;
@@ -124,7 +124,7 @@ function createKalashaFinial(scale = 1.0): THREE.Group {
 }
 
 /**
- * 带精确穿孔的莫卧儿尖拱立面板（ExtrudeGeometry，正面在 +Z，厚度向 -Z 延伸）
+ * Perforated Mughal pointed-arch facade panel (ExtrudeGeometry, front face on +Z, depth along -Z).
  */
 function createPiercedArchWall(
   totalW: number,
@@ -140,7 +140,7 @@ function createPiercedArchWall(
   const outer = new THREE.Shape();
 
   if (archBaseY <= 0.001) {
-    // 落地门洞采用单轮廓倒 U 形开口，彻底消除 y=0 门槛处 15m×5.2m 水平石条与台基顶面的 Z-fighting 闪烁
+    // Ground-level doorway uses a single inverted-U contour to eliminate Z-fighting against the plinth top at y=0
     outer.moveTo(-hw, 0);
     outer.lineTo(-ahw, 0);
     if (archStyle === "rounded") {
@@ -193,9 +193,9 @@ function createPiercedArchWall(
     bevelEnabled: false,
     curveSegments: 18,
   });
-  // 让正面位于 z = 0，厚度向 -Z 延伸
+  // Place front face at z = 0 with thickness extending toward -Z
   geo.translate(0, 0, -depth);
-  // 归一化平面 UV 至 [0, 1] 以便贴合大理石镶嵌纹理
+  // Normalize planar UVs to [0, 1] for marble inlay textures
   const pos = geo.getAttribute("position");
   const uv = geo.getAttribute("uv");
   for (let i = 0; i < pos.count; i++) {
@@ -209,10 +209,10 @@ function createPiercedArchWall(
 }
 
 /**
- * 程序化泰姬陵大理石主门楼（Pishtaq）贴图：
- * - 洁白马克拉纳大理石砌块肌理
- * - 外圈深黑大理石《古兰经》书法镶嵌边带（Pietra Dura）
- * - 拱券肩部（Spandrel）精致莫卧儿藤蔓花纹
+ * Procedural Taj Mahal marble main portal (Pishtaq) texture:
+ * - White Makrana marble ashlar blocks
+ * - Outer black-marble Quranic calligraphy frame (Pietra Dura)
+ * - Intricate Mughal floral arabesques on arch spandrels
  */
 function makePishtaqTexture(): THREE.CanvasTexture {
   const c = document.createElement("canvas");
@@ -220,7 +220,7 @@ function makePishtaqTexture(): THREE.CanvasTexture {
   c.height = 768;
   const ctx = c.getContext("2d")!;
 
-  // 温润白大理石底色与砌块微差
+  // Warm white marble base with subtle ashlar tonal variation
   ctx.fillStyle = "#f4f0e8";
   ctx.fillRect(0, 0, c.width, c.height);
   for (let row = 0; row < 28; row++) {
@@ -239,7 +239,7 @@ function makePishtaqTexture(): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  // 外框黑色大理石镶边与《古兰经》书法带（顶部与左右两侧）
+  // Outer black-marble trim and Quranic calligraphy border (top and sides)
   ctx.strokeStyle = "#3a3530";
   ctx.lineWidth = 4;
   ctx.strokeRect(14, 14, c.width - 28, c.height - 16);
@@ -247,7 +247,7 @@ function makePishtaqTexture(): THREE.CanvasTexture {
   ctx.lineWidth = 2.5;
   ctx.strokeRect(52, 54, c.width - 104, c.height - 56);
 
-  // 模拟细腻阿拉伯文书法纹理笔触
+  // Stylized fine Arabic calligraphy strokes
   ctx.fillStyle = "rgba(42, 38, 34, 0.78)";
   for (let x = 28; x < c.width - 28; x += 13) {
     ctx.fillRect(x, 26, 8, 3);
@@ -262,19 +262,19 @@ function makePishtaqTexture(): THREE.CanvasTexture {
     }
   }
 
-  // 内侧矩形镶嵌框（紧贴大尖拱顶部）
+  // Inner rectangular inlay frame hugging the pointed arch apex
   ctx.strokeStyle = "#6c6154";
   ctx.lineWidth = 3;
   ctx.strokeRect(66, 72, c.width - 132, c.height - 74);
 
-  // 拱肩（Spandrel）精致莫卧儿卷草花卉镶嵌（Pietra Dura）
+  // Delicate Mughal floral arabesque inlay (Pietra Dura) in the spandrels
   ctx.strokeStyle = "rgba(86, 74, 60, 0.62)";
   ctx.fillStyle = "rgba(118, 96, 74, 0.34)";
   ctx.lineWidth = 2.4;
   for (const side of [-1, 1]) {
     const startX = c.width / 2 + side * 168;
     const startY = 98;
-    // 主藤蔓曲线
+    // Primary vine scroll curve
     ctx.beginPath();
     ctx.moveTo(startX, startY);
     ctx.bezierCurveTo(
@@ -286,7 +286,7 @@ function makePishtaqTexture(): THREE.CanvasTexture {
       122,
     );
     ctx.stroke();
-    // 卷草花朵与涡旋
+    // Floral blossoms and scroll volutes
     for (let k = 0; k < 6; k++) {
       const fx = c.width / 2 + side * (162 - k * 24);
       const fy = 104 + k * 26;
@@ -305,7 +305,7 @@ function makePishtaqTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 穹顶鼓座（Drum）大理石镶嵌装饰贴图：人字纹带 + 盲拱壁龛 + 莲花檐口
+ * Dome drum marble inlay texture: chevron bands (Zanjira) + blind arcading + lotus cornice.
  */
 function makeDrumTexture(): THREE.CanvasTexture {
   const c = document.createElement("canvas");
@@ -316,7 +316,7 @@ function makeDrumTexture(): THREE.CanvasTexture {
   ctx.fillStyle = "#f2eee6";
   ctx.fillRect(0, 0, c.width, c.height);
 
-  // 顶部与底部的黑白大理石人字嵌线带（Zanjira）与深色铭文细带
+  // Top/bottom black-and-white marble chevron bands (Zanjira) and dark inscription strips
   for (const bandY of [14, 54, 186, 224]) {
     ctx.fillStyle = "#3c3630";
     ctx.fillRect(0, bandY, c.width, 9);
@@ -326,7 +326,7 @@ function makeDrumTexture(): THREE.CanvasTexture {
     }
   }
 
-  // 鼓座中段精致拱形浮雕分格（36 格环绕，实景高鼓座标志性装饰带）
+  // Mid-drum sculpted blind-arch panels (36 bays wrapping the tall drum)
   const panels = 36;
   const pw = c.width / panels;
   for (let i = 0; i < panels; i++) {
@@ -336,7 +336,7 @@ function makeDrumTexture(): THREE.CanvasTexture {
     ctx.strokeStyle = "rgba(96, 86, 74, 0.68)";
     ctx.lineWidth = 2;
     ctx.strokeRect(x + 4, 72, pw - 8, 106);
-    // 圆拱内框
+    // Inner arch frame
     const dr = Math.max(3, (pw - 14) * 0.5);
     ctx.fillStyle = "#dcd4c6";
     ctx.beginPath();
@@ -357,7 +357,7 @@ function makeDrumTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 大理石方台基（Plinth）四壁连续盲拱壁龛浮雕贴图
+ * Square marble plinth continuous blind-arch niche relief texture.
  */
 function makePlinthFacadeTexture(): THREE.CanvasTexture {
   const c = document.createElement("canvas");
@@ -368,13 +368,13 @@ function makePlinthFacadeTexture(): THREE.CanvasTexture {
   ctx.fillStyle = "#f0ebe2";
   ctx.fillRect(0, 0, c.width, c.height);
 
-  // 顶部与底部装饰压顶线
+  // Top and bottom molding bands
   ctx.fillStyle = "#d8cfc2";
   ctx.fillRect(0, 0, c.width, 14);
   ctx.fillStyle = "#cbc0b0";
   ctx.fillRect(0, c.height - 12, c.width, 12);
 
-  // 24 连发盲拱壁龛
+  // 24 continuous blind-arch niches
   const bays = 24;
   const bw = c.width / bays;
   for (let i = 0; i < bays; i++) {
@@ -404,7 +404,7 @@ function makePlinthFacadeTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 精致的莫卧儿镂空大理石花窗（Jali Screen）纹理
+ * Delicate Mughal pierced marble lattice screen (Jali) texture.
  */
 function makeJaliTexture(): THREE.CanvasTexture {
   const c = document.createElement("canvas");
@@ -416,7 +416,7 @@ function makeJaliTexture(): THREE.CanvasTexture {
   ctx.fillRect(0, 0, c.width, c.height);
   ctx.strokeStyle = "#dfd7c8";
   ctx.lineWidth = 3;
-  // 菱形/几何花格
+  // Diamond/geometric latticework
   for (let y = 0; y <= c.height; y += 16) {
     ctx.beginPath();
     ctx.moveTo(0, y);
@@ -429,7 +429,7 @@ function makeJaliTexture(): THREE.CanvasTexture {
     ctx.lineTo(x, c.height);
     ctx.stroke();
   }
-  // 拱顶边框
+  // Arched top border
   ctx.strokeStyle = "#ebe5d8";
   ctx.lineWidth = 8;
   ctx.strokeRect(4, 4, c.width - 8, c.height - 8);
@@ -441,8 +441,8 @@ function makeJaliTexture(): THREE.CanvasTexture {
 
 
 /**
- * 红砂岩清真寺/答礼殿中央门楼（Pishtaq）贴图：
- * - 温润阿格拉红砂岩砌块底色 + 标志性宽幅白大理石矩形框带 + 拱肩白色卷草镶嵌
+ * Red-sandstone Mosque / Jawab central portal (Pishtaq) texture:
+ * - Warm Agra red sandstone blocks + broad white-marble rectangular frame + white spandrel scrolls
  */
 function makeMosquePishtaqTexture(): THREE.CanvasTexture {
   const c = document.createElement("canvas");
@@ -468,12 +468,12 @@ function makeMosquePishtaqTexture(): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  // 外缘细白大理石镶边
+  // Thin outer white-marble trim
   ctx.strokeStyle = "#f1ece2";
   ctx.lineWidth = 5;
   ctx.strokeRect(10, 10, c.width - 20, c.height - 12);
 
-  // 实景图标志性宽幅纯白大理石矩形框带（包围大拱门上左右三面）
+  // Broad white-marble rectangular band framing the top and sides of the grand arch
   ctx.fillStyle = "#ebe5d8";
   ctx.fillRect(28, 28, c.width - 56, 46);
   ctx.fillRect(28, 28, 42, c.height - 28);
@@ -483,7 +483,7 @@ function makeMosquePishtaqTexture(): THREE.CanvasTexture {
   ctx.strokeRect(32, 32, c.width - 64, c.height - 34);
   ctx.strokeRect(66, 70, c.width - 132, c.height - 72);
 
-  // 拱肩白大理石花卉藤蔓镶嵌（Pietra Dura）
+  // White-marble floral arabesque inlay in spandrels (Pietra Dura)
   ctx.fillStyle = "#efeae0";
   ctx.fillRect(82, 84, c.width - 164, 150);
   ctx.strokeStyle = "#8a3e30";
@@ -507,8 +507,8 @@ function makeMosquePishtaqTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 红砂岩清真寺/答礼殿侧翼立面贴图：
- * - 拱门上方白色大理石嵌框盲拱 + 外侧叠层白边红砂岩竖向装饰格
+ * Red-sandstone Mosque / Jawab wing facade texture:
+ * - White-marble framed blind arch above the doorway + stacked vertical white-trimmed sandstone panels
  */
 function makeMosqueWingTexture(): THREE.CanvasTexture {
   const c = document.createElement("canvas");
@@ -528,12 +528,12 @@ function makeMosqueWingTexture(): THREE.CanvasTexture {
     }
   }
 
-  // 外框白大理石细线
+  // Outer thin white-marble border
   ctx.strokeStyle = "#eee8dc";
   ctx.lineWidth = 4;
   ctx.strokeRect(10, 12, c.width - 20, c.height - 14);
 
-  // 上层拱形白石镶嵌壁龛（位于侧拱门正上方）
+  // Upper white-marble inlaid blind niche directly above the side arch
   ctx.strokeStyle = "#efe9dd";
   ctx.lineWidth = 4;
   ctx.strokeRect(120, 48, c.width - 240, 162);
@@ -549,14 +549,14 @@ function makeMosqueWingTexture(): THREE.CanvasTexture {
   ctx.lineWidth = 3;
   ctx.stroke();
 
-  // 下层侧拱肩白石镶嵌带
+  // Lower side-arch spandrel white-marble inlay band
   ctx.fillStyle = "#ece6da";
   ctx.fillRect(104, 232, c.width - 208, 64);
   ctx.strokeStyle = "#8e4032";
   ctx.lineWidth = 2.5;
   ctx.strokeRect(108, 236, c.width - 216, 56);
 
-  // 左右外侧竖向白框红砂岩嵌板（还原实景叠格韵律）
+  // Outer vertical white-framed red-sandstone panels
   ctx.strokeStyle = "rgba(238, 231, 218, 0.85)";
   ctx.lineWidth = 2.5;
   for (const bx of [26, c.width - 82]) {
@@ -571,7 +571,7 @@ function makeMosqueWingTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 镂空八角柱亭（Chhatri）：8 根纤细大理石柱 + 挑檐 + 饱满洋葱顶 + 镀金宝顶
+ * Open octagonal domed pavilion (Chhatri): 8 slender marble columns + eaves + bulbous onion dome + gilded finial.
  */
 function createOpenChhatri(
   marble: Mat,
@@ -583,23 +583,23 @@ function createOpenChhatri(
   finialScale: number,
 ): THREE.Group {
   const g = new THREE.Group();
-  // 八角底座
+  // Octagonal base
   cyl(g, marble, radius * 1.08, radius * 1.12, 0.75, 0, 0, 0, 8);
-  // 8 根细长八角亭柱（中空透天，实景特征）
+  // 8 slender octagonal columns (open-air pavilion)
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
     const cx = Math.cos(a) * radius * 0.88;
     const cz = Math.sin(a) * radius * 0.88;
     cyl(g, marble, radius * 0.085, radius * 0.1, colH, cx, 0.75, cz, 8);
   }
-  // 八角斜挑檐（Chhajja）与檐口环
+  // Sloped octagonal eaves (Chhajja) and cornice ring
   const eaveY = 0.75 + colH;
   const eave = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.05, radius * 1.28, 0.75, 8), inlay);
   eave.position.y = eaveY + 0.35;
   g.add(eave);
   cyl(g, marble, radius * 0.92, radius * 0.98, 1.35, 0, eaveY + 0.7, 0, 8);
 
-  // 光滑洋葱小穹顶 + 宝顶
+  // Smooth mini onion dome + finial
   const dome = new THREE.Mesh(createTajDomeGeometry(domeR * 0.9, domeR * 1.04, domeH, 28), marble);
   dome.position.y = eaveY + 2.0;
   dome.userData.keepUv = true;
@@ -612,7 +612,7 @@ function createOpenChhatri(
 }
 
 /**
- * 细长尖顶装饰柱（Guldasta）：立于主门楼两侧及屋顶转角
+ * Slender decorative pinnacle (Guldasta) flanking portals and roof corners.
  */
 function createGuldasta(marble: Mat, height: number): THREE.Group {
   const g = new THREE.Group();
@@ -626,7 +626,7 @@ function createGuldasta(marble: Mat, height: number): THREE.Group {
 }
 
 /**
- * 四座外倾宣礼塔（43 m 高）：3 层圆形挑台 + 顶部 8 柱镂空凉亭（Chhatri）
+ * Four outward-leaning minarets (43 m tall): 3 circular balconies + open 8-column top Chhatri.
  */
 function createMinaret(
   parent: THREE.Object3D,
@@ -637,9 +637,9 @@ function createMinaret(
   baseTopY: number,
 ) {
   const g = new THREE.Group();
-  // 八角底座
+  // Octagonal base
   cyl(g, marble, 3.05, 3.25, 2.2, 0, 0, 0, 8);
-  // 三段渐细圆柱塔身 + 圆形挑台与护栏
+  // Three tapering cylindrical tiers + circular balconies and balustrades
   cyl(g, marble, 2.25, 2.7, 13.8, 0, 2.2, 0, 20);
   cyl(g, inlay, 3.15, 2.6, 0.85, 0, 16.0, 0, 20);
   cyl(g, marble, 3.15, 3.15, 0.65, 0, 16.85, 0, 20);
@@ -652,12 +652,12 @@ function createMinaret(
   cyl(g, inlay, 2.32, 1.85, 0.75, 0, 39.3, 0, 20);
   cyl(g, marble, 2.32, 2.32, 0.55, 0, 40.05, 0, 20);
 
-  // 顶部真实 8 柱镂空八角亭（透天）+ 洋葱冠 + 金尖
+  // Open 8-column octagonal Chhatri + onion dome + gilded finial
   const crown = createOpenChhatri(marble, inlay, 1.72, 3.2, 1.75, 2.8, 0.32);
   crown.position.y = 40.6;
   g.add(crown);
 
-  // 抗震微外倾（约 1.6°）
+  // Slight seismic outward lean (~1.6°)
   const lean = 0.028;
   g.position.set(x, baseTopY, z);
   g.rotation.z = x > 0 ? lean : -lean;
@@ -666,8 +666,8 @@ function createMinaret(
 }
 
 /**
- * 泰姬陵主建筑四向正立面（高耸 Pishtaq 中轴大拱龛 + 左右双层尖拱壁龛）：
- * 局部坐标：外立面位于 z = +28.45 m，底部位于 y = 0（挂在 plinthTopY 上），内凹向 -Z 深入建筑本体
+ * Taj Mahal main cardinal facades (tall central Pishtaq grand iwan + flanking two-story pointed niches):
+ * Local coords: exterior face at z = +28.45 m, base at y = 0 (mounted on plinthTopY), recessed toward -Z.
  */
 function roundArchShape(w: number, h: number): THREE.Shape {
   const hw = w / 2;
@@ -708,10 +708,10 @@ function buildCardinalFacade(
   const g = new THREE.Group();
   const faceZ = 28.45;
   const pishtaqW = 21.6;
-  const pishtaqH = 32.6; // 高于两侧 25.5m 女儿墙，形成标志性凸起矩形门楼
+  const pishtaqH = 32.6; // Rises above the 25.5 m flanking parapet to form the iconic projecting rectangular Pishtaq
   const pishtaqDepth = 5.2;
 
-  // 1. 中央高耸矩形门楼（Pishtaq）真实穿孔尖拱墙体（正面严格在 z = faceZ，向内退深 5.2m）
+  // 1. Central tall rectangular Pishtaq perforated pointed-arch wall (front at z = faceZ, recessed 5.2 m)
   const pishtaqGeo = createPiercedArchWall(pishtaqW, pishtaqH, 15.0, 24.0, pishtaqDepth, 0, "rounded");
   const pishtaqZ = faceZ + 0.28;
   const pishtaqMesh = new THREE.Mesh(pishtaqGeo, pishtaqMat);
@@ -719,15 +719,15 @@ function buildCardinalFacade(
   pishtaqMesh.userData.keepUv = true;
   g.add(pishtaqMesh);
 
-  // 门楼顶部水平檐口线脚（略微抬升 0.02m 避免与顶面共面）
+  // Pishtaq top horizontal cornice molding (+0.02 m offset to avoid coplanar Z-fighting)
   box(g, inlay, pishtaqW + 0.5, 0.55, 1.2, 0, pishtaqH + 0.02, pishtaqZ - 0.55);
 
-  // 大拱龛内凹后壁（向内退 0.08m，避免与门窗框背面共面闪烁）
+  // Recessed grand iwan back wall (-0.08 m inset to prevent Z-fighting with door/window backs)
   const backZ = pishtaqZ - pishtaqDepth;
   box(g, recessMat, 15.8, 24.6, 0.4, 0, 0, backZ - 0.28);
 
-  // 大拱龛深处上下两层真实对称尖拱门窗（严格对应实景图）
-  // 下层入口门洞：尖拱框 + 镂空花窗门 + 夜间微暖烛光
+  // Two-tier symmetric pointed-arch doorway and upper window inside the grand iwan
+  // Lower portal: pointed arch frame + pierced Jali screen + subtle warm night candlelight
   const lowerDoorFrame = createPiercedArchWall(7.4, 9.6, 4.6, 7.6, 0.75, 0, "rounded");
   const lowerDoorMesh = new THREE.Mesh(lowerDoorFrame, marble);
   lowerDoorMesh.position.set(0, 0, backZ + 0.75);
@@ -746,7 +746,7 @@ function buildCardinalFacade(
   innerLampMeshes.push(innerLamp);
   g.add(innerLamp);
 
-  // 上层拱形花窗（位于下层门洞正上方）
+  // Upper arched Jali window directly above the lower portal
   const upperWinFrame = createPiercedArchWall(6.8, 8.2, 4.4, 6.4, 0.7, 0, "rounded");
   const upperWinMesh = new THREE.Mesh(upperWinFrame, marble);
   upperWinMesh.position.set(0, 10.6, backZ + 0.7);
@@ -758,27 +758,27 @@ function buildCardinalFacade(
   upperJali.userData.keepUv = true;
   g.add(upperJali);
 
-  // 2. 左右两侧双层内凹尖拱壁龛（x = ±14.9 m，宽 8.2 m，总高 25.5 m）
+  // 2. Flanking two-story recessed pointed-arch niches (x = ±14.9 m, width 8.2 m, height 25.5 m)
   const wingW = 8.2;
   const wingH = 25.5;
   const nicheDepth = 3.2;
   for (const sx of [-1, 1]) {
     const cx = sx * 14.9;
-    // 下层尖拱壁龛（y: 0 ~ 12.6）
+    // Lower pointed-arch niche (y: 0–12.6 m)
     const lowerWingGeo = createPiercedArchWall(wingW, 12.6, 5.4, 9.4, nicheDepth, 0, "rounded");
     const lowerWing = new THREE.Mesh(lowerWingGeo, marble);
     lowerWing.position.set(cx, 0, faceZ);
     lowerWing.userData.keepUv = true;
     g.add(lowerWing);
 
-    // 上层尖拱壁龛（y: 12.6 ~ 25.5）
+    // Upper pointed-arch niche (y: 12.6–25.5 m)
     const upperWingGeo = createPiercedArchWall(wingW, wingH - 12.6, 5.4, 9.0, nicheDepth, 0, "rounded");
     const upperWing = new THREE.Mesh(upperWingGeo, marble);
     upperWing.position.set(cx, 12.6, faceZ);
     upperWing.userData.keepUv = true;
     g.add(upperWing);
 
-    // 双层壁龛内凹阴影背墙与窗洞
+    // Recessed shaded back walls and window openings for both tiers
     const nicheBackZ = faceZ - nicheDepth;
     box(g, recessMat, 6.0, 23.0, 0.4, cx, 0, nicheBackZ - 0.26);
     for (const wy of [0.0, 12.6]) {
@@ -787,11 +787,11 @@ function buildCardinalFacade(
       miniArch.userData.keepUv = true;
       g.add(miniArch);
     }
-    // 两侧屋顶女儿墙线脚
+    // Flanking roof parapet moldings
     box(g, inlay, wingW - 0.06, 0.45, 0.85, cx, wingH + 0.02, faceZ - 0.42);
   }
 
-  // 3. 主门楼左右顶角的纤细尖塔装饰柱（Guldasta）
+  // 3. Slender Guldasta pinnacles at the Pishtaq corners
   for (const sx of [-1, 1]) {
     const guldasta = createGuldasta(marble, 4.6);
     guldasta.position.set(sx * (pishtaqW / 2 - 0.35), pishtaqH, faceZ - 0.45);
@@ -808,7 +808,7 @@ function buildCardinalFacade(
 }
 
 /**
- * 主建筑四个 45° 切角斜立面（每面含上下双层真实内凹尖拱壁龛）
+ * Four 45° chamfered corner facades of the mausoleum (each with two-story recessed pointed-arch niches).
  */
 function buildChamferFacade(
   parent: THREE.Object3D,
@@ -853,15 +853,15 @@ function buildChamferFacade(
 }
 
 /**
- * 泰姬陵建筑群（严格对照实景照片与 Ebba Koch 实测尺寸重构）：
- * - 95 m × 95 m × 5.2 m 纯白马克拉纳大理石方台基（带四壁连续盲拱壁龛浮雕）
- * - 56.9 m × 56.9 m 切角主体陵墓：
- *   · 四向高耸矩形门楼（Pishtaq，高 32.6 m）+ 黑色书法镶嵌边框 + 5.2 m 深真穿孔尖拱大龛 + 内部双层花窗门洞
- *   · 两侧及四个 45° 切角立面均为真实双层内凹尖拱壁龛
- *   · 屋顶 4 座 8 柱镂空八角凉亭（Chhatri）+ 纤细 Guldasta 装饰尖柱
- *   · 高 10.5 m 镶嵌鼓座 + 36 点光滑双层洋葱大穹顶 + 顶部倒置莲花冠 + 9.5 m 镀金青铜宝顶（总高 ~76 m）
- * - 4 座 43 m 外倾宣礼塔（带三层圆形挑台与顶部 8 柱镂空凉亭）
- * - 西侧清真寺与东侧答礼殿（Jawab，x = ±118 m）+ 查尔巴赫十字倒影水道与戴安娜水榭（z = 198 m）
+ * Taj Mahal complex (reconstructed to reference photography and Ebba Koch measured plans):
+ * - 95 m x 95 m x 5.2 m white Makrana marble square plinth with continuous blind-arch niches
+ * - 56.9 m x 56.9 m chamfered main mausoleum:
+ *   - Four tall rectangular Pishtaq portals (32.6 m) with black calligraphy borders, 5.2 m deep grand iwans, and two-tier Jali openings
+ *   - Two-story recessed pointed-arch niches on flanking bays and 45° chamfered corners
+ *   - Four rooftop 8-column open octagonal Chhatris and slender Guldasta pinnacles
+ *   - 10.5 m inlaid drum + smooth 36-point double onion dome + inverted lotus crown + 9.5 m gilded Kalasha finial (~76 m total)
+ * - Four 43 m outward-leaning minarets with 3 circular balconies and open top Chhatris
+ * - West Mosque and East Jawab (x = ±118 m) + Charbagh reflecting pool and central marble tank (z = 198 m)
  */
 export function createTajMahal(kit: SurfaceKit) {
   const root = new THREE.Group();
@@ -882,7 +882,7 @@ export function createTajMahal(kit: SurfaceKit) {
     bumpScale: 0.08,
     clearcoat: 0.14,
   });
-  // 穹顶专用温润哑光马克拉纳白玉材质（消除塑胶高光与三向投影接缝）
+  // Warm matte Makrana marble material for domes (eliminating plastic specular and triplanar seams)
   const domeMarble = new THREE.MeshPhysicalMaterial({
     map: kit.marble,
     color: 0xf6f2e8,
@@ -891,7 +891,7 @@ export function createTajMahal(kit: SurfaceKit) {
     clearcoat: 0.08,
     clearcoatRoughness: 0.42,
   });
-  // 拱龛深处阴影大理石（温润浅阴影灰米色，而非突兀的生硬纯黑）
+  // Shaded interior niche marble (warm light taupe-gray instead of harsh black)
   const recessMat = mapped(kit.marble, {
     color: 0xbcb2a4,
     roughness: 0.82,
@@ -928,7 +928,7 @@ export function createTajMahal(kit: SurfaceKit) {
     clearcoatRoughness: 0.05,
   });
 
-  // 1. 纯白马克拉纳大理石方台基（95 m × 95 m，高 5.2 m，四壁带连续盲拱壁龛浮雕）
+  // 1. White Makrana marble square plinth (95 m x 95 m, height 5.2 m, blind-arch niches on all four walls)
   const terraceH = 0.0;
   const plinthSize = 95;
   const plinthH = 5.2;
@@ -947,7 +947,7 @@ export function createTajMahal(kit: SurfaceKit) {
   plinthMesh.position.set(0, terraceH + plinthBodyH / 2, 0);
   plinthMesh.userData.keepUv = true;
   root.add(plinthMesh);
-  // 顶面压顶板单独落在台基主体之上，彻底消除 95m×95m 顶面共面 Z-fighting 闪烁
+  // Separate top coping slab above the plinth body to eliminate 95 m x 95 m coplanar Z-fighting
   const plinthCap = new THREE.Mesh(
     new THREE.BoxGeometry(plinthSize + 0.9, corniceH, plinthSize + 0.9),
     [inlay, inlay, marble, inlay, inlay, inlay],
@@ -956,20 +956,20 @@ export function createTajMahal(kit: SurfaceKit) {
   plinthCap.userData.keepUv = true;
   root.add(plinthCap);
 
-  // 2. 主体切角陵墓核心（内收至 46.0 m、高度略低于屋顶板，杜绝与屋顶板/拱龛后壁共面闪烁）
+  // 2. Chamfered mausoleum inner core (inset to 46.0 m and slightly below roof slab to avoid Z-fighting)
   const wallH = 25.5;
   const core = new THREE.Mesh(chamferPrism(46.0, wallH - 1.4, 7.8), marble);
   core.position.y = plinthTopY;
   core.userData.skipLines = true;
   root.add(core);
 
-  // 屋顶整板（向内微收 0.25 m、顶面略低 0.05 m，避免与外立面墙体及边缘线共面 Z-fighting）
+  // Roof slab (inset 0.25 m, lowered 0.05 m to prevent coplanar Z-fighting with facade walls)
   const roofDeck = new THREE.Mesh(chamferPrism(56.4, 1.25, 9.35), marble);
   roofDeck.position.y = plinthTopY + wallH - 1.3;
   roofDeck.userData.skipLines = true;
   root.add(roofDeck);
 
-  // 夜间微弱拱龛烛光材质
+  // Subtle warm nighttime candlelight material for inner niches
   const archGlowMat = new THREE.MeshStandardMaterial({
     color: 0x3a2b1c,
     emissive: 0xe6a15c,
@@ -980,7 +980,7 @@ export function createTajMahal(kit: SurfaceKit) {
   });
 
   const innerLampMeshes: THREE.Mesh[] = [];
-  // 四向主立面（南/东/北/西）
+  // Four cardinal main facades (S/E/N/W)
   for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
     buildCardinalFacade(
       root,
@@ -995,12 +995,12 @@ export function createTajMahal(kit: SurfaceKit) {
       plinthTopY,
     );
   }
-  // 四个 45° 切角立面
+  // Four 45° chamfered corner facades
   for (const yaw of [Math.PI / 4, (3 * Math.PI) / 4, -(3 * Math.PI) / 4, -Math.PI / 4]) {
     buildChamferFacade(root, marble, recessMat, jaliMat, inlay, yaw, plinthTopY);
   }
 
-  // 3. 屋顶四角 8 柱镂空八角凉亭（Chhatri，紧凑环绕主穹顶）
+  // 3. Four corner 8-column open octagonal rooftop Chhatris framing the main dome
   for (const [x, z] of [
     [-16.8, -16.8],
     [16.8, -16.8],
@@ -1012,7 +1012,7 @@ export function createTajMahal(kit: SurfaceKit) {
     root.add(chhatri);
   }
 
-  // 4. 高鼓座（Drum）、饱满光滑双层洋葱大穹顶、顶部倒置莲花冠与镀金青铜宝顶（总高 ~76 m）
+  // 4. Tall inlaid drum, smooth bulbous onion dome, inverted lotus crown, and gilded Kalasha finial (~76 m total)
   const drumBaseY = plinthTopY + wallH; // 30.7 m
   const drumH = 12.6;
   const drumR = 13.9;
@@ -1023,7 +1023,7 @@ export function createTajMahal(kit: SurfaceKit) {
   drumMesh.position.y = drumBaseY + drumH / 2;
   drumMesh.userData.keepUv = true;
   root.add(drumMesh);
-  // 鼓座上下精致环形线脚
+  // Upper and lower drum molding rings
   cyl(root, inlay, drumR * 1.03, drumR * 1.04, 0.65, 0, drumBaseY, 0, 48);
   cyl(root, inlay, drumR * 1.03, drumR * 1.03, 0.6, 0, drumBaseY + drumH - 0.6, 0, 48);
 
@@ -1034,23 +1034,23 @@ export function createTajMahal(kit: SurfaceKit) {
   domeMesh.userData.keepUv = true;
   root.add(domeMesh);
 
-  // 穹顶顶端倒置莲花瓣冠（Padmakosa）
+  // Inverted lotus-petal crown (Padmakosa) at dome apex
   const lotusCrown = createInvertedLotusCrown(4.1, 3.0, 24);
   lotusCrown.position.y = domeBaseY + domeH - 1.5;
   root.add(lotusCrown);
 
-  // 约 9.5 m 高镀金青铜新月宝顶（Kalasha Finial）
+  // ~9.5 m gilded bronze crescent finial (Kalasha)
   const mainFinial = createKalashaFinial(1.12);
   mainFinial.position.y = domeBaseY + domeH + 0.95;
   root.add(mainFinial);
 
-  // 5. 四座外倾宣礼塔（坐落于 95 m 大理石台基四角 ±43.5 m）
+  // 5. Four outward-leaning minarets at the plinth corners (±43.5 m)
   createMinaret(root, marble, inlay, -43.5, -43.5, plinthTopY);
   createMinaret(root, marble, inlay, 43.5, -43.5, plinthTopY);
   createMinaret(root, marble, inlay, -43.5, 43.5, plinthTopY);
   createMinaret(root, marble, inlay, 43.5, 43.5, plinthTopY);
 
-  // 6. 西侧清真寺（Mosque）与东侧答礼殿（Jawab）：严格对照实景重构红砂岩白石镶嵌立面、三穹顶、四角镂空亭与庭院净水池
+  // 6. West Mosque and East Jawab: red-sandstone & white-marble inlaid facades, triple domes, corner Chhatris, and courtyard ablution tank
   const mosquePishtaqMat = new THREE.MeshStandardMaterial({
     map: makeMosquePishtaqTexture(),
     roughness: 0.78,
@@ -1064,7 +1064,7 @@ export function createTajMahal(kit: SurfaceKit) {
   const redRecessMat = mapped(kit.redSandstone, { color: 0x6f3227, roughness: 0.9, metersPerTile: 5 });
 
   const buildFlankPavilion = (worldX: number) => {
-    // 局部坐标系：主立面朝向 +Z（长度沿 X 轴 56.6m，进深沿 Z 轴 23.4m），再旋转朝向中央泰姬陵
+    // Local coords: main facade faces +Z (56.6 m along X, 23.4 m depth along Z), then rotated to face the Taj Mahal
     const g = new THREE.Group();
     const baseH = 1.2;
     const baseTopY = terraceH + baseH;
@@ -1072,20 +1072,20 @@ export function createTajMahal(kit: SurfaceKit) {
     const pishtaqH = 17.8;
     const faceZ = 11.7;
 
-    // 6.1 红砂岩阶梯台基 + 白石压顶边线
+    // 6.1 Stepped red-sandstone plinth + white-marble coping
     box(g, red, 59.0, baseH - 0.16, 25.8, 0, terraceH, 0);
     box(g, marble, 59.4, 0.16, 26.2, 0, baseTopY - 0.16, 0);
 
-    // 6.2 内收红砂岩主体建筑核体（退后以让正面大拱龛与侧翼拱门拥有真实 3D 进深）
+    // 6.2 Recessed red-sandstone building core (providing real 3D depth for front iwan and wing arches)
     const coreBox = box(g, red, 51.6, wingH - 0.5, 16.0, 0, baseTopY, -3.5);
     coreBox.userData.skipLines = true;
-    // 屋顶整板（略微内收避免共面闪烁）
+    // Roof slab (slightly inset to prevent coplanar Z-fighting)
     const roofCap = box(g, red, 52.8, 0.5, 22.0, 0, baseTopY + wingH - 0.5, -0.4);
     roofCap.userData.skipLines = true;
-    // 白石女儿墙檐口线脚
+    // White-marble parapet cornice molding
     box(g, marble, 53.6, 0.42, 0.75, 0, baseTopY + wingH + 0.02, -11.45);
 
-    // 6.3 中央凸出红砂岩主门楼（Pishtaq，宽 20.8m × 高 17.8m，向外微凸 0.45m，带宽幅白大理石镶框与深凹大拱龛）
+    // 6.3 Projecting central red-sandstone Pishtaq (20.8 m x 17.8 m, +0.45 m projection, white-marble frame & deep iwan)
     const pZ = faceZ + 0.45;
     const pDepth = 4.2;
     const pishtaqGeo = createPiercedArchWall(20.8, pishtaqH, 12.6, 13.0, pDepth, 0, "pointed");
@@ -1093,27 +1093,27 @@ export function createTajMahal(kit: SurfaceKit) {
     pishtaqMesh.position.set(0, baseTopY, pZ);
     pishtaqMesh.userData.keepUv = true;
     g.add(pishtaqMesh);
-    // 门楼顶檐白石压顶线脚
+    // White-marble coping along Pishtaq top
     box(g, marble, 21.3, 0.45, 1.1, 0, baseTopY + pishtaqH + 0.02, pZ - 0.5);
 
-    // 大拱龛深处阴影后壁与居中拱形内门洞
+    // Shaded grand iwan back wall and central arched inner doorway
     const pBackZ = pZ - pDepth;
     box(g, redRecessMat, 13.4, 13.4, 0.4, 0, baseTopY, pBackZ - 0.25);
     const innerPortal = new THREE.Mesh(new THREE.ShapeGeometry(roundArchShape(5.6, 7.6), 18), dark);
     innerPortal.position.set(0, baseTopY + 0.02, pBackZ + 0.06);
     innerPortal.userData.skipLines = true;
     g.add(innerPortal);
-    // 内门洞上方白色小花窗装饰框
+    // Small white Jali frame above inner doorway
     box(g, marble, 4.2, 2.2, 0.16, 0, baseTopY + 8.6, pBackZ + 0.04);
 
-    // 主门楼左右顶角纤细尖柱（Guldasta）
+    // Slender Guldasta pinnacles flanking the Pishtaq
     for (const sx of [-1, 1]) {
       const gul = createGuldasta(marble, 3.6);
       gul.position.set(sx * 10.1, baseTopY + pishtaqH, pZ - 0.45);
       g.add(gul);
     }
 
-    // 6.4 左右对称侧翼红砂岩拱门立面（x = ±18.1m，宽 15.4m × 高 14.4m，真穿孔深凹拱门）
+    // 6.4 Symmetric red-sandstone wing facades (x = ±18.1 m, 15.4 m x 14.4 m, perforated deep arches)
     for (const sx of [-1, 1]) {
       const wx = sx * 18.1;
       const wDepth = 2.6;
@@ -1123,30 +1123,30 @@ export function createTajMahal(kit: SurfaceKit) {
       wingMesh.userData.keepUv = true;
       g.add(wingMesh);
 
-      // 侧翼深邃拱门内阴影
+      // Deep wing arch interior shadow
       const wBackZ = faceZ - wDepth;
       box(g, dark, 6.6, 7.6, 0.35, wx, baseTopY, wBackZ - 0.22);
-      // 侧翼女儿墙白石线脚
+      // Wing parapet white-marble trim
       box(g, marble, 15.3, 0.38, 0.85, wx, baseTopY + wingH + 0.02, faceZ - 0.4);
-      // 屋顶外侧小洋葱装饰尖顶（对照实景图主穹顶外侧小尖塔）
+      // Outer rooftop mini onion pinnacles flanking the main domes
       const roofBud = createGuldasta(marble, 2.2);
       roofBud.position.set(sx * 22.8, baseTopY + wingH + 0.4, faceZ - 2.2);
       g.add(roofBud);
     }
 
-    // 6.5 四角八角红砂岩附壁角塔（Burj）+ 顶部 8 柱镂空八角凉亭（Chhatri）
+    // 6.5 Four octagonal engaged red-sandstone corner towers (Burj) + open 8-column Chhatris
     for (const sx of [-1, 1]) {
       for (const sz of [-1, 1]) {
         const tx = sx * 26.2;
         const tz = sz * 11.2;
         cyl(g, red, 1.72, 1.88, wingH + 0.6, tx, baseTopY, tz, 8);
-        // 塔身白大理石水平嵌环
+        // Horizontal white-marble inlay rings on tower shaft
         for (const ry of [4.2, 8.8, 13.4]) {
           cyl(g, marble, 1.88, 1.88, 0.28, tx, baseTopY + ry, tz, 8);
         }
-        // 顶部 8 柱镂空红砂岩挑檐 + 白玉洋葱小穹顶 + 金宝顶
+        // Open 8-column red-sandstone eaves + white-marble mini onion dome + gilded finial
         const turretChhatri = createOpenChhatri(red, marble, 1.85, 2.9, 1.95, 2.9, 0.26);
-        // 将角亭小穹顶替换为洁白大理石（对应实景图红亭白顶）
+        // Swap corner Chhatri dome to white marble (matching red pavilion / white dome)
         turretChhatri.traverse((obj) => {
           const m = obj as THREE.Mesh;
           if (m.isMesh && m.geometry.type === "LatheGeometry") {
@@ -1158,7 +1158,7 @@ export function createTajMahal(kit: SurfaceKit) {
       }
     }
 
-    // 6.6 屋顶三座标志性马克拉纳白玉洋葱大穹顶 + 倒置莲花冠 + 镀金宝顶
+    // 6.6 Three iconic rooftop Makrana white-marble onion domes + lotus crowns + gilded finials
     const roofY = baseTopY + wingH;
     const domeSpecs: Array<{ x: number; drumR: number; drumH: number; bulgeR: number; domeH: number; finial: number }> = [
       { x: -16.2, drumR: 4.3, drumH: 2.2, bulgeR: 4.95, domeH: 7.4, finial: 0.48 },
@@ -1188,7 +1188,7 @@ export function createTajMahal(kit: SurfaceKit) {
       g.add(fin);
     }
 
-    // 6.7 门前红砂岩广场白石净水池（Hauz，还原实景前景矩形倒影池）
+    // 6.7 Forecourt white-marble ablution pool (Hauz)
     const poolZ = faceZ + 14.5;
     box(g, red, 14.2, 0.36, 9.8, 0, terraceH, poolZ);
     box(g, marble, 11.4, 0.46, 7.2, 0, terraceH + 0.04, poolZ);
@@ -1201,7 +1201,7 @@ export function createTajMahal(kit: SurfaceKit) {
   buildFlankPavilion(-118);
   buildFlankPavilion(118);
 
-  // 7. 查尔巴赫四分园十字倒影水道（296 m × 296 m 园林尺度，中心水榭位于 z = 198 m）
+  // 7. Charbagh four-part garden reflecting channels (296 m x 296 m scale, central marble tank at z = 198 m)
   const gardenCenterZ = 198;
   const canalLenNS = 282;
   const canalLenEW = 290;
@@ -1243,7 +1243,7 @@ export function createTajMahal(kit: SurfaceKit) {
     }
   }
 
-  // 8. 泰姬陵月夜：柔和银白月华照亮白大理石穹顶，拱龛深处仅透出微弱暖烛光 + 水渠低矮庭院灯
+  // 8. Moonlit Taj Mahal: soft silver moonlight on white marble domes, faint warm candlelight in iwans, and low garden path lights
   const poolLanternMat = new THREE.MeshStandardMaterial({
     color: 0xfff3e0,
     emissive: 0xffc670,

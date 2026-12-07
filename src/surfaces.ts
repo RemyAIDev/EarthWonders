@@ -151,8 +151,8 @@ const _p = new THREE.Vector3();
 const _up = new THREE.Vector3(0, 1, 0);
 
 /**
- * 沿表面展开 UV（米制）。斜面用法线 × 上方向做面内正交基，
- * 避免把墙砖投影到世界轴平面后出现透视梯形。
+ * Unwrap UVs along the surface in meters. Sloped faces use normal x up as an in-plane orthonormal basis,
+ * avoiding perspective trapezoidal distortion from projecting wall bricks onto world-axis planes.
  */
 export function applyMeterUvs(geometry: THREE.BufferGeometry, metersPerTile = 7) {
   const cylindrical = CYLINDRICAL_TYPES.has(geometry.type);
@@ -242,10 +242,10 @@ function writeUv(uv: Float32Array, vertex: number, u: number, v: number) {
 }
 
 /**
- * 全库玻璃幕墙与金属材质 PMREM 天空环境反射统一校准：
- * - 保留已手动调优 envMapIntensity (!== 1) 或高自发光（灯光/霓虹）的材质；
- * - 适度提升玻璃幕墙与抛光金属的 envMapIntensity 与低粗糙度镜面反射，让正午晴空与黄昏霞光在立面清晰呈现；
- * - 保持石材、砖瓦、泥土、雪地等高粗糙度漫反射古迹原样，不产生塑料感。
+ * Library-wide PMREM sky environment reflection calibration for glass facades and metals:
+ * - Preserve materials with manually tuned envMapIntensity (!== 1) or high emissive (lights/neon);
+ * - Moderately boost envMapIntensity and glossy specular response on glass and polished metal so noon sky and dusk glow reflect crisply;
+ * - Leave high-roughness diffuse heritage materials (stone, brick, earth, snow) untouched to avoid a plastic look.
  */
 export function calibrateEnvReflections(root: THREE.Object3D): void {
   const visited = new WeakSet<THREE.Material>();
@@ -285,7 +285,7 @@ export function calibrateEnvReflections(root: THREE.Object3D): void {
         }
         mat.userData.envCalibrated = true;
       } else if (mat.metalness < 0.2 && mat.roughness >= 0.65) {
-        // 哑光石材/石灰岩/砂岩/砖瓦压低 PMREM 漫反射，保留真实石材纹理明暗对比，避免发白像漫画平涂
+        // Lower PMREM diffuse contribution on matte stone/limestone/sandstone/brick to preserve realistic contrast and avoid a washed-out flat look
         mat.envMapIntensity = 0.22;
         mat.userData.envCalibrated = true;
       }
@@ -307,7 +307,7 @@ export function finishSurfaces<T extends THREE.Object3D>(root: T, defaultMeters 
     const usesCanvasTexture =
       stdMat?.map instanceof THREE.CanvasTexture ||
       stdMat?.emissiveMap instanceof THREE.CanvasTexture;
-    // 程序化 CanvasTexture 默认在 [0, 1] UV 空间绘制；若几何体已有原生 UV（非 ExtrudeGeometry 世界坐标 UV）且未指定 metersPerTile，则自动保留原生 UV
+    // Procedural CanvasTextures draw in [0, 1] UV space by default; keep native UVs if present (excluding ExtrudeGeometry world UVs) when metersPerTile is omitted
     if (
       !hasExplicitMeters &&
       usesCanvasTexture &&

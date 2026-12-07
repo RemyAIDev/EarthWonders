@@ -2,11 +2,11 @@ import * as THREE from "three";
 import { type SurfaceKit } from "../surfaces";
 
 /**
- * 程序化生成 Apple Park 环形主楼 4 层曲面玻璃幕墙贴图（日景银白通透蓝玻璃 + 夜景暖光办公层）
+ * Procedurally generate Apple Park's 4-story curved glass facade texture (bright silver-blue daytime glass + warm nighttime office tiers)
  */
 function makeAppleParkWindowTexture(isNight: boolean): THREE.CanvasTexture {
   const floors = 4;
-  const cols = 40; // 搭配 repeat(9, 1) -> 全环 1,448m 共 360 块约 4.0m 宽幅巨型曲面玻璃
+  const cols = 40; // Paired with repeat(9, 1) -> 360 massive ~4.0 m wide curved glass panels around the 1,448 m ring
   const cellW = 24;
   const cellH = 40;
   const w = cols * cellW; // 960
@@ -19,7 +19,7 @@ function makeAppleParkWindowTexture(isNight: boolean): THREE.CanvasTexture {
   g.fillStyle = isNight ? "#0a0f18" : "#c8d9e8";
   g.fillRect(0, 0, w, h);
 
-  // 夜间办公区成组暖光（约 24% 亮灯率，避免整环 50% 过满与机械周期感）
+  // Clustered warm nighttime office lighting (~24% lit, avoiding an overly uniform 50% mechanical pattern)
   const litMask: number[][] = Array.from({ length: floors }, () => Array(cols).fill(0));
   if (isNight) {
     let seed = 2017;
@@ -46,7 +46,7 @@ function makeAppleParkWindowTexture(isNight: boolean): THREE.CanvasTexture {
   for (let f = 0; f < floors; f++) {
     const y0 = f * cellH;
 
-    // 显著的纯白水平层间檐板
+    // Prominent pure-white horizontal floor canopies
     g.fillStyle = isNight ? "#1a2436" : "#ffffff";
     g.fillRect(0, y0 + cellH - 7, w, 7);
 
@@ -91,8 +91,8 @@ function makeAppleParkWindowTexture(isNight: boolean): THREE.CanvasTexture {
 }
 
 /**
- * 程序化生成 Apple Park 17MW 环形屋顶光伏阵列纹理（极坐标 UV：U 沿圆周、V 沿径向由内向外）
- * 严格还原实景：内外纯白收边檐带 + 同心银灰维护通道 + 深蓝灰太阳能硅片矩阵与放射分隔线
+ * Procedurally generate Apple Park's 17 MW ring roof solar array texture (polar UVs: U circumferential, V radial inner-to-outer)
+ * Matches the real roof: inner/outer pure-white fascia rims + concentric silver-gray maintenance walkway + dark blue-gray solar cell matrix and radial dividers
  */
 function makeAppleParkSolarTexture(): THREE.CanvasTexture {
   const w = 1024;
@@ -102,11 +102,11 @@ function makeAppleParkSolarTexture(): THREE.CanvasTexture {
   c.height = h;
   const g = c.getContext("2d")!;
 
-  // 深蓝灰太阳能光伏基底（清晰可辨蓝灰金属感，而非死黑）
+  // Dark blue-gray photovoltaic base (distinct metallic blue-gray rather than flat black)
   g.fillStyle = "#2b3e56";
   g.fillRect(0, 0, w, h);
 
-  // 同心光伏板阵列条带（沿 V 方向）
+  // Concentric solar panel array bands (along V)
   const bands = 8;
   const padTop = 26;
   const padBot = 26;
@@ -116,25 +116,25 @@ function makeAppleParkSolarTexture(): THREE.CanvasTexture {
     const y = padTop + b * bh;
     g.fillStyle = b % 2 === 0 ? "#314866" : "#253850";
     g.fillRect(0, y + 2, w, bh - 4);
-    // 银灰色同心组件边框与细密汇流条
+    // Silver-gray concentric panel frames and fine busbars
     g.fillStyle = "rgba(186, 214, 240, 0.42)";
     g.fillRect(0, y, w, 2);
   }
 
-  // 中央同心银白维修步道与天窗带（还原实景屋顶中圈银白环形线）
+  // Central concentric silver-white maintenance walkway and skylight band
   g.fillStyle = "#cbd8e6";
   g.fillRect(0, h * 0.5 - 5, w, 10);
   g.fillStyle = "#64748b";
   g.fillRect(0, h * 0.5 - 1.5, w, 3);
 
-  // 沿圆周均匀分布的放射状银白结构分隔肋（每 16 px 一道）
+  // Evenly spaced radial silver-white structural ribs around the ring (every 16 px)
   for (let x = 0; x < w; x += 16) {
     const major = x % 64 === 0;
     g.fillStyle = major ? "rgba(226, 238, 248, 0.72)" : "rgba(164, 194, 222, 0.34)";
     g.fillRect(x, padTop, major ? 3 : 1.5, innerH);
   }
 
-  // 内外两圈标志性纯白飞船金属收边檐带（使环形屋顶在俯瞰视角下立刻呈现银白飞船质感）
+  // Inner and outer signature pure-white spaceship fascia rims (gives the ring roof an unmistakable silver-white profile from above)
   g.fillStyle = "#f4f7fa";
   g.fillRect(0, 0, w, padTop);
   g.fillRect(0, h - padBot, w, padBot);
@@ -151,7 +151,7 @@ function makeAppleParkSolarTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 构造带真正极坐标 UV 的环形平面几何体（U 沿圆周 0..1，V 沿径向 0..1），确保光伏阵列与白边清晰同心排布
+ * Build a ring plane geometry with true polar UVs (U 0..1 circumferential, V 0..1 radial) so solar arrays and white rims align concentrically
  */
 function buildPolarRingGeometry(innerR: number, outerR: number, segs = 128): THREE.BufferGeometry {
   const pos: number[] = [];
@@ -186,7 +186,7 @@ function buildPolarRingGeometry(innerR: number, outerR: number, segs = 128): THR
 }
 
 /**
- * 构造具有真实 3D 厚度与外立面银白封边的环形挑檐（Louver Canopy），从高空远眺清晰呈现层叠银白飞船线条
+ * Build a ring louver canopy with real 3D thickness and bright silver-white outer fascia so layered spaceship rings read clearly from aerial views
  */
 function buildSolidCanopyRing(innerR: number, outerR: number, thickness: number, segs = 128): THREE.BufferGeometry {
   const shape = new THREE.Shape();
@@ -207,9 +207,9 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
   const group = new THREE.Group();
   group.name = "ApplePark";
 
-  const OUTER_R = 230.5; // ~461m 外径
-  const INNER_R = 177.0; // ~354m 内径
-  const BUILDING_H = 22.0; // 4 层
+  const OUTER_R = 230.5; // ~461 m outer diameter
+  const INNER_R = 177.0; // ~354 m inner diameter
+  const BUILDING_H = 22.0; // 4 stories
   const FLOORS = 4;
   const FLOOR_H = BUILDING_H / FLOORS;
 
@@ -238,7 +238,7 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
     side: THREE.DoubleSide,
   });
 
-  // 标志性纯白悬挑遮阳板（日间明亮纯白无发灰，夜间归零无自发光）
+  // Signature pure-white cantilevered sunshade canopies (bright white by day, zero emissive at night)
   const louverMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     roughness: 0.28,
@@ -247,7 +247,7 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
     emissiveIntensity: 0.22,
   });
 
-  // 环形屋顶 17MW 光伏阵列（极坐标纹理 + 清晰蓝灰硅片与内外白檐）
+  // 17 MW rooftop solar array (polar texture with crisp blue-gray panels and inner/outer white rims)
   const solarRoofMat = new THREE.MeshStandardMaterial({
     map: solarTex,
     color: 0xffffff,
@@ -258,7 +258,7 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
     side: THREE.DoubleSide,
   });
 
-  // 1. 主环形飞船外圈与内圈银白曲面玻璃立面
+  // 1. Main ring outer and inner curved glass facades
   const outerCylGeo = new THREE.CylinderGeometry(OUTER_R, OUTER_R, BUILDING_H, 128, 1, true);
   const outerWall = new THREE.Mesh(outerCylGeo, wallMatDay);
   outerWall.position.y = BUILDING_H / 2;
@@ -273,7 +273,7 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
   innerWall.userData.keepUv = true;
   group.add(innerWall);
 
-  // 2. 每层带真实 3D 厚度的纯白悬挑遮阳板（Louvers & Canopies，还原实景 4 层银白飞船环纹）
+  // 2. Four tiers of 3D pure-white cantilevered louver canopies
   const outCanopyGeo = buildSolidCanopyRing(OUTER_R - 0.5, OUTER_R + 3.4, 0.95, 96);
   const inCanopyGeo = buildSolidCanopyRing(INNER_R - 3.4, INNER_R + 0.5, 0.95, 96);
   for (let f = 1; f <= FLOORS; f++) {
@@ -289,7 +289,7 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
     group.add(inLouver);
   }
 
-  // 3. 环形屋顶 17MW 太阳能光伏阵列（真正极坐标 UV，同心太阳能板与内外白边清晰锐利）
+  // 3. Rooftop 17 MW solar photovoltaic array (true polar UVs with crisp concentric panels and white rims)
   const roofGeo = buildPolarRingGeometry(INNER_R - 0.2, OUTER_R + 0.2, 128);
   const roof = new THREE.Mesh(roofGeo, solarRoofMat);
   roof.position.y = BUILDING_H + 0.52;
@@ -297,7 +297,7 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
   roof.userData.skipLines = true;
   group.add(roof);
 
-  // 4. 标志性彩虹拱门舞台 (The Rainbow Stage / Arches by Jony Ive)
+  // 4. Iconic Rainbow Stage arches (designed by Jony Ive)
   const rainbowColors = [0xef4444, 0xf97316, 0xeab308, 0x22c55e, 0x3b82f6, 0xa855f7];
   const rainbowGroup = new THREE.Group();
   rainbowGroup.position.set(25, 0, 15);
@@ -317,7 +317,7 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
   });
   group.add(rainbowGroup);
 
-  // 5. 庭院加州原生果树群落 (Tree Clusters)
+  // 5. Inner courtyard native California orchard tree clusters
   const treeTrunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 });
   const treeColors = [0x2e6128, 0x3f7236, 0x4d7d42, 0x35632d];
   const treeMats = treeColors.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }));
@@ -355,11 +355,11 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
     group.add(tree);
   }
 
-  // 6. 史蒂夫·乔布斯剧院（去除多余的 96 m 绿色漂浮土墩圆盘，直接贴地 y = 0 落位卫星丘陵）
+  // 6. Steve Jobs Theater (sits directly on the satellite hillside at y = 0 without an oversized floating green mound)
   const theaterGroup = new THREE.Group();
   theaterGroup.position.set(-106, 0, -377);
 
-  // 浅灰石材环形入口广场地坪（紧贴地表，替代突兀的绿色大圆盘）
+  // Light-gray stone circular entrance plaza paving flush with the terrain
   const plazaMat = new THREE.MeshStandardMaterial({ color: 0xd8dce2, roughness: 0.82, metalness: 0.04 });
   const plaza = new THREE.Mesh(new THREE.CylinderGeometry(28.5, 29.5, 0.45, 48), plazaMat);
   plaza.position.y = 0.225;
@@ -395,7 +395,7 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
   glassPavilion.userData.isTheaterGlass = true;
   theaterGroup.add(glassPavilion);
 
-  // 乔布斯剧院标志性银白金属碳纤维悬浮圆盘屋顶（彻底告别黑饼）
+  // Steve Jobs Theater's signature metallic silver-white carbon-fiber floating disc roof
   const roofDiscGeo = new THREE.CylinderGeometry(THEATER_R + 2.4, THEATER_R + 2.0, 1.35, 48);
   const silverRoofMat = new THREE.MeshStandardMaterial({
     color: 0xe6ecf2,
@@ -409,7 +409,7 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
   roofDisc.userData.skipLines = true;
   theaterGroup.add(roofDisc);
 
-  // 无柱大堂下沉楼梯石材矮护栏
+  // Low stone parapet around the column-free lobby's sunken stairs
   const stairRingGeo = new THREE.CylinderGeometry(6.8, 6.8, 1.1, 24, 1, true);
   const stairRingMat = new THREE.MeshStandardMaterial({
     color: 0xf1f5f9,
@@ -422,7 +422,7 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
 
   group.add(theaterGroup);
 
-  // 7. 夜景模式切换逻辑
+  // 7. Night mode toggle logic
   group.userData.setNightMode = (night: boolean) => {
     louverMat.emissiveIntensity = night ? 0.0 : 0.22;
     solarRoofMat.emissiveIntensity = night ? 0.0 : 0.10;

@@ -77,8 +77,8 @@ export class LandmarkManager {
   }
 
   /**
-   * 基于当前聚焦地标更新场景中各模型的可见性：
-   * 仅保留当前地标及其周边 50km 内的邻近建筑（例如巴黎埃菲尔与拉德芳斯），削减远端多余绘制调用
+   * Update scene model visibility based on the focused landmark:
+   * Keep only the active landmark and nearby structures within 50 km (e.g. Eiffel Tower and La Defense) to cut distant draw calls.
    */
   public updateProximityVisibility(referencePos: THREE.Vector3 | null, maxDistanceMeters = 50_000): void {
     this.proximityRefPos = referencePos ? referencePos.clone() : null;
@@ -88,7 +88,7 @@ export class LandmarkManager {
   }
 
   private applyGroupProximity(group: THREE.Group, maxDistanceMeters = 50_000): void {
-    // 太空视角（无聚焦地标）下隐藏全部高精度 3D 地标与夜间光源，避免 39 座模型与数十盏 PointLight 同时激活导致 WebGL 着色器过载或上下文丢失
+    // Hide all high-detail 3D landmarks and night lights in space view (no focused landmark) to avoid WebGL shader overload or context loss from 39 models and dozens of PointLights
     if (!this.proximityRefPos) {
       group.visible = false;
       return;
@@ -130,7 +130,7 @@ export class LandmarkManager {
   }
 
   /**
-   * 同步全局昼夜状态到所有已加载（含同城邻近）及后续异步加载的地标模型
+   * Sync global day/night state to all loaded landmarks (including same-city neighbors) and any models loaded asynchronously later.
    */
   public setAllNightMode(enabled: boolean): void {
     this.desiredNightMode = enabled;
@@ -140,7 +140,7 @@ export class LandmarkManager {
   }
 
   /**
-   * 逐帧驱动当前可见地标的动态光效（如晴空塔彩光渐变、铁塔探照光束、明石珍珠彩灯等）
+   * Drive per-frame dynamic lighting effects for visible landmarks (e.g. Skytree color gradients, Eiffel searchlights, Akashi pearl lights).
    */
   public updateAnimations(dt: number): void {
     const safeDt = Math.min(Math.max(dt, 0), 0.1);

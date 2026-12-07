@@ -3,7 +3,7 @@ import { mapped, type SurfaceKit } from "../surfaces";
 import { box, cyl } from "./_shared";
 
 /**
- * 程序化高棉风化砂岩砌块与浅浮雕纹饰贴图（温暖灰褐砂岩 + 水平石砌层缝 + 热带苔痕斑驳）
+ * Procedurally generate weathered Khmer sandstone masonry and bas-relief texture (warm gray-brown sandstone + horizontal courses + tropical moss mottling)
  */
 function makeKhmerCarvedStoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
   const w = 1024;
@@ -23,7 +23,7 @@ function makeKhmerCarvedStoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.
   btx.fillStyle = "#808080";
   btx.fillRect(0, 0, w, h);
 
-  // 1. 粗砺干砌砂岩石块层理（色彩 + 凹凸深度同步绘制）
+  // 1. Rough dry-laid sandstone courses (color + bump depth drawn together)
   const rows = 20;
   const rowH = h / rows;
   for (let r = 0; r < rows; r++) {
@@ -47,15 +47,15 @@ function makeKhmerCarvedStoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.
     btx.fillRect(0, y, w, 3);
   }
 
-  // 2. 高棉经典多层次雕刻线脚带：莲瓣浮雕 + 卷草菱花带 + 仙女尖拱壁龛（Devata Niches）
+  // 2. Classic multi-tier Khmer carved molding bands: lotus-petal reliefs + floral diamond scroll + Devata pointed-arch niches
   const drawCarvedBand = (bandY: number, bandH: number) => {
-    // 凹槽底影
+    // Recessed groove shadow
     ctx.fillStyle = "rgba(32, 30, 24, 0.56)";
     ctx.fillRect(0, bandY, w, bandH);
     btx.fillStyle = "#363636";
     btx.fillRect(0, bandY, w, bandH);
 
-    // 上下凸起珠纹线脚（Bead Molding）
+    // Upper and lower raised bead moldings
     for (const edgeY of [bandY + 4, bandY + bandH - 12]) {
       for (let x = 6; x < w; x += 18) {
         ctx.fillStyle = "rgba(182, 174, 152, 0.62)";
@@ -69,7 +69,7 @@ function makeKhmerCarvedStoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.
       }
     }
 
-    // 中央密集高棉重瓣莲花浮雕（Lotus Petals）
+    // Central dense Khmer double-petal lotus relief
     const petalW = 32;
     for (let x = 0; x < w; x += petalW) {
       ctx.fillStyle = "rgba(156, 148, 128, 0.68)";
@@ -82,7 +82,7 @@ function makeKhmerCarvedStoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.
       ctx.fill();
       ctx.stroke();
 
-      // 内芯小莲瓣与中脊
+      // Inner small lotus petals and central ridge
       ctx.fillStyle = "rgba(190, 182, 160, 0.45)";
       ctx.beginPath();
       ctx.moveTo(x + 10, bandY + bandH - 16);
@@ -107,19 +107,19 @@ function makeKhmerCarvedStoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.
   drawCarvedBand(668, 66);
   drawCarvedBand(930, 62);
 
-  // 3. 中段繁复高棉壁龛与涡卷花卉浮雕（Devata Arch Niches + Kala Scrollwork）
+  // 3. Mid-section ornate Khmer niches and floral scrollwork (Devata Arch Niches + Kala Scrollwork)
   for (const rowY of [118, 436, 756]) {
     const nicheH = 154;
     const step = 128;
     for (let x = 12; x < w; x += step) {
       const nw = step - 24;
-      // 火焰尖拱龛框
+      // Flame pointed-arch niche frame
       ctx.fillStyle = "rgba(38, 36, 28, 0.52)";
       ctx.fillRect(x, rowY, nw, nicheH);
       btx.fillStyle = "#3c3c3c";
       btx.fillRect(x, rowY, nw, nicheH);
 
-      // 左右雕刻小柱与火焰拱眉
+      // Flanking carved colonnettes and flame arch hood
       ctx.strokeStyle = "rgba(176, 168, 146, 0.72)";
       ctx.lineWidth = 5;
       ctx.beginPath();
@@ -138,7 +138,7 @@ function makeKhmerCarvedStoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.
       btx.lineTo(x + nw - 10, rowY + nicheH - 6);
       btx.stroke();
 
-      // 龛内抽象浅浮雕立像与莲座剪影
+      // Abstract bas-relief standing figure and lotus pedestal silhouette inside niche
       ctx.fillStyle = "rgba(154, 146, 126, 0.62)";
       ctx.beginPath();
       ctx.ellipse(x + nw * 0.5, rowY + 62, 10, 14, 0, 0, Math.PI * 2);
@@ -151,7 +151,7 @@ function makeKhmerCarvedStoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.
       btx.fill();
       btx.fillRect(x + nw * 0.5 - 12, rowY + 78, 24, 58);
 
-      // 拱肩卷草细雕
+      // Spandrel floral scrollwork detail
       for (const sx of [-1, 1]) {
         ctx.strokeStyle = "rgba(164, 156, 134, 0.45)";
         ctx.lineWidth = 2;
@@ -162,7 +162,7 @@ function makeKhmerCarvedStoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.
     }
   }
 
-  // 4. 非均匀热带黑地衣雨水垂流痕与青苔风化斑块（叠在雕刻之上，保留底层浮雕肌理）
+  // 4. Uneven tropical black lichen rain streaks and moss weathering patches (overlaid on carvings while preserving relief texture)
   for (let i = 0; i < 42; i++) {
     const sx = ((i * 137 + 31) % 980) + 12;
     const sy = (i * 89) % 520;
@@ -209,7 +209,7 @@ function makeKhmerCarvedStoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.
 }
 
 /**
- * 程序化吴哥回廊内壁《搅动乳海》史诗浅浮雕贴图（用于真实 3D 柱列后方的阴影浮雕墙）
+ * Procedurally generate Angkor gallery interior 'Churning of the Ocean of Milk' epic bas-relief texture (for shaded relief walls behind real 3D colonnades)
  */
 function makeKhmerBasReliefTexture(): THREE.CanvasTexture {
   const w = 512;
@@ -222,7 +222,7 @@ function makeKhmerBasReliefTexture(): THREE.CanvasTexture {
   ctx.fillStyle = "#48443b";
   ctx.fillRect(0, 0, w, h);
 
-  // 顶部与底部装饰檐口线脚
+  // Top and bottom decorative cornice moldings
   ctx.fillStyle = "#2d2a24";
   ctx.fillRect(0, 0, w, 26);
   ctx.fillRect(0, h - 28, w, 28);
@@ -230,13 +230,13 @@ function makeKhmerBasReliefTexture(): THREE.CanvasTexture {
   ctx.fillRect(0, 26, w, 8);
   ctx.fillRect(0, h - 36, w, 8);
 
-  // 连续高棉浮雕人物/莲花纹节奏
+  // Continuous Khmer relief figure and lotus motif rhythm
   for (let x = 8; x < w; x += 28) {
     ctx.fillStyle = "rgba(182, 168, 144, 0.34)";
     ctx.fillRect(x, 48, 16, h - 96);
     ctx.fillStyle = "rgba(52, 44, 34, 0.42)";
     ctx.fillRect(x + 16, 48, 8, h - 96);
-    // 浮雕中段细密横纹
+    // Fine horizontal relief striations in the mid-section
     ctx.fillStyle = "rgba(206, 192, 166, 0.25)";
     ctx.fillRect(x + 2, 74, 12, 18);
     ctx.fillRect(x + 3, 108, 10, 42);
@@ -250,7 +250,7 @@ function makeKhmerBasReliefTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 程序化高棉叠涩石瓦弧形屋顶贴图（细密石瓦垄纹 + 深灰风化斑驳）
+ * Procedurally generate Khmer corbelled stone-tile curved roof texture (fine stone tile ridges + dark gray weathering)
  */
 function makeKhmerRoofTileTexture(): THREE.CanvasTexture {
   const w = 256;
@@ -263,20 +263,20 @@ function makeKhmerRoofTileTexture(): THREE.CanvasTexture {
   ctx.fillStyle = "#4d4136";
   ctx.fillRect(0, 0, w, h);
 
-  // 纵向石瓦筒瓦垄纹
+  // Longitudinal curved stone tile ridges
   for (let x = 0; x < w; x += 12) {
     ctx.fillStyle = "rgba(22, 18, 14, 0.54)";
     ctx.fillRect(x, 0, 3, h);
     ctx.fillStyle = "rgba(128, 108, 86, 0.26)";
     ctx.fillRect(x + 4, 0, 4, h);
   }
-  // 横向瓦片搭接缝
+  // Horizontal tile overlap seams
   for (let y = 0; y < h; y += 20) {
     ctx.fillStyle = "rgba(40, 35, 29, 0.28)";
     ctx.fillRect(0, y, w, 2);
   }
 
-  // 屋顶石瓦缝隙中的非均匀厚重热带青苔与黑地衣风化斑
+  // Uneven heavy tropical moss and black lichen weathering in roof tile crevices
   const roofMoss: Array<[number, number, number, string]> = [
     [44, 62, 54, "rgba(54, 82, 30, 0.78)"],
     [98, 178, 62, "rgba(70, 98, 38, 0.74)"],
@@ -303,13 +303,13 @@ function makeKhmerRoofTileTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 创建高棉标志性 12 折角十字退台截面（Redented Greek-Cross Plan）：
- * 相比简单十字方块，折角轮廓在斜阳下能呈现出真实吴哥莲花塔的丰富纵棱光影。
+ * Create Khmer signature 12-corner redented Greek-cross plan:
+ * Compared to a simple cross box, redented corners catch raking sunlight to reveal the rich vertical fluting of real Angkor lotus towers.
  */
 function createRedentedCrossShape(radius: number): THREE.Shape {
   const r = radius;
-  const a = r * 0.42; // 凸出主臂半宽
-  const b = r * 0.72; // 次级折角肩宽
+  const a = r * 0.42; // Protruding main arm half-width
+  const b = r * 0.72; // Secondary redented shoulder width
   const s = new THREE.Shape();
   s.moveTo(-a, -r);
   s.lineTo(a, -r);
@@ -336,7 +336,7 @@ function createRedentedCrossShape(radius: number): THREE.Shape {
 }
 
 /**
- * 创建高棉折角莲花塔单层几何体（垂直放置，底面在 y = 0，顶面在 y = height）
+ * Create a single tier of a redented Khmer lotus tower (vertical, base at y = 0, top at y = height)
  */
 function scaleWorldUvs(geo: THREE.BufferGeometry, metersPerTile: number) {
   const uv = geo.getAttribute("uv");
@@ -361,7 +361,7 @@ function createRedentedTierGeometry(radius: number, height: number): THREE.Extru
 }
 
 /**
- * 创建高棉经典拱弧叠涩屋顶截面（Corbelled Ogee Barrel Roof，沿 Z 轴挤出长度 len，居中于原点）
+ * Create a classic Khmer corbelled ogee barrel roof profile (extruded along Z by len, centered at origin)
  */
 function createKhmerBarrelRoofGeometry(spanW: number, roofH: number, length: number): THREE.ExtrudeGeometry {
   const hw = spanW / 2;
@@ -382,7 +382,7 @@ function createKhmerBarrelRoofGeometry(spanW: number, roofH: number, length: num
 }
 
 /**
- * 创建高棉火焰山花三角楣（Carved Flame Pediment / Fronton）
+ * Create a Khmer carved flame pediment (fronton)
  */
 function createKhmerPedimentGeometry(width: number, height: number, depth: number): THREE.ExtrudeGeometry {
   const hw = width / 2;
@@ -403,7 +403,7 @@ function createKhmerPedimentGeometry(width: number, height: number, depth: numbe
 }
 
 /**
- * 创建高棉七头圣蛇娜迦扇形蛇冠（Naga Hood，矗立于西侧石堤与十字迎宾台入口两侧）
+ * Create a Khmer seven-headed Naga fan hood (flanking the western causeway and cruciform terrace entrances)
  */
 function createNagaHoodGeometry(width: number, height: number, depth: number): THREE.ExtrudeGeometry {
   const hw = width / 2;
@@ -423,13 +423,13 @@ function createNagaHoodGeometry(width: number, height: number, depth: number): T
 }
 
 /**
- * 收集柱廊石柱坐标用于 InstancedMesh 批量绘制（数百根真实 3D 方形砂岩石柱，零额外 DrawCall）
+ * Collect colonnade stone pillar transforms for InstancedMesh batching (hundreds of true 3D square sandstone pillars with zero extra draw calls)
  */
 
 /**
- * 构建吴哥遗迹标志性的「古树与建筑共生」绞杀榕 / 古木棉（Tetrameles / Ficus）：
- * - 银灰色盘根错节板根（TubeGeometry）从屋顶/残塔上沿顺石墙垂流缠绕至地面
- * - 微倾分叉的沧桑主干与多层次热带阔叶树冠（非规则簇团）+ 垂挂藤蔓
+ * Build Angkor's iconic ruin-embracing strangler fig / ancient silk-cotton tree (Tetrameles / Ficus):
+ * - Silver-gray gnarled buttress roots (TubeGeometry) cascading down stone walls from roofs/ruined towers to the ground
+ * - Slightly leaning weathered trunk with layered irregular tropical broadleaf canopy clusters + hanging vines
  */
 function buildSymbioticAncientTree(
   parent: THREE.Object3D,
@@ -439,13 +439,13 @@ function buildSymbioticAncientTree(
   vineMat: THREE.Material,
   opts: {
     x: number;
-    baseY: number; // 树干生根于建筑顶部/檐口的高度
-    groundY: number; // 地面标高
+    baseY: number; // Elevation where the trunk roots into the roof/cornice
+    groundY: number; // Ground elevation
     z: number;
     trunkH: number;
     leanX: number;
     leanZ: number;
-    rootSpreads: Array<Array<[number, number, number]>>; // 相对 (x, 0, z) 的盘根世界高度控制点
+    rootSpreads: Array<Array<[number, number, number]>>; // World-height control points for roots relative to (x, 0, z)
     canopyScale?: number;
   },
 ) {
@@ -453,7 +453,7 @@ function buildSymbioticAncientTree(
   g.position.set(opts.x, 0, opts.z);
   const cScale = opts.canopyScale ?? 1.0;
 
-  // 1. 缠绕石建筑与墙体的银灰色粗壮板根（CatmullRomCurve3 顺建筑轮廓垂挂抓地）
+  // 1. Thick silver-gray buttress roots wrapping stone masonry (CatmullRomCurve3 hugging the building profile down to the ground)
   for (let i = 0; i < opts.rootSpreads.length; i++) {
     const pts = opts.rootSpreads[i].map(([rx, ry, rz]) => new THREE.Vector3(rx, ry, rz));
     const curve = new THREE.CatmullRomCurve3(pts);
@@ -462,7 +462,7 @@ function buildSymbioticAncientTree(
     rootMesh.userData.skipLines = true;
     g.add(rootMesh);
 
-    // 细支根分叉紧贴石面
+    // Fine branching rootlets clinging to the stonework
     if (pts.length >= 3) {
       const mid = pts[Math.floor(pts.length / 2)].clone();
       const end = pts[pts.length - 1].clone();
@@ -477,7 +477,7 @@ function buildSymbioticAncientTree(
     }
   }
 
-  // 2. 沧桑微倾主干（从建筑顶面向上生长）
+  // 2. Weathered, slightly leaning main trunk rising from the roof
   const topX = opts.leanX;
   const topY = opts.baseY + opts.trunkH;
   const topZ = opts.leanZ;
@@ -491,7 +491,7 @@ function buildSymbioticAncientTree(
   trunkMesh.userData.skipLines = true;
   g.add(trunkMesh);
 
-  // 3. 4 条舒展主枝 + 多层非对称热带阔叶树冠簇团 + 垂挂藤蔓
+  // 3. 4 spreading primary boughs + layered asymmetric broadleaf canopy clusters + hanging vines
   const branchOffsets: Array<[number, number, number, number]> = [
     [5.8 * cScale, 4.6 * cScale, 3.2 * cScale, 5.4 * cScale],
     [-5.4 * cScale, 5.2 * cScale, -2.6 * cScale, 5.0 * cScale],
@@ -508,7 +508,7 @@ function buildSymbioticAncientTree(
     bMesh.userData.skipLines = true;
     g.add(bMesh);
 
-    // 多簇细碎错落热带树冠（每枝 4 团大小各异的绿叶簇，彻底消除大绿球感）
+    // Multiple small staggered tropical foliage clusters (4 varied leaf clusters per bough to avoid a big green ball look)
     const puffs: Array<[number, number, number, number, boolean]> = [
       [0, -0.2, 0, 0.62, false],
       [1.9, 0.9, 1.2, 0.52, true],
@@ -528,7 +528,7 @@ function buildSymbioticAncientTree(
       g.add(puff);
     }
 
-    // 垂挂气生根/丛林藤蔓
+    // Hanging aerial roots / jungle vines
     const vStart = mid.clone();
     const vEnd = new THREE.Vector3(mid.x + (b % 2 ? 0.5 : -0.5), Math.max(opts.groundY + 1.5, opts.baseY - 2.5), mid.z);
     const vCurve = new THREE.CatmullRomCurve3([
@@ -541,7 +541,7 @@ function buildSymbioticAncientTree(
     g.add(vine);
   }
 
-  // 顶部中央错落叶冠簇
+  // Staggered central crown foliage clusters
   for (const [ox, oy, oz, rr, mat] of [
     [0, 6.0, 0, 3.3, canopyBrightMat],
     [2.1, 5.2, -1.4, 2.7, canopyDarkMat],
@@ -566,10 +566,10 @@ interface PillarSpec {
 }
 
 /**
- * 构建巴坎顶层圣殿标志性的 5 座雕塑感高棉莲花苞尖塔（Prasat Lotus-Bud Quincunx Tower）：
- * - 12 折角十字退台基座 + 四向火焰山花门廊（Frontons）与深凹神龛门洞
- * - 9 重 12 折角叠涩莲瓣塔身（真实抛物线莲花苞饱满曲率）+ 每层四角翘起莲瓣雕饰（Antefixes）
- * - 车削光滑多层莲蕾宝顶（LatheGeometry Lotus Finial）
+ * Build the 5 sculptural Khmer lotus-bud quincunx towers (Prasat) atop the Bakan sanctuary:
+ * - 12-corner redented stepped base + four-way flame pediments (frontons) and deep recessed shrine doorways
+ * - 9 tiers of 12-corner corbelled lotus-petal tiers (authentic parabolic lotus-bud profile) + upturned corner antefixes
+ * - Smooth lathe-turned multi-ring lotus-bud finial (LatheGeometry)
  */
 function buildLotusTower(
   parent: THREE.Object3D,
@@ -589,7 +589,7 @@ function buildLotusTower(
   const baseR = baseW * 0.52;
   const baseH = totalH * 0.24;
 
-  // 1. 三级折角石基与神龛底层墙体
+  // 1. Three-tier redented stone plinth and lower shrine walls
   const plinth = new THREE.Mesh(createRedentedTierGeometry(baseR * 1.08, baseH * 0.18), roofStone);
   plinth.userData.keepUv = true;
   g.add(plinth);
@@ -597,13 +597,13 @@ function buildLotusTower(
   body.position.y = baseH * 0.18;
   body.userData.keepUv = true;
   g.add(body);
-  // 基座顶檐挑出线脚
+  // Projecting plinth top cornice molding
   const cornice = new THREE.Mesh(createRedentedTierGeometry(baseR * 1.04, baseH * 0.13), roofStone);
   cornice.position.y = baseH * 0.87;
   cornice.userData.keepUv = true;
   g.add(cornice);
 
-  // 四向神龛门廊 + 高棉火焰三角山花（Pediments）+ 深邃入口暗龛
+  // Four-way shrine porticos + Khmer flame pediments + deep dark entrance niches
   const doorW = baseW * 0.24;
   const doorH = baseH * 0.56;
   const pedGeo = createKhmerPedimentGeometry(baseW * 0.44, baseH * 0.46, 0.85);
@@ -611,25 +611,25 @@ function buildLotusTower(
     const portal = new THREE.Group();
     portal.rotation.y = yaw;
     const pz = baseR * 0.96;
-    // 门框侧柱与过梁
+    // Door jambs and lintel
     box(portal, roofStone, doorW + 1.1, doorH + 0.6, 0.95, 0, baseH * 0.18, pz + 0.25);
-    // 门洞深处暗影与夜间暖烛光
+    // Deep doorway shadow and nighttime warm candlelight
     const doorPlane = box(portal, doorGlow, doorW, doorH, 0.45, 0, baseH * 0.18, pz + 0.55);
     doorPlane.userData.skipLines = true;
-    // 门楣火焰山花三角楣
+    // Lintel flame pediment
     const ped = new THREE.Mesh(pedGeo, roofStone);
     ped.position.set(0, baseH * 0.72, pz + 0.35);
     portal.add(ped);
     g.add(portal);
   }
 
-  // 2. 9 重 12 折角叠涩莲花苞塔身（饱满中腹 + 优雅向心收束，逐层四角配翘起莲瓣 Antefixes）
+  // 2. 9-tier 12-corner corbelled lotus-bud tower body (full mid-belly + graceful inward taper, with upturned corner antefixes per tier)
   const tiers = 9;
   let curY = baseH;
   const spireH = totalH - baseH - totalH * 0.095;
   for (let i = 0; i < tiers; i++) {
     const t = i / tiers;
-    // 经典吴哥莲花苞抛物线收分（前段微收、中段饱满、上段优雅合拢成苞）
+    // Classic Angkor parabolic lotus-bud taper (slight base taper, full midsection, graceful convergence at top)
     const profile = Math.pow(1 - t * 0.82, 0.56);
     const r = baseR * 0.88 * profile;
     const h = (spireH / tiers) * (1.1 - t * 0.2);
@@ -642,13 +642,13 @@ function buildLotusTower(
     tierMesh.userData.keepUv = true;
     g.add(tierMesh);
 
-    // 叠涩挑檐层（营造清晰水平暗影线条）
+    // Corbelled projecting eave course (creates crisp horizontal shadow lines)
     const eaveMesh = new THREE.Mesh(createRedentedTierGeometry(r * 1.07, h * 0.24), roofStone);
     eaveMesh.position.y = curY + h * 0.76;
     eaveMesh.userData.keepUv = true;
     g.add(eaveMesh);
 
-    // 四向主轴与四角翘起莲瓣小山花（Antefixes，吴哥莲花塔最具辨识度的锯齿轮廓）
+    // Upturned lotus-petal antefixes on cardinal axes and corners (Angkor's signature serrated silhouette)
     const petalH = h * 0.65;
     const petalR = Math.max(0.24, r * 0.16);
     for (let k = 0; k < 4; k++) {
@@ -665,7 +665,7 @@ function buildLotusTower(
     curY += h;
   }
 
-  // 3. 顶部车削光滑莲蕾宝顶（Lotus-Bud Finial）
+  // 3. Lathe-turned smooth lotus-bud finial at the apex
   const finialH = totalH * 0.105;
   const finialR = baseR * 0.24;
   const pts = [
@@ -687,7 +687,7 @@ function buildLotusTower(
 }
 
 /**
- * 构建第二层回廊四角特有的「残缺平顶折角石塔」（对照实景图左侧标志性风化平顶残塔）
+ * Build the weathered flat-topped redented corner towers characteristic of the second enclosure corners
  */
 function buildTruncatedCornerTower(
   parent: THREE.Object3D,
@@ -720,8 +720,8 @@ function buildTruncatedCornerTower(
 }
 
 /**
- * 构建高棉十字重檐门楼（Cruciform Gopura）：
- * - 十字双坡弧形石瓦屋顶 + 四向雕刻火焰山花（Frontons）+ 门洞暗影 + 顶层折角重檐
+ * Build a Khmer cruciform tiered gateway (Cruciform Gopura):
+ * - Cruciform pitched barrel stone-tile roofs + four-way carved flame pediments + recessed dark doorways + redented upper roof tiers
  */
 function buildCruciformGopura(
   parent: THREE.Object3D,
@@ -741,11 +741,11 @@ function buildCruciformGopura(
   const armW = span * 0.42;
   const roofH = h * 0.26;
 
-  // 十字形主体墙（高度错开 0.04m 彻底杜绝共面 Z-fighting）
+  // Cruciform main walls (0.04 m height offset prevents coplanar Z-fighting)
   box(g, carvedStone, span, wallH, armW, 0, 0, 0);
   box(g, carvedStone, armW, wallH - 0.04, span, 0, 0, 0);
 
-  // 东西与南北双坡弧形高棉石瓦屋顶
+  // East-west and north-south pitched curved Khmer stone-tile roofs
   const roofNS = new THREE.Mesh(createKhmerBarrelRoofGeometry(armW * 1.08, roofH, span * 0.98), roofStone);
   roofNS.position.set(0, wallH, 0);
   g.add(roofNS);
@@ -755,7 +755,7 @@ function buildCruciformGopura(
   roofEW.position.set(0, wallH, 0);
   g.add(roofEW);
 
-  // 十字交汇处两层折角重檐冠顶
+  // Two-tier redented roof crown at the crossing
   const midCrown = new THREE.Mesh(createRedentedTierGeometry(armW * 0.56, h * 0.16), carvedStone);
   midCrown.position.y = wallH + roofH * 0.72;
   g.add(midCrown);
@@ -763,7 +763,7 @@ function buildCruciformGopura(
   topCrown.position.y = wallH + roofH * 0.72 + h * 0.16;
   g.add(topCrown);
 
-  // 四向火焰山花三角楣与深凹门洞
+  // Four-way flame pediments and deep recessed doorways
   const pedGeo = createKhmerPedimentGeometry(armW * 1.14, roofH * 1.15, 0.7);
   for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
     const arm = new THREE.Group();
@@ -780,8 +780,8 @@ function buildCruciformGopura(
 }
 
 /**
- * 构建高棉经典藏经阁（Khmer Library / Bannalai）：
- * 阶梯石基 + 柱廊前厅 + 弧形叠涩石瓦屋顶 + 两端火焰山花
+ * Build a classic Khmer Library (Bannalai):
+ * Stepped stone plinth + colonnaded vestibule + curved corbelled stone-tile roof + twin flame pediments
  */
 function buildKhmerLibrary(
   parent: THREE.Object3D,
@@ -799,27 +799,27 @@ function buildKhmerLibrary(
   const g = new THREE.Group();
   g.position.set(x, y, z);
 
-  // 阶梯台基
+  // Stepped plinth
   box(g, warmPlinth, lenX + 3.0, 0.9, widZ + 2.6, 0, 0, 0);
   box(g, carvedStone, lenX + 1.6, 0.85, widZ + 1.4, 0, 0.9, 0);
 
   const baseTop = 1.75;
-  // 藏经阁主体墙与侧翼小廊
+  // Library main walls and side aisles
   box(g, carvedStone, lenX, wallH, widZ, 0, baseTop, 0);
-  // 顶部弧形高棉石瓦屋顶（沿 X 轴延展）
+  // Curved Khmer stone-tile roof (spanning along X)
   const roofH = wallH * 0.52;
   const roof = new THREE.Mesh(createKhmerBarrelRoofGeometry(widZ * 1.08, roofH, lenX + 0.8), roofStone);
   roof.rotation.y = Math.PI / 2;
   roof.position.set(0, baseTop + wallH, 0);
   g.add(roof);
 
-  // 上层收分小拱脊
+  // Upper stepped arched ridge
   const upperRoof = new THREE.Mesh(createKhmerBarrelRoofGeometry(widZ * 0.58, roofH * 0.55, lenX * 0.76), roofStone);
   upperRoof.rotation.y = Math.PI / 2;
   upperRoof.position.set(0, baseTop + wallH + roofH * 0.68, 0);
   g.add(upperRoof);
 
-  // 东西两端火焰山花与入口门洞
+  // East and west flame pediments and entrance doorways
   const pedGeo = createKhmerPedimentGeometry(widZ * 1.12, roofH * 1.15, 0.65);
   for (const sx of [-1, 1]) {
     const ped = new THREE.Mesh(pedGeo, roofStone);
@@ -834,10 +834,10 @@ function buildKhmerLibrary(
 }
 
 /**
- * 构建真实 3D 穿孔柱廊回廊（Khmer Colonnade Gallery）：
- * - 外侧：连续真实 3D 方形砂岩石柱列（经由 InstancedMesh 批量绘制，投射真实光影柱廊节奏）
- * - 内侧：退后雕刻《搅动乳海》史诗浮雕内墙（Bas-Relief Wall）
- * - 顶部：双坡高棉弧形叠涩石瓦屋顶（ExtrudeGeometry Barrel Roof）+ 挑出檐口
+ * Build a true 3D open-colonnade Khmer gallery:
+ * - Exterior: continuous 3D square sandstone pillar row (InstancedMesh batched for real colonnade shadow rhythm)
+ * - Interior: recessed 'Churning of the Ocean of Milk' bas-relief wall
+ * - Roof: pitched Khmer corbelled stone-tile barrel roof (ExtrudeGeometry) + projecting eaves
  */
 function buildKhmerColonnadeRing(
   parent: THREE.Object3D,
@@ -861,24 +861,24 @@ function buildKhmerColonnadeRing(
   const colOffset = thick * 0.38;
   const colW = Math.max(0.55, thick * 0.14);
 
-  // 南北两侧长廊（沿 X 轴）
+  // North and south galleries (along X)
   for (const side of [-1, 1]) {
     const sz = cz + side * hz;
-    // 内侧浮雕实墙（向庭院内侧微退，留出外侧真实 3D 柱廊走廊）
+    // Recessed interior relief wall (set back toward courtyard to leave a true 3D outer colonnade walkway)
     const innerZ = sz - side * (thick * 0.22);
     const wall = box(parent, basReliefMat, sizeX - thick * 0.4, wallH, innerWallThick, cx, baseY, innerZ);
     wall.userData.keepUv = true;
 
-    // 檐口过梁（连接所有外柱顶部）
+    // Eave architrave beam connecting all outer pillar tops
     box(parent, carvedStone, sizeX, 0.65, thick * 0.96, cx, baseY + wallH - 0.65, sz);
 
-    // 弧形高棉石瓦屋顶（沿 X 轴延展）
+    // Curved Khmer stone-tile roof (along X)
     const roof = new THREE.Mesh(createKhmerBarrelRoofGeometry(thick * 1.12, roofH, sizeX + 0.6), roofMat);
     roof.rotation.y = Math.PI / 2;
     roof.position.set(cx, baseY + wallH, sz);
     parent.add(roof);
 
-    // 外排真实 3D 石柱列
+    // Outer row of true 3D stone pillars
     const count = Math.max(4, Math.floor((sizeX - thick) / pillarSpacing));
     const step = (sizeX - thick) / count;
     const colZ = sz + side * colOffset;
@@ -893,7 +893,7 @@ function buildKhmerColonnadeRing(
     }
   }
 
-  // 东西两侧长廊（沿 Z 轴，高度微差 0.04m 彻底杜绝转角屋顶共面 Z-fighting）
+  // East and west galleries (along Z, 0.04 m height offset eliminates corner roof coplanar Z-fighting)
   for (const side of [-1, 1]) {
     const sx = cx + side * hx;
     const innerX = sx - side * (thick * 0.22);
@@ -923,13 +923,13 @@ function buildKhmerColonnadeRing(
 }
 
 /**
- * 吴哥窟（Angkor Wat · 柬埔寨暹粒）
- * 严格对照实景图与卫星底图「偏心嵌套」真实格局重构（modelHeading = 0，+X = 西，-X = 东）：
- * - 第三层外回廊（215 × 187 m，x = +20 m）：真实 3D 砂岩石柱列（InstancedMesh）+ 弧形叠涩石瓦屋顶 + 《搅动乳海》浮雕内壁 + 十字火焰山花门楼
- * - 西侧十字千佛回廊（Preah Poan，x = +66 ~ +127 m）：弧形石瓦屋顶与 4 座下沉方庭
- * - 第二层中回廊（116 × 100 m，x = +8 m）：真实 3D 柱廊 + 四角风化折角平顶残塔 + 双藏经阁
- * - 顶层巴坎圣殿（60 × 60 m，x = 0）：三级高台 + 12 道陡峭高棉天梯 + 五座 9 重 12 折角莲花苞尖塔（中央 65 m + 四角 48 m）
- * - 西门前十字迎宾石台 + 210 m 娜迦圣蛇石堤（配七头蛇冠雕塑）+ 四座雕刻藏经阁 + 标志性高耸糖棕榈树
+ * Angkor Wat (Siem Reap, Cambodia)
+ * Reconstructed to match the authentic eccentric nested layout from reference photos and satellite imagery (modelHeading = 0, +X = West, -X = East):
+ * - Third Outer Gallery (215 x 187 m, x = +20 m): true 3D sandstone colonnades (InstancedMesh) + corbelled stone-tile barrel roofs + bas-relief walls + cruciform gopuras
+ * - Western Cruciform Cloister (Preah Poan, x = +66 to +127 m): barrel-roofed galleries and 4 sunken courtyards
+ * - Second Enclosure (116 x 100 m, x = +8 m): true 3D colonnades + weathered flat-topped corner towers + twin libraries
+ * - Upper Bakan Sanctuary (60 x 60 m, x = 0): three-tier terrace + 12 steep Khmer stairways + 5 nine-tier redented lotus-bud towers (65 m central + 48 m corners)
+ * - Western Cruciform Terrace + 210 m Naga causeway (with seven-headed Naga hoods) + 4 carved libraries + iconic tall sugar palms
  */
 export function createAngkorWat(kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -943,7 +943,7 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
   const carvedStone = new THREE.MeshStandardMaterial({
     map: carvedTex,
     bumpMap: carvedBump,
-    bumpScale: 1.75, // 强浮雕凹凸深度，在侧光下立体呈现莲瓣、仙女壁龛与卷草雕刻
+    bumpScale: 1.75, // Strong relief bump depth so lotus petals, Devata niches, and scrollwork catch side light
     color: 0xc2baa6,
     roughness: 0.88,
     metalness: 0.02,
@@ -968,7 +968,7 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
   });
   towerCorniceMat.userData.metersPerTile = 8.5;
   const warmPlinth = mapped(kit.colosseum, {
-    color: 0x736f61, // 季风雨淋深灰青石台基与石堤
+    color: 0x736f61, // Monsoon-weathered dark gray stone plinths and causeway
     roughness: 0.92,
     bumpScale: 0.34,
     metersPerTile: 6,
@@ -993,9 +993,9 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
 
   const pillars: PillarSpec[] = [];
 
-  // 1. 第三层外回廊（Outer Gallery：215 m × 187 m，中心偏西 x = +20 m）
+  // 1. Third Outer Gallery (215 m x 187 m, shifted west to x = +20 m)
   const g3X = 20;
-  // 双级砂岩外廊台基（南北/东西交接高度微差 0.04m 杜绝共面闪烁）
+  // Two-tier sandstone outer gallery plinth (0.04 m N/S vs E/W height offset prevents coplanar flicker)
   for (const sz of [-94.5, 94.5]) {
     box(root, warmPlinth, 219, 1.1, 10.6, g3X, 0, sz);
     box(root, carvedStone, 217, 0.9, 8.6, g3X, 1.1, sz);
@@ -1006,27 +1006,27 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
   }
   buildKhmerColonnadeRing(root, pillars, basReliefMat, carvedStone, roofStone, g3X, 0, 215, 187, 2.0, 5.8, 6.4, 4.4);
 
-  // 第三层回廊四方十字重檐门楼与四角亭
-  buildCruciformGopura(root, carvedStone, roofStone, darkStone, g3X + 107.5, 2.0, 0, 26, 14.5); // 西主门楼
-  buildCruciformGopura(root, carvedStone, roofStone, darkStone, g3X - 107.5, 2.0, 0, 20, 12.0); // 东门楼
-  buildCruciformGopura(root, carvedStone, roofStone, darkStone, g3X, 2.0, 93.5, 20, 12.0);      // 北门楼
-  buildCruciformGopura(root, carvedStone, roofStone, darkStone, g3X, 2.0, -93.5, 20, 12.0);     // 南门楼
+  // Four cardinal cruciform tiered gopuras and corner pavilions of the outer gallery
+  buildCruciformGopura(root, carvedStone, roofStone, darkStone, g3X + 107.5, 2.0, 0, 26, 14.5); // West main gopura
+  buildCruciformGopura(root, carvedStone, roofStone, darkStone, g3X - 107.5, 2.0, 0, 20, 12.0); // East gopura
+  buildCruciformGopura(root, carvedStone, roofStone, darkStone, g3X, 2.0, 93.5, 20, 12.0);      // North gopura
+  buildCruciformGopura(root, carvedStone, roofStone, darkStone, g3X, 2.0, -93.5, 20, 12.0);     // South gopura
   for (const sx of [g3X - 107.5, g3X + 107.5]) {
     for (const sz of [-93.5, 93.5]) {
       buildCruciformGopura(root, carvedStone, roofStone, darkStone, sx, 2.0, sz, 15.5, 11.2);
     }
   }
 
-  // 外院西南/西北双藏经阁（升级为完整高棉柱廊山花藏经阁）
+  // Outer courtyard SW/NW twin libraries (full colonnaded pedimented Khmer libraries)
   for (const sz of [-64, 64]) {
     buildKhmerLibrary(root, warmPlinth, carvedStone, roofStone, darkStone, 96, 0, sz, 16, 9.6, 4.8);
   }
 
-  // 2. 西侧十字千佛回廊（Cruciform Cloister / Preah Poan，桥接第三层西门与第二层西门）
+  // 2. Western Cruciform Cloister (Preah Poan, bridging the third and second western gopuras)
   const cloisterX = 96.5;
   box(root, warmPlinth, 62, 3.2, 46, cloisterX, 0, 0);
   buildKhmerColonnadeRing(root, pillars, basReliefMat, carvedStone, roofStone, cloisterX, 0, 60, 44, 3.2, 4.8, 4.4, 3.8);
-  // 内部十字交汇弧顶柱廊
+  // Interior crossing barrel-roofed colonnade
   box(root, carvedStone, 59, 4.8, 4.6, cloisterX, 3.2, 0);
   const clRoofEW = new THREE.Mesh(createKhmerBarrelRoofGeometry(5.2, 2.2, 59), roofStone);
   clRoofEW.rotation.y = Math.PI / 2;
@@ -1038,13 +1038,13 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
   clRoofNS.position.set(cloisterX, 7.98, 0);
   root.add(clRoofNS);
 
-  // 3. 第二层中回廊（Second Enclosure：116 m × 100 m，中心微偏西 x = +8 m）
+  // 3. Second Enclosure (116 m x 100 m, slightly shifted west to x = +8 m)
   const g2X = 8;
   box(root, warmPlinth, 120, 3.2, 104, g2X, 0, 0);
   box(root, warmPlinth, 118, 2.8, 102, g2X, 3.2, 0);
   buildKhmerColonnadeRing(root, pillars, basReliefMat, carvedStone, roofStone, g2X, 0, 114, 98, 6.0, 6.2, 5.8, 4.2);
 
-  // 第二层四角标志性「风化折角平顶残塔」
+  // Four signature weathered flat-topped redented corner towers of the second enclosure
   for (const sx of [g2X - 57, g2X + 57]) {
     for (const sz of [-49, 49]) {
       buildTruncatedCornerTower(root, carvedStone, towerCorniceMat, sx, 6.0, sz, 11.8, 17.5);
@@ -1053,18 +1053,18 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
   buildCruciformGopura(root, carvedStone, roofStone, darkStone, g2X + 57, 6.0, 0, 19, 13.5);
   buildCruciformGopura(root, carvedStone, roofStone, darkStone, g2X - 57, 6.0, 0, 17, 12.2);
 
-  // 第二层西侧庭院内南北双小藏经阁
+  // Twin small north/south libraries in the second-enclosure western courtyard
   for (const sz of [-30, 30]) {
     buildKhmerLibrary(root, warmPlinth, carvedStone, roofStone, darkStone, 45, 6.0, sz, 11.5, 7.6, 4.2);
   }
 
-  // 4. 顶层巴坎圣殿高台（Bakan Upper Terrace：60 m × 60 m，居中 x = 0，三级陡峭阶梯高台抬升至 y = 19.5 m）
+  // 4. Upper Bakan Sanctuary Terrace (60 m x 60 m, centered at x = 0, rising in 3 steep tiers to y = 19.5 m)
   box(root, roofStone, 70, 4.5, 70, 0, 6.0, 0);
   box(root, carvedStone, 65.5, 4.5, 65.5, 0, 10.5, 0);
   box(root, roofStone, 61, 4.5, 61, 0, 15.0, 0);
   buildKhmerColonnadeRing(root, pillars, basReliefMat, carvedStone, roofStone, 0, 0, 56, 56, 19.5, 5.2, 4.4, 3.6);
 
-  // 巴坎圣殿十字弧顶内廊
+  // Bakan sanctuary cruciform barrel-roofed inner gallery
   box(root, carvedStone, 53, 4.8, 4.8, 0, 19.5, 0);
   const bkRoofEW = new THREE.Mesh(createKhmerBarrelRoofGeometry(5.2, 2.0, 53), roofStone);
   bkRoofEW.rotation.y = Math.PI / 2;
@@ -1076,7 +1076,7 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
   bkRoofNS.position.set(0, 24.28, 0);
   root.add(bkRoofNS);
 
-  // 四向陡峭高棉天梯（带双侧阶梯石栏板）
+  // Four-way steep Khmer stairways with flanking stone balustrades
   for (const [dx, dz, rot] of [
     [35, 0, 0],
     [-35, 0, Math.PI],
@@ -1088,7 +1088,7 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
       const sy = 6.0 + (9 - s) * 1.35;
       const sx = s * 1.15 - 5.2;
       box(stGrp, warmPlinth, 1.4, 1.35, 7.2, sx, sy, 0);
-      // 阶梯两侧护栏墩
+      // Stairway flanking balustrade piers
       box(stGrp, roofStone, 1.45, 2.0, 0.75, sx, sy, 3.8);
       box(stGrp, roofStone, 1.45, 2.0, 0.75, sx, sy, -3.8);
     }
@@ -1097,7 +1097,7 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
     root.add(stGrp);
   }
 
-  // 5. 五座核心须弥山折角莲花苞尖塔（Quincunx：中央 65 m + 四角 48 m）
+  // 5. Five central Mount Meru redented lotus-bud towers (Quincunx: 65 m central + 48 m corners)
   buildLotusTower(root, carvedStone, towerCorniceMat, towerCorniceMat, doorGlowMat, 0, 19.5, 0, 19.2, 45.5); // 65.0 m
   for (const sx of [-28, 28]) {
     for (const sz of [-28, 28]) {
@@ -1105,14 +1105,14 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 6. 西门前十字迎宾石台（Cruciform Terrace）+ 210 m 娜迦圣蛇石堤 + 外院双藏经阁
+  // 6. Western Cruciform Terrace + 210 m Naga Causeway + outer courtyard twin libraries
   box(root, warmPlinth, 24, 1.8, 28, 146, 0, 0);
   box(root, warmPlinth, 32, 1.76, 14, 146, 0, 0);
   box(root, warmPlinth, 210, 1.25, 11.2, 260, 0, 0);
   box(root, roofStone, 210, 0.75, 0.85, 260, 1.25, 5.2);
   box(root, roofStone, 210, 0.75, 0.85, 260, 1.25, -5.2);
 
-  // 标志性七头圣蛇娜迦蛇冠雕塑（矗立于十字迎宾台与石堤两侧）
+  // Iconic seven-headed Naga hood sculptures flanking the cruciform terrace and causeway
   const nagaGeo = createNagaHoodGeometry(2.6, 3.8, 0.7);
   for (const [nx, nz, ry] of [
     [134, 6.2, Math.PI / 2],
@@ -1128,12 +1128,12 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
     root.add(naga);
   }
 
-  // 外院莲花池两侧宏伟双藏经阁
+  // Grand twin libraries flanking the outer courtyard reflection ponds
   for (const sz of [-44, 44]) {
     buildKhmerLibrary(root, warmPlinth, carvedStone, roofStone, darkStone, 288, 0, sz, 18.5, 11.5, 5.4);
   }
 
-  // 7. 批量实例化数百根真实 3D 砂岩石柱（InstancedMesh，零额外 DrawCall）
+  // 7. Batch-instance hundreds of true 3D sandstone pillars (InstancedMesh, zero extra draw calls)
   if (pillars.length > 0) {
     const pGeo = new THREE.BoxGeometry(1, 1, 1);
     const pInst = new THREE.InstancedMesh(pGeo, carvedStone, pillars.length);
@@ -1149,7 +1149,7 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
     root.add(pInst);
   }
 
-  // 8. 实景标志性高耸柬埔寨糖棕榈树（放射状 10 叶冠羽叶造型，分立南北两翼不遮挡中轴主门楼）
+  // 8. Iconic tall Cambodian sugar palms (10 radial fan fronds, flanking north/south without blocking the central axis)
   const palmSpots: Array<[number, number, number]> = [
     [146, -74, 24],
     [146, 74, 25],
@@ -1164,7 +1164,7 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
     const pGrp = new THREE.Group();
     pGrp.position.set(px, 0, pz);
     cyl(pGrp, palmTrunkMat, 0.24, 0.44, ph, 0, 0, 0, 7);
-    // 10 片放射状舒展羽叶（上下双层错落，还原实景糖棕榈星芒剪影）
+    // 10 radiating fan fronds (staggered upper/lower tiers for authentic starburst sugar-palm silhouettes)
     for (let f = 0; f < 10; f++) {
       const ang = (f / 10) * Math.PI * 2;
       const isUpper = f % 2 === 0;
@@ -1179,9 +1179,9 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
     root.add(pGrp);
   }
 
-  // 8.5 废墟苔藓覆盖、散落风化巨石与「古树建筑共生」系统（非均匀分布，还原吴哥丛林遗迹沧桑感）
+  // 8.5 Ruin moss growth, fallen weathered boulders, and tree-architecture symbiosis (unevenly distributed for jungle-ruin realism)
   const barkSilverMat = mapped(kit.colosseum, {
-    color: 0x766e5f, // 热带雨林风化灰褐树皮（自然融入砂岩与青苔，不发白）
+    color: 0x766e5f, // Weathered tropical gray-brown bark (blends naturally with sandstone and moss)
     roughness: 0.94,
     bumpScale: 0.34,
     metersPerTile: 3,
@@ -1192,8 +1192,8 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
   const canopyBrightMat = mapped(kit.grass, { color: 0x497330, roughness: 0.88, metersPerTile: 5 });
   const vineMat = mapped(kit.grass, { color: 0x495f30, roughness: 0.92 });
 
-  // (a) 4 棵与石建筑盘根共生的巨型绞杀榕/古木棉（非对称选位，不遮挡西向五塔经典中轴视线）
-  // 1) 西南外回廊顶与柱廊共生巨树：银灰粗壮板根顺弧形瓦顶倾泻包覆石柱与台基
+  // (a) 4 massive strangler figs / ancient trees entwining the masonry (asymmetrically placed, keeping the classic western five-tower sightline clear)
+  // 1) SW outer gallery roof & colonnade tree: thick silver-gray buttress roots cascading over barrel tiles, pillars, and plinth
   buildSymbioticAncientTree(root, barkSilverMat, canopyDarkMat, canopyBrightMat, vineMat, {
     x: 127.5,
     baseY: 9.8,
@@ -1212,7 +1212,7 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
     ],
   });
 
-  // 2) 第二层西北角「风化平顶残塔」共生古树：树根死死抱住残塔折角阶梯顺壁垂下
+  // 2) Second-enclosure NW weathered corner tower tree: roots gripping the redented steps and spilling down the walls
   buildSymbioticAncientTree(root, barkSilverMat, canopyDarkMat, canopyBrightMat, vineMat, {
     x: 65,
     baseY: 22.8,
@@ -1230,7 +1230,7 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
     ],
   });
 
-  // 3) 西南外院藏经阁共生古树：斜倚在藏经阁南侧屋脊，板根沿墙脚铺开
+  // 3) SW outer courtyard library tree: leaning against the south roof ridge with buttress roots spreading along the wall base
   buildSymbioticAncientTree(root, barkSilverMat, canopyDarkMat, canopyBrightMat, vineMat, {
     x: 91,
     baseY: 9.2,
@@ -1248,7 +1248,7 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
     ],
   });
 
-  // 4) 东北外回廊转角门楼共生巨树（呼应鸟瞰全景的丛林吞噬遗迹层次）
+  // 4) NE outer gallery corner pavilion tree (echoes jungle-reclaimed ruins in aerial views)
   buildSymbioticAncientTree(root, barkSilverMat, canopyDarkMat, canopyBrightMat, vineMat, {
     x: -85,
     baseY: 10.6,
@@ -1266,27 +1266,27 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
     ],
   });
 
-  // (b) 非均匀立体热带青苔/蕨类簇团（InstancedMesh 附着于残塔顶、回廊瓦檐、藏经阁与潮湿台阶阴角）
+  // (b) Uneven 3D tropical moss/fern clusters (InstancedMesh on ruined tower tops, gallery eaves, libraries, and damp stair corners)
   const mossSpots: Array<[number, number, number, number, number, number]> = [
-    // 第二层残塔顶与阶梯
+    // Second-enclosure ruined tower tops and steps
     [65, 23.4, -49, 4.2, 0.9, 3.8], [62, 16.2, -46, 3.2, 0.7, 2.8],
     [-49, 23.4, 49, 4.6, 1.0, 4.0], [-49, 23.4, -49, 3.8, 0.85, 3.5],
     [65, 23.2, 47, 3.6, 0.85, 3.2],
-    // 外回廊屋顶与檐口成片青苔（高度随机非对称）
+    // Outer gallery roof and eave moss patches (randomized asymmetric distribution)
     [127.5, 10.1, -68, 4.5, 0.8, 9.5], [127.5, 10.1, -34, 3.8, 0.75, 7.2],
     [127.5, 10.1, 42, 4.2, 0.8, 8.4], [127.5, 10.1, 78, 4.8, 0.9, 10.2],
     [76, 10.1, -93.5, 11.5, 0.85, 4.2], [-18, 10.1, -93.5, 13.0, 0.9, 4.4],
     [-64, 10.1, 93.5, 12.2, 0.85, 4.5], [44, 10.1, 93.5, 9.8, 0.75, 4.0],
     [-87.5, 10.1, -24, 4.4, 0.85, 12.5], [-87.5, 10.1, 52, 4.6, 0.9, 11.0],
-    // 第二层回廊与十字千佛回廊瓦顶青苔
+    // Second gallery and Preah Poan barrel-roof moss
     [96, 10.1, -22, 9.5, 0.7, 3.4], [96, 10.1, 22, 8.2, 0.65, 3.2],
     [66, 14.8, -26, 3.8, 0.75, 8.5], [-50, 14.8, 18, 4.2, 0.8, 11.2],
     [14, 14.8, -49, 10.5, 0.75, 3.8], [-12, 14.8, 49, 9.0, 0.75, 3.8],
-    // 巴坎高台阶梯边缘与藏经阁屋顶青苔
+    // Bakan terrace stair edges and library roof moss
     [32, 15.2, -16, 4.2, 0.7, 6.4], [-31, 15.2, 22, 4.5, 0.75, 7.2],
     [96, 9.2, -62, 6.2, 0.85, 4.2], [96, 9.2, 66, 5.4, 0.75, 3.8],
     [45, 13.6, -29, 4.4, 0.7, 3.2], [288, 9.8, -43, 6.8, 0.8, 4.4],
-    // 主门楼屋脊与基座阴角苔藓
+    // Main gopura roof ridges and shaded base corners
     [129, 2.2, -14, 3.2, 0.75, 5.4], [129, 2.2, 15, 2.8, 0.7, 4.8],
   ];
   const mossGeo = new THREE.DodecahedronGeometry(1, 1);
@@ -1312,7 +1312,7 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
   mossOliveInst.userData.skipLines = true;
   root.add(mossDeepInst, mossOliveInst);
 
-  // (c) 散落于残塔、藏经阁与外廊墙脚的坍塌风化砂岩石块（强化历史废墟沧桑感）
+  // (c) Collapsed weathered sandstone blocks scattered around ruined towers, libraries, and gallery bases
   const rubbleSpots: Array<[number, number, number, number, number, number, number]> = [
     [134, 0.45, -52, 1.8, 0.9, 1.3, 0.3], [136, 0.35, -55, 1.4, 0.7, 1.1, 1.1],
     [133, 0.4, -60, 2.1, 0.85, 1.4, -0.5], [104, 0.45, -71, 1.9, 0.9, 1.2, 0.8],
@@ -1335,7 +1335,7 @@ export function createAngkorWat(kit: SurfaceKit): THREE.Group {
   rubbleInst.userData.skipLines = true;
   root.add(rubbleInst);
 
-  // 9. 低位暖琥珀擦墙光聚焦中央须弥山五座莲花塔与西石堤，外围回廊保持神秘暗影剪影
+  // 9. Low-angle warm amber wall-grazing light highlighting the central five lotus towers and western causeway, leaving outer galleries in atmospheric silhouette
   const meruTarget = new THREE.Object3D();
   meruTarget.position.set(0, 38, 0);
   root.add(meruTarget);

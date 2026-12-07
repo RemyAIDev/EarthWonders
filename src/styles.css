@@ -36,7 +36,7 @@ body {
 }
 
 /* ==========================================================================
-   Custom Futuristic Scrollbars (深色科技半透明定制滚动条)
+   Custom Futuristic Scrollbars (Dark Translucent Sci-Fi Styling)
    ========================================================================== */
 * {
   scrollbar-width: thin;
@@ -76,7 +76,7 @@ body {
   background: transparent;
 }
 
-/* 针对右侧奇迹列表与左侧详情面板的精致内嵌滚动条 */
+/* Subtle inset scrollbars for the right landmark list and left detail panel */
 .panel::-webkit-scrollbar,
 .detail::-webkit-scrollbar {
   width: 5px;
@@ -348,7 +348,7 @@ body {
   display: none;
 }
 
-/* 详情卡片头部：结构化 Flex 布局，保证标题在左、操作按钮组始终在右，绝不产生位移跳动 */
+/* Detail card header: structured flex layout keeping title left and action buttons right without layout shift */
 .detail-header {
   display: flex;
   align-items: flex-start;
@@ -398,7 +398,7 @@ body {
   z-index: 5;
 }
 
-/* 详情面板右上角动作按钮：天然 Flex 布局，静态定位，无绝对定位切换与闪烁 */
+/* Top-right detail panel action buttons: natural flex flow, static positioning, no absolute-position flicker */
 .detail-close-btn,
 .detail-min-btn {
   appearance: none;
@@ -432,7 +432,7 @@ body {
   transform: scale(1.06);
 }
 
-/* Detail Card Minimized State (左上角极简半透明小药丸) */
+/* Detail Card Minimized State (Minimalist translucent top-left pill) */
 .detail.minimized {
   max-height: 42px !important;
   width: auto !important;
@@ -498,7 +498,7 @@ body {
   margin: 0;
 }
 
-/* 最小化状态下，收起/展开按钮保持统一低调精致样式，杜绝颜色突变和突兀感 */
+/* Keep collapse/expand button styling consistent and subtle when minimized to avoid abrupt color jumps */
 .detail.minimized .detail-min-btn {
   width: 22px;
   height: 22px;
@@ -515,7 +515,7 @@ body {
   color: #fff;
 }
 
-/* PC 端悬浮呼出列表胶囊 (当列表收起时优雅浮现) */
+/* Desktop floating list-restore pill (appears gracefully when the sidebar is collapsed) */
 @media (min-width: 769px) {
   .mobile-floating-pill,
   body.has-selected .mobile-floating-pill,
@@ -761,7 +761,7 @@ body {
 }
 
 /* ==========================================================================
-   Solar & Orbit Dock (昼夜晨昏与航拍控制台)
+   Solar & Orbit Dock
    ========================================================================== */
 .solar-dock {
   position: absolute;
@@ -1002,7 +1002,7 @@ body.zen-mode .solar-dock {
 }
 
 /* ==========================================================================
-   3D Hotspot Layer & Pins (3D 热点光标)
+   3D Hotspot Layer & Pins
    ========================================================================== */
 .hotspot-layer {
   position: absolute;
@@ -1135,7 +1135,7 @@ body.zen-mode .solar-dock {
 }
 
 /* ==========================================================================
-   Hotspot Knowledge Card (建筑解构与文化知识卡片)
+   Hotspot Knowledge Card (Architectural Breakdown & Cultural Info)
    ========================================================================== */
 .hotspot-card {
   position: absolute;
@@ -1650,7 +1650,7 @@ body.zen-mode .solar-dock {
     z-index: var(--z-panel-mobile-open);
   }
 
-  /* 5. Landmark Detail Bottom Sheet (三段式轻量抽屉) */
+  /* 5. Landmark Detail Bottom Sheet (Three-stage lightweight drawer) */
   .detail {
     top: auto;
     bottom: 0;
@@ -1773,7 +1773,7 @@ body.zen-mode .solar-dock {
 }
 
 /* ─────────────────────────────────────────────────────────
-   7. 明信片生成器与弹窗预览 (Postcard Generator & Modal)
+   7. Postcard Generator & Modal
 ───────────────────────────────────────────────────────── */
 .postcard-trigger-btn {
   appearance: none;
@@ -2009,12 +2009,12 @@ body.zen-mode .solar-dock {
   transform: scale(1);
 }
 
-/* 当右侧景点列表面板处于收起 (collapsed) 状态时，罗盘仪平滑滑入到页面右上角 right: 20px */
+/* Smoothly slide the compass gizmo to right: 20px when the right landmark list panel is collapsed */
 .panel.collapsed ~ .viewport-controls {
   right: 20px;
 }
 
-/* 独立 3D 罗盘仪 (Compass Gizmo) */
+/* Standalone 3D Compass Gizmo */
 .compass-gizmo {
   appearance: none;
   width: 44px;
@@ -2115,7 +2115,7 @@ body.zen-mode .solar-dock {
   box-shadow: 0 0 6px #38bdf8;
 }
 
-/* 底部统一控制台机位预设 (Dock Camera Presets) */
+/* Unified Bottom Dock Camera Presets */
 .dock-camera-presets {
   display: flex;
   align-items: center;
@@ -2137,7 +2137,7 @@ body.zen-mode .solar-dock {
   box-shadow: 0 0 12px rgba(126, 196, 255, 0.4);
 }
 
-/* 全局电影级纯享模式 (Zen Mode / Press 'Z') */
+/* Global Cinematic Zen Mode (Press 'Z') */
 body.zen-mode .hud,
 body.zen-mode .panel,
 body.zen-mode .detail,
@@ -2180,7 +2180,7 @@ body.zen-mode .status {
   transform: translateX(-50%) translateY(-12px);
 }
 
-/* 移动端深度适配 (Mobile Viewport Responsiveness) */
+/* Mobile Viewport Responsiveness */
 @media (max-width: 768px) {
   .viewport-controls,
   .panel.collapsed ~ .viewport-controls {
@@ -2226,7 +2226,7 @@ body.zen-mode .status {
 }
 
 /* ==========================================================================
-   Earth Cold Start Loader (冷启动平滑载入过渡)
+   Earth Cold Start Loader
    ========================================================================== */
 .earth-loader {
   position: absolute;
@@ -2330,7 +2330,7 @@ body.zen-mode .status {
   color: #ffffff;
 }
 
-/* 防止英文/日文长词撑宽双列网格、规格卡、侧边栏条目与 3D 浮标 */
+/* Prevent long English/Japanese words from overflowing 2-column grids, spec cards, sidebar items, and 3D pins */
 .wonder-item,
 .wonder-meta,
 .detail-specs > *,
@@ -2350,7 +2350,7 @@ body.zen-mode .status {
   text-overflow: ellipsis;
 }
 
-/* 针对高膨胀拉丁语/日文在 1280px–1480px 笔记本屏提前折叠底部 Dock 文字，仅保留图标与悬浮提示 */
+/* Collapse bottom dock button text to icon + tooltip early on 1280px-1480px laptops for verbose Latin/Japanese labels */
 @media (min-width: 769px) and (max-width: 1480px) {
   :root[data-script="latin"] .solar-preset-btn .text,
   :root[data-script="latin"] .drone-orbit-btn .orbit-text,

@@ -10,8 +10,9 @@ import {
 } from "./_shared";
 
 /**
- * 1024×1024 吉萨莫卡塔姆阶梯石灰岩（Giza Mokattam Limestone）同步漫反射 + 凹凸贴图：
- * 严格对照吉萨实景照片：干燥沙褐暖灰石色 + 密集水平阶梯石层纹理 + 四千五百年撒哈拉风沙侵蚀斑驳。
+ * 1024x1024 Giza Mokattam stepped limestone synchronized diffuse + bump maps:
+ * Matches authentic Giza photography: dry sandy-brown warm grey stone + dense horizontal
+ * stepped masonry courses + 4,500 years of Saharan wind-sand weathering.
  */
 function makeGizaLimestoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
   const w = 1024;
@@ -37,7 +38,7 @@ function makeGizaLimestoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Can
     return (seed - 1) / 2147483646;
   };
 
-  // 1. 密集水平阶梯巨石层理（模拟胡夫金字塔 210 层巨石叠砌远观质感）
+  // 1. Dense horizontal stepped masonry courses (evoking the ~210 courses of the Great Pyramid)
   const rows = 28;
   const rowH = h / rows;
   for (let r = 0; r < rows; r++) {
@@ -56,14 +57,14 @@ function makeGizaLimestoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Can
       btx.fillStyle = `rgb(${bv},${bv},${bv})`;
       btx.fillRect(col * colW + off + 1, y + 1, colW - 2, rowH - 2);
     }
-    // 水平石阶深影缝
+    // Deep shadow joints between horizontal stone courses
     ctx.fillStyle = "rgba(84, 68, 48, 0.28)";
     ctx.fillRect(0, y, w, 2.2);
     btx.fillStyle = "#484848";
     btx.fillRect(0, y, w, 2.6);
   }
 
-  // 2. 撒哈拉风沙漫流侵蚀云斑
+  // 2. Saharan wind-blown sand erosion patches
   for (let i = 0; i < 180; i++) {
     const px = rand() * w;
     const py = rand() * h;
@@ -91,8 +92,9 @@ function makeGizaLimestoneMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Can
 }
 
 /**
- * 构建雕塑感「吉萨大狮身人面像（Great Sphinx of Giza）」：
- * 还原风化层状石灰岩卧狮躯干、双爪与图特摩斯四世红花岗岩记梦碑、宽翼法老尼姆斯头巾与风化断鼻法老面容。
+ * Builds the sculpted Great Sphinx of Giza:
+ * Weathered layered limestone recumbent lion body, paws with Thutmose IV's red-granite
+ * Dream Stele, wide-winged royal Nemes headdress, and weathered broken-nose pharaoh face.
  */
 function createGreatSphinxGroup(
   sphinxMat: THREE.MeshStandardMaterial,
@@ -103,7 +105,7 @@ function createGreatSphinxGroup(
 ): THREE.Group {
   const sphinx = new THREE.Group();
 
-  // 2. 卧狮层状风化石身、后臀与卷曲石尾
+  // 2. Weathered layered limestone lion torso, haunches, and curled tail
   const haunch = new THREE.Mesh(new THREE.SphereGeometry(12.2, 20, 14), sphinxMat);
   haunch.scale.set(1.18, 0.82, 1.42);
   haunch.position.set(0, 9.6, -18);
@@ -117,7 +119,7 @@ function createGreatSphinxGroup(
   body.userData.skipLines = true;
   sphinx.add(body);
 
-  // 后腿侧肌肉与贴臀卷尾
+  // Hind-leg musculature and tail curled against the flank
   for (const side of [-1, 1] as const) {
     const leg = new THREE.Mesh(new THREE.CapsuleGeometry(3.8, 11, 8, 10), sphinxMat);
     leg.rotation.x = Math.PI / 2;
@@ -131,7 +133,7 @@ function createGreatSphinxGroup(
   tail.userData.skipLines = true;
   sphinx.add(tail);
 
-  // 自然圆润的风化卧狮前胸与肩背曲面（彻底替代生硬直角方箱，顺滑衔接颈部、头巾与双爪）
+  // Smoothly rounded weathered lion chest and shoulders (blending seamlessly into neck, headdress, and paws)
   const chest = new THREE.Mesh(new THREE.SphereGeometry(11.4, 22, 16), sphinxMat);
   chest.scale.set(0.95, 1.02, 1.08);
   chest.position.set(0, 11.4, 23.8);
@@ -153,7 +155,7 @@ function createGreatSphinxGroup(
     }
   }
 
-  // 双爪间图特摩斯四世记梦碑（按实景约 3.6m 高 × 2.2m 宽校准，风化阿斯旺淡红灰花岗岩）
+  // Dream Stele of Thutmose IV between the paws (calibrated to ~3.6m tall x 2.2m wide, weathered Aswan reddish-grey granite)
   box(sphinx, trenchMat, 2.7, 0.45, 1.3, 0, 0, 42.5);
   const stele = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.5, 0.68), steleMat);
   stele.position.set(0, 0.45 + 1.25, 42.5);
@@ -163,13 +165,13 @@ function createGreatSphinxGroup(
   steleTop.position.set(0, 0.45 + 2.5, 42.5);
   sphinx.add(steleTop);
 
-  // 3. 雕塑感法老头颅与梯形宽翼尼姆斯头巾（Nemes Headdress）
+  // 3. Sculpted pharaoh head and trapezoidal wide-winged Nemes headdress
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(4.0, 5.5, 6.0, 16), sphinxMat);
   neck.position.set(0, 20.0, 32.5);
   neck.userData.skipLines = true;
   sphinx.add(neck);
 
-  // 法老面庞（雕塑眉弓、深眼窝与历史真实风化断鼻，彻底告别卡通黑豆眼与尖锥鼻）
+  // Pharaoh face (sculpted brow ridge, deep eye sockets, and historically weathered broken nose)
   const headGeo = new THREE.SphereGeometry(5.8, 24, 18);
   const hPos = headGeo.getAttribute("position");
   for (let i = 0; i < hPos.count; i++) {
@@ -179,11 +181,11 @@ function createGreatSphinxGroup(
     x *= 0.86;
     y *= 1.12;
     z *= 0.9;
-    // 眉弓脊
+    // Brow ridge
     if (z > 2.5 && y > 1.0 && y < 2.6) z += 0.55;
-    // 柔和深眼窝
+    // Soft recessed eye sockets
     if (z > 2.8 && y > -0.2 && y < 1.2 && Math.abs(x) > 0.9 && Math.abs(x) < 3.0) z -= 0.52;
-    // 庄严方下颌
+    // Dignified square jawline
     if (z > 1.5 && y < -2.2) x *= 0.78;
     hPos.setXYZ(i, x, y, z);
   }
@@ -194,20 +196,20 @@ function createGreatSphinxGroup(
   head.userData.skipLines = true;
   sphinx.add(head);
 
-  // 历史风化残损鼻梁（微凸平切风化断鼻）
+  // Historically weathered broken nose bridge (subtle flat-sheared profile)
   const brokenNose = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.85, 0.9), sphinxMat);
   brokenNose.position.set(0, 25.8, 38.7);
   brokenNose.rotation.x = -0.18;
   brokenNose.userData.skipLines = true;
   sphinx.add(brokenNose);
 
-  // 柔和法老唇线
+  // Soft sculpted pharaoh lips
   const lips = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.55, 0.45), sphinxMat);
   lips.position.set(0, 23.6, 38.4);
   lips.userData.skipLines = true;
   sphinx.add(lips);
 
-  // 标志性宽翼梯形尼姆斯头巾（Nemes Headdress Wings）
+  // Iconic wide-winged trapezoidal Nemes headdress
   const nemesShape = new THREE.Shape();
   nemesShape.moveTo(-6.2, 31.8);
   nemesShape.lineTo(6.2, 31.8);
@@ -240,7 +242,7 @@ function createGreatSphinxGroup(
   nemesMesh.userData.skipLines = true;
   sphinx.add(nemesMesh);
 
-  // 额头王权圣蛇残像（Uraeus）与下颌胡须残基
+  // Forehead royal cobra remnant (Uraeus) and chin beard base
   const uraeus = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 2.0, 8), sphinxMat);
   uraeus.position.set(0, 30.8, 38.6);
   uraeus.rotation.x = 0.28;
@@ -248,8 +250,8 @@ function createGreatSphinxGroup(
   sphinx.add(uraeus);
   box(sphinx, sphinxMat, 2.0, 2.8, 1.6, 0, 20.4, 37.2);
 
-  // 4. 狮身人面像神庙露天遗址（贴地敞开式废墟：断续风化残墙、高低参差方柱列、残存石过梁与散落巨石）
-  // 断续风化的外围残垣（南北西三向呈不规则高低缺口）
+  // 4. Open-air Sphinx Temple ruins (weathered broken perimeter walls, uneven square pillars, surviving architraves, and scattered blocks)
+  // Broken weathered perimeter walls (irregular heights and gaps on north, south, and west sides)
   const wallSegs: Array<[number, number, number, number, number]> = [
     [-16.2, 62.5, 2.2, 2.8, 9.5],
     [-16.2, 76.5, 2.2, 1.6, 8.0],
@@ -264,7 +266,7 @@ function createGreatSphinxGroup(
     box(sphinx, templeMat, ww, wh, wd, wx, 0, wz);
   }
 
-  // 庭院四周高低参差的古埃及方石柱列（还原狮身人面像神庙露天方柱柱廊）
+  // Uneven ancient Egyptian square stone pillars lining the courtyard (Sphinx Temple colonnade)
   const pillarCoords: Array<[number, number, number]> = [
     [-11.2, 62.5, 4.8], [-11.2, 68.5, 4.9], [-11.2, 74.5, 3.1], [-11.2, 78.5, 2.2],
     [11.2, 62.5, 5.0],  [11.2, 68.5, 4.9],  [11.2, 74.5, 3.8],  [11.2, 78.5, 2.5],
@@ -274,11 +276,11 @@ function createGreatSphinxGroup(
   for (const [px, pz, ph] of pillarCoords) {
     box(sphinx, templeMat, 1.55, ph, 1.55, px, 0, pz);
   }
-  // 局部残存横跨双柱的巨石过梁（Architrave）
+  // Surviving monumental stone architraves spanning pairs of pillars
   box(sphinx, templeMat, 1.75, 0.95, 7.6, -11.2, 4.8, 65.5);
   box(sphinx, templeMat, 1.75, 0.95, 7.6, 11.2, 4.9, 65.5);
 
-  // 散落庭院与残墙旁的倒塌风化石块
+  // Fallen weathered limestone blocks scattered across the courtyard and walls
   const rubble: Array<[number, number, number, number, number, number]> = [
     [-6.5, 67.0, 2.4, 1.1, 1.5, 0.35],
     [4.2, 71.5, 2.8, 1.0, 1.6, -0.45],
@@ -298,11 +300,12 @@ function createGreatSphinxGroup(
 }
 
 /**
- * 吉萨金字塔群与狮身人面像（Giza Necropolis · 埃及）
- * 严格对照实景照片重构：
- * - 1024×1024 莫卡塔姆阶梯石灰岩同步凹凸贴图（干燥沙褐石色，告别过饱和橙黄）
- * - 胡夫大金字塔（42 级阶梯 + 实景平顶缺冠 + 北侧人字形大石梁原入口）、哈夫拉金字塔（顶部平滑白图拉石灰岩冠顶）与门卡乌拉金字塔（下部阿斯旺粉红花岗岩饰面）
- * - 雕塑感风化断鼻大狮身人面像、宽翼尼姆斯头巾与记梦碑
+ * Giza Necropolis & Great Sphinx (Egypt)
+ * Reconstructed from real-world reference photography:
+ * - 1024x1024 Mokattam stepped limestone synchronized diffuse/bump maps (dry sandy-brown tone)
+ * - Great Pyramid of Khufu (42 stepped tiers + flat truncated summit + north chevron-gable entrance),
+ *   Pyramid of Khafre (smooth white Tura limestone cap), and Pyramid of Menkaure (lower Aswan pink granite casing)
+ * - Sculpted weathered Great Sphinx with wide-winged Nemes headdress and Dream Stele
  */
 export function createGiza(kit: SurfaceKit) {
   const root = new THREE.Group();
@@ -314,7 +317,7 @@ export function createGiza(kit: SurfaceKit) {
     map: gizaMap,
     bumpMap: gizaBump,
     bumpScale: 0.72,
-    color: 0xc8b496, // 实景干燥撒哈拉沙褐石灰岩
+    color: 0xc8b496, // Dry Saharan sandy-brown limestone
     roughness: 0.9,
     metalness: 0.02,
   });
@@ -344,7 +347,7 @@ export function createGiza(kit: SurfaceKit) {
     map: gizaMap,
     bumpMap: gizaBump,
     bumpScale: 0.55,
-    color: 0xa88674, // 门卡乌拉下部标志性阿斯旺粉红花岗岩护面
+    color: 0xa88674, // Menkaure's signature lower Aswan pink granite casing
     roughness: 0.86,
     metalness: 0.03,
   });
@@ -376,17 +379,17 @@ export function createGiza(kit: SurfaceKit) {
   const templeMat = aged;
 
   // =========================================================================
-  // 1. 胡夫大金字塔（230.3 m × 138.8 m，42 级高密阶梯 + 顶部平顶 + 北侧人字石梁原入口）
+  // 1. Great Pyramid of Khufu (230.3m x 138.8m, 42 stepped tiers + flat top + north chevron-gable original entrance)
   // =========================================================================
   coursedPyramid(root, lime, 230.3, 136.5, 42, 0, 0);
-  // 底部残存白色图拉石灰岩饰面石块
+  // Surviving white Tura limestone casing blocks at the base
   for (let i = 0; i < 2; i++) {
     const s = 230.3 - i * 4.8;
     const layer = new THREE.Mesh(frustumGeo(s, s - 3.8, 1.35), pale);
     layer.position.y = i * 1.38;
     root.add(layer);
   }
-  // 胡夫北侧原入口（标志性人字形双斜巨石过梁 Chevron Gable + 暗道洞口）
+  // Khufu's north original entrance (iconic chevron-gable twin lintels + dark passage opening)
   const entryDark = stone(0x2c2218, 0.96);
   box(root, entryDark, 3.8, 4.8, 6.5, 0, 16.5, 99.8);
   for (const side of [-1, 1] as const) {
@@ -399,7 +402,7 @@ export function createGiza(kit: SurfaceKit) {
   box(root, aged, 118, 2.2, 8, -233, 0, 0);
 
   // =========================================================================
-  // 2. 哈夫拉金字塔（顶部标志性平滑白色图拉石灰岩冠顶）
+  // 2. Pyramid of Khafre (signature smooth white Tura limestone summit cap)
   // =========================================================================
   const khafreX = 325;
   const khafreZ = -344;
@@ -407,7 +410,7 @@ export function createGiza(kit: SurfaceKit) {
   khafreBase.position.set(khafreX, 5, khafreZ);
   root.add(khafreBase);
   coursedPyramid(root, khafreMat, 215.3, 136.4, 38, khafreX, khafreZ, 10);
-  // 哈夫拉顶部残存平滑白色图拉石灰岩饰面（pyramidGeo 原点在底面 y=0，精准齐平 53.1° 塔坡，仅外凸 0.6m 石面厚度）
+  // Khafre's surviving smooth white Tura limestone cap (pyramidGeo base at y=0, aligned to 53.1-deg slope with 0.6m casing relief)
   const capH = 32;
   const capBase = 215.3 * (capH / 136.4) + 1.2;
   const khafreCap = new THREE.Mesh(pyramidGeo(capBase, capH), pale);
@@ -417,7 +420,7 @@ export function createGiza(kit: SurfaceKit) {
   causeway.rotation.y = -Math.atan2(92, 562);
 
   // =========================================================================
-  // 3. 门卡乌拉金字塔（下部阿斯旺粉红花岗岩饰面 + 三座王后子金字塔）
+  // 3. Pyramid of Menkaure (lower Aswan pink granite casing + three Queen's Pyramids)
   // =========================================================================
   const menkaureX = 566;
   const menkaureZ = -746;
@@ -433,7 +436,7 @@ export function createGiza(kit: SurfaceKit) {
     coursedPyramid(root, aged, s, s * 0.62, 12, menkaureX + dx, menkaureZ - 78);
   }
 
-  // 胡夫东侧三座王后金字塔 & 南侧太阳船坑遗址
+  // Three Queen's Pyramids east of Khufu & southern Solar Boat pit ruins
   for (const [z, s] of [
     [-46, 45.5],
     [-96, 47.4],
@@ -451,7 +454,7 @@ export function createGiza(kit: SurfaceKit) {
   }
 
   // =========================================================================
-  // 4. 狮身人面像（面向正东 -X）与河谷神庙
+  // 4. Great Sphinx (facing due east -X) and Valley Temple
   // =========================================================================
   const sphinx = createGreatSphinxGroup(sphinxMat, trenchMat, pale, steleMat, templeMat);
   sphinx.position.set(-345, 0, -436);
@@ -459,7 +462,7 @@ export function createGiza(kit: SurfaceKit) {
   root.add(sphinx);
 
   // =========================================================================
-  // 5. 吉萨夜间声光秀（Sound & Light Show）
+  // 5. Giza Nighttime Sound & Light Show
   // =========================================================================
   const floodPodMat = new THREE.MeshStandardMaterial({
     color: 0xfef3c7,

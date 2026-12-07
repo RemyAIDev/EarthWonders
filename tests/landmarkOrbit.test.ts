@@ -44,15 +44,15 @@ describe("LandmarkOrbitManager Unit Tests", () => {
     expect(manager.isActive).toBe(false);
 
     const wonder = WONDERS[0];
-    const pivot = new THREE.Vector3(0, 6378137, 0); // 北极地表
+    const pivot = new THREE.Vector3(0, 6378137, 0); // North Pole surface
 
     manager.activate(wonder, pivot);
     expect(manager.isActive).toBe(true);
-    expect(viewer.controls.enabled).toBe(false); // 暂时接管原生控制
+    expect(viewer.controls.enabled).toBe(false); // Temporarily take over native controls
 
     manager.deactivate();
     expect(manager.isActive).toBe(false);
-    expect(viewer.controls.enabled).toBe(true); // 归还控制权
+    expect(viewer.controls.enabled).toBe(true); // Hand control back
     manager.destroy();
   });
 
@@ -66,17 +66,17 @@ describe("LandmarkOrbitManager Unit Tests", () => {
 
     manager.activate(wonder, pivot);
 
-    // 切换至正顶俯瞰
+    // Switch to straight top-down view
     manager.setPreset("topdown");
 
-    // 步进多次更新使得阻尼到达目标值
+    // Step multiple updates so EMA damping reaches target
     for (let i = 0; i < 30; i++) {
       manager.update(0.05);
     }
-    expect(manager.pitch).toBeLessThan(0); // 负仰角 (俯视)
+    expect(manager.pitch).toBeLessThan(0); // Negative elevation angle (looking down)
     expect(Math.abs(manager.pitch - (-88))).toBeLessThan(1.0);
 
-    // 切换至地面平视仰望
+    // Switch to ground-level upward view
     manager.setPreset("eyelevel");
     for (let i = 0; i < 30; i++) {
       manager.update(0.05);
@@ -97,15 +97,15 @@ describe("LandmarkOrbitManager Unit Tests", () => {
     manager.activate(wonder, pivot);
     const initialDist = manager.distance;
 
-    // 放大拉近
+    // Zoom in closer
     manager.zoomBy(-50);
     for (let i = 0; i < 30; i++) manager.update(0.05);
     expect(manager.distance).toBeLessThan(initialDist);
 
-    // 极限制放缩防越界
+    // Extreme zoom clamping to prevent out-of-bounds distance
     manager.zoomBy(-10000);
     for (let i = 0; i < 30; i++) manager.update(0.05);
-    expect(manager.distance).toBeGreaterThanOrEqual(15); // 安全距离钳位
+    expect(manager.distance).toBeGreaterThanOrEqual(15); // Safe distance clamp
 
     manager.destroy();
   });

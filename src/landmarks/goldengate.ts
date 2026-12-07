@@ -22,7 +22,7 @@ export function createGoldenGateBridge(_kit: SurfaceKit): THREE.Group {
     metalness: 0.1,
   });
 
-  // 1. 桥梁加劲钢桁架路面板
+  // 1. Stiffened steel-truss roadway deck
   const DECK_Y = 67;
   const DECK_LEN = 2737;
   const DECK_W = 27;
@@ -37,7 +37,7 @@ export function createGoldenGateBridge(_kit: SurfaceKit): THREE.Group {
     group.add(truss);
   }
 
-  // 2. Art Deco 双塔（南塔 z = -640m，北塔 z = +640m，主跨 1280m，水面以上 227m）
+  // 2. Twin Art Deco towers (South tower z = -640m, North tower z = +640m, 1280m main span, 227m above water)
   const towerZs = [-640, 640];
   const TOWER_TOP_Y = 227;
   const HALF_MAIN = 640;
@@ -80,10 +80,10 @@ export function createGoldenGateBridge(_kit: SurfaceKit): THREE.Group {
     });
   });
 
-  // 3. 符合物理受重力抛物线的 3 段独立主悬索（主跨与两侧边跨均向下凹垂 y'' > 0，塔顶索鞍呈清晰折角）
+  // 3. Three physically accurate parabolic main suspension cables (concave upward y'' > 0 on main and side spans, crisp saddle angles at tower tops)
   const MID_CABLE_Y = DECK_Y + 4.8;
   const ANCHOR_Y = 34;
-  const SIDE_SAG = 34; // 边跨重力下垂曲率，使钢缆离开塔顶时最陡、靠近锚碇时趋缓
+  const SIDE_SAG = 34; // Side-span gravity sag curvature: steepest leaving the tower top, flattening toward the anchorage
 
   const cableY = (z: number): number => {
     const absZ = Math.abs(z);
@@ -118,7 +118,7 @@ export function createGoldenGateBridge(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 4. 垂直吊索阵列（坐标严格取自同一 cableY(z)，且仅在缆高于桥面处连至桥面）
+  // 4. Vertical suspender-rope array (sampled from the exact same cableY(z), connected only where cable clears deck)
   const suspLines: number[] = [];
   for (let z = -1140; z <= 1140; z += 30) {
     if (Math.abs(Math.abs(z) - HALF_MAIN) < 26) continue;
@@ -139,7 +139,7 @@ export function createGoldenGateBridge(_kit: SurfaceKit): THREE.Group {
   );
   group.add(suspMesh);
 
-  // 5. 南北两端重力式锚碇座
+  // 5. North and south gravity anchorages
   const anchorMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.9 });
   const southAnchor = new THREE.Mesh(new THREE.BoxGeometry(56, 40, 64), anchorMat);
   southAnchor.position.set(0, 20, -HALF_TOTAL);
@@ -147,14 +147,14 @@ export function createGoldenGateBridge(_kit: SurfaceKit): THREE.Group {
   northAnchor.position.set(0, 20, HALF_TOTAL);
   group.add(southAnchor, northAnchor);
 
-  // 6. 塔顶航空警示信标与夜间装饰钠灯泛光
+  // 6. Tower-top aviation beacons and nighttime decorative sodium floodlighting
   const towerBeaconMat = new THREE.MeshStandardMaterial({
     color: 0xff3b30,
     emissive: 0xff2211,
     emissiveIntensity: 0.2,
     roughness: 0.2,
   });
-  // 主悬索暖白轮廓灯串（InstancedMesh 沿双侧主缆分布）
+  // Warm-white main-cable necklace lights (InstancedMesh distributed along both main cables)
   const cableBeadCoords: Array<[number, number, number]> = [];
   for (const side of [-1, 1]) {
     const cx = side * 12.5;
@@ -184,7 +184,7 @@ export function createGoldenGateBridge(_kit: SurfaceKit): THREE.Group {
   cableBeadInst.userData.skipLines = true;
   group.add(cableBeadInst);
 
-  // 桥面双排暖白路灯与车流线光
+  // Dual rows of warm-white deck streetlights and traffic light trails
   const deckLightStripMat = new THREE.MeshStandardMaterial({
     color: 0xfef3c7,
     emissive: new THREE.Color(0xffca6b),
@@ -206,7 +206,7 @@ export function createGoldenGateBridge(_kit: SurfaceKit): THREE.Group {
       beacon.userData.skipLines = true;
       group.add(beacon);
     }
-    // 底部与中腰双层暖金仰射，凸显 227m 国际橘 Art Deco 钢塔阶梯层次
+    // Dual-tier warm-gold uplighting at base and mid-tower highlighting the stepped 227m International Orange Art Deco towers
     const lowUp = new THREE.PointLight(0xffb347, 0, 220, 1.4);
     lowUp.position.set(0, 62, tz + (tz > 0 ? -18 : 18));
     const highUp = new THREE.PointLight(0xffc978, 0, 240, 1.4);

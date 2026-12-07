@@ -3,7 +3,7 @@ import { type SurfaceKit } from "../surfaces";
 import { box, cyl } from "./_shared";
 
 /**
- * 程序化生成拉诺拉拉库（Rano Raraku）风化火山凝灰岩纹理
+ * Procedurally generates weathered Rano Raraku volcanic tuff texture
  */
 function makeVolcanicTuffTexture(warmTint: boolean): THREE.CanvasTexture | null {
   if (typeof document === "undefined") return null;
@@ -39,7 +39,7 @@ function makeVolcanicTuffTexture(warmTint: boolean): THREE.CanvasTexture | null 
 }
 
 /**
- * 程序化生成阿胡玄武岩干砌石台纹理
+ * Procedurally generates dry-laid basalt Ahu platform stone texture
  */
 function makeBasaltMasonryTexture(): THREE.CanvasTexture | null {
   if (typeof document === "undefined") return null;
@@ -75,11 +75,11 @@ function makeBasaltMasonryTexture(): THREE.CanvasTexture | null {
 }
 
 /**
- * 复活节岛摩艾石像群（Ahu Tongariki）整石一体雕塑版：
- * - 还原真实火山凝灰岩整石雕凿感：躯干、微前倾的粗壮颈部与长方形巨头连成一体（单块连续 ExtrudeGeometry 侧影 + 圆浑肩腹），绝无“身体上硬堆一颗头”的割裂感
- * - 黄金头身比例：头部占总高 ~40%、头宽约为肩宽的 ~68%，粗厚颈部自锁骨斜向前上方托起前探方下颌
- * - 精准雕刻平直前挑厚眉脊、深陷阴影眼窝、细长微凹高鼻梁、底端外展卷曲鼻翼、低位紧抿薄唇与高耸扁耳
- * - 低矮贴地 1.6 m 玄武岩 Ahu 石台 + 15 座紧凑肩并肩排布的摩艾（含第 11 号红火山渣发髻 Pukao）
+ * Easter Island Moai Statues (Ahu Tongariki) - monolithic carved edition:
+ * - Authentic monolithic volcanic tuff sculpting: torso, forward-leaning thick neck, and elongated head form one continuous ExtrudeGeometry profile with rounded shoulders and belly
+ * - Classic head-to-body ratio: head is ~40% of total height and ~68% of shoulder width, with a stout neck sweeping forward from the collarbones into the sharp jaw
+ * - Carved heavy overhanging brow ridge, deep shadowed eye sockets, long concave nose bridge, flared curling nostrils, thin pursed low-set lips, and tall flat ears
+ * - Low 1.6 m basalt Ahu platform + 15 tightly spaced shoulder-to-shoulder Moai (including #11 with a red scoria Pukao topknot)
  */
 export function createMoaiTongariki(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -120,7 +120,7 @@ export function createMoaiTongariki(_kit: SurfaceKit): THREE.Group {
     roughness: 0.96,
   });
 
-  // 1. 低矮贴地 Ahu 祭祀石台（高 1.6 m、宽 4.6 m、长 68 m）
+  // 1. Low grounded basalt Ahu ceremonial platform (1.6 m high, 4.6 m wide, 68 m long)
   const platformTopY = 1.6;
   const mainAhu = new THREE.Mesh(new THREE.BoxGeometry(4.6, platformTopY, 68), basaltMat);
   mainAhu.position.set(0, platformTopY / 2, 0);
@@ -138,27 +138,27 @@ export function createMoaiTongariki(_kit: SurfaceKit): THREE.Group {
   apron.rotation.z = -0.1;
   root.add(apron);
 
-  // 2. 整石一体摩艾主轮廓 ExtrudeGeometry（归一化总高 10.0 单位，面向 +X）：
-  //    背部自腰底至后脑形成一整面微微前倾的连续石背，前侧由圆腹 -> 胸膛 -> 前倾粗颈 -> 锐利前探下颌 -> 面颊 -> 额顶一气呵成！
+  // 2. Monolithic Moai main profile ExtrudeGeometry (normalized height 10.0 units, facing +X):
+  //    Continuous slightly forward-leaning stone back from waist to occiput; front sweeps smoothly from belly -> chest -> thick neck -> sharp jaw -> cheek -> crown
   const monolithProfile = new THREE.Shape();
-  monolithProfile.moveTo(-0.88, 0.0);    // 底部后背
-  monolithProfile.lineTo(0.92, 0.0);     // 底部前腹
-  monolithProfile.lineTo(1.02, 1.8);     // 微凸圆腹
-  monolithProfile.lineTo(0.86, 4.4);     // 胸膛上收
-  monolithProfile.lineTo(0.68, 5.15);    // 锁骨与粗颈根部（微微向内收）
-  monolithProfile.lineTo(0.86, 5.95);    // 粗壮前倾颈部顺势托起下颌底（+X 前倾！）
-  monolithProfile.lineTo(1.16, 6.18);    // 硬朗前探方下颌底缘
-  monolithProfile.lineTo(1.06, 6.72);    // 下巴与唇面
-  monolithProfile.lineTo(0.94, 7.2);     // 脸颊平面
-  monolithProfile.lineTo(0.86, 8.75);    // 眼窝凹面
-  monolithProfile.lineTo(0.98, 9.65);    // 微微后倾高额头
-  monolithProfile.lineTo(-0.14, 10.0);   // 平直微斜头顶
-  monolithProfile.lineTo(-0.56, 9.2);    // 后脑斜收
-  monolithProfile.lineTo(-0.64, 6.2);    // 颈背与躯干连成一体连续石面
+  monolithProfile.moveTo(-0.88, 0.0);    // Lower back base
+  monolithProfile.lineTo(0.92, 0.0);     // Lower front belly base
+  monolithProfile.lineTo(1.02, 1.8);     // Gently protruding rounded belly
+  monolithProfile.lineTo(0.86, 4.4);     // Upper chest taper
+  monolithProfile.lineTo(0.68, 5.15);    // Collarbone and thick neck base (slight inward recess)
+  monolithProfile.lineTo(0.86, 5.95);    // Stout forward-leaning neck sweeping up to the jaw underside (+X lean)
+  monolithProfile.lineTo(1.16, 6.18);    // Sharp projecting square jawline
+  monolithProfile.lineTo(1.06, 6.72);    // Chin and mouth plane
+  monolithProfile.lineTo(0.94, 7.2);     // Cheek plane
+  monolithProfile.lineTo(0.86, 8.75);    // Recessed eye socket plane
+  monolithProfile.lineTo(0.98, 9.65);    // High slightly receding forehead
+  monolithProfile.lineTo(-0.14, 10.0);   // Flat slightly sloped crown
+  monolithProfile.lineTo(-0.56, 9.2);    // Sloped back of head
+  monolithProfile.lineTo(-0.64, 6.2);    // Continuous nape and back surface
   monolithProfile.lineTo(-0.88, 0.0);
   monolithProfile.closePath();
 
-  // 头身一体核心宽度 1.34（加倒角 ~1.58，相对肩宽 ~2.32 约占 68%，饱满而不笨重！）
+  // Monolithic core width 1.34 (~1.58 with bevel, ~68% of ~2.32 shoulder width: sturdy yet balanced)
   const monolithGeo = new THREE.ExtrudeGeometry(monolithProfile, {
     depth: 1.32,
     bevelEnabled: true,
@@ -168,21 +168,21 @@ export function createMoaiTongariki(_kit: SurfaceKit): THREE.Group {
   });
   monolithGeo.translate(0, 0, -0.66);
 
-  // 3. 构建单座整石一体摩艾石像
+  // 3. Build a single monolithic Moai statue
   const buildMoai = (height: number, widthScale: number, hasPukao: boolean, warmStone: boolean) => {
     const g = new THREE.Group();
     const mat = warmStone ? tuffWarmMat : tuffMat;
     const h = height;
     const w = widthScale;
-    const sy = h / 10.0; // 将 10 单位归一化轮廓缩放至真实米高
+    const sy = h / 10.0; // Scale normalized 10-unit profile to true meter height
 
-    // 3.1 整石一体主石身（躯干 + 前倾粗颈 + 巨头完全连为一块！）
+    // 3.1 Monolithic main stone body (torso + forward-leaning neck + head as one piece)
     const core = new THREE.Mesh(monolithGeo, mat);
     core.scale.set(w * 0.88, sy, w * 0.96);
     core.userData.keepUv = true;
     g.add(core);
 
-    // 3.2 两侧浑厚肩胛与躯干侧腹（自然包裹躯干下半段 y = 0 ~ 5.25，向粗颈平顺斜收）
+    // 3.2 Broad rounded shoulders and torso flanks (wrapping lower torso y = 0 ~ 5.25 and tapering smoothly into the neck)
     const shoulderH = 5.25 * sy;
     const shoulderPts = [
       new THREE.Vector2(1.16 * w, 0),
@@ -196,17 +196,17 @@ export function createMoaiTongariki(_kit: SurfaceKit): THREE.Group {
     sideMass.userData.keepUv = true;
     g.add(sideMass);
 
-    // 贴身雕刻上臂与伸向圆腹的修长前臂/手指
+    // Close-carved upper arms and slender forearms/fingers resting across the belly
     for (const sz of [-1, 1]) {
       box(g, mat, 0.38 * w, 3.6 * sy, 0.3 * w, 0.08 * w, 0.9 * sy, sz * 1.18 * w);
       box(g, mat, 0.24 * w, 0.42 * sy, 0.9 * w, 0.78 * w, 0.95 * sy, sz * 0.56 * w);
     }
 
-    // 3.3 一体化巨头上的标志性摩艾五官（全部精确定位在归一化 y ∈ [6.18, 10.0] 头部区间）
-    // 平直前挑厚眉脊（横贯额头下缘，遮蔽眼窝）
+    // 3.3 Iconic Moai facial features on the monolithic head (positioned in normalized head span y in [6.18, 10.0])
+    // Flat overhanging heavy brow ridge shading the eye sockets
     box(g, mat, 0.48 * w, 0.34 * sy, 1.48 * w, 0.92 * w, 8.85 * sy, 0);
 
-    // 眉脊正下方深陷眼窝阴影
+    // Deep shadowed eye sockets directly beneath the brow ridge
     for (const sz of [-1, 1]) {
       const eye = new THREE.Mesh(new THREE.SphereGeometry(0.22 * w, 8, 6), eyeSocketMat);
       eye.scale.set(0.55, 0.72, 1.25);
@@ -215,14 +215,14 @@ export function createMoaiTongariki(_kit: SurfaceKit): THREE.Group {
       g.add(eye);
     }
 
-    // 经典细长微凹高鼻梁（自眉心向下斜伸至宽鼻翼）
+    // Classic long concave high nose bridge sweeping down to wide nostrils
     const noseBridge = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * w, 0.25 * w, 1.55 * sy, 6), mat);
     noseBridge.scale.set(1.3, 1.0, 0.88);
     noseBridge.position.set(1.02 * w, 8.05 * sy, 0);
     noseBridge.rotation.z = 0.14;
     g.add(noseBridge);
 
-    // 鼻底外展卷曲鼻翼
+    // Flared curling nostrils at the nose base
     box(g, mat, 0.34 * w, 0.28 * sy, 0.76 * w, 1.1 * w, 7.22 * sy, 0);
     for (const sz of [-1, 1]) {
       const nostril = new THREE.Mesh(new THREE.SphereGeometry(0.16 * w, 8, 6), mat);
@@ -231,16 +231,16 @@ export function createMoaiTongariki(_kit: SurfaceKit): THREE.Group {
       g.add(nostril);
     }
 
-    // 低位紧抿凸出薄唇与唇缝阴影
+    // Low-set thin pursed protruding lips and lip-line shadow
     box(g, mat, 0.26 * w, 0.18 * sy, 0.68 * w, 0.98 * w, 6.68 * sy, 0);
     box(g, eyeSocketMat, 0.08 * w, 0.06 * sy, 0.58 * w, 1.05 * w, 6.66 * sy, 0);
 
-    // 细长扁平矩形垂耳（贴于头颅两侧）
+    // Long flat rectangular pendant ears flanking the head
     for (const sz of [-1, 1]) {
       box(g, mat, 0.26 * w, 1.35 * sy, 0.14 * w, 0.12 * w, 7.25 * sy, sz * 0.74 * w);
     }
 
-    // 普纳保红火山渣发髻（Pukao）
+    // Puna Pau red scoria topknot (Pukao)
     if (hasPukao) {
       cyl(g, scoriaRedMat, 0.92 * w, 1.04 * w, 1.28 * w, 0.28 * w, h + 0.02, 0, 14);
       cyl(g, scoriaRedMat, 0.44 * w, 0.56 * w, 0.42 * w, 0.28 * w, h + 1.28 * w, 0, 10);
@@ -249,7 +249,7 @@ export function createMoaiTongariki(_kit: SurfaceKit): THREE.Group {
     return g;
   };
 
-  // 4. 15 座紧凑肩并肩排布的摩艾（含 8.8 m 主像与第 11 号红顶髻像）
+  // 4. 15 tightly spaced shoulder-to-shoulder Moai (including the 8.8 m main statue and #11 with red Pukao)
   const moaiSpecs: Array<{ z: number; h: number; w: number; pukao: boolean; warm: boolean; yaw: number }> = [
     { z: -29.8, h: 5.9, w: 0.88, pukao: false, warm: false, yaw: 0.04 },
     { z: -25.6, h: 6.7, w: 0.94, pukao: false, warm: true, yaw: -0.02 },
@@ -275,7 +275,7 @@ export function createMoaiTongariki(_kit: SurfaceKit): THREE.Group {
     root.add(m);
   }
 
-  // 前方散落红岩发髻与孤立旅行摩艾
+  // Scattered red scoria topknots and lone "traveling" Moai in the foreground
   cyl(root, scoriaRedMat, 0.9, 1.02, 1.25, 18, 0, -15, 12);
   cyl(root, scoriaRedMat, 0.82, 0.94, 1.15, 22, 0, 19, 12);
   const loneMoai = buildMoai(5.4, 0.86, false, true);
@@ -283,7 +283,7 @@ export function createMoaiTongariki(_kit: SurfaceKit): THREE.Group {
   loneMoai.rotation.y = -0.35;
   root.add(loneMoai);
 
-  // 5. 夜间南太平洋星空低角度暖琥珀考古照明
+  // 5. Nighttime South Pacific starry-sky low-angle warm amber archaeological lighting
   const uplightPodMat = new THREE.MeshStandardMaterial({
     color: 0xfef3c7,
     emissive: 0xffa726,
@@ -307,7 +307,7 @@ export function createMoaiTongariki(_kit: SurfaceKit): THREE.Group {
   oceanMoonRim.position.set(-18, 15, 0);
   root.add(warmSouth, warmCenter, warmNorth, oceanMoonRim);
 
-  // 暗夜保护模式：移除人工景区暖泛光，由太平洋冷银蓝月光侧逆光勾勒 15 座摩艾石像神秘剪影
+  // Dark-sky mode: removes artificial warm floodlights, letting cool silver-blue Pacific moonlight rim-light the 15 Moai silhouettes
   root.userData.setNightMode = (isNight: boolean) => {
     warmSouth.intensity = 0.0;
     warmCenter.intensity = 0.0;

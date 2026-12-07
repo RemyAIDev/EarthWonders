@@ -2,8 +2,8 @@ import type * as THREE from "three";
 import type { Wonder } from "../wonders";
 
 /**
- * 集中管理地球奇迹浏览、飞行与剖析视图的核心状态，
- * 避免散落在主模块中的布尔标记互相冲突。
+ * Centralized core state for EarthWonders browsing, flights, and cutaway views,
+ * preventing conflicting boolean flags scattered across the main module.
  */
 export class ExplorationState {
   public selectedId: string | null = null;
@@ -16,7 +16,7 @@ export class ExplorationState {
   public zenModeActive = false;
 
   /**
-   * 切换飞向新地标时重置到达状态与旋转轴心
+   * Reset arrival state and rotation pivot when flying to a new landmark.
    */
   public beginVisit(wonder: Wonder): void {
     this.selectedId = wonder.id;
@@ -27,14 +27,14 @@ export class ExplorationState {
   }
 
   /**
-   * 同步巡礼单步切换的状态
+   * Sync state for a single tour step transition.
    */
   public syncTourStep(wonder: Wonder): void {
     this.beginVisit(wonder);
   }
 
   /**
-   * 标记当前目标地标已飞抵并锁定旋转中心
+   * Mark the current target landmark as arrived and lock the rotation center.
    */
   public markArrived(wonderId: string, pivot: THREE.Vector3): boolean {
     if (this.selectedId !== wonderId) return false;
@@ -44,7 +44,7 @@ export class ExplorationState {
   }
 
   /**
-   * 返回外太空视角，清空所有局部地标聚焦状态
+   * Return to outer space view and clear all local landmark focus state.
    */
   public resetToSpace(): void {
     this.selectedId = null;

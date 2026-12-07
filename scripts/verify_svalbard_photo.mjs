@@ -21,12 +21,12 @@ try {
   await page.goto("http://localhost:5173/?id=svalbard", { waitUntil: "load", timeout: 45000 });
   await new Promise((r) => setTimeout(r, 6500));
 
-  // 截取全屏视图（包含 3D 模型与实景图对照面板）
+  // Capture full-screen view (including 3D model and real-photo comparison panel)
   const fullScreenshot = join(artifactDir, "verify_svalbard_comparison_full.png");
   await page.screenshot({ path: fullScreenshot, type: "png" });
   console.log("✓ Saved full screenshot:", fullScreenshot);
 
-  // 单独截取实景对照卡片元素
+  // Capture the real-photo comparison card element alone
   const photoSection = await page.$("#photo-comparison");
   if (photoSection) {
     const photoScreenshot = join(artifactDir, "verify_svalbard_photo_card.png");
@@ -34,7 +34,7 @@ try {
     console.log("✓ Saved photo card screenshot:", photoScreenshot);
   }
 
-  // 截取右侧详情面板
+  // Capture the right-side detail panel
   const detailPanel = await page.$("#detail");
   if (detailPanel) {
     const detailScreenshot = join(artifactDir, "verify_svalbard_detail_panel.png");

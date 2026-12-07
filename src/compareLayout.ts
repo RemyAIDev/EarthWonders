@@ -75,9 +75,9 @@ export const COMPARE_PRESETS: ComparePreset[] = [
 ];
 
 /**
- * 将 1~4 座已测量的 3D 地标按 1:1 真实米制尺寸并排居中排布在 y = 0 地平线上。
- * 相邻间距综合考虑模型 X 宽、Y 高与 Z 纵深（如沿 Z 轴延伸数公里的跨海大桥），
- * 确保高塔、宽巨构与超长桥梁都能获得清晰舒适的视觉留白。
+ * Arrange 1-4 measured 3D landmarks side-by-side at true 1:1 metric scale, centered on the y = 0 horizon.
+ * Adjacent spacing accounts for model X width, Y height, and Z depth (e.g. multi-kilometer bridges along Z),
+ * ensuring towers, wide megastructures, and long spans all have clear visual breathing room.
  */
 export function computeLineupLayout(dimensions: LandmarkDimension[]): LineupLayout {
   if (dimensions.length === 0) {
@@ -145,7 +145,7 @@ export interface CameraFrame {
 export type CompareCameraAngle = "perspective" | "front" | "top";
 
 /**
- * 按并排队列的总宽、最高高度与纵深计算最佳包围相机视角。
+ * Compute the optimal framing camera view from the lineup's total width, max height, and depth.
  */
 export function computeCompareCameraFrame(
   layout: LineupLayout,
@@ -187,7 +187,7 @@ export function computeCompareCameraFrame(
 }
 
 /**
- * 为背景高度标尺生成清晰的整数米制刻度（如 50 / 100 / 200 / 400 / 800 m）。
+ * Generate clean integer metric ticks for the background height ruler (e.g. 50 / 100 / 200 / 400 / 800 m).
  */
 export function computeRulerHeights(maxHeight: number): number[] {
   const safeMax = Math.max(40, Number.isFinite(maxHeight) ? maxHeight : 100);
@@ -206,7 +206,7 @@ export function computeRulerHeights(maxHeight: number): number[] {
 }
 
 /**
- * 解析并校验 URL 中的 `?ids=a,b,c` 对比地标列表（去重、限 4 座、过滤无效 ID）。
+ * Parse and validate the `?ids=a,b,c` comparison landmark list from the URL (deduplicate, cap at 4, drop invalid IDs).
  */
 export function parseCompareIds(rawParam: string | null, validIds: Set<string>, fallbackIds: string[]): string[] {
   if (!rawParam) return fallbackIds.slice(0, MAX_COMPARE_SLOTS);

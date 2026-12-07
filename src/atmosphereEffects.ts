@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { Wonder } from "./wonders";
 
 /**
- * 程序化生成极光渐变纹理 (Emerald Green -> Cyan -> Mystic Purple with smooth alpha)
+ * Procedurally generate an aurora gradient texture (Emerald Green -> Cyan -> Mystic Purple with smooth alpha).
  */
 function makeAuroraTexture(): THREE.CanvasTexture {
   const w = 512;
@@ -14,17 +14,17 @@ function makeAuroraTexture(): THREE.CanvasTexture {
 
   g.clearRect(0, 0, w, h);
 
-  // 垂直高光渐变
+  // Vertical highlight gradient
   const grad = g.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0.0, "rgba(139, 92, 246, 0.0)"); // 顶部淡紫透明消散
-  grad.addColorStop(0.35, "rgba(56, 189, 248, 0.75)"); // 霓虹天青
-  grad.addColorStop(0.7, "rgba(52, 211, 153, 0.95)"); // 极光翡翠绿
-  grad.addColorStop(1.0, "rgba(16, 185, 129, 0.0)"); // 底部淡绿羽化
+  grad.addColorStop(0.0, "rgba(139, 92, 246, 0.0)"); // Pale purple fading to transparent at the top
+  grad.addColorStop(0.35, "rgba(56, 189, 248, 0.75)"); // Neon cyan
+  grad.addColorStop(0.7, "rgba(52, 211, 153, 0.95)"); // Aurora emerald green
+  grad.addColorStop(1.0, "rgba(16, 185, 129, 0.0)"); // Soft pale green feathering at the bottom
 
   g.fillStyle = grad;
   g.fillRect(0, 0, w, h);
 
-  // 水平方向模拟多道极光光幕帷幔 (Curtains of light)
+  // Simulate multiple horizontal aurora curtains of light
   for (let col = 0; col < 12; col++) {
     const cx = (col / 12) * w + (Math.sin(col * 1.5) * 20);
     const radGrad = g.createRadialGradient(cx, h * 0.6, 5, cx, h * 0.6, 45);
@@ -42,7 +42,7 @@ function makeAuroraTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 生成柔和海雾贴图
+ * Generate a soft sea fog texture.
  */
 function makeFogTexture(): THREE.CanvasTexture {
   const size = 128;
@@ -67,14 +67,14 @@ export class AtmosphereManager {
   private currentGroup: THREE.Group | null = null;
   private effectRoot: THREE.Group = new THREE.Group();
 
-  // Svalbard 极光与雪花
+  // Svalbard aurora and snowflakes
   private auroraMeshes: THREE.Mesh[] = [];
   private auroraLight: THREE.PointLight | null = null;
   private snowPoints: THREE.Points | null = null;
   private snowPositions: Float32Array | null = null;
   private snowVelocities: Float32Array | null = null;
 
-  // Golden Gate 海雾层
+  // Golden Gate marine fog layer
   private fogGroup: THREE.Group | null = null;
   private fogPuffs: THREE.Mesh[] = [];
 
@@ -113,7 +113,7 @@ export class AtmosphereManager {
   }
 
   /**
-   * 斯瓦尔巴极光天幕：在北极夜空中悬挂两道起伏轻漾的极光波幔
+   * Svalbard aurora canopy: two gently undulating aurora curtains suspended in the Arctic night sky.
    */
   private initSvalbardAurora(parent: THREE.Group) {
     const auroraTex = makeAuroraTexture();
@@ -126,7 +126,7 @@ export class AtmosphereManager {
       depthWrite: false,
     });
 
-    // 2 道交叠错落的弧形极光幕，精确跨越在后方柏拉图雪山山脊上方 (y = 26m ~ 65m, z = -55m ~ -95m)
+    // Two staggered curved aurora curtains spanning above the Plataberget ridge behind the vault (y = 26m..65m, z = -55m..-95m)
     const configs = [
       { rTop: 68, rBottom: 85, h: 42, y: 34, z: -55, rotY: -0.15 },
       { rTop: 85, rBottom: 105, h: 56, y: 44, z: -75, rotY: 0.18 },
@@ -151,7 +151,7 @@ export class AtmosphereManager {
   }
 
   /**
-   * 斯瓦尔巴漫天飞雪粒子系统 (350 颗轻盈雪花)
+   * Svalbard snowfall particle system (350 drifting snowflakes).
    */
   private initSvalbardSnow(parent: THREE.Group) {
     const count = 350;
@@ -159,13 +159,13 @@ export class AtmosphereManager {
     const velocities = new Float32Array(count * 3);
 
     for (let i = 0; i < count; i++) {
-      // 分布在种子库谷地范围 x[-70, 70], y[2, 70], z[-80, 80]
+      // Distributed across the seed vault valley: x[-70, 70], y[2, 70], z[-80, 80]
       positions[i * 3 + 0] = (Math.random() - 0.5) * 140;
       positions[i * 3 + 1] = Math.random() * 70 + 2;
       positions[i * 3 + 2] = (Math.random() - 0.5) * 160;
 
-      velocities[i * 3 + 0] = (Math.random() - 0.5) * 0.8; // 水平微风
-      velocities[i * 3 + 1] = -(Math.random() * 1.5 + 1.2); // 匀速下落
+      velocities[i * 3 + 0] = (Math.random() - 0.5) * 0.8; // Gentle horizontal breeze
+      velocities[i * 3 + 1] = -(Math.random() * 1.5 + 1.2); // Steady downward drift
       velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.8;
     }
 
@@ -206,7 +206,7 @@ export class AtmosphereManager {
   }
 
   /**
-   * 旧金山金门海峡流动低空海雾 (Karl the Fog)
+   * San Francisco Golden Gate Strait drifting low-altitude marine fog (Karl the Fog).
    */
   private initGoldenGateFog(parent: THREE.Group) {
     this.fogGroup = new THREE.Group();
@@ -220,18 +220,18 @@ export class AtmosphereManager {
       side: THREE.DoubleSide,
     });
 
-    // 在大桥海峡中下部 (y = 12m ~ 48m, x = -80m ~ 80m, z = -580m ~ 580m) 分布 45 团流云
+    // Distribute 45 fog wisps across the lower-mid strait (y = 12m..48m, x = -80m..80m, z = -580m..580m)
     const puffCount = 42;
     for (let i = 0; i < puffCount; i++) {
       const size = 65 + Math.random() * 50;
       const plane = new THREE.Mesh(new THREE.PlaneGeometry(size, size), fogMat);
-      plane.rotation.x = -Math.PI / 2; // 平卧于海面上
+      plane.rotation.x = -Math.PI / 2; // Lay flat above the water surface
       plane.position.set(
         (Math.random() - 0.5) * 150,
-        14 + Math.random() * 32, // 在桥面(67m)之下流动
+        14 + Math.random() * 32, // Drift beneath the bridge deck (67m)
         (Math.random() - 0.5) * 1100
       );
-      plane.userData.speedX = 0.8 + Math.random() * 1.2; // 自西向东飘移
+      plane.userData.speedX = 0.8 + Math.random() * 1.2; // Drift from west to east
       plane.userData.skipLines = true;
       this.fogGroup.add(plane);
       this.fogPuffs.push(plane);
@@ -241,12 +241,12 @@ export class AtmosphereManager {
   }
 
   /**
-   * 逐帧更新气候与大气动画 (在 renderLoop 中调用)
+   * Update weather and atmospheric animations each frame (called in renderLoop).
    */
   public update(dt: number) {
     this.totalTime += dt;
 
-    // 1. 极光波动呼吸动画（基于基准位姿做绝对值振荡，杜绝长时帧率累计漂移）
+    // 1. Aurora wave breathing animation (oscillate around base pose to prevent cumulative drift over long sessions)
     if (this.auroraMeshes.length > 0) {
       for (let i = 0; i < this.auroraMeshes.length; i++) {
         const mesh = this.auroraMeshes[i];
@@ -257,7 +257,7 @@ export class AtmosphereManager {
       }
     }
 
-    // 2. 斯瓦尔巴雪花粒子飘落
+    // 2. Svalbard snowflake particle fall
     if (this.snowPoints && this.snowPositions && this.snowVelocities) {
       const count = this.snowPositions.length / 3;
       for (let i = 0; i < count; i++) {
@@ -265,7 +265,7 @@ export class AtmosphereManager {
         this.snowPositions[i * 3 + 1] += this.snowVelocities[i * 3 + 1] * dt * 4;
         this.snowPositions[i * 3 + 2] += this.snowVelocities[i * 3 + 2] * dt;
 
-        // 触底循环重置到顶部
+        // Wrap back to the top upon reaching the ground
         if (this.snowPositions[i * 3 + 1] <= 1.0) {
           this.snowPositions[i * 3 + 1] = 68.0;
           this.snowPositions[i * 3 + 0] = (Math.random() - 0.5) * 140;
@@ -275,11 +275,11 @@ export class AtmosphereManager {
       this.snowPoints.geometry.attributes.position.needsUpdate = true;
     }
 
-    // 3. 金门大桥低空海雾漂移
+    // 3. Golden Gate low-altitude marine fog drift
     if (this.fogPuffs.length > 0) {
       for (const puff of this.fogPuffs) {
         puff.position.x += puff.userData.speedX * dt * 6.0;
-        // 漂出海湾后重置到西侧太平洋进风口
+        // Reset to the western Pacific inflow after drifting out of the bay
         if (puff.position.x > 90) {
           puff.position.x = -90;
         }
