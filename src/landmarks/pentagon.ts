@@ -300,9 +300,10 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
         iPts[s].x, yBase, iPts[s].z,
         iPts[n].x, yBase, iPts[n].z,
       ]);
+      // 顺时针外圈顶点需反向绕序，使法线朝上 (+Y)，让 E/A 环斜坡石板屋顶与 10 条连廊坡顶材质完全统一
       const idx = [
-        0, 1, 2, 0, 2, 3,
-        3, 2, 5, 3, 5, 4,
+        0, 2, 1, 0, 3, 2,
+        3, 5, 2, 3, 4, 5,
       ];
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.BufferAttribute(verts, 3));
