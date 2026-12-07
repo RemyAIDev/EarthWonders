@@ -460,66 +460,61 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 4. 5 条标志性顶点主翼放射连廊（带完整斜坡石板屋顶，将五环切分为 5 个清晰梯形楔区，高度还原俯瞰图！）
-  //    + 5 条中段次级跨井连廊（低平屋顶，位于各楔区中轴）
+  // 4. 真实五角大楼 10 条垂直连廊（Corridors 1–10）：
+  //    绝非沿五边形对角线放射！而是从内环 A 的 5 个角点分别向相邻两条外立面作 90° 垂直伸展，
+  //    在每一面中央围出规整的矩形采光井区，并在 5 个转角处形成标志性 V 形三角角翼（严格对照俯瞰图）
   const roofBaseY = BASE_H + BUILDING_H + 0.68;
   const spokeRidgeH = 3.68;
+  const ringAMidR = COURT_R + RING_W * 0.55;
+  const ringEMidR = OUTER_R - RING_W * 0.55;
+  const ringAPts = pXZ(ringAMidR);
+  const perpSpan = (ringEMidR - ringAMidR) * COS36; // 垂直于外立面的净跨度 (~100m)
+  const wingW = 13.8;
+
   for (let s = 0; s < 5; s++) {
-    // 4.1 顶点宽幅主翼连廊（连接外环 E 顶脊与内环 A 顶脊，宽 16.5m，带双坡石板屋顶）
-    const a = ROT0 + (s * 2 * Math.PI) / 5;
-    const dir = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
-    const rOuterMid = OUTER_R - RING_W * 0.58;
-    const rInnerMid = COURT_R + RING_W * 0.58;
-    const span = rOuterMid - rInnerMid;
-    const midDist = (rOuterMid + rInnerMid) * 0.5;
-    const wingW = 15.6;
+    const n = (s + 1) % 5;
+    const p0 = ringAPts[s];
+    const p1 = ringAPts[n];
+    const edgeDir = new THREE.Vector3().subVectors(p1, p0).normalize();
+    // 严格垂直于第 s 条外立面的外法线方向（90° 垂直连廊走向）
+    const outNormal = new THREE.Vector3(-edgeDir.z, 0, edgeDir.x);
+    const edgeMid = new THREE.Vector3().addVectors(p0, p1).multiplyScalar(0.5);
+    if (outNormal.dot(edgeMid) < 0) outNormal.negate();
 
-    const spokeGroup = new THREE.Group();
-    spokeGroup.position.set(dir.x * midDist, 0, dir.z * midDist);
-    spokeGroup.lookAt(0, 0, 0);
+    // 从内环 A 两个端点各引出一条 90° 垂直连廊直抵外环 E 屋脊中线（每面 2 条 × 5 面 = 10 条）
+    for (const [anchorPt, insetSign] of [
+      [p0, 1],
+      [p1, -1],
+    ] as const) {
+      const startPt = anchorPt.clone().addScaledVector(edgeDir, insetSign * (wingW * 0.36));
+      const centerPt = startPt.clone().addScaledVector(outNormal, perpSpan * 0.5);
 
-    // 主翼石灰岩实体墙身
-    const spokeBody = new THREE.Mesh(new THREE.BoxGeometry(wingW, BUILDING_H + 0.4, span), limestoneMat);
-    spokeBody.position.set(0, BASE_H + (BUILDING_H + 0.4) * 0.5, 0);
-    spokeBody.castShadow = true;
-    spokeBody.receiveShadow = true;
-    spokeGroup.add(spokeBody);
+      const corrG = new THREE.Group();
+      corrG.position.set(centerPt.x, 0, centerPt.z);
+      corrG.lookAt(centerPt.x + outNormal.x * 10, 0, centerPt.z + outNormal.z * 10);
 
-    // 主翼顶部双坡石板屋顶（沿本地 Z 轴起脊，与 E/A 环坡顶等高无缝融合）
-    const roofShape = new THREE.Shape();
-    roofShape.moveTo(-wingW * 0.5, 0);
-    roofShape.lineTo(wingW * 0.5, 0);
-    roofShape.lineTo(0, spokeRidgeH);
-    roofShape.closePath();
-    const spokeRoofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: span, bevelEnabled: false });
-    spokeRoofGeo.translate(0, 0, -span * 0.5);
-    const spokeRoof = new THREE.Mesh(spokeRoofGeo, slateRoofMat);
-    spokeRoof.position.set(0, roofBaseY, 0);
-    spokeRoof.castShadow = true;
-    spokeRoof.receiveShadow = true;
-    spokeGroup.add(spokeRoof);
+      // 石灰岩全高连廊主体
+      const body = new THREE.Mesh(new THREE.BoxGeometry(wingW, BUILDING_H + 0.35, perpSpan), limestoneMat);
+      body.position.set(0, BASE_H + (BUILDING_H + 0.35) * 0.5, 0);
+      body.castShadow = true;
+      body.receiveShadow = true;
+      corrG.add(body);
 
-    group.add(spokeGroup);
+      // 双坡石板屋顶（与外环 E / 内环 A 坡屋顶同高咬合，形成俯瞰图标志性平行垂直连廊屋脊）
+      const roofShape = new THREE.Shape();
+      roofShape.moveTo(-wingW * 0.5, 0);
+      roofShape.lineTo(wingW * 0.5, 0);
+      roofShape.lineTo(0, spokeRidgeH);
+      roofShape.closePath();
+      const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: perpSpan, bevelEnabled: false });
+      roofGeo.translate(0, 0, -perpSpan * 0.5);
+      const roofMesh = new THREE.Mesh(roofGeo, slateRoofMat);
+      roofMesh.position.set(0, roofBaseY, 0);
+      roofMesh.castShadow = true;
+      roofMesh.receiveShadow = true;
+      corrG.add(roofMesh);
 
-    // 4.2 非河滨立面的 3 处中段跨井连廊（对应实景左/后/右楔区内的平顶跨井连接廊，保留河滨正立面长采光井通透感）
-    if (s !== 0 && s !== 4) {
-      const midA = a + Math.PI / 5;
-      const midDir = new THREE.Vector3(Math.cos(midA), 0, Math.sin(midA));
-      const mOuter = (OUTER_R - RING_W * 0.5) * COS36;
-      const mInner = (COURT_R + RING_W * 0.5) * COS36;
-      const mSpan = mOuter - mInner;
-      const mDist = (mOuter + mInner) * 0.5;
-      const midCorrG = new THREE.Group();
-      midCorrG.position.set(midDir.x * mDist, 0, midDir.z * mDist);
-      midCorrG.lookAt(0, 0, 0);
-
-      const mcBody = new THREE.Mesh(new THREE.BoxGeometry(9.2, BUILDING_H - 0.2, mSpan), limestoneMat);
-      mcBody.position.set(0, BASE_H + (BUILDING_H - 0.2) * 0.5, 0);
-      midCorrG.add(mcBody);
-      const mcRoof = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.5, mSpan), flatRoofMat);
-      mcRoof.position.set(0, BASE_H + BUILDING_H + 0.1, 0);
-      midCorrG.add(mcRoof);
-      group.add(midCorrG);
+      group.add(corrG);
     }
   }
 
