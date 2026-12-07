@@ -1,74 +1,74 @@
-# EarthWonders 3D 地标设计与验收标准
+# EarthWonders 3D Landmark Design & Acceptance Standards
 
-本文档沉淀了 EarthWonders 项目在构建与精修 **51 座全球建筑奇迹** 过程中形成的核心工程规范，用于**存量地标巡检**与**新增地标开发验收**。
+**English** | [简体中文](./DESIGN_AND_ACCEPTANCE_STANDARDS.zh-CN.md) | [日本語](./DESIGN_AND_ACCEPTANCE_STANDARDS.ja.md)
 
----
-
-## 一、贴地与卫星底图融合（Grounding & Scale）
-
-1. **全库统一贴地（`y = 0`）**
-   - Tellux 地球表面为平滑 WGS84 椭球体。所有地标模型统一贴地放置（不设 `modelHeight` 悬空偏移），确保建筑与底图卫星影像位置精准重合。
-2. **克制冗余人工底座与大圆盘**
-   - 严禁铺设大圆形草盘/荒漠盘、厚重灰色岩石方台或多余广场底板；建筑主体、石阵、射电天线、机场跑道等应直接植根于 ArcGIS 卫星底图。
-   - 跑道、水渠等水平设施采用超薄贴地结构（`0.2–0.5 m`），避免厚板穿帮或遮挡周边底图地貌。
-3. **1:1 实测尺度与真方位角对齐**
-   - 主体建筑与附属群落的尺寸、相对间距及 `modelHeading` 真方位角必须依据实测资料与卫星底图轮廓双重校验。
-   - 坐标系约定：在 Tellux `cartographicToMatrix4` 右手坐标系（`+Y` 向上）中，当 `modelHeading = H` 时：
-     - `+Z` 指向真方位角 `H`（`0°` 正北、`90°` 正东、`180°` 正南、`270°` 正西）；
-     - `-Z` 指向 `(H + 180°) % 360°`；
-     - `+X` 指向 `(H - 90° + 360°) % 360°`；
-     - `-X` 指向 `(H + 90°) % 360°`。
+This document codifies the core engineering standards distilled while building and refining all **51 global architectural wonders** in EarthWonders. Use it for both **existing landmark audits** and **new landmark acceptance reviews**.
 
 ---
 
-## 二、建筑本真与现状还原（Architectural Authenticity）
+## 1. Grounding & Satellite Imagery Alignment
 
-4. **遗址优先还原真实“现状”而非完整复原**
-   - 历史古迹的核心辨识度在于断壁残垣、无顶格局与风化层次，避免将其做成完整的仿古新房（如帕特农神庙按 1687 年爆炸后无顶断柱现状构建；马丘比丘采用铺满整条山脊的高低错落无顶花岗岩断墙与阶梯绿坪）。
-5. **忠于真实结构、折面与镂空拓扑，杜绝臆造构件**
-   - 雕塑体态、桥梁曲率（如迪拜帆船酒店东北向弧形跨海高架桥）与立面元素均须对照实景照片，不随意添加多余桥墩、漂浮丝带、违和石材配色或遮挡玻璃幕墙的内部穿帮黑块。
-   - 尽量减少机械堆砌感，关键曲线、翼面、徽标（如 CNC 精密倒角挤出）或整石雕像优先采用 `ExtrudeGeometry` / `LatheGeometry` 等连续造型。
-   - 对具备真实几何折面或镂空结构的立面，禁止用平面贴图敷衍替代：例如 **罗马斗兽场（#04）** 北侧外立面须构建真实镂空通透的三层石灰华拱券而非实心贴图墙带；**成都新世纪环球中心（#14）** 四向幕墙须采用真实三折面外倾几何（中段陡倾 + 两端转角缓倾，呈现清晰直线折痕）与五层阶梯波浪飞檐。
-
----
-
-## 三、材质、贴图与玻璃质感（Materials & UVs）
-
-6. **程序化贴图尺度匹配与 `keepUv = true` 保护**
-   - 凡使用 `CanvasTexture` 的网格，必须标注 `mesh.userData.keepUv = true`（防止 `finishSurfaces()` 覆盖为默认 7 m 平面 UV），或按 7 m 世界平铺尺度绘制真实楼层/分格比例，杜绝几十层楼挤压成噪点。
-7. **无 HDRI 环境贴图场景的玻璃与金属校准**
-   - 在未加载全局 HDRI 环境反射贴图的场景中，过高的 `metalness`（`> 0.5`）会导致玻璃与浅色金属发暗发黑。
-   - 玻璃幕墙与银白金属屋顶应采用 `MeshPhysicalMaterial`，控制 `metalness` 在 `0.15–0.25`，配合高 `clearcoat`（`0.85–1.0`）、低 `roughness`（`0.12–0.18`）与明亮天空渐变反射纹理。
-   - 自定义外表面 `BufferGeometry` 须严格校验三角面绕序与法线朝外（避免背面剔除或夜景受光反向）。
+1. **Uniform Grounding (`y = 0`)**
+   - The Tellux globe renders a smooth WGS84 ellipsoid. All landmark models sit directly at `y = 0` (no floating `modelHeight` offsets) so footprints align cleanly with underlying satellite imagery.
+2. **No Oversized Artificial Discs or Redundant Slabs**
+   - Avoid giant circular grass/desert discs, thick gray rock plinths, or extraneous plaza slabs; buildings, megaliths, radio dishes, and runways should root directly into ArcGIS World Imagery.
+   - Horizontal features such as runways and canals use ultra-thin grounded profiles (`0.2–0.5 m`) to avoid slab clipping or obscuring surrounding terrain.
+3. **1:1 True Metric Scale & True Bearing Alignment**
+   - Primary dimensions, courtyard spacing, and `modelHeading` true bearings must be verified against architectural data and satellite footprints.
+   - Coordinate convention in Tellux's right-handed `cartographicToMatrix4` frame (`+Y` up) when `modelHeading = H`:
+     - `+Z` points to true bearing `H` (`0°` North, `90°` East, `180°` South, `270°` West);
+     - `-Z` points to `(H + 180°) % 360°`;
+     - `+X` points to `(H - 90° + 360°) % 360°`;
+     - `-X` points to `(H + 90°) % 360°`.
 
 ---
 
-## 四、双层夜景光照架构与物理光强（Two-Layer Night Lighting）
+## 2. Architectural Authenticity
 
-8. **全局月光/暮光环境与双层一楼一策光照架构**
-   - **全局环境底层（`solarAndOrbit.ts`）**：夜景时段提供柔和冷蓝月光与星光基础环境光，保证建筑轮廓在深邃夜空中仍具层次感而非死黑。
-   - **四类基础照明原型（A/B/C/D）+ 标志性特色光效**：全库 51 座地标均实现 `setNightMode(isNight)`，结合建筑类型（A 古迹暖色泛光、B 摩天楼窗光矩阵与冠顶灯、C 科技/工业设施功能照明、D 跨海桥梁索塔与航标灯）配置专属标志性灯光。
-9. **Three.js r184 物理光强（candela）克制布光**
-   - 中小型单体地标点光源强度建议控制在 `115–700`（`decay ≈ 1.65`），大型建筑群分区域柔和补光，避免高光死白、过曝（如新天鹅堡岩壁补光、巴黎凯旋门暖白泛光均须保留石材肌理）或生硬的冷暖对撞。
-10. **禁止贴片式高亮色块与全塔失真霓虹泛光**
-    - 严禁在拱门/立面粘贴大面积高亮纯黄发光板，也避免将整座玻璃摩天楼刷成统一高亮霓虹色。
-    - 推荐使用拱洞深处微弱暖光、稀疏克制的暖/冷白室内亮窗（如大型综合体办公立面亮灯率约 10–15%）、纤细建筑轮廓灯带及真实的航空/桥梁灯珠。
-11. **动态光效接口契约（`updateAnimation(dt, isNight)`）**
-    - 具备动态灯光的地标通过 `LandmarkBuildResult.updateAnimation(dt, isNight)` 注册至 `landmarkManager.ts` 的统一渲染循环，**仅在夜景模式推进动画，切回白昼时自动归位或关闭**（当前共 10 座：`eiffel`、`triomphe`、`akashi`、`burj`、`burjalarab`、`cntower`、`globalcenter`、`skytree`、`sphere`、`taipei101`）。
+4. **Model Ruins in Their True Current State**
+   - Historical ruins derive their visual identity from weathered silhouettes, roofless stone walls, and preserved fragments rather than speculative brand-new reconstructions (e.g., the Parthenon's post-1687 roofless colonnade; Machu Picchu's roofless polygonal granite ruins stepping down the Andean ridge).
+5. **Honor True Structural Topology, Folds & Open Portals**
+   - Proportions, bridge curvature (e.g., Burj Al Arab's northeast curved access bridge), and facade reliefs must match reference photography without invented piers, floating ribbons, mismatched stone hues, or opaque black boxes behind glass facades.
+   - Prefer continuous geometry (`ExtrudeGeometry`, `LatheGeometry`, custom indexed meshes) for curves, wings, emblems, and sculpted domes.
+   - Never substitute flat decals for true open portals or folded facades: e.g., **Colosseum (#04)** uses true open multi-tier travertine arcades on its north wall; **Tower Bridge (#40)** uses true open drive-through Gothic portals; **Burj Khalifa (#11)** uses SOM's scalloped multi-lobe wings and nonlinear Tier 0–27 setbacks; **The Pentagon (#09)** uses 5 concentric Indiana limestone rings and 10 perpendicular corridors.
 
 ---
 
-## 五、视角、热点锚定、实景对照与验收门禁（Camera, Hotspots & QA Gate）
+## 3. Materials, Procedural Textures & UVs
 
-12. **正面英雄视角与合理飞抵视距**
-    - 核验 `flyHeading` 朝向地标最具辨识度的正面而非背面；`flyDistance` 须让主体饱满居中、清晰展示细节且不穿模。
-13. **3D 热点锚点避让核心视觉焦点**
-    - 每座地标配置 3–4 个知识热点（全库 167 个），锚点坐标须紧贴对应真实构件，且**严禁遮挡雕像面部、长明圣火、核心徽标等主视觉焦点**（如自由女神像王冠热点避开面部偏移至侧沿，凯旋门无名烈士墓热点避开圣火位置）。
-14. **宽画幅全景实景对照图**
-    - 统一选用展示地标全貌及周边环境的宽画幅高清实景照片，在 `src/data/referencePhotos.ts` 与 `public/photos/manifest.json` 保持 51/51 字段一致并规范登记署名与开源协议，同步缓存至 `public/photos/`。
-15. **工程门禁 + 1600 × 1000 原尺寸目视验收**
-    - 每次新增或精修提交前，必须全部通过：
-      1. `npm run build`（`tsc --noEmit && vite build` 零报错）；
-      2. `npm test`（全量 21 组 Vitest 单元测试 / 109 条用例 100% 通过，包含所有地标动态加载与冒烟测试）；
-      3. `node scripts/verify_e2e.mjs --dist`（生产包 E2E 布局、交互与文案断言零误差）；
-      4. 涉及 3D 模型或光影变更时，输出 **1600 × 1000 原尺寸单张日/夜高清效果图**（不以低清缩略拼图替代），与实景图及卫星底图逐项核对确认后再提交。
+6. **Scale-Matched Procedural Textures & `keepUv = true`**
+   - Meshes with custom `CanvasTexture` UVs must set `mesh.userData.keepUv = true` (preventing `finishSurfaces()` from overwriting them with default 7 m planar UVs) or author textures at exact world-space meter scales so multi-story facades never compress into high-frequency noise.
+7. **Glass, Metal & Custom Geometry Winding Calibration**
+   - Pair `MeshPhysicalMaterial` with calibrated `metalness`, `roughness`, `clearcoat`, and synchronized `bumpMap`s so glass and light metals stay luminous rather than crushing to black.
+   - Always verify outward triangle winding and vertex normals on custom `BufferGeometry` shells (preventing back-face culling or inverted night lighting) and eliminate coplanar horizontal faces to prevent orbital Z-fighting.
+
+---
+
+## 4. Two-Layer Night Lighting & Physical Intensity
+
+8. **Global Moonlight / Starlight Base + Per-Landmark Night Design**
+   - **Global ambient layer (`solarAndOrbit.ts`)**: Provides zenith-aligned cool lunar key light and opposite starlight rim fill (corrected for both Northern and Southern Hemispheres) so silhouettes remain legible against the night sky.
+   - **Four base lighting archetypes (A/B/C/D) + signature effects**: All 51 landmarks implement `setNightMode(isNight)`—combining archetype lighting (A warm heritage uplighting, B supertall clustered window matrices & crowns, C scientific/industrial lighting, D bridge towers & aviation/marine beacons) with landmark-specific signatures.
+9. **Restrained Three.js r184 Physical Light Intensity (Candela)**
+   - Keep point-light intensities on small/medium landmarks within `115–700` (`decay ≈ 1.65`) and use zoned soft uplighting on large complexes to preserve stone texture without blowing out highlights.
+10. **No Neon-Washed Towers or Solid Yellow Glow Plates**
+    - Never paste bright solid-yellow panels across arches or flood entire glass skyscrapers in uniform neon. Use warm recessed arch uplights, sparse clustered office/residential windows (~10–24% lit), crisp contour accents, and realistic aviation beacons.
+11. **Animated Night Effects Contract (`updateAnimation(dt, isNight)`)**
+    - Animated landmarks register `updateAnimation(dt, isNight)` with `landmarkManager.ts`, advancing **only in night mode and cleanly resetting/hiding in daylight** (currently 10 landmarks: `eiffel`, `triomphe`, `akashi`, `burj`, `burjalarab`, `cntower`, `globalcenter`, `skytree`, `sphere`, `taipei101`).
+
+---
+
+## 5. Camera Framing, Hotspots, Reference Photos & QA Gate
+
+12. **Hero Front Framing & Calibrated Flight Distance**
+    - Verify `flyHeading` faces the landmark's most recognizable front elevation and `flyDistance` frames the full structure cleanly without clipping.
+13. **3D Hotspot Anchoring & Focal-Point Clearance**
+    - Each landmark carries 3–4 knowledge hotspots (167 total), strictly anchored to real 3D mesh surfaces while keeping clear of visual focal points (statue faces, Eternal Flame, core emblems).
+14. **Wide Panoramic Reference Photography**
+    - Curate wide, representative **Wikimedia Commons** photographs cached in `public/photos/` with 51/51 parity and complete CC attribution across `src/data/referencePhotos.ts` and `public/photos/manifest.json`.
+15. **Automated Engineering Gate + 1600 × 1000 Visual Inspection**
+    - Every new or refined landmark must pass:
+      1. `npm run build` (`tsc --noEmit && vite build` with zero errors);
+      2. `npm test` (all **23 Vitest test files / 126 unit tests** passing, including dynamic 51-landmark smoke tests and trilingual i18n 100% coverage guards);
+      3. `node scripts/verify_e2e.mjs --dist` (headless Chromium E2E regression with zero layout or assertion errors);
+      4. Full-resolution **1600 × 1000 day/night single-frame visual inspection** against real photography and satellite footprints before committing.

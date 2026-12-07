@@ -1,244 +1,184 @@
-# 地球奇迹与现代巨构 · Tellux
+# EarthWonders · 3D Architectural Landmarks on Tellux
 
-基于开源三维地球引擎 [Tellux](https://github.com/cyanfish-x/tellux) 与 Three.js 程序化建模，将 **古代文明奇迹**、**现代科技巨构**、**先锋摩天地标**、**跨海桥梁工程** 与 **科幻幻境建筑** 共 **51 座全球地标**（含 167 个 3D 空间热点）放置在真实经纬度与高精卫星地貌上。集成参数化几何装配、双层夜景光照与动态光效、工程剖析模式及维基共享资源官方实景照片 1:1 对照系统。
+**English** | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md)
 
-各遗址与巨构按标志性结构做特征精细化建模（石作分层、镂空通透拱券残垣、五边形同心环、500 米抛物面索网、螺旋阶梯退台、蚝贝流线人工岛、贝壳张拉薄壳、三折面外倾波浪飞檐、五角星形棱堡要塞等）。底图默认采用 **ArcGIS World Imagery** 卫星影像（零密钥即可开箱运行）。
+[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-38bdf8?style=flat-square)](https://smartcoder-cli.github.io/EarthWonders/)
+[![Tests](https://img.shields.io/badge/Vitest-126_Passed-22c55e?style=flat-square)](#local-development--testing)
+[![Languages](https://img.shields.io/badge/i18n-EN_%7C_%E4%B8%AD_%7C_%E6%97%A5-a855f7?style=flat-square)](#core-systems--features)
 
-单独查看模型：打开 `/preview.html?id=giza`（支持全部 51 座地标 ID：`giza` / `wall` / `petra` / `colosseum` / `chichen` / `machu` / `taj` / `christ` / `pentagon` / `fast` / `burj` / `apple` / `sydney` / `globalcenter` / `hzmb` / `goldengate` / `svalbard` / `liberty` / `defense` / `eiffel` / `parthenon` / `futuremuseum` / `sagrada` / `himeji` / `triomphe` / `elisabeth` / `djenne` / `akashi` / `neuschwanstein` / `stonehenge` / `alma` / `sphere` / `taipei101` / `shard` / `cntower` / `lc39a` / `summitcamp` / `skytree` / `millau` / `towerbridge` / `marinabaysands` / `moai` / `stbasil` / `kansai` / `merdeka118` / `angkorwat` / `potala` / `burjalarab` / `goryokaku` / `bourtange` / `avengerstower`）。
+An interactive 3D digital Earth built with [Tellux](https://github.com/cyanfish-x/tellux) and procedural Three.js modeling, placing **51 global architectural wonders and modern megastructures**—along with **167 interactive 3D spatial hotspots**—at their true geographic coordinates and orientations over **ArcGIS World Imagery** (zero API keys required).
+
+Every landmark is procedurally modeled with architectural fidelity: SOM's scalloped multi-lobe Burj Khalifa with 27 spiraling setbacks, The Pentagon's 5 concentric limestone rings and 10 perpendicular corridors, the Colosseum's cutaway travertine arcades, FAST's 500 m karst reflector dish, Himeji Castle's interlocking gables, and more.
+
+- **Live Globe**: [`https://smartcoder-cli.github.io/EarthWonders/`](https://smartcoder-cli.github.io/EarthWonders/)
+- **1:1 True-Scale Landmark Compare**: [`compare.html`](https://smartcoder-cli.github.io/EarthWonders/compare.html)
+- **Single-Model Dev Preview**: `/preview.html?id=burj` (supports all 51 landmark IDs)
 
 ---
 
-## 五十一处全球地标（5 大分类）
+## 51 Global Landmarks (5 Themes)
 
-- 🏛️ **古迹遗址**（19 座）｜🏙️ **先锋地标**（14 座）｜🚀 **现代巨构**（12 座）｜🌉 **桥梁工程**（5 座）｜✨ **幻境建筑**（1 座）
+- 🏛️ **Ancient Wonders** (19) · 🏙️ **Iconic Skylines** (14) · 🚀 **Modern Megastructures** (12) · 🌉 **Great Bridges** (5) · ✨ **Sci-Fi Worlds** (1)
 
-| # | 主题分类 | 名称 | 快捷键 | 位置 | 建造/落成 | 核心工程特征 |
+| # | Theme | Landmark | Key | Location | Completed | Architectural Highlights |
 |---|---|---|---|---|---|---|
-| 1 | 🏛️ 古迹遗址 | 吉萨金字塔 | `1` | 埃及开罗 | 约公元前 2560 年 | 胡夫巨型石灰岩叠层、卡夫拉金字塔与狮身人面像 |
-| 2 | 🏛️ 古迹遗址 | 中国长城（八达岭） | `2` | 中国北京 | 明长城主体 | 依山脊起伏蜿蜒敌楼、垛口、射孔与条石城台 |
-| 3 | 🏛️ 古迹遗址 | 佩特拉古城 | `3` | 约旦马安省 | 约公元前 4 世纪起 | 狭长西克峡谷深处岩壁直接雕凿的卡兹尼神殿 |
-| 4 | 🏛️ 古迹遗址 | 罗马斗兽场 | `4` | 意大利罗马 | 公元 80 年 | 北侧三层实心镂空石灰华拱券残垣、多立克/爱奥尼柱式与拱洞深处暖琥珀上照光 |
-| 5 | 🏛️ 古迹遗址 | 奇琴伊察 | `5` | 墨西哥尤卡坦 | 约公元 10 世纪 | 库库尔坎金字塔九层梯台、四面阶梯与羽蛇神殿 |
-| 6 | 🏛️ 古迹遗址 | 马丘比丘 | `6` | 秘鲁库斯科 | 约 15 世纪 | 安第斯山巅花岗岩梯田、太阳神庙与印加石屋群 |
-| 7 | 🏛️ 古迹遗址 | 泰姬陵 | `7` | 印度阿格拉 | 约 1653 年 | 洁白大理石洋葱圆顶、八边形主殿、四座宣礼塔与倒影水池 |
-| 8 | 🏙️ 先锋地标 | 基督像 | `8` | 巴西里约热内卢 | 1931 年 | 驼背山顶 38 米装饰艺术风格巨型雕像、皂石拼贴与展开双臂 |
-| 9 | 🚀 现代巨构 | 五角大楼 | `9` | 美国弗吉尼亚州阿灵顿 | 1943 年 | 五重同心五边形环廊、中央庭院与独立几何剖析系统 |
-| 10 | 🚀 现代巨构 | 中国天眼 FAST | `0` | 中国贵州平塘 | 2016 年 | 大窝凼喀斯特洼坑、500 米抛物面反射索网与馈源支撑塔 |
-| 11 | 🏙️ 先锋地标 | 哈利法塔 | `-` | 阿联酋迪拜 | 2010 年 | 828 米垂直都市、沙漠花朵「蜘蛛兰」Y 形平面、阶梯螺旋退台与夜间动态流光 |
-| 12 | 🚀 现代巨构 | 苹果总部 Apple Park | `=` | 美国加州库比蒂诺 | 2017 年 | 巨型环形飞船、全球最大曲面安全玻璃与中央绿意果园 |
-| 13 | 🏙️ 先锋地标 | 悉尼歌剧院 | `[` | 澳大利亚悉尼贝尼朗角 | 1973 年 | 贝尼朗角花岗岩台基、24 瓣预制白色放射状贝壳穹顶与侧翼玻璃墙 |
-| 14 | 🚀 现代巨构 | 成都新世纪环球中心 | `]` | 中国四川成都高新区 | 2013 年 | 单体面积全球第一、四向三折面外倾幕墙、五层海鸥波浪飞檐、百叶拱壳主入口与东立面全幅动态 LED 媒体幕墙 |
-| 15 | 🌉 桥梁工程 | 港珠澳大桥 · 人工岛 | `\` | 中国粤港澳大湾区伶仃洋 | 2018 年 | 620 米流线蚝贝东人工岛、游轮展翼服务楼、沉管隧道减光罩与「中国结」斜拉双塔 |
-| 16 | 🌉 桥梁工程 | 旧金山金门大桥 | `;` | 美国加州旧金山金门海峡 | 1937 年 | 国际橘经典涂装、227 米钢桁架双塔、双主缆悬索与正南北跨海朝向 |
-| 17 | 🚀 现代巨构 | 斯瓦尔巴全球种子库 | `'` | 挪威斯瓦尔巴群岛朗伊尔城 | 2008 年 | 破雪而出梯形混凝土门楼、极光反射水晶屋顶与柏拉图山覆雪平顶台地 |
-| 18 | 🏙️ 先锋地标 | 自由女神像 | `,` | 美国纽约自由岛 | 1886 年 | 伍德堡 11 角星形要塞、亨特花岗岩古典基座、冲压铜皮折褶托加袍、七芒星王冠与高擎镀金火炬 |
-| 19 | 🏙️ 先锋地标 | 巴黎拉德芳斯新凯旋门 | `.` | 法国巴黎拉德芳斯 | 1989 年 | 110.9 米空心超立方体、6.33° 历史轴线偏角、35 层通透玻璃幕墙、悬挂式「云朵」张拉膜与 CNIT 拱壳大厅 |
-| 20 | 🏙️ 先锋地标 | 巴黎埃菲尔铁塔 | `/` | 法国巴黎战神广场 | 1889 年 | 330 米熟铁镂空巨塔、四足倾斜角柱与大拱券、三层观景台、广播天线与夜间双束 360° 旋转探照灯 |
-| 21 | 🏛️ 古迹遗址 | 雅典帕特农神庙 | `J` | 希腊雅典卫城山 | 公元前 432 年 | 卫城石灰岩台基、46 根多立克柱围柱廊、柱身卷杀光学修正、东西山花雕刻群与黄金象牙雅典娜神像 |
-| 22 | 🚀 现代巨构 | 迪拜未来博物馆 | `K` | 阿联酋迪拜金融区 | 2022 年 | 77 米中空椭圆圆环环面（Torus）、三层覆土生态绿丘、1,024 块不锈钢板与夜间高亮 LED 阿拉伯书法采光诗句 |
-| 23 | 🏙️ 先锋地标 | 巴塞罗那圣家堂 | — | 西班牙巴塞罗那扩建区 | 1882 年始建 | 172.5 米耶稣基督之塔与四臂十字、圣母十二芒星、八座镂空蜂巢钟楼、威尼斯马赛克碎瓷与树状柱森林 |
-| 24 | 🏛️ 古迹遗址 | 姬路城 · 白鹭城 | — | 日本兵库县姬路市 | 1609 年 | 五重六阶连立式天守群、白漆喰防火壁、扇之勾配石垣与脊顶青铜金箔鯱瓦 |
-| 25 | 🏛️ 古迹遗址 | 巴黎凯旋门 | — | 法国巴黎戴高乐星形广场 | 1836 年 | 49.54 米新古典主义巨拱、玫瑰藻井穹顶、吕德《马赛曲》高浮雕、30 面战功圆盾与摇曳长明圣火 |
-| 26 | 🚀 现代巨构 | 伊丽莎白公主南极站 | — | 南极洲毛德皇后地乌茨泰宁 | 2009 年 | 全球首座「零排放」极地科考站、架空不锈钢多面体主舱、9 座极地风力发电机与风光互补微电网 |
-| 27 | 🏛️ 古迹遗址 | 杰内大清真寺 | — | 马里尼日尔河内陆三角洲杰内 | 1907 年 | 现存世界最大生土泥砖建筑、75×75 米防洪高台、三座鸵鸟蛋尖塔与数百根外挑棕榈木横梁（Toron） |
-| 28 | 🌉 桥梁工程 | 明石海峡大桥 | — | 日本兵库县神户—淡路岛 | 1998 年 | 3,911 米全长（主跨 1,991 米）、298 米十字钢塔、抛物线主缆悬索与夜间动态珍珠彩灯 |
-| 29 | 🏛️ 古迹遗址 | 新天鹅堡 | — | 德国巴伐利亚州施万高 | 1886 年 | 阿尔卑斯陡峭岩脊、五层白石主宫、红砖门楼、65 米北主圆塔与蓝灰石板尖顶群 |
-| 30 | 🏛️ 古迹遗址 | 巨石阵 | — | 英国威尔特郡索尔兹伯里平原 | 约公元前 2500 年 | 萨森巨石外环过梁、三石塔马蹄阵、蓝砂岩内环与夏至日出踵石天文轴线 |
-| 31 | 🚀 现代巨构 | ALMA 射电望远镜阵 | — | 智利阿塔卡马查南托高原 | 2013 年 | 海拔 5,000 米高原阵列、12 米高精度抛物面天线群、副反射面四脚架与控制中心 |
-| 32 | 🏙️ 先锋地标 | 拉斯维加斯球形剧场 | — | 美国内华达州拉斯维加斯 | 2023 年 | 直径 157 米×高 112 米世界最大球形建筑、Exosphere 全包裹动态 LED 巨幕外球壳 |
-| 33 | 🏙️ 先锋地标 | 台北 101 | — | 中国台湾省台北市信义区 | 2004 年 | 508 米八节竹节倒梯形退台、如意铜钱纹饰、四角祥云托架与塔顶七彩流光 |
-| 34 | 🏙️ 先锋地标 | 伦敦碎片大厦 | — | 英国伦敦南华克区 | 2012 年 | 309.6 米伦佐·皮亚诺八片风车状错落玻璃幕墙、19 层副翼与顶层开放式网格尖顶 |
-| 35 | 🏙️ 先锋地标 | 加拿大国家电视塔 | — | 加拿大多伦多 | 1976 年 | 553.3 米 Y 形混凝土核心筒、七层观景主舱、太空甲板与夜间动态竖向灯光柱 |
-| 36 | 🚀 现代巨构 | 肯尼迪航天中心 39A 发射台 | — | 美国佛罗里达州梅里特岛 | 1967 年 | 导流槽混凝土台基、固定服务塔与宇航员登机臂、重型火箭垂直装配区与避雷四塔 |
-| 37 | 🚀 现代巨构 | 格陵兰峰顶科研站 | — | 格陵兰冰盖最高点 | 1989 年 | 海拔 3,216 米冰雪高原、架空式防雪飘大屋（Big House）、科学观测塔与极地雪道 |
-| 38 | 🏙️ 先锋地标 | 东京晴空塔 | — | 日本东京都墨田区 | 2012 年 | 634 米世界第一高独立电波塔、底三角渐圆 24 节点钢桁架、双层天望甲板与「粹·雅·帜」垂直渐变流光 |
-| 39 | 🌉 桥梁工程 | 米约高架桥 | — | 法国 · 阿韦龙省塔恩河谷 | 2004 年 | 343 米世界最高斜拉桥、7 座 Y 形高耸桥墩与扇形单索面纤细桥面 |
-| 40 | 🌉 桥梁工程 | 伦敦塔桥 | — | 英国 · 伦敦泰晤士河 | 1894 年 | 维多利亚新哥特双塔、双层高空人行天桥、天蓝色悬索链与可开启双叶开启桥 |
-| 41 | 🏙️ 先锋地标 | 滨海湾金沙 | — | 新加坡 · 滨海湾 | 2010 年 | 三座微倾双叶酒店塔楼、顶部 340 米船形空中花园（SkyPark）与悬挑无边泳池 |
-| 42 | 🏛️ 古迹遗址 | 复活节岛摩艾石像群 | — | 智利 · 复活节岛（拉帕努伊） | 约 13–16 世纪 | 阿胡通加里基（Ahu Tongariki）祭台与 15 座整石雕凿巨型摩艾石像 |
-| 43 | 🏛️ 古迹遗址 | 圣瓦西里大教堂 | — | 俄罗斯 · 莫斯科红场 | 1561 年 | 九座彩色螺旋纹洋葱头穹顶、中央帐篷顶圣母代祷堂与红砖白石基座 |
-| 44 | 🚀 现代巨构 | 关西国际机场 | — | 日本 · 大阪湾人工岛 | 1994 年（二期 2007 年） | 双人工岛填海布局、3,500/4,000 米双跑道、伦佐·皮亚诺 1.7 公里机翼形 1 号航站楼与跨海联络桥 |
-| 45 | 🏙️ 先锋地标 | 默迪卡 118 | — | 马来西亚 · 吉隆坡 | 2023 年（2024 年启用） | 678.9 米世界第二高摩天大楼、钻石切面多面体玻璃幕墙与 160 米细长尖顶 |
-| 46 | 🏛️ 古迹遗址 | 吴哥窟 | — | 柬埔寨 · 暹粒 | 约 1150 年 | 五座莲花苞形高棉砂岩宝塔、三层回廊台基、西向长堤与护城河倒影 |
-| 47 | 🏛️ 古迹遗址 | 布达拉宫 | — | 中国 · 西藏拉萨 | 1645–1694 年（始建于 7 世纪） | 依红山山势叠建的十三层白宫与红宫、之字形朝圣石阶、鎏金歇山顶与藏式梯形黑框窗 |
-| 48 | 🏙️ 先锋地标 | 迪拜帆船酒店 | — | 阿联酋 · 迪拜 | 1999 年 | 321 米独立人工岛白色双层张拉膜风帆立面、30 层跃层套房、208 米悬挑高空餐厅、弧形跨海高架桥与夜间动态变色灯光 |
-| 49 | 🏛️ 古迹遗址 | 函馆五棱郭 | — | 日本 · 北海道函馆 | 1866 年（江户末期） | 欧式星形棱堡五角护城河、半月堡、双木桥与中央木构箱馆奉行所 |
-| 50 | 🏛️ 古迹遗址 | 布尔唐厄要塞 | — | 荷兰 · 格罗宁根省 | 1593 年（1742 年原貌复原） | 多层嵌套五角星形护城河与土垒、皇冠外堡、放射状红瓦村落与高杆木风车 |
-| 51 | ✨ 幻境建筑 | 复仇者大厦 | — | 美国 · 纽约曼哈顿（200 Park Ave · 漫威宇宙） | 2012 年（漫威宇宙） | 漫威电影宇宙标志性斜切阶梯玻璃摩天塔、悬挑全景停机坪、精密倒角发光「A」标与顶部弧形能量护罩 |
+| 1 | 🏛️ Ancient | Great Pyramid of Giza | `1` | Giza, Egypt | c. 2560 BCE | Stepped Khufu limestone core, Khafre pyramid & Great Sphinx |
+| 2 | 🏛️ Ancient | Great Wall of China (Badaling) | `2` | Beijing, China | Ming Dynasty | Ridge-following granite ramparts, crenellations & watchtowers |
+| 3 | 🏛️ Ancient | Petra | `3` | Ma'an, Jordan | c. 4th c. BCE | Rose-red sandstone Treasury (Al-Khazneh) carved into the Siq gorge |
+| 4 | 🏛️ Ancient | Colosseum | `4` | Rome, Italy | 80 CE | Intact 4-tier travertine north wall, cutaway south seating & hypogeum |
+| 5 | 🏛️ Ancient | Chichen Itza | `5` | Yucatán, Mexico | c. 10th c. CE | 9-tiered Temple of Kukulcán with 365 steps & serpent balustrades |
+| 6 | 🏛️ Ancient | Machu Picchu | `6` | Cusco, Peru | c. 15th c. | Andean granite agricultural terraces, Temple of the Sun & Inca ruins |
+| 7 | 🏛️ Ancient | Taj Mahal | `7` | Agra, India | c. 1653 | White Makrana marble onion dome, four minarets & charbagh reflecting pool |
+| 8 | 🏙️ Skyline | Christ the Redeemer | `8` | Rio de Janeiro, Brazil | 1931 | 30 m Art Deco soapstone-clad statue atop Mount Corcovado |
+| 9 | 🚀 Mega | The Pentagon | `9` | Arlington, VA, USA | 1943 | 5 concentric Indiana limestone rings, 4 light courts & 10 perpendicular corridors |
+| 10 | 🚀 Mega | FAST Radio Telescope | `0` | Guizhou, China | 2016 | 500 m active spherical dish suspended inside the Dawodang karst sinkhole |
+| 11 | 🏙️ Skyline | Burj Khalifa | `-` | Dubai, UAE | 2010 | 828 m SOM Y-shaped scalloped multi-lobe wings, 27 spiraling setbacks & spire |
+| 12 | 🚀 Mega | Apple Park | `=` | Cupertino, CA, USA | 2017 | 461 m curved-glass ring campus, 17 MW solar roof & wooded courtyard |
+| 13 | 🏙️ Skyline | Sydney Opera House | `[` | Sydney, Australia | 1973 | Monumental granite podium & precast spherical-geometry concrete sail shells |
+| 14 | 🚀 Mega | Chengdu Global Center | `]` | Chengdu, China | 2013 | 1.76M m² standalone megastructure, wave eaves & animated east LED facade |
+| 15 | 🌉 Bridges | Hong Kong-Zhuhai-Macao Bridge | `\` | Greater Bay Area, China | 2018 | 625 m oyster-shaped East Artificial Island, immersed tunnel & cable-stayed towers |
+| 16 | 🌉 Bridges | Golden Gate Bridge | `;` | San Francisco, CA, USA | 1937 | International Orange Art Deco 227 m towers, twin cables & Karl the Fog layer |
+| 17 | 🚀 Mega | Svalbard Global Seed Vault | `'` | Longyearbyen, Norway | 2008 | Permafrost concrete portal, prismatic fiber-optic art roof, aurora & snowfall |
+| 18 | 🏙️ Skyline | Statue of Liberty | `,` | New York, USA | 1886 | 11-point Fort Wood star fortress, classical pedestal & patinated copper statue |
+| 19 | 🏙️ Skyline | La Grande Arche de la Défense | `.` | Paris, France | 1989 | 110.9 m hollow Carrara-marble hypercube rotated 6.33° on the Axe historique |
+| 20 | 🏙️ Skyline | Eiffel Tower | `/` | Paris, France | 1889 | 330 m puddled-iron lattice tower, 3 decks & golden sparkling night illumination |
+| 21 | 🏛️ Ancient | Parthenon | `J` | Athens, Greece | 432 BCE | 46 Pentelic marble Doric columns with optical refinements atop the Acropolis |
+| 22 | 🚀 Mega | Museum of the Future | `K` | Dubai, UAE | 2022 | 77 m column-free torus with 1,024 CNC panels & Arabic calligraphy windows |
+| 23 | 🏙️ Skyline | Basílica de la Sagrada Família | — | Barcelona, Spain | Begun 1882 | 172.5 m Tower of Jesus Christ, branching columns & Venetian mosaic pinnacles |
+| 24 | 🏛️ Ancient | Himeji Castle | — | Hyōgo, Japan | 1609 | 5-tier linked wooden tenshu complex, white shikkui plaster & fan-sloped stone base |
+| 25 | 🏛️ Ancient | Arc de Triomphe | — | Paris, France | 1836 | 49.54 m neoclassical triumphal arch, La Marseillaise relief & Eternal Flame |
+| 26 | 🚀 Mega | Princess Elisabeth Antarctica | — | Queen Maud Land | 2009 | Zero-emission elevated stainless-steel polar station & 9 wind turbines |
+| 27 | 🏛️ Ancient | Great Mosque of Djenné | — | Djenné, Mali | 1907 | World's largest adobe building on a 75 m platform with palm-wood toron beams |
+| 28 | 🌉 Bridges | Akashi Kaikyō Bridge | — | Kobe, Japan | 1998 | 3,911 m suspension bridge (1,991 m main span) & 1,737 seasonal "pearl" LEDs |
+| 29 | 🏛️ Ancient | Neuschwanstein Castle | — | Bavaria, Germany | 1886 | Alpine ridge fortress with red-brick gatehouse, white Palas & slate turrets |
+| 30 | 🏛️ Ancient | Stonehenge | — | Wiltshire, UK | c. 2500 BCE | Sarsen outer ring, trilithon horseshoe, bluestones & summer solstice Heel Stone |
+| 31 | 🚀 Mega | ALMA Observatory | — | Atacama, Chile | 2013 | 66 precision parabolic antennas at 5,058 m on the Chajnantor Plateau |
+| 32 | 🏙️ Skyline | Sphere Las Vegas | — | Las Vegas, NV, USA | 2023 | 157 m-diameter sphere wrapped in a 53,884 m² programmable Exosphere LED screen |
+| 33 | 🏙️ Skyline | Taipei 101 | — | Taipei, Taiwan, China | 2004 | 508 m 8-tier flared bamboo supertall with ruyi motifs & 660 t wind damper |
+| 34 | 🏙️ Skyline | The Shard | — | London, UK | 2012 | 309.6 m Renzo Piano tower with 8 canted low-iron glass shards & open crown |
+| 35 | 🏙️ Skyline | CN Tower | — | Toronto, Canada | 1976 | 553.3 m Y-shaped concrete shaft, 346 m Main Pod, SkyPod & dynamic LED light mast |
+| 36 | 🚀 Mega | Kennedy Space Center LC-39A | — | Florida, USA | 1967 | Elevated octagonal pad, flame trench, FSS tower, rocket & 4 lightning masts |
+| 37 | 🚀 Mega | Summit Camp, Greenland | — | Greenland Ice Sheet | 1989 | 3,216 m high-Arctic station with jack-leg Big House, Green House & radome |
+| 38 | 🏙️ Skyline | Tokyo Skytree | — | Tokyo, Japan | 2012 | 634 m free-standing tower morphing from triangle to circle with dual sky decks |
+| 39 | 🌉 Bridges | Millau Viaduct | — | Aveyron, France | 2004 | 343 m cable-stayed viaduct across Tarn Gorge with 7 split piers & curved deck |
+| 40 | 🌉 Bridges | Tower Bridge | — | London, UK | 1894 | Twin 65 m Victorian Gothic towers, high-level glass walkways & open bascule portals |
+| 41 | 🏙️ Skyline | Marina Bay Sands | — | Singapore | 2010 | Three 55-story sloped hotel towers supporting the 340 m cantilevered Sands SkyPark |
+| 42 | 🏛️ Ancient | Ahu Tongariki Moai | — | Easter Island, Chile | c. 13th–16th c. | 15 volcanic-tuff moai aligned on a ~98 m basalt ceremonial platform |
+| 43 | 🏛️ Ancient | Saint Basil's Cathedral | — | Moscow, Russia | 1561 | 9 polychrome fluted/swirled onion-domed chapels around a 47.5 m central spire |
+| 44 | 🚀 Mega | Kansai International Airport | — | Osaka Bay, Japan | 1994 | Twin reclaimed sea islands, Renzo Piano's 1,672 m airfoil terminal & Sky Gate Bridge |
+| 45 | 🏙️ Skyline | Merdeka 118 | — | Kuala Lumpur, Malaysia | 2023 | 678.9 m world's #2 supertall with songket-inspired faceted crystal glass & spire |
+| 46 | 🏛️ Ancient | Angkor Wat | — | Siem Reap, Cambodia | c. 1150 | 5 Mount Meru lotus-bud towers, triple sandstone galleries & west-facing causeway |
+| 47 | 🏛️ Ancient | Potala Palace | — | Lhasa, Tibet, China | 1645–1694 | 13-story White & Red Palaces cascading down Marpo Ri hill with zig-zag stairs |
+| 48 | 🏙️ Skyline | Burj Al Arab | — | Dubai, UAE | 1999 | 321 m artificial-island PTFE fiberglass sail, steel exoskeleton & 210 m helipad |
+| 49 | 🏛️ Ancient | Goryōkaku | — | Hakodate, Japan | 1866 | 410 m 5-point Vauban star fortress, Hakodate Magistrate's Office & 107 m tower |
+| 50 | 🏛️ Ancient | Fort Bourtange | — | Groningen, Netherlands | 1593 | Concentric Dutch star fort with ravelins, double zigzag moats & post windmill |
+| 51 | ✨ Sci-Fi | Avengers Tower | — | New York, USA (MCU) | 2012 (MCU) | 345 m curved sci-fi skyscraper, 228 m cantilevered Quinjet pad & glowing "A" emblem |
 
 ---
 
-## 核心系统与特性
+## Core Systems & Features
 
-### 1. 实景照片 1:1 对照系统
-- 全部 51 座地标在信息面板中均配备了高清代表性实景照片（主来源 **Wikimedia Commons**，完整登记于 `src/data/referencePhotos.ts` 与 `public/photos/manifest.json`）。
-- 遵循知识共享（Creative Commons）协议，完整标注照片原作者与来源出处链接。
-- 3D 几何建模（结构、朝向、局部细部、配色材质）与实景照片保持严格的视觉对照标准。
+### 1. Extensible Trilingual i18n (`EN` / `简体中文` / `日本語`) & Multi-Script Layout Adaptation
+- **Zero-dependency i18n engine (`src/i18n/`)**: Auto-detects browser language (`URL ?lang=` → `localStorage` → `navigator.language` → fallback `en`), hot-switches live across both the 3D globe and compare sandbox without reloading 3D models or tiles.
+- **Lazy-loaded content chunks**: All 51 landmark descriptions/specs and 167 architectural hotspots in English and Japanese are code-split into on-demand Vite chunks.
+- **Multi-script typography & layout guards**: Automatic font-stack isolation (`:root[lang="ja"]` prevents CJK glyph clashes), Japanese strict line-breaking, Latin auto-hyphenation, responsive dock collapse on 1280–1480 px screens, and auto-fitting Canvas text on postcards.
 
-### 2. 无人机 360° 航拍环绕
-- 支持以恒定线速度围绕目标地标进行平滑的 360° 无人机轨道巡航。
-- 支持键盘快捷键 `O` 或界面浮动按钮无缝切换启动与停止。
+### 2. 1:1 True-Scale Landmark Comparison Sandbox (`compare.html`)
+- Place up to **4 landmarks side by side** in unified metric scale (`m`) with a dynamic height ruler, real-time PMREM environment reflections (Dawn / Noon / Dusk / Night), and curated presets (*Skyline Titans*, *Ancient Ruins*, *Megastructures*, *Great Bridges*, *Towers & Icons*).
 
-### 3. 全日光影追踪、双层夜景光照系统与 48 秒延时摄影
-- **四大时段光影预设**：
-  - 🌅 **晨曦 (Dawn, 06:45)**：清晨地平线横扫强斜射光，拉长建筑立体阴影。
-  - ☀️ **正午 (Noon, 12:00)**：直射顶光，建筑明暗分明，色彩饱满。
-  - 🌇 **黄昏 (Golden Hour, 17:45)**：斜阳夕照，暖橙色低角度长影。
-  - 🌌 **静谧夜景 (Night, 22:30)**：深邃夜空，自动激活全局月光/暮光星光环境补光、建筑窗光矩阵与专属艺术灯光。
-- **双层夜景光照架构（51 座一楼一策）**：
-  - 全库 51 座地标均实现 `setNightMode(isNight)`，按 **A/B/C/D 四类基础照明原型**（A 古迹暖色泛光、B 摩天楼窗光矩阵与冠顶灯、C 科技/工业设施功能照明、D 跨海桥梁索塔与航标灯）叠加各建筑专属标志性光效。
-  - 其中 **10 座地标** 接入 `updateAnimation(dt, isNight)` 动态光效引擎：埃菲尔铁塔旋转探照灯、巴黎凯旋门摇曳圣火、明石海峡大桥珍珠彩灯、哈利法塔流光、迪拜帆船酒店变色帆面、加拿大国家电视塔竖向光柱、成都环球中心东立面全幅 LED 媒体幕墙、东京晴空塔「粹·雅·帜」垂直渐变流光、拉斯维加斯球形剧场 Exosphere 巨幕、台北 101 塔顶七彩流光。
-- **实时太阳追踪与延时摄影**：
-  - 按 `R` 键恢复与当地现实时间同步的真实太阳位置。
-  - 点击「延时摄影」可以 48 秒完成一整天（24 小时）的光影流转模拟；切换地标时自动保留当前所选时刻与真实天文太阳高度角同步。
+### 3. Real-Time Solar / Lunar Lighting, 48-Second Timelapse & Animated Night Effects
+- Four lighting presets (**Dawn**, **Noon**, **Golden Hour**, **Night**), real-time local sun tracking (`R`), and a 48-second full-day timelapse.
+- **Per-landmark night lighting**: All 51 landmarks implement `setNightMode(isNight)`, with zenith-aligned moonlight/starlight fill (including Southern Hemisphere correction) and **10 landmarks featuring live `updateAnimation(dt, isNight)` shaders/lights** (Eiffel Tower, Arc de Triomphe flame, Akashi Pearl Bridge, Burj Khalifa, Burj Al Arab, CN Tower, Global Center LED facade, Tokyo Skytree, Sphere Exosphere, Taipei 101).
 
-### 4. 工程剖析系统
-- **📐 线框网格模式**：隐藏表面材质，显露高精度参数化结构骨架与三角形拓扑。
-- **🌓 窗光夜景模式**：程序化激活立面错落窗光、建筑轮廓泛光灯、动态媒体立面与极地反射棱镜光纤。
+### 4. Engineering Inspection & Real Photo 1:1 Reference
+- Toggle **Wireframe Mode** and **Night Lights** directly on each landmark.
+- Every landmark includes a curated **Wikimedia Commons** reference photograph with Creative Commons attribution.
 
-### 5. 无抖动降落与锁定旋转轴心
-- **防眩晕平滑进场**：飞行降落完成瞬间彻底清除累积角速度与惯性，根除了到达目的地瞬间镜头画面跳跃飘移的问题。
-- **动态中心吸附**：相机的旋转轴心（`pivotPoint`）在降落后自适应吸附在建筑几何中心，旋转、平移、滚轮缩放均围绕建筑本体，永不丢失视野。
-
-### 6. 📷 环球旅行明信片一键生成系统
-- 任何地标下轻按键盘 `P` 键或点击控制台「📷 生成明信片」，自动隐藏多余 UI 图钉标记并捕获当前视角高精渲染画面。
-- 自动合成博物馆画报与拍立得质感的纪念海报，包含中英文名称、落成年代、经纬度坐标、拍摄时段水印与官方印章，支持一键导出高清 PNG 壁纸。
-
-### 7. 🌌 动态自然气候与大气粒子系统
-- **斯瓦尔巴全球种子库**：北极极光（Aurora Borealis）翡翠绿与天青色波幔 + 350 颗极地飞雪粒子。
-- **旧金山金门大桥**：还原旧金山海峡标志性的低空流动海雾层（Karl the Fog）。
-
-### 8. 🌐 网址深度视角链接（URL Deep Linking）
-- 随时复制浏览器地址栏即可将当前地标、日照时段、剖析模式与航拍状态完整分享给好友（例如 `?id=liberty&time=night&orbit=1`）。
-- 打开链接后自动直飞目标地标并精准复现完全相同的运镜、光影与模式。
-
-### 9. 📍 建筑构件热点严密 3D 锚定与缩放自适应（LOD）
-- 全库 **167 个** 建筑构件热点图钉（每座地标 3–4 个）严格锁定在真实 3D 构件的屏幕投影坐标上，且避让雕像面部、长明圣火等视觉焦点。
-- 基于各地标 `flyDistance` 自动计算相对缩放比：拉远或发生标签重叠时就地折叠为紧凑发光圆点（悬停/点击展开完整标题），超远距平滑淡出隐藏。
-
-### 10. ✈️ 地球地标名直点跳转、集群轮播与同城低空最短路径直飞
-- 在太空概览或近邻视野下，直接点击地球上任意可见地标名称即可平滑跳转；同城密集集群（如巴黎、迪拜、伦敦、纽约）支持标签自动轮播与悬停锁定，避免重叠遮挡。
-- 按当前相机与目标地标的真实空间距离动态规划飞行航线：同城近邻跳转（`≤ 15 km`）走低空最短路径直飞（约 1–2 km 弧高、2 秒左右抵达）；跨国/跨洲远跳保留高空大弧线全景巡航。
+### 5. 360° Drone Orbit, 167 Spatial Hotspots & Postcard Generator
+- Smooth 360° orbital camera (`O`), distance-adaptive flight arcs (low-altitude short hops for same-city jumps `≤ 15 km`), and screen-space occlusion/clustering for dense city markers.
+- **167 3D-anchored hotspots** with zoom-adaptive LOD folding and localized knowledge cards.
+- **One-click Postcard Generator (`P`)**: Captures clean frameless screenshots and composites museum-grade PNG souvenir posters with coordinates, theme badges, and localized titles.
 
 ---
 
-## 操作指南
+## Controls & Shortcuts
 
-| 操作 | 作用 |
+| Control | Action |
 |---|---|
-| **鼠标左键拖拽** | 旋转地球或围绕当前地标旋转环视 |
-| **鼠标右键拖拽** | 平移视角 |
-| **滚轮滚动** | 缩放距离（近距微观至全球宏观） |
-| **分类胶囊（全部/古迹/巨构/先锋/桥梁/幻境）** | 筛选地标列表与地球标记 |
-| **点击地标列表或地球上任意可见地标名** | 镜头平滑飞抵该地标并展开实景对照卡片（同城近邻自动走低空最短路径直飞） |
-| **键盘 `1` ~ `9`** | 直达 1~9 号地标（吉萨至五角大楼） |
-| **键盘 `0` / `-` / `=`** | 直达 10~12 号地标（FAST / 哈利法塔 / 苹果园区） |
-| **键盘 `[` / `]` / `\`** | 直达 13~15 号地标（悉尼歌剧院 / 环球中心 / 港珠澳大桥） |
-| **键盘 `;` / `'`** | 直达 16~17 号地标（金门大桥 / 斯瓦尔巴全球种子库） |
-| **键盘 `,` / `.` / `/`** | 直达 18~20 号地标（自由女神像 / 巴黎拉德芳斯新凯旋门 / 埃菲尔铁塔） |
-| **键盘 `J` / `K`** | 直达 21~22 号地标（雅典帕特农神庙 / 迪拜未来博物馆） |
-| **键盘 `P`** | 一键生成并下载当前地标专属明信片壁纸海报 |
-| **键盘 `T`** | 开始当前分类下的全自动环球巡礼（每站停留赏景） |
-| **键盘 `O`** | 开启 / 停止 360° 无人机航拍环绕 |
-| **键盘 `R`** | 重置为当地现实时间太阳光影 |
-| **键盘 `Esc`** | 停止当前巡礼并返回外太空轨道视角 |
-| **工程剖析栏** | 切换「📐 线框网格」与「🌓 窗光夜景」 |
+| **Left-drag / Right-drag / Scroll** | Rotate globe or landmark / Pan / Zoom |
+| **`EN \| 中 \| 日` switcher** | Hot-switch UI, 3D markers, detail cards, hotspots & compare sandbox |
+| **Theme tabs** | Filter landmarks by category (All / Ancient / Mega / Skyline / Bridges / Sci-Fi) |
+| **`1`–`9`, `0`, `-`, `=`, `[`, `]`, `\`, `;`, `'`, `,`, `.`, `/`, `J`, `K`** | Quick-fly to landmarks #1–#22 |
+| **`O`** | Toggle 360° cinematic drone orbit |
+| **`T`** | Start / stop automated World Tour |
+| **`P`** | Generate & download HD architectural postcard (PNG) |
+| **`R` / `Space`** | Restore real-time solar lighting / Toggle 24-hour timelapse |
+| **`Z` / `N` / `Esc`** | Zen mode / Reset North / Return to orbital space view |
 
 ---
 
-## 本地开发与运行
+## Local Development & Testing
 
-需要 Node.js 18+。由于依赖树中的 Takram 包带有 React peer 依赖，本项目通过 `.npmrc` 中的 `legacy-peer-deps=true` 解决兼容（应用纯原生 TS/Three.js，无 React 运行时负担）。
+Requires **Node.js 18+**. Pure TypeScript + Three.js + Tellux (no React runtime; `.npmrc` sets `legacy-peer-deps=true` for upstream peer compatibility).
 
 ```bash
-cd EarthWonders
 npm install
-npm run dev
+npm run dev        # http://localhost:5173
 ```
 
-浏览器打开 `http://localhost:5173`。
-
-Windows 用户亦可直接双击根目录下的 `start.bat` 脚本启动。
-
-本地生产环境构建与预览：
+Production build & preview:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-本地自动化测试与无头浏览器 E2E 回归验证：
+Automated tests & headless Chromium E2E verification:
 
 ```bash
-npm test                                # 运行全部 21 组 Vitest 单元测试（109 条用例）
-node scripts/verify_e2e.mjs --dist      # 基于 dist 产物运行无头 Chromium 端到端回归测试
+npm test                            # Run all 23 Vitest suites (126 unit tests)
+node scripts/verify_e2e.mjs --dist  # Headless Chromium E2E regression on dist/
 ```
 
 ---
 
-## 源码组织架构
+## Source Architecture
 
-```
+```text
 EarthWonders/
+├── index.html                   # 3D Earth main experience
+├── compare.html                 # 1:1 true-scale landmark comparison sandbox
+├── preview.html                 # Isolated single-model developer preview
 ├── public/
-│   ├── photos/                  # 51 个地标官方高清实景照片与版权清单 (manifest.json)
-│   ├── textures/                # 程序化材质贴图 (砂岩、玄武岩、草皮、大理石等)
-│   └── assets/                  # Tellux 天文、星空、大气与地形物理数据
+│   ├── photos/                  # 51 reference photographs + manifest.json
+│   ├── textures/                # Procedural stone, brick, marble & terrain maps
+│   └── assets/                  # Tellux atmosphere, stars & weather binaries
 ├── src/
-│   ├── landmarks/               # 模块化程序化三维建模器 (51 个独立地标构建模块 + 动态按需加载器)
-│   │   ├── _shared.ts           # 参数化几何原语、材质与拱券/柱廊工具
-│   │   ├── _lines.ts            # 建筑锐利结构线框拓扑引擎
-│   │   ├── giza.ts ~ avengerstower.ts # 51 组地标独立参数化建模源码
-│   │   └── index.ts             # 统一导出与动态 import 代码分割注册表
-│   ├── data/
-│   │   └── referencePhotos.ts   # 51 座地标实景对照图元数据与版权出处
-│   ├── landmarkManager.ts       # 地标懒加载、日夜模式切换与动态光效帧更新调度
-│   ├── wonders.ts               # 51 座地标定义、地理坐标、初始视角航向与参数配置
-│   ├── main.ts                  # 主逻辑：三维场景、镜头运镜、实景卡片与交互事件
-│   ├── solarAndOrbit.ts         # 太阳/月光/暮光光影控制器与无人机 360° 航拍控制器
-│   ├── atmosphereEffects.ts     # 动态自然气候与粒子系统 (北极极光、漫天飞雪、海峡低空海雾)
-│   ├── postcard.ts              # 环球旅行明信片合成引擎与专属海报下载弹窗
-│   ├── preview.ts               # 单模型隔离查看模式运行时
-│   ├── flight.ts                # 镜头飞行控制器（含按距离自适应的低空同城短跳与防卡死保底）
-│   ├── markerOcclusion.ts       # 地球背面剔除、集群标签轮播/悬停锁定与可见地标名 2D 点击命中检测
-│   ├── hotspotManager.ts        # 3D 构件热点严格锚定、缩放 LOD 折叠与知识卡片管理
-│   ├── hotspots.ts              # 167 个空间热点与注记数据
-│   ├── surfaces.ts              # 材质与 UV 贴图适配套件
-│   └── styles.css               # 界面样式与响应式视口布局
+│   ├── i18n/                    # Zero-dependency extensible LTR i18n engine
+│   │   ├── registry.ts          # Locale metadata & font stacks (en / zh-CN / ja)
+│   │   ├── index.ts             # Browser detection, t(), DOM binding & lazy loader
+│   │   └── locales/{en,zh-CN,ja}/ # UI dictionaries + lazy-loaded wonders & hotspots
+│   ├── landmarks/               # 51 modular procedural 3D landmark builders
+│   ├── ui/                      # Detail panel, keyboard shortcuts & mobile sheet
+│   ├── data/referencePhotos.ts  # 51 Wikimedia Commons photo references
+│   ├── main.ts                  # Main 3D globe orchestration & camera lifecycle
+│   ├── compare.ts               # 1:1 comparison stage, PMREM lighting & ruler
+│   ├── solarAndOrbit.ts         # Solar/lunar lighting & 360° drone orbit controller
+│   ├── hotspotManager.ts        # 3D hotspot anchoring, LOD & knowledge cards
+│   ├── markerOcclusion.ts       # Backface culling, cluster cycling & hit-testing
+│   ├── postcard.ts              # High-res Canvas postcard generator
+│   └── styles.css               # Responsive & multi-script adaptive HUD styles
 ├── docs/
-│   └── DESIGN_AND_ACCEPTANCE_STANDARDS.md # 51 座地标设计与验收工程标准
-├── tests/                       # 自动化单元测试套件 (21 组 Vitest 文件 / 109 条用例)
-├── scripts/
-│   ├── _chrome.mjs              # 跨平台 Chrome/Chromium 路径与截图产物目录解析
-│   ├── verify_e2e.mjs           # 无头浏览器端到端布局与交互回归验证脚本
-│   ├── capture_previews.mjs     # 自动化无头浏览器地标与全景截屏脚本
-│   └── prep_textures.py         # 贴图预处理脚本
-├── package.json
-└── vite.config.ts
+│   └── DESIGN_AND_ACCEPTANCE_STANDARDS.md
+└── tests/                       # 23 Vitest test files (126 unit tests)
 ```
 
 ---
 
-## 生产构建与 GitHub Pages 部署
+## Deployment (GitHub Pages)
 
-本项目构建产物为 100% 纯静态文件（`index.html` + JS/CSS + 静态资源），无需任何后端服务器或专有数据库，零成本托管。
+The production build outputs 100% static files (`dist/`). Push to `main` with GitHub Pages source set to **GitHub Actions** to deploy automatically to `https://<username>.github.io/EarthWonders/`.
 
-### 部署步骤：
+## Design & Acceptance Standards
 
-1. 在 GitHub 上创建一个新的公开或私有仓库（例如 `EarthWonders`）。
-2. 在本地执行推送：
-   ```bash
-   git init
-   git add .
-   git commit -m "feat: complete Earth Wonders on Tellux with 51 landmarks"
-   git branch -M main
-   git remote add origin https://github.com/<你的用户名>/EarthWonders.git
-   git push -u origin main
-   ```
-3. 打开仓库 **Settings → Pages**，在 **Build and deployment** 下将 Source 切换为 **GitHub Actions**。
-4. 推送至 `main` 后，官方 CI 自动完成依赖安装、构建并一键发布至 GitHub Pages。
-5. 站点访问地址为：`https://<你的用户名>.github.io/EarthWonders/`
-
-## 设计与验收标准
-
-详见 [`docs/DESIGN_AND_ACCEPTANCE_STANDARDS.md`](docs/DESIGN_AND_ACCEPTANCE_STANDARDS.md)。
+See [`docs/DESIGN_AND_ACCEPTANCE_STANDARDS.md`](docs/DESIGN_AND_ACCEPTANCE_STANDARDS.md).
