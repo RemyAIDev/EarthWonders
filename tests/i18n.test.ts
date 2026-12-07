@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { WONDERS } from "../src/wonders";
+import { WONDERS_EN } from "../src/i18n/locales/en/wonders";
+import { WONDERS_JA } from "../src/i18n/locales/ja/wonders";
 import {
   DEFAULT_LOCALE,
+  formatPhotoCredit,
   LOCALE_REGISTRY,
   UI_DICTIONARIES,
   detectInitialLocale,
@@ -81,5 +85,32 @@ describe("I18n Architecture & Multi-Script Layout Budgets", () => {
     expect(t("status.flyingTo", { name: "Burj Khalifa" }, "en")).toBe("Flying to Burj Khalifa");
     expect(t("status.flyingTo", { name: "哈利法塔" }, "zh-CN")).toBe("飞向 哈利法塔");
     expect(t("status.flyingTo", { name: "ブルジュ・ハリファ" }, "ja")).toBe("ブルジュ・ハリファ へ移動中");
+  });
+
+  it("provides 100% complete English and Japanese content translations for all 51 wonders", () => {
+    expect(WONDERS.length).toBe(51);
+    for (const w of WONDERS) {
+      const en = WONDERS_EN[w.id];
+      expect(en, `Missing en wonder translation for ${w.id}`).toBeDefined();
+      expect(en.place.trim().length).toBeGreaterThan(0);
+      expect(en.completed.trim().length).toBeGreaterThan(0);
+      expect(en.blurb.trim().length).toBeGreaterThan(15);
+      expect(Object.keys(en.specs).length).toBeGreaterThanOrEqual(3);
+
+      const ja = WONDERS_JA[w.id];
+      expect(ja, `Missing ja wonder translation for ${w.id}`).toBeDefined();
+      expect(ja.name?.trim().length, `Missing ja name for ${w.id}`).toBeGreaterThan(0);
+      expect(ja.place.trim().length).toBeGreaterThan(0);
+      expect(ja.completed.trim().length).toBeGreaterThan(0);
+      expect(ja.blurb.trim().length).toBeGreaterThan(15);
+      expect(Object.keys(ja.specs).length).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("localizes Wikimedia photo credits cleanly across en, zh-CN, and ja", () => {
+    const raw = "照片：Wikimedia Commons 贡献者 · CC BY 3.0";
+    expect(formatPhotoCredit(raw, "zh-CN")).toBe(raw);
+    expect(formatPhotoCredit(raw, "en")).toBe("Photo: Wikimedia Commons contributors · CC BY 3.0");
+    expect(formatPhotoCredit(raw, "ja")).toBe("写真：Wikimedia Commons 投稿者 · CC BY 3.0");
   });
 });

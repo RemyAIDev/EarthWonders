@@ -21,6 +21,7 @@ import {
   getCategoryFullLabel,
   getWonderDisplayName,
   initI18n,
+  loadLocaleContent,
   mountLanguageSwitcher,
   onLocaleChange,
   t,
@@ -659,6 +660,7 @@ window.addEventListener("pagehide", () => {
 
 initI18n("page.title.compare");
 applyDomI18n(document);
+void loadLocaleContent();
 mountLanguageSwitcher(document.getElementById("lang-switcher"), "page.title.compare");
 const backLinkEl = document.getElementById("back-link") as HTMLAnchorElement | null;
 const syncBackLink = () => {
@@ -669,7 +671,14 @@ onLocaleChange(() => {
   syncBackLink();
   renderPresets();
   renderSlotPanel();
-  if (loadedSlots.length > 0) {
+  if (currentLayout && loadedSlots.length > 0) {
+    for (let i = 0; i < groundBindings.length && i < loadedSlots.length; i++) {
+      const slot = loadedSlots[i];
+      const placement = currentLayout.placements[i];
+      if (slot && placement) {
+        groundBindings[i].el.innerHTML = `<strong>${getWonderDisplayName(slot.wonder)}</strong><span>${t("compare.heightBadge", { h: Math.round(placement.height) })}</span>`;
+      }
+    }
     statusPillEl.textContent = t("compare.statusReady", { count: loadedSlots.length });
   }
 });

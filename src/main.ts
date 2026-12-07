@@ -7,8 +7,10 @@ import { HotspotManager } from "./hotspotManager";
 import {
   applyDomI18n,
   getLocale,
+  getLocalizedWonder,
   getWonderDisplayName,
   initI18n,
+  loadLocaleContent,
   mountLanguageSwitcher,
   onLocaleChange,
   t,
@@ -310,7 +312,7 @@ function renderList() {
 
     const place = document.createElement("div");
     place.className = "meta";
-    place.textContent = wonder.place;
+    place.textContent = getLocalizedWonder(wonder).place;
 
     copy.append(name, place);
     btn.append(index, copy);
@@ -388,7 +390,7 @@ async function visit(wonder: Wonder, initialPreset?: SolarPreset) {
     if (appState.wireframeOn) {
       landmarkManager?.setWireframe(wonder.id, true);
     }
-    setStatus(`${getWonderDisplayName(wonder)} · ${wonder.place}`);
+    setStatus(`${getWonderDisplayName(wonder)} · ${getLocalizedWonder(wonder).place}`);
   }
 }
 
@@ -435,7 +437,7 @@ function addMarker(current: InstanceType<typeof tellux.Viewer>, wonder: Wonder) 
     },
     symbol: {
       text: {
-        text: `${wonder.index}  ${wonder.nameZh}`,
+        text: `${wonder.index}  ${getWonderDisplayName(wonder)}`,
         fontSize: 15,
         fontWeight: "bold",
         color: "#f8fbff",
@@ -487,7 +489,7 @@ function bindViewerEvents(current: InstanceType<typeof tellux.Viewer>) {
         landmarkManager?.updateProximityVisibility(appState.activePivotPos);
         triggerTilesetRecovery(getSurfaceTileset(current));
         if (appState.currentWonder) {
-          setStatus(`${appState.currentWonder.nameZh} · ${appState.currentWonder.place}`);
+          setStatus(`${getWonderDisplayName(appState.currentWonder)} · ${getLocalizedWonder(appState.currentWonder).place}`);
         } else {
           setStatus(t("status.contextRestored"));
         }
@@ -590,6 +592,7 @@ function bindViewerEvents(current: InstanceType<typeof tellux.Viewer>) {
 
 async function boot() {
   initI18n("page.title.main");
+  await loadLocaleContent();
   applyDomI18n(document);
   mountLanguageSwitcher(document.getElementById("lang-switcher"), "page.title.main");
   onLocaleChange(() => {
@@ -611,7 +614,7 @@ async function boot() {
     }
     setStatus(
       appState.currentWonder
-        ? `${getWonderDisplayName(appState.currentWonder)} · ${appState.currentWonder.place}`
+        ? `${getWonderDisplayName(appState.currentWonder)} · ${getLocalizedWonder(appState.currentWonder).place}`
         : t("status.ready"),
     );
   });
@@ -919,7 +922,7 @@ async function boot() {
       !tourManager?.isTouring
     ) {
       landmarkOrbitManager?.activate(appState.currentWonder, appState.activePivotPos);
-      setStatus(`${appState.currentWonder.nameZh} · ${appState.currentWonder.place}`);
+      setStatus(`${getWonderDisplayName(appState.currentWonder)} · ${getLocalizedWonder(appState.currentWonder).place}`);
     }
   });
 

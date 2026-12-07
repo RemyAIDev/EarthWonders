@@ -197,3 +197,11 @@ export interface UiMessages {
 }
 
 export type UiMessageKey = keyof UiMessages;
+
+export interface WonderLocaleData {
+  name?: string;
+  place: string;
+  completed: string;
+  blurb: string;
+  specs: Record<string, string>;
+}

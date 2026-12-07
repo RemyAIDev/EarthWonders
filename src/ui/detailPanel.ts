@@ -1,7 +1,7 @@
 import type { Wonder } from "../wonders";
 import { WONDERS } from "../wonders";
 import { getReferencePhoto, resolvePhotoUrl } from "../data/referencePhotos";
-import { getWonderDisplayName, getWonderSecondaryName, t } from "../i18n";
+import { formatPhotoCredit, getLocalizedWonder, t } from "../i18n";
 
 export interface DetailPanelElements {
   detailEl: HTMLElement | null;
@@ -118,18 +118,19 @@ export class DetailPanelController {
     onRenderList?.();
     this.expand();
 
+    const loc = getLocalizedWonder(wonder);
     if (detailKicker) {
-      detailKicker.textContent = `${String(wonder.index).padStart(2, "0")} / ${String(WONDERS.length).padStart(2, "0")} · ${wonder.completed}`;
+      detailKicker.textContent = `${String(wonder.index).padStart(2, "0")} / ${String(WONDERS.length).padStart(2, "0")} · ${loc.completed}`;
     }
-    if (detailTitle) detailTitle.textContent = getWonderDisplayName(wonder);
-    if (detailEn) detailEn.textContent = `${getWonderSecondaryName(wonder)} · ${wonder.place}`;
-    if (detailBlurb) detailBlurb.textContent = wonder.blurb;
+    if (detailTitle) detailTitle.textContent = loc.name;
+    if (detailEn) detailEn.textContent = `${loc.secondaryName} · ${loc.place}`;
+    if (detailBlurb) detailBlurb.textContent = loc.blurb;
 
     // 渲染技术与工程规格参数 (Specs)
     if (specsEl) {
-      if (wonder.specs && Object.keys(wonder.specs).length > 0) {
+      if (loc.specs && Object.keys(loc.specs).length > 0) {
         specsEl.replaceChildren();
-        for (const [lbl, val] of Object.entries(wonder.specs)) {
+        for (const [lbl, val] of Object.entries(loc.specs)) {
           const item = document.createElement("div");
           item.className = "spec-item";
           const lSpan = document.createElement("span");
@@ -164,7 +165,7 @@ export class DetailPanelController {
         comparisonImage.classList.remove("image-unavailable");
         comparisonImage.alt = photo.alt;
         comparisonSource.href = photo.page;
-        comparisonCredit.textContent = photo.credit;
+        comparisonCredit.textContent = formatPhotoCredit(photo.credit);
 
         const primaryUrl = resolvePhotoUrl(photo.image);
         const token = ++this.photoLoadToken;
@@ -184,7 +185,7 @@ export class DetailPanelController {
             return;
           }
           comparisonImage.classList.add("image-unavailable");
-          comparisonCredit.textContent = t("detail.photoError", { credit: photo.credit });
+          comparisonCredit.textContent = t("detail.photoError", { credit: formatPhotoCredit(photo.credit) });
         };
 
         comparisonImage.onload = () => {

@@ -2,10 +2,10 @@ import { DEFAULT_LOCALE, LOCALE_MAP, LOCALE_REGISTRY, resolveLocaleCode } from "
 import { UI_EN } from "./locales/en/ui";
 import { UI_ZH_CN } from "./locales/zh-CN/ui";
 import { UI_JA } from "./locales/ja/ui";
-import type { LocaleCode, LocaleMeta, UiMessageKey, UiMessages } from "./types";
+import type { LocaleCode, LocaleMeta, UiMessageKey, UiMessages, WonderLocaleData } from "./types";
 
 export { DEFAULT_LOCALE, LOCALE_MAP, LOCALE_REGISTRY, resolveLocaleCode };
-export type { LocaleCode, LocaleMeta, UiMessageKey, UiMessages };
+export type { LocaleCode, LocaleMeta, UiMessageKey, UiMessages, WonderLocaleData };
 
 const STORAGE_KEY = "ew_locale";
 
@@ -20,6 +20,30 @@ type LocaleListener = (locale: LocaleCode, meta: LocaleMeta) => void;
 const listeners = new Set<LocaleListener>();
 let currentLocale: LocaleCode = DEFAULT_LOCALE;
 let initialized = false;
+
+const wonderBundles: Partial<Record<LocaleCode, Record<string, WonderLocaleData>>> = {};
+const wonderBundlePromises: Partial<Record<LocaleCode, Promise<void>>> = {};
+
+export async function loadLocaleContent(locale: LocaleCode = getLocale()): Promise<void> {
+  if (locale === "zh-CN" || wonderBundles[locale]) return;
+  if (!wonderBundlePromises[locale]) {
+    wonderBundlePromises[locale] = (async () => {
+      if (locale === "en") {
+        const mod = await import("./locales/en/wonders");
+        wonderBundles.en = mod.WONDERS_EN;
+      } else if (locale === "ja") {
+        const mod = await import("./locales/ja/wonders");
+        wonderBundles.ja = mod.WONDERS_JA;
+      }
+    })();
+  }
+  await wonderBundlePromises[locale];
+  if (getLocale() === locale) {
+    const meta = getLocaleMeta(locale);
+    for (const fn of listeners) fn(locale, meta);
+  }
+}
+
 
 export function detectInitialLocale(opts?: {
   search?: string;
@@ -69,6 +93,7 @@ export function initI18n(pageTitleKey?: UiMessageKey): LocaleCode {
   currentLocale = detectInitialLocale();
   initialized = true;
   applyDocumentLocale(pageTitleKey);
+  void loadLocaleContent(currentLocale);
   return currentLocale;
 }
 
@@ -116,6 +141,7 @@ export function setLocale(next: LocaleCode, pageTitleKey?: UiMessageKey): void {
   for (const fn of listeners) {
     fn(resolved, meta);
   }
+  void loadLocaleContent(resolved);
 }
 
 export function onLocaleChange(listener: LocaleListener): () => void {
@@ -217,6 +243,8 @@ export function getWonderDisplayName(
   locale: LocaleCode = getLocale(),
 ): string {
   if (locale === "zh-CN") return wonder.nameZh;
+  const localized = wonderBundles[locale]?.[wonder.id];
+  if (localized?.name) return localized.name;
   return wonder.nameEn;
 }
 
@@ -225,7 +253,44 @@ export function getWonderSecondaryName(
   locale: LocaleCode = getLocale(),
 ): string {
   if (locale === "zh-CN") return wonder.nameEn;
+  if (locale === "ja") return wonder.nameEn;
   return wonder.nameZh;
+}
+
+export function getLocalizedWonder<
+  T extends {
+    id: string;
+    nameZh: string;
+    nameEn: string;
+    place: string;
+    completed: string;
+    blurb: string;
+    specs?: Record<string, string>;
+  },
+>(wonder: T, locale: LocaleCode = getLocale()) {
+  const override = locale === "zh-CN" ? undefined : wonderBundles[locale]?.[wonder.id];
+  return {
+    name: getWonderDisplayName(wonder, locale),
+    secondaryName: getWonderSecondaryName(wonder, locale),
+    place: override?.place ?? wonder.place,
+    completed: override?.completed ?? wonder.completed,
+    blurb: override?.blurb ?? wonder.blurb,
+    specs: override?.specs ?? wonder.specs,
+  };
+}
+
+export function formatPhotoCredit(credit: string, locale: LocaleCode = getLocale()): string {
+  if (locale === "zh-CN") return credit;
+  if (locale === "ja") {
+    return credit
+      .replace(/^照片：/, "写真：")
+      .replace(/^影视原型图：/, "映画コンセプト：")
+      .replace("Wikimedia Commons 贡献者", "Wikimedia Commons 投稿者");
+  }
+  return credit
+    .replace(/^照片：/, "Photo: ")
+    .replace(/^影视原型图：/, "Film Concept: ")
+    .replace("Wikimedia Commons 贡献者", "Wikimedia Commons contributors");
 }
 
 export function getHotspotDisplayName(

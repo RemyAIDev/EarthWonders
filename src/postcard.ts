@@ -1,5 +1,5 @@
 import type { Wonder } from "./wonders";
-import { getCategoryFullLabel, getLocaleMeta, getWonderDisplayName, getWonderSecondaryName, t } from "./i18n";
+import { getCategoryFullLabel, getLocaleMeta, getLocalizedWonder, getWonderDisplayName, t } from "./i18n";
 
 export interface PostcardCaptureOptions {
   wonder: Wonder;
@@ -170,11 +170,12 @@ export function generatePostcard(options: PostcardCaptureOptions): HTMLCanvasEle
   ctx.fillStyle = "#38bdf8";
   ctx.fillText(catText.toUpperCase(), padding, textStartY, leftMaxWidth);
 
+  const locWonder = getLocalizedWonder(wonder);
   // B. 地标主标题（按宽度自动缩字，防止英/日长名撞击右侧印章）
   ctx.fillStyle = "#f8fafc";
   drawFittedText(
     ctx,
-    getWonderDisplayName(wonder),
+    locWonder.name,
     padding,
     textStartY + 38,
     leftMaxWidth,
@@ -188,7 +189,7 @@ export function generatePostcard(options: PostcardCaptureOptions): HTMLCanvasEle
   ctx.fillStyle = "#94a3b8";
   drawFittedText(
     ctx,
-    `${getWonderSecondaryName(wonder).toUpperCase()} · ${wonder.completed}`,
+    `${locWonder.secondaryName.toUpperCase()} · ${locWonder.completed}`,
     padding,
     textStartY + 64,
     leftMaxWidth,
@@ -202,7 +203,7 @@ export function generatePostcard(options: PostcardCaptureOptions): HTMLCanvasEle
   const coordStr = formatCoordinates(wonder.latitude, wonder.longitude);
   ctx.font = "13px 'SF Mono', Consolas, monospace";
   ctx.fillStyle = "#38bdf8";
-  ctx.fillText(`📍 ${coordStr}  |  ${wonder.place}`, padding, textStartY + 88, leftMaxWidth);
+  ctx.fillText(`📍 ${coordStr}  |  ${locWonder.place}`, padding, textStartY + 88, leftMaxWidth);
 
   // 右侧徽章与模式印章
   const rightX = cardW - padding;
