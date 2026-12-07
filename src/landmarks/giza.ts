@@ -160,13 +160,14 @@ function createGreatSphinxGroup(
     }
   }
 
-  // 双爪间红花岗岩记梦碑（Dream Stele of Thutmose IV）
-  const stele = new THREE.Mesh(new THREE.BoxGeometry(3.1, 6.2, 0.8), steleMat);
-  stele.position.set(0, 3.1, 42.5);
+  // 双爪间图特摩斯四世记梦碑（按实景约 3.6m 高 × 2.2m 宽校准，风化阿斯旺淡红灰花岗岩）
+  box(sphinx, trenchMat, 2.7, 0.45, 1.3, 0, 0, 42.5);
+  const stele = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.5, 0.68), steleMat);
+  stele.position.set(0, 0.45 + 1.25, 42.5);
   sphinx.add(stele);
-  const steleTop = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 0.8, 16), steleMat);
+  const steleTop = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.68, 16), steleMat);
   steleTop.rotation.x = Math.PI / 2;
-  steleTop.position.set(0, 6.2, 42.5);
+  steleTop.position.set(0, 0.45 + 2.5, 42.5);
   sphinx.add(steleTop);
 
   // 3. 雕塑感法老头颅与梯形宽翼尼姆斯头巾（Nemes Headdress）
@@ -381,7 +382,7 @@ export function createGiza(kit: SurfaceKit) {
   });
   sphinxMat.userData.metersPerTile = 12.0;
   const trenchMat = stone(0xa89274, 0.94);
-  const steleMat = stone(0x8e5745, 0.84);
+  const steleMat = stone(0x9a7d6c, 0.88);
   const templeMat = aged;
 
   // =========================================================================

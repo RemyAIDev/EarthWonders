@@ -28,7 +28,7 @@ function makeGreatWallBrickMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
   b.height = h;
   const btx = b.getContext("2d")!;
 
-  ctx.fillStyle = "#a29e95";
+  ctx.fillStyle = "#ada290";
   ctx.fillRect(0, 0, w, h);
   btx.fillStyle = "#808080";
   btx.fillRect(0, 0, w, h);
@@ -50,7 +50,7 @@ function makeGreatWallBrickMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
     for (let col = -1; col <= cols; col++) {
       const delta = (rand() - 0.5) * 14;
       const base = 160 + delta;
-      ctx.fillStyle = `rgb(${Math.round(base)}, ${Math.round(base - 3)}, ${Math.round(base - 9)})`;
+      ctx.fillStyle = `rgb(${Math.round(base + 6)}, ${Math.round(base - 4)}, ${Math.round(base - 18)})`;
       ctx.fillRect(col * colW + off + 1.5, y + 1.5, colW - 3, rowH - 3);
 
       const bv = Math.round(132 + delta * 1.3);
@@ -70,8 +70,8 @@ function makeGreatWallBrickMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Ca
     const rad = 30 + rand() * 96;
     const dark = rand() > 0.45;
     const grad = ctx.createRadialGradient(px, py, 0, px, py, rad);
-    grad.addColorStop(0, dark ? "rgba(66, 65, 60, 0.14)" : "rgba(206, 202, 192, 0.12)");
-    grad.addColorStop(1, "rgba(162, 158, 149, 0)");
+    grad.addColorStop(0, dark ? "rgba(78, 70, 58, 0.14)" : "rgba(218, 208, 190, 0.12)");
+    grad.addColorStop(1, "rgba(173, 162, 144, 0)");
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.arc(px, py, rad, 0, Math.PI * 2);
@@ -271,7 +271,7 @@ export function createGreatWall(kit: SurfaceKit) {
     map: brickMap,
     bumpMap: brickBump,
     bumpScale: 0.58,
-    color: 0xa9a59c, // 实景八达岭明代青灰城砖
+    color: 0xb2a592, // 实景八达岭日晒暖灰褐明代城砖
     roughness: 0.9,
     metalness: 0.02,
   });
@@ -281,7 +281,7 @@ export function createGreatWall(kit: SurfaceKit) {
     map: brickMap,
     bumpMap: brickBump,
     bumpScale: 0.52,
-    color: 0xbdb8ac, // 实景浅灰花岗岩条石墙基
+    color: 0xc5b8a3, // 实景燕山暖灰黄花岗岩条石墙基
     roughness: 0.88,
     metalness: 0.02,
   });
@@ -291,7 +291,7 @@ export function createGreatWall(kit: SurfaceKit) {
     map: brickMap,
     bumpMap: brickBump,
     bumpScale: 0.55,
-    color: 0x85827a, // 深青灰檐口与垛口压顶石
+    color: 0x918574, // 暖深灰褐檐口与垛口压顶石
     roughness: 0.92,
     metalness: 0.02,
   });
