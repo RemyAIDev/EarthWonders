@@ -42,10 +42,10 @@ export const COMPARE_PRESETS: ComparePreset[] = [
     ids: ["burj", "merdeka118", "skytree", "avengerstower"],
   },
   {
-    id: "icons-across-ages",
-    label: "古今奇观同框",
-    description: "吉萨金字塔 · 埃菲尔铁塔 · 自由女神像 · 巴黎凯旋门",
-    ids: ["giza", "eiffel", "liberty", "triomphe"],
+    id: "ancient-ruins",
+    label: "古代遗迹同现",
+    description: "吉萨金字塔 · 罗马斗兽场 · 奇琴伊察 · 雅典帕特农神庙",
+    ids: ["giza", "colosseum", "chichen", "parthenon"],
   },
   {
     id: "megastructures",
