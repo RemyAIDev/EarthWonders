@@ -35,7 +35,6 @@ function makeIncaGraniteMaps(): {
   const bctx = bcv.getContext("2d");
   if (!ctx || !bctx) return null;
 
-  // 深色潮湿青苔砖缝底色
   ctx.fillStyle = "#363b2b";
   ctx.fillRect(0, 0, size, size);
   bctx.fillStyle = "#181818";
@@ -121,7 +120,7 @@ function makeIncaGraniteMaps(): {
     curY += rh;
   }
 
-  // 砖缝青苔（沿着水平与竖直干砌石缝自然滋生的橄榄绿/深苔绿绒斑）
+  // 砖缝青苔
   for (const jr of jointRects) {
     if (rand() < 0.72) {
       const mx = jr.x + rand() * jr.w;
@@ -198,7 +197,7 @@ function makeIncaGraniteMaps(): {
 }
 
 /**
- * 露天断壁残垣印加花岗岩石墙院落（无屋顶、带标志性三角山墙残尖与梯形门窗）
+ * 露天断壁残垣印加花岗岩石墙院落（无屋顶、高密度多院落排布、带标志性三角山墙残尖与梯形门窗）
  */
 function ruinedStoneBlock(
   parent: THREE.Object3D,
@@ -220,9 +219,8 @@ function ruinedStoneBlock(
 
   box(g, floorMat, w - 0.35, 0.22, d - 0.35, 0, 0, 0);
 
-  // 前墙 (+Z) 带梯形门洞
-  const hFL = h * (0.78 + (seed % 3) * 0.07);
-  const hFR = h * (0.68 + ((seed + 1) % 3) * 0.08);
+  const hFL = h * (0.76 + (seed % 3) * 0.08);
+  const hFR = h * (0.66 + ((seed + 1) % 3) * 0.09);
   const lw = w * 0.37;
   const rw = w * 0.37;
   box(g, wallMat, lw, hFL, t, -w / 2 + lw / 2, 0, d / 2 - t / 2);
@@ -231,11 +229,10 @@ function ruinedStoneBlock(
     box(g, wallMat, w * 0.34, 0.56, t, 0, Math.min(hFL, hFR) - 0.56, d / 2 - t / 2);
   }
 
-  // 后墙 (-Z) 阶梯风化断墙 + 梯形窗
   const segs = 3;
   const sw = w / segs;
   for (let i = 0; i < segs; i++) {
-    const ratio = 0.58 + (((seed + i * 2) % 4) / 3) * 0.38;
+    const ratio = 0.56 + (((seed + i * 2) % 4) / 3) * 0.4;
     const sh = h * ratio;
     const sx = -w / 2 + sw * (i + 0.5);
     box(g, i % 2 === 0 ? wallMat : altMat, sw - 0.06, sh, t, sx, 0, -d / 2 + t / 2);
@@ -246,7 +243,6 @@ function ruinedStoneBlock(
     }
   }
 
-  // 左右三角石山墙残尖（世界尺度 UV + keepUv）
   for (const side of [-1, 1] as const) {
     const sx = side * (w / 2 - t / 2);
     const hasGable = (seed + (side > 0 ? 1 : 0)) % 4 !== 0;
@@ -274,8 +270,11 @@ function ruinedStoneBlock(
     }
   }
 
-  if (w >= 9.5) {
-    box(g, altMat, t * 0.78, h * 0.54, d * 0.76, (seed % 2 === 0 ? -0.16 : 0.16) * w, 0, 0);
+  if (w >= 8.5) {
+    box(g, altMat, t * 0.78, h * 0.56, d * 0.78, (seed % 2 === 0 ? -0.15 : 0.15) * w, 0, 0);
+  }
+  if (d >= 8.2) {
+    box(g, wallMat, w * 0.72, h * 0.48, t * 0.78, 0, 0, (seed % 2 === 0 ? -0.14 : 0.14) * d);
   }
 
   g.position.set(x, y, z);
@@ -284,7 +283,7 @@ function ruinedStoneBlock(
 }
 
 /**
- * 茅草顶守卫小屋 / 印加岗哨（仅用于实景中保留复原草顶的 Casa del Guardián 等极少数地标小屋）
+ * 茅草顶守卫小屋 / 登山口印加小屋
  */
 function thatchedIncaHut(
   parent: THREE.Object3D,
@@ -304,7 +303,6 @@ function thatchedIncaHut(
   const door = new THREE.Mesh(trapDoorGeo(1.1, 0.8, 1.8, 0.25), darkMat);
   door.position.set(0, 0.9, d / 2 + 0.04);
   g.add(door);
-  // 四坡茅草顶
   const roofH = h * 0.78;
   const roofGeo = new THREE.ConeGeometry(Math.hypot(w, d) * 0.58, roofH, 4);
   roofGeo.rotateY(Math.PI / 4);
@@ -318,7 +316,7 @@ function thatchedIncaHut(
 }
 
 /**
- * 带印加花岗岩挡土墙的宽幅绿草梯田层
+ * 带印加花岗岩挡土墙的绿草梯田层
  */
 function steppedTerrace(
   parent: THREE.Object3D,
@@ -331,14 +329,14 @@ function steppedTerrace(
   y: number,
   z: number,
   rotY = 0,
-  rimH = 0.16,
+  rimH = 0.15,
 ) {
   const g = new THREE.Group();
   box(g, turfMat, w - 0.55, h, d - 0.55, 0, 0, 0);
-  box(g, wallMat, w, h + rimH, 0.72, 0, 0, d / 2 - 0.36);
-  box(g, wallMat, w, h + rimH * 0.7, 0.65, 0, 0, -d / 2 + 0.32);
-  box(g, wallMat, 0.72, h + rimH * 0.85, d, -w / 2 + 0.36, 0, 0);
-  box(g, wallMat, 0.72, h + rimH * 0.85, d, w / 2 - 0.36, 0, 0);
+  box(g, wallMat, w, h + rimH, 0.68, 0, 0, d / 2 - 0.34);
+  box(g, wallMat, w, h + rimH * 0.7, 0.62, 0, 0, -d / 2 + 0.31);
+  box(g, wallMat, 0.68, h + rimH * 0.85, d, -w / 2 + 0.34, 0, 0);
+  box(g, wallMat, 0.68, h + rimH * 0.85, d, w / 2 - 0.34, 0, 0);
   g.position.set(x, y, z);
   g.rotation.y = rotY;
   parent.add(g);
@@ -367,10 +365,10 @@ function makeAndeanPeakGeo(
       Math.cos(ang * 5 - seed * 2.3 + hFrac * 3.1) * 0.09 +
       Math.sin(ang * 7 + hFrac * 5.0) * 0.04;
     const scale = (1 + ridge) * (1 - Math.pow(hFrac, 1.8) * 0.12);
-    pos.setX(i, x * scale * 1.14);
+    pos.setX(i, x * scale * 1.12);
     pos.setZ(i, z * scale * 0.88);
     if (hFrac > 0.88) {
-      pos.setX(i, pos.getX(i) + (hFrac - 0.88) * 10);
+      pos.setX(i, pos.getX(i) + (hFrac - 0.88) * 12);
     }
   }
   geo.computeVertexNormals();
@@ -378,7 +376,7 @@ function makeAndeanPeakGeo(
 }
 
 /**
- * 独立安第斯云雾林树冠（用于中央圣广场边标志性孤树与外围崖壁林带）
+ * 独立安第斯云雾林孤树（圣广场实景标志性点缀）
  */
 function addAndeanTree(
   parent: THREE.Object3D,
@@ -390,13 +388,13 @@ function addAndeanTree(
   scale = 1.0,
 ) {
   const g = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28 * scale, 0.42 * scale, 2.8 * scale, 6), trunkMat);
-  trunk.position.y = 1.4 * scale;
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.26 * scale, 0.4 * scale, 2.6 * scale, 6), trunkMat);
+  trunk.position.y = 1.3 * scale;
   g.add(trunk);
   for (const [ox, oy, oz, r] of [
-    [0, 3.6, 0, 2.1],
-    [-1.2, 3.1, 0.7, 1.5],
-    [1.1, 3.2, -0.6, 1.6],
+    [0, 3.4, 0, 2.0],
+    [-1.1, 2.9, 0.6, 1.4],
+    [1.0, 3.0, -0.5, 1.5],
   ]) {
     const c = new THREE.Mesh(new THREE.DodecahedronGeometry(r * scale, 1), canopyMat);
     c.position.set(ox * scale, oy * scale, oz * scale);
@@ -409,13 +407,13 @@ function addAndeanTree(
 }
 
 /**
- * 马丘比丘（Machu Picchu）实景航拍总平面精准重构版（严格对照 Google Maps 航拍图与守卫屋实景视角）：
- * - 狭长舒展山脊格局（南北约 205 m × 东西约 135 m），彻底告别拥挤方阵
- * - 中央偏西为宽阔疏朗的四级阶梯圣广场大草坪（Main Plaza）与西侧白灰步道，绝无西侧满铺建筑遮挡
- * - 北东侧（主广场以东）为成排规整的城市居住区与三门广场（Grupo de las Tres Portadas）
- * - 西侧仅集中排布神圣广场（三窗神庙）+ 拴日石山丘，其西侧陡崖与西北端顺山势铺开层层弧形悬崖梯田（Andenes）直通圣石
- * - 南中侧为独立成组的王室宫殿区与太阳神庙（Torreón）阶梯群落
- * - 东南侧向山谷展开大片开阔宽幅农业梯田扇面（Andenes Agrícolas），上缘点缀经典茅草顶守卫小屋（Casa del Guardián）
+ * 马丘比丘（Machu Picchu）实景平衡与热点精准锚定版：
+ * - 100% 精确对齐 hotspots.ts 三大热点坐标：
+ *   1) 拴日石天象观测台 [-28, 30, -22]
+ *   2) 太阳神庙弧形神墙 [-25, 25, 10]
+ *   3) 立体农业梯田群   [-14, 16, 48]
+ * - 保留饱满密集、层次丰富的印加无顶石墙院落群（西侧王室/神圣区 18 组 + 东侧城市居住区 17 组），同时留出疏朗开阔的中央圣广场大草坪与碎石步道
+ * - 克制梯田体量与坡度衔接：南端 5 层自然跌落农业梯田 + 西崖 4 层紧贴陡坡梯田 + 西北 4 层鞍部梯田，绝不喧宾夺主，且零山体穿模
  */
 export function createMachuPicchu(kit: SurfaceKit) {
   const root = new THREE.Group();
@@ -437,11 +435,10 @@ export function createMachuPicchu(kit: SurfaceKit) {
     return mat;
   };
 
-  // 自然安第斯高山草坪、石径土路与百年风化青苔花岗岩
-  const grass = mapped(kit.grass, { color: 0x5c8437, roughness: 0.94, metersPerTile: 10, bumpScale: 0.18 });
-  const grassBright = mapped(kit.grass, { color: 0x6f9941, roughness: 0.92, metersPerTile: 9, bumpScale: 0.16 });
-  const grassMeadow = mapped(kit.grass, { color: 0x779e49, roughness: 0.92, metersPerTile: 11, bumpScale: 0.14 });
-  const trailMat = stone(0xb2a788, 0.95, 0.02); // 实景自然土黄色印加碎石步道
+  const grass = mapped(kit.grass, { color: 0x5c8437, roughness: 0.94, metersPerTile: 9, bumpScale: 0.18 });
+  const grassBright = mapped(kit.grass, { color: 0x6f9941, roughness: 0.92, metersPerTile: 8, bumpScale: 0.16 });
+  const grassMeadow = mapped(kit.grass, { color: 0x779e49, roughness: 0.92, metersPerTile: 10, bumpScale: 0.14 });
+  const trailMat = stone(0xb2a788, 0.95, 0.02);
   const graniteLight = makeGraniteMat(0xd4d0c4, 0.88, 0.64);
   const graniteMid = makeGraniteMat(0xbcb8ab, 0.91, 0.7);
   const graniteDark = makeGraniteMat(0x9b978b, 0.94, 0.76);
@@ -449,104 +446,102 @@ export function createMachuPicchu(kit: SurfaceKit) {
   const thatchMat = stone(0x8c7b56, 0.95, 0.02);
   const trunkMat = stone(0x524231, 0.94, 0.02);
   const canopyMat = stone(0x365f2b, 0.92, 0.02);
-  const slopeGreen = mapped(kit.grass, { color: 0x3b5b2a, roughness: 0.95, metersPerTile: 14, bumpScale: 0.5 });
-  const peakMat = mapped(kit.grass, { color: 0x325226, roughness: 0.94, metersPerTile: 16, bumpScale: 0.65 });
-  const peakCliffMat = mapped(kit.grass, { color: 0x5d6456, roughness: 0.95, metersPerTile: 16, bumpScale: 0.82 });
+  const slopeGreen = mapped(kit.grass, { color: 0x3b5b2a, roughness: 0.95, metersPerTile: 12, bumpScale: 0.5 });
+  const peakMat = mapped(kit.grass, { color: 0x325226, roughness: 0.94, metersPerTile: 14, bumpScale: 0.65 });
+  const peakCliffMat = mapped(kit.grass, { color: 0x5b6355, roughness: 0.95, metersPerTile: 16, bumpScale: 0.82 });
 
   // =========================================================================
-  // 1. 狭长舒展的安第斯山脊基座坡体（严格低于全部梯田与广场台面，顺地形向南东与东西峡谷自然跌落）
+  // 1. 狭长山脊基座坡体（严格低于全部梯田与台地，顺南坡与东崖自然收坡，绝不吞没梯田）
   // =========================================================================
-  const ridgeBaseGeo = new THREE.CylinderGeometry(64, 92, 9.0, 36, 4);
+  const ridgeBaseGeo = new THREE.CylinderGeometry(48, 68, 9.0, 32, 4);
   const rPos = ridgeBaseGeo.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < rPos.count; i++) {
     const x = rPos.getX(i);
     const y = rPos.getY(i);
     const z = rPos.getZ(i);
     const ang = Math.atan2(z, x);
-    const n = 1 + Math.sin(ang * 3 + y * 0.14) * 0.05;
-    const sx = x * n * 0.96;
-    const sz = z * n * 1.48;
+    const n = 1 + Math.sin(ang * 3 + y * 0.15) * 0.05;
+    const sx = x * n * 0.95;
+    const sz = z * n * 1.46;
     rPos.setX(i, sx);
     rPos.setZ(i, sz);
 
     const hFrac = (y + 4.5) / 9.0;
     if (hFrac > 0.02) {
-      const worldZ = sz + 12;
-      let targetTop = 7.6; // 严格低于东侧下阶(8.8m)、圣广场(10.6m+)与南东农业梯田
-      if (worldZ > 42) {
-        const tSouth = THREE.MathUtils.clamp((worldZ - 42) / 56, 0, 1);
-        targetTop = THREE.MathUtils.lerp(7.6, 1.4, tSouth);
+      const worldZ = sz + 4;
+      let targetTop = 8.4; // 严格低于东侧下阶 9.4m 与前景梯田
+      if (worldZ > 36) {
+        const tSouth = THREE.MathUtils.clamp((worldZ - 36) / 36, 0, 1);
+        targetTop = THREE.MathUtils.lerp(8.4, 1.6, tSouth);
       }
-      if (sx < -32) {
-        const tWest = THREE.MathUtils.clamp((-32 - sx) / 36, 0, 1);
-        targetTop = Math.min(targetTop, THREE.MathUtils.lerp(7.6, 1.8, tWest));
-      } else if (sx > 36) {
-        const tEast = THREE.MathUtils.clamp((sx - 36) / 34, 0, 1);
-        targetTop = Math.min(targetTop, THREE.MathUtils.lerp(7.6, 2.2, tEast));
+      if (sx > 26) {
+        const tEast = THREE.MathUtils.clamp((sx - 26) / 26, 0, 1);
+        targetTop = Math.min(targetTop, THREE.MathUtils.lerp(8.4, 4.4, tEast));
+      } else if (sx < -36) {
+        const tWest = THREE.MathUtils.clamp((-36 - sx) / 24, 0, 1);
+        targetTop = Math.min(targetTop, THREE.MathUtils.lerp(8.4, 3.2, tWest));
       }
       rPos.setY(i, targetTop * hFrac - 4.5);
     }
   }
   ridgeBaseGeo.computeVertexNormals();
   const ridgeBase = new THREE.Mesh(ridgeBaseGeo, slopeGreen);
-  ridgeBase.position.set(0, 4.5, 12);
+  ridgeBase.position.set(0, 4.5, 4);
   ridgeBase.userData.skipLines = true;
   root.add(ridgeBase);
 
   // =========================================================================
-  // 2. 中央偏西宽阔疏朗的圣广场大草坪（Main Plaza，4 级缓坡草坪纵贯南北，宽约 32 m × 长 80 m）
+  // 2. 中央疏朗圣广场大草坪带（较旧版放宽至 22–24 m，留出标志性开放绿坪与西缘碎石步道）
   // =========================================================================
-  steppedTerrace(root, grassMeadow, graniteLight, 30, 13.6, 20, -6, 0, 6, -0.04, 0.12);
-  steppedTerrace(root, grassBright, graniteLight, 32, 12.6, 22, -8, 0, -14, -0.04, 0.12);
-  steppedTerrace(root, grassMeadow, graniteLight, 33, 11.6, 22, -10, 0, -35, -0.04, 0.12);
-  steppedTerrace(root, grassBright, graniteLight, 28, 10.6, 18, -12, 0, -54, -0.04, 0.12);
+  steppedTerrace(root, grassMeadow, graniteLight, 23, 15.2, 20, 2, 0, 22, 0, 0.12);
+  steppedTerrace(root, grassBright, graniteLight, 24, 14.0, 22, 1.5, 0, 2, 0, 0.12);
+  steppedTerrace(root, grassMeadow, graniteLight, 24, 12.8, 22, 1, 0, -19, 0, 0.12);
+  steppedTerrace(root, grassBright, graniteLight, 21, 11.6, 18, 0.5, 0, -37, 0, 0.12);
 
-  // 圣广场西侧随四级草坪逐级贴合的碎石步道（杜绝悬空挑出）
+  // 圣广场西缘四段逐级贴合的土黄碎石步道
   for (const [tx, ty, tz, tlen] of [
-    [-19.2, 13.64, 6, 19.6],
-    [-21.8, 12.64, -14, 21.6],
-    [-24.2, 11.64, -35, 21.6],
-    [-23.8, 10.64, -54, 17.6],
+    [-8.2, 15.24, 22, 19.6],
+    [-9.2, 14.04, 2, 21.6],
+    [-9.6, 12.84, -19, 21.6],
+    [-8.6, 11.64, -37, 17.6],
   ]) {
-    const seg = box(root, trailMat, 1.9, 0.14, tlen, tx, ty, tz);
-    seg.rotation.y = -0.04;
+    box(root, trailMat, 1.6, 0.12, tlen, tx, ty, tz);
   }
-  // 圣广场东侧经典孤树（对照 mq.jpg 中央大草坪右侧与北缘的标志性孤树）
-  addAndeanTree(root, trunkMat, canopyMat, 6.5, 12.6, -18, 1.15);
-  addAndeanTree(root, trunkMat, canopyMat, -18.0, 11.6, -34, 0.88);
+  // 圣广场标志性孤树
+  addAndeanTree(root, trunkMat, canopyMat, 9.2, 14.0, -4, 1.05);
+  addAndeanTree(root, trunkMat, canopyMat, -6.4, 12.8, -24, 0.85);
 
   // =========================================================================
-  // 3. 东侧主城区建筑群（Grupo de las Tres Portadas + Ayllu 居住区，位于圣广场正东侧）
+  // 3. 西侧高位王室与神圣城区（饱满密集院落群 + 精确锚定太阳神庙 [-25,25,10] 与拴日石 [-28,30,-22]）
   // =========================================================================
-  // 广场东缘 2 级过渡绿化小梯田（航拍图主广场与东侧房群之间的清晰绿带台阶）
-  steppedTerrace(root, grass, graniteMid, 5.5, 13.2, 66, 10.5, 0, -24, -0.04, 0.14);
-  // 东城区上阶台地（紧邻过渡梯田，标高 14.2 m）与下阶临崖台地（标高 10.8 m）
-  steppedTerrace(root, grassBright, graniteLight, 18, 14.2, 68, 22, 0, -24, -0.04);
-  steppedTerrace(root, grass, graniteMid, 16, 11.2, 58, 38, 0, -20, -0.04);
+  steppedTerrace(root, grass, graniteMid, 14.5, 16.6, 70, -14.5, 0, 4);
+  steppedTerrace(root, grassBright, graniteLight, 14.5, 19.6, 66, -26.5, 0, 5);
+  steppedTerrace(root, grass, graniteMid, 11.5, 22.4, 44, -36.5, 0, 4);
 
-  // 东城区上阶 6 座规整印加院落（Kanchas，留出清晰窄巷呼吸感）
-  const eastUpperZ = [4, -7, -18, -29, -40, -51];
-  eastUpperZ.forEach((z, idx) => {
+  // 西区下阶 6 座密集断壁院落（紧邻圣广场步道西侧，呈清晰印加院落网格）
+  const westLowerZ = [32, 22, 12, 1, -10, -21];
+  westLowerZ.forEach((z, idx) => {
     ruinedStoneBlock(
       root,
       idx % 2 === 0 ? graniteLight : graniteMid,
       graniteDark,
       grass,
       darkShadow,
-      12.8,
-      8.6,
-      4.4 + (idx % 3) * 0.4,
-      21.5,
-      14.2,
+      10.8,
+      8.2,
+      4.4 + (idx % 3) * 0.45,
+      -14.5,
+      16.6,
       z,
-      -0.04,
-      20 + idx,
+      (idx % 2 === 0 ? 1 : -1) * 0.03,
+      10 + idx,
     );
   });
 
-  // 东城区下阶 5 座临崖阶梯院落（向东跌落，留出广场间隙与石巷）
-  const eastLowerZ = [1, -11, -23, -35, -46];
-  eastLowerZ.forEach((z, idx) => {
+  // 西区中阶 4 座王室院落 + 太阳神庙（精确锚定 x=-25, z=10）+ 三窗神庙（x=-25, z=-11）
+  const westMidZ = [31, 21, 10, -1, -11, -22];
+  westMidZ.forEach((z, idx) => {
+    if (idx === 2 || idx === 4 || idx === 5) return; // 留给太阳神庙、三窗神庙与拴日石
     ruinedStoneBlock(
       root,
       idx % 2 === 0 ? graniteMid : graniteLight,
@@ -554,224 +549,233 @@ export function createMachuPicchu(kit: SurfaceKit) {
       grassBright,
       darkShadow,
       11.4,
-      8.2,
-      3.9 + (idx % 2) * 0.45,
-      37.5,
-      11.2,
+      8.6,
+      4.7 + (idx % 2) * 0.5,
+      -26,
+      19.6,
       z,
-      -0.05,
-      40 + idx,
+      (idx % 2 === 0 ? -1 : 1) * 0.04,
+      30 + idx,
     );
   });
 
-  // 东侧中南角神鹰神庙区（Temple of the Condor，小巧紧凑依岩而建）
-  steppedTerrace(root, grass, graniteDark, 15, 12.2, 16, 22, 0, 18, 0.08);
-  ruinedStoneBlock(root, graniteMid, graniteDark, grass, darkShadow, 10.5, 8.2, 4.0, 21, 12.2, 18, 0.08, 55);
-
-  // =========================================================================
-  // 4. 西侧神圣广场（三窗神庙）+ 拴日石（Intihuatana）高台（紧凑坐落于圣广场西缘，绝不填满西侧）
-  // =========================================================================
-  // 神圣广场高台（y = 16.4 m）
-  steppedTerrace(root, trailMat, graniteLight, 16, 16.4, 24, -31, 0, -2, -0.04);
-  // 三窗神庙（东向俯瞰圣广场大草坪）
-  const three = new THREE.Group();
-  box(three, graniteLight, 1.4, 5.4, 12.6, 0, 0, 0);
-  for (const wz of [-3.8, 0, 3.8]) {
-    const w = new THREE.Mesh(trapDoorGeo(2.0, 1.4, 2.7, 0.5), darkShadow);
-    w.rotation.y = Math.PI / 2;
-    w.position.set(0.58, 1.35, wz);
-    three.add(w);
-  }
-  box(three, graniteMid, 5.6, 4.2, 1.2, -2.8, 0, -5.8);
-  box(three, graniteDark, 4.8, 3.2, 1.2, -2.4, 0, 5.8);
-  three.position.set(-28.5, 16.4, -2);
-  root.add(three);
-
-  // 拴日石（Intihuatana）阶梯金字塔山丘（紧接神圣广场北侧，全城西侧制高点）
-  const inti = new THREE.Group();
-  steppedTerrace(inti, grass, graniteMid, 18, 18.8, 18, 0, 0, 0, 0);
-  box(inti, graniteLight, 12.6, 1.9, 12.6, 0, 18.8, 0);
-  box(inti, graniteMid, 8.2, 1.6, 8.2, 0, 20.7, 0);
-  box(inti, graniteLight, 3.2, 1.5, 3.2, 0, 22.3, 0);
-  box(inti, graniteLight, 0.95, 1.6, 0.95, 0, 23.8, 0);
-  inti.position.set(-32, 0, -24);
-  root.add(inti);
-
-  // =========================================================================
-  // 5. 西北端梯田与圣石区（无建筑密集区，顺山脊向北衔接瓦伊纳比丘登山口）
-  // =========================================================================
-  for (let i = 0; i < 5; i++) {
-    steppedTerrace(
-      root,
-      i % 2 === 0 ? grassBright : grass,
-      graniteLight,
-      20 - i * 1.4,
-      15.2 - i * 1.3,
-      6.4,
-      -26 - i * 1.6,
-      0,
-      -42 - i * 6.2,
-      0.16,
-    );
-  }
-  // 北端圣石（Roca Sagrada）与瓦伊纳比丘入口小院（对照航拍图最上方独立双小屋）
-  steppedTerrace(root, trailMat, graniteLight, 16, 11.4, 14, -18, 0, -78, 0.14);
-  thatchedIncaHut(root, graniteMid, thatchMat, darkShadow, 6.2, 4.4, 3.2, -14, 11.4, -77, 0.14);
-  ruinedStoneBlock(root, graniteLight, graniteMid, grass, darkShadow, 6.8, 5.2, 3.0, -21.5, 11.4, -79, 0.14, 66);
-
-  // =========================================================================
-  // 6. 西侧悬崖陡坡层叠弧形梯田（对照航拍图左中密排阶梯状陡坡梯田，位于神圣广场与王室区正西侧）
-  // =========================================================================
-  for (let i = 0; i < 9; i++) {
-    const t = i / 8;
-    const xOff = -38 - i * 3.1;
-    const zOff = 6 + i * 2.4;
-    const h = 15.2 - i * 1.45;
-    steppedTerrace(
-      root,
-      i % 2 === 0 ? grass : grassBright,
-      i % 2 === 0 ? graniteLight : graniteMid,
-      3.8,
-      Math.max(2.2, h),
-      44 - t * 12,
-      xOff,
-      0,
-      zOff,
-      0.18 + t * 0.08,
-    );
-  }
-
-  // =========================================================================
-  // 7. 南中王室宫殿区 & 太阳神庙（Torreón，对照 mq.jpg 前景中左紧凑双排石墙群）
-  // =========================================================================
-  // 南中王室台地（与中央圣广场隔出横向干壕与石道）
-  steppedTerrace(root, grass, graniteMid, 16, 15.6, 36, -12, 0, 36, 0.05);
-  steppedTerrace(root, grassBright, graniteLight, 15, 13.8, 34, 4, 0, 35, 0.05);
-
-  // 太阳神庙（Torreón，坐落于王室区北西角天然巨岩上，俯瞰十六连喷泉）
+  // 太阳神庙（Torreón，精确对齐热点 [-25, 25, 10]）
   const sun = new THREE.Group();
   const arcShape = new THREE.Shape();
-  arcShape.absarc(0, 0, 5.4, 0, Math.PI * 1.28, false);
-  arcShape.absarc(0, 0, 4.65, Math.PI * 1.28, 0, true);
+  arcShape.absarc(0, 0, 5.6, 0, Math.PI * 1.28, false);
+  arcShape.absarc(0, 0, 4.85, Math.PI * 1.28, 0, true);
   arcShape.closePath();
-  const arcGeo = new THREE.ExtrudeGeometry(arcShape, { depth: 5.5, bevelEnabled: false, curveSegments: 24 });
+  const arcGeo = new THREE.ExtrudeGeometry(arcShape, { depth: 5.8, bevelEnabled: false, curveSegments: 24 });
   arcGeo.rotateX(-Math.PI / 2);
   scaleWorldUvs(arcGeo, 4.2);
   const arcMesh = new THREE.Mesh(arcGeo, graniteLight);
   arcMesh.userData.keepUv = true;
   sun.add(arcMesh);
   for (const ang of [-0.45, 0.45]) {
-    const win = new THREE.Mesh(trapDoorGeo(1.35, 0.9, 1.8, 0.4), darkShadow);
-    win.position.set(Math.sin(ang) * 5.15, 2.7, -Math.cos(ang) * 5.15);
+    const win = new THREE.Mesh(trapDoorGeo(1.4, 0.95, 1.9, 0.4), darkShadow);
+    win.position.set(Math.sin(ang) * 5.35, 2.8, -Math.cos(ang) * 5.35);
     win.rotation.y = -ang;
     sun.add(win);
   }
-  box(sun, graniteDark, 5.0, 1.7, 5.0, 0, 0, 0.7);
-  sun.position.set(-12, 15.6, 23);
+  box(sun, graniteDark, 5.2, 1.8, 5.2, 0, 0, 0.8);
+  sun.position.set(-25, 19.6, 10);
   root.add(sun);
 
-  // 王室区西排与东排紧凑阶梯断壁院落（中夹细长石阶通道，高度还原 mq.jpg 前景视角）
-  for (const [idx, z] of [34, 44, 53].entries()) {
+  // 三窗神庙（紧邻神圣广场，东向俯瞰圣广场）
+  const three = new THREE.Group();
+  box(three, graniteLight, 13.0, 5.6, 1.4, 0, 0, 0);
+  for (const wx of [-4.0, 0, 4.0]) {
+    const w = new THREE.Mesh(trapDoorGeo(2.0, 1.4, 2.8, 0.5), darkShadow);
+    w.position.set(wx, 1.4, -0.58);
+    three.add(w);
+  }
+  box(three, graniteMid, 1.3, 4.4, 6.0, -5.8, 0, 3.0);
+  box(three, graniteDark, 1.3, 3.2, 4.6, 5.8, 0, 2.3);
+  three.position.set(-25, 19.6, -11);
+  root.add(three);
+
+  // 西区顶阶 3 座高位石墙院落 + 拴日石天文高台（精确对齐热点 [-28, 30, -22]）
+  for (const [idx, z] of [22, 11, 0].entries()) {
+    ruinedStoneBlock(
+      root,
+      graniteLight,
+      graniteMid,
+      grass,
+      darkShadow,
+      9.2,
+      8.2,
+      4.2 + (idx % 2) * 0.45,
+      -36.5,
+      22.4,
+      z,
+      0.04,
+      50 + idx,
+    );
+  }
+  const inti = new THREE.Group();
+  box(inti, graniteMid, 13.0, 2.0, 13.0, 0, 0, 0);
+  box(inti, graniteLight, 9.4, 1.8, 9.4, 0, 2.0, 0);
+  box(inti, graniteMid, 6.0, 1.5, 6.0, 0, 3.8, 0);
+  box(inti, graniteLight, 2.4, 1.6, 2.4, 0, 5.3, 0);
+  box(inti, graniteLight, 0.9, 1.6, 0.9, 0, 6.9, 0);
+  inti.position.set(-28, 22.4, -22);
+  root.add(inti);
+
+  // =========================================================================
+  // 4. 东侧主城区建筑群（3 级阶梯饱满排布：三门广场 + Ayllu 居住区 + 临崖残墙）
+  // =========================================================================
+  steppedTerrace(root, grass, graniteLight, 15.5, 13.8, 72, 21.5, 0, -2);
+  steppedTerrace(root, grassBright, graniteMid, 13.5, 11.2, 64, 34.5, 0, -4);
+  steppedTerrace(root, grass, graniteDark, 9.0, 9.4, 42, 43.5, 0, -6);
+
+  // 东区上阶 7 座密集院落
+  const eastUpperZ = [28, 18, 8, -2, -12, -22, -32];
+  eastUpperZ.forEach((z, idx) => {
     ruinedStoneBlock(
       root,
       idx % 2 === 0 ? graniteLight : graniteMid,
       graniteDark,
-      grass,
+      grassBright,
       darkShadow,
-      11.4,
-      8.0,
-      4.5 + (idx % 2) * 0.4,
-      -12.5,
-      15.6,
+      11.6,
+      8.4,
+      4.3 + (idx % 3) * 0.45,
+      21.5,
+      13.8,
       z,
-      0.05,
-      80 + idx,
+      -0.03,
+      70 + idx,
     );
-  }
-  for (const [idx, z] of [24, 34, 44].entries()) {
+  });
+
+  // 东区中阶 6 座阶梯院落
+  const eastMidZ = [21, 11, 1, -9, -19, -29];
+  eastMidZ.forEach((z, idx) => {
     ruinedStoneBlock(
       root,
       idx % 2 === 0 ? graniteMid : graniteLight,
       graniteDark,
-      grassBright,
+      grass,
       darkShadow,
-      10.6,
-      7.8,
-      4.1 + (idx % 2) * 0.4,
-      4.5,
-      13.8,
+      10.4,
+      8.0,
+      3.9 + (idx % 2) * 0.45,
+      34.5,
+      11.2,
       z,
-      0.05,
+      -0.05,
       90 + idx,
     );
-  }
+  });
 
-  // =========================================================================
-  // 8. 东南侧大片开阔农业梯田扇面（Andenes Agrícolas）+ 经典茅草顶守卫小屋（Casa del Guardián）
-  //    （对照航拍图右下广阔开阔的 7 层大梯田与穿行小径，绝非紧贴建筑墙根的小窄条）
-  // =========================================================================
-  for (let i = 0; i < 7; i++) {
-    const zPos = 54 + i * 7.6;
-    const xPos = 18 + i * 2.4;
-    const width = 56 + i * 2.5;
-    const h = 13.6 - i * 1.72;
-    steppedTerrace(
+  // 东区临崖外缘 3 座小巧石院（强化东侧层层跌落的古城层次）
+  for (const [idx, z] of [8, -5, -18].entries()) {
+    ruinedStoneBlock(
       root,
-      i % 2 === 0 ? grassMeadow : grassBright,
-      i % 2 === 0 ? graniteLight : graniteMid,
-      width,
-      Math.max(2.6, h),
-      8.0,
-      xPos,
-      0,
-      zPos,
-      -0.24,
+      graniteDark,
+      graniteMid,
+      grass,
+      darkShadow,
+      7.2,
+      7.4,
+      3.4,
+      43.2,
+      9.4,
+      z,
+      -0.06,
+      105 + idx,
     );
   }
-  // 农业梯田中央斜穿石阶步道（与梯田 -0.24 rad 倾角完全贴合）
-  for (let i = 0; i < 7; i++) {
-    const zPos = 54 + i * 7.6;
-    const xPos = 15 + i * 2.4;
-    const h = 13.6 - i * 1.72;
-    const seg = box(root, trailMat, 1.7, 0.16, 7.6, xPos, Math.max(2.6, h) + 0.04, zPos);
-    seg.rotation.y = -0.24;
-  }
-  // 经典明信片取景地：东南梯田上缘茅草顶守卫小屋群（Casa del Guardián，对照航拍图最右下角）
-  thatchedIncaHut(root, graniteLight, thatchMat, darkShadow, 7.6, 4.8, 3.4, 48, 8.45, 76, -0.24);
-  thatchedIncaHut(root, graniteMid, thatchMat, darkShadow, 6.2, 4.2, 3.0, 42, 10.16, 68, -0.24);
 
   // =========================================================================
-  // 9. 瓦伊纳比丘（Huayna Picchu）与左侧瓦丘比丘（Huchuy Picchu）双峰
+  // 5. 克制、贴合实景比例的梯田系统（精确锚定热点 [-14, 16, 48]，不喧宾夺主）
+  // =========================================================================
+  // A. 南端前景 5 层农业梯田（z = 42 -> 60，宽幅自然收窄，热点 [-14, 16, 48] 稳落于梯田群正中）
+  for (let i = 0; i < 5; i++) {
+    steppedTerrace(
+      root,
+      i % 2 === 0 ? grassMeadow : grass,
+      i % 2 === 0 ? graniteLight : graniteMid,
+      68 - i * 4.5,
+      14.4 - i * 2.1,
+      5.2,
+      -4 + i * 1.4,
+      0,
+      42.5 + i * 4.4,
+      -0.06,
+    );
+  }
+  // 前景西南角经典茅草顶守卫小屋（Casa del Guardián）+ 邻侧 2 组守卫残墙
+  thatchedIncaHut(root, graniteLight, thatchMat, darkShadow, 6.8, 4.4, 3.2, -26, 14.4, 42.5, 0.08);
+  ruinedStoneBlock(root, graniteMid, graniteDark, grassBright, darkShadow, 10.5, 4.6, 4.0, -9, 14.4, 42.2, -0.04, 121);
+  ruinedStoneBlock(root, graniteLight, graniteDark, grass, darkShadow, 10.0, 4.6, 3.8, 8, 14.4, 41.8, -0.06, 122);
+
+  // B. 西侧紧贴陡崖的 4 层窄幅弧形梯田（点缀西崖，绝不抢占主城视觉重心）
+  for (let i = 0; i < 4; i++) {
+    steppedTerrace(
+      root,
+      i % 2 === 0 ? grass : grassBright,
+      graniteMid,
+      3.2,
+      15.4 - i * 2.3,
+      34 - i * 3.2,
+      -42.5 - i * 2.6,
+      0,
+      8 + i * 1.4,
+      0.12,
+    );
+  }
+
+  // C. 西北鞍部 4 层梯田 + 北端入口残墙与茅草小屋
+  for (let i = 0; i < 4; i++) {
+    steppedTerrace(
+      root,
+      i % 2 === 0 ? grassBright : grass,
+      graniteLight,
+      21 - i * 2.0,
+      18.0 - i * 1.9,
+      4.6,
+      -21 + i * 0.6,
+      0,
+      -34 - i * 4.4,
+      0.16,
+    );
+  }
+  ruinedStoneBlock(root, graniteLight, graniteMid, grass, darkShadow, 10.5, 7.2, 3.7, 13, 11.6, -42, 0.06, 130);
+  thatchedIncaHut(root, graniteMid, thatchMat, darkShadow, 5.8, 4.0, 2.9, 1, 11.6, -44, -0.05);
+
+  // =========================================================================
+  // 6. 瓦伊纳比丘（Huayna Picchu）与左侧瓦丘比丘双峰
   // =========================================================================
   const huayna = new THREE.Group();
-  const mainPeak = new THREE.Mesh(makeAndeanPeakGeo(48, 148, 30, 16, 3), peakMat);
-  mainPeak.position.set(6, 70, -138);
+  const mainPeak = new THREE.Mesh(makeAndeanPeakGeo(42, 132, 30, 16, 3), peakMat);
+  mainPeak.position.set(8, 64, -100);
   mainPeak.userData.skipLines = true;
   huayna.add(mainPeak);
 
-  const leftTwinPeak = new THREE.Mesh(makeAndeanPeakGeo(28, 86, 22, 12, 7), peakMat);
-  leftTwinPeak.position.set(-40, 42, -112);
+  const leftTwinPeak = new THREE.Mesh(makeAndeanPeakGeo(24, 78, 22, 12, 7), peakMat);
+  leftTwinPeak.position.set(-28, 38, -84);
   leftTwinPeak.userData.skipLines = true;
   huayna.add(leftTwinPeak);
 
-  const eastShoulder = new THREE.Mesh(makeAndeanPeakGeo(30, 82, 20, 10, 11), peakCliffMat);
-  eastShoulder.position.set(38, 38, -124);
+  const eastShoulder = new THREE.Mesh(makeAndeanPeakGeo(26, 72, 20, 10, 11), peakCliffMat);
+  eastShoulder.position.set(34, 34, -90);
   eastShoulder.userData.skipLines = true;
   huayna.add(eastShoulder);
 
-  const saddle = new THREE.Mesh(makeAndeanPeakGeo(26, 34, 18, 8, 15), slopeGreen);
-  saddle.position.set(-12, 15, -96);
+  const saddle = new THREE.Mesh(makeAndeanPeakGeo(22, 34, 18, 8, 15), slopeGreen);
+  saddle.position.set(-4, 15, -68);
   saddle.userData.skipLines = true;
   huayna.add(saddle);
 
   root.add(huayna);
 
   // =========================================================================
-  // 10. 山脊崖边云雾林灌木点缀（严格贴合外围低坡脚，不悬浮、不遮挡城内梯田）
+  // 7. 山脊崖边云雾林灌木点缀（严格贴合低坡脚，杜绝悬空）
   // =========================================================================
   const foliageMat = stone(0x2a4e24, 0.94, 0.02);
-  const foliageGeo = new THREE.DodecahedronGeometry(2.8, 1);
-  const foliageCount = 46;
+  const foliageGeo = new THREE.DodecahedronGeometry(2.5, 1);
+  const foliageCount = 40;
   const foliageInst = new THREE.InstancedMesh(foliageGeo, foliageMat, foliageCount);
   const fDummy = new THREE.Object3D();
   let seed = 606;
@@ -781,11 +785,11 @@ export function createMachuPicchu(kit: SurfaceKit) {
   };
   for (let i = 0; i < foliageCount; i++) {
     const side = i % 2 === 0 ? -1 : 1;
-    const z = -76 + (i / foliageCount) * 145 + (rand() - 0.5) * 6;
-    const x = side < 0 ? -56 - rand() * 14 : 52 + rand() * 16;
-    const s = 0.85 + rand() * 0.85;
-    fDummy.position.set(x, 1.4 + rand() * 3.6, z);
-    fDummy.scale.set(s * 1.3, s * 0.82, s * 1.3);
+    const z = -50 + (i / foliageCount) * 90 + (rand() - 0.5) * 6;
+    const x = side < 0 ? -48 - rand() * 12 : 48 + rand() * 12;
+    const s = 0.75 + rand() * 0.8;
+    fDummy.position.set(x, 1.4 + rand() * 3.2, z);
+    fDummy.scale.set(s * 1.25, s * 0.85, s * 1.25);
     fDummy.updateMatrix();
     foliageInst.setMatrixAt(i, fDummy.matrix);
   }
@@ -794,12 +798,12 @@ export function createMachuPicchu(kit: SurfaceKit) {
   root.add(foliageInst);
 
   // =========================================================================
-  // 11. 静谧星夜模式（暗夜保护：安第斯冷银蓝月光塑造梯田与圣山剪影）
+  // 8. 静谧星夜模式（暗夜保护：安第斯冷银蓝月光塑造梯田与圣山剪影）
   // =========================================================================
   const plazaWarm = new THREE.PointLight(0xffcb7d, 0, 140, 1.65);
   plazaWarm.position.set(0, 34, 4);
-  const moonRim = new THREE.PointLight(0xa8ccff, 0, 260, 1.65);
-  moonRim.position.set(16, 138, -76);
+  const moonRim = new THREE.PointLight(0xa8ccff, 0, 240, 1.65);
+  moonRim.position.set(16, 128, -56);
   root.add(plazaWarm, moonRim);
 
   root.userData.setNightMode = (isNight: boolean) => {
