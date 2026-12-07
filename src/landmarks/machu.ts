@@ -283,39 +283,6 @@ function ruinedStoneBlock(
 }
 
 /**
- * 茅草顶守卫小屋 / 登山口印加小屋
- */
-function thatchedIncaHut(
-  parent: THREE.Object3D,
-  wallMat: Mat,
-  thatchMat: Mat,
-  darkMat: Mat,
-  w: number,
-  d: number,
-  h: number,
-  x: number,
-  y: number,
-  z: number,
-  rotY: number,
-) {
-  const g = new THREE.Group();
-  box(g, wallMat, w, h, d, 0, 0, 0);
-  const door = new THREE.Mesh(trapDoorGeo(1.1, 0.8, 1.8, 0.25), darkMat);
-  door.position.set(0, 0.9, d / 2 + 0.04);
-  g.add(door);
-  const roofH = h * 0.78;
-  const roofGeo = new THREE.ConeGeometry(Math.hypot(w, d) * 0.58, roofH, 4);
-  roofGeo.rotateY(Math.PI / 4);
-  roofGeo.scale(w / Math.max(w, d), 1, d / Math.max(w, d));
-  const roof = new THREE.Mesh(roofGeo, thatchMat);
-  roof.position.set(0, h + roofH / 2 - 0.15, 0);
-  g.add(roof);
-  g.position.set(x, y, z);
-  g.rotation.y = rotY;
-  parent.add(g);
-}
-
-/**
  * 带印加花岗岩挡土墙的绿草梯田层
  */
 function steppedTerrace(
@@ -443,7 +410,6 @@ export function createMachuPicchu(kit: SurfaceKit) {
   const graniteMid = makeGraniteMat(0xbcb8ab, 0.91, 0.7);
   const graniteDark = makeGraniteMat(0x9b978b, 0.94, 0.76);
   const darkShadow = stone(0x36352e, 0.96, 0.02);
-  const thatchMat = stone(0x8c7b56, 0.95, 0.02);
   const trunkMat = stone(0x524231, 0.94, 0.02);
   const canopyMat = stone(0x365f2b, 0.92, 0.02);
   const slopeGreen = mapped(kit.grass, { color: 0x3b5b2a, roughness: 0.95, metersPerTile: 12, bumpScale: 0.5 });
@@ -705,8 +671,8 @@ export function createMachuPicchu(kit: SurfaceKit) {
       -0.06,
     );
   }
-  // 前景西南角经典茅草顶守卫小屋（Casa del Guardián）+ 邻侧 2 组守卫残墙
-  thatchedIncaHut(root, graniteLight, thatchMat, darkShadow, 6.8, 4.4, 3.2, -26, 14.4, 42.5, 0.08);
+  // 前景西南角守卫屋遗迹（无屋顶断壁残墙）+ 邻侧 2 组守卫残墙
+  ruinedStoneBlock(root, graniteLight, graniteMid, grass, darkShadow, 7.2, 4.8, 3.6, -26, 14.4, 42.5, 0.08, 120);
   ruinedStoneBlock(root, graniteMid, graniteDark, grassBright, darkShadow, 10.5, 4.6, 4.0, -9, 14.4, 42.2, -0.04, 121);
   ruinedStoneBlock(root, graniteLight, graniteDark, grass, darkShadow, 10.0, 4.6, 3.8, 8, 14.4, 41.8, -0.06, 122);
 
@@ -742,7 +708,7 @@ export function createMachuPicchu(kit: SurfaceKit) {
     );
   }
   ruinedStoneBlock(root, graniteLight, graniteMid, grass, darkShadow, 10.5, 7.2, 3.7, 13, 11.6, -42, 0.06, 130);
-  thatchedIncaHut(root, graniteMid, thatchMat, darkShadow, 5.8, 4.0, 2.9, 1, 11.6, -44, -0.05);
+  ruinedStoneBlock(root, graniteMid, graniteLight, grassBright, darkShadow, 6.6, 4.6, 3.3, 1, 11.6, -44, -0.05, 131);
 
   // =========================================================================
   // 6. 瓦伊纳比丘（Huayna Picchu）与左侧瓦丘比丘双峰
