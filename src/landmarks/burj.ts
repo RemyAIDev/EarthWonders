@@ -583,18 +583,27 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
     return mesh;
   };
 
-  const addTerraceCap = (contour: ContourPoint[], yTop: number, ang: number, thickness = 0.75) => {
-    const capGeo = buildContourCapGeometry(contour, thickness, 0.996);
+  const addTerraceCap = (
+    contour: ContourPoint[],
+    yTop: number,
+    ang: number,
+    thickness = 0.75,
+    yStagger = 0,
+  ) => {
+    const capY = yTop + yStagger;
+    // 单层屋顶盖板（唯一水平顶面，彻底杜绝双盖板共面 Z-fighting 闪烁）
+    const capGeo = buildContourCapGeometry(contour, thickness, 0.997);
     const cap = new THREE.Mesh(capGeo, terraceRoofMatDay);
-    cap.position.y = yTop - thickness;
+    cap.position.y = capY - thickness;
     cap.rotation.y = ang;
     cap.userData.keepUv = true;
     roofMeshes.push(cap);
     group.add(cap);
 
-    const rimGeo = buildContourCapGeometry(contour, 0.55, 1.005);
+    // 退台外缘采用空心竖向金属女儿墙压顶（无水平顶面与屋顶共面重叠）
+    const rimContour = contour.map((pt) => ({ x: pt.x * 1.005, z: pt.z * 1.005, crease: pt.crease }));
+    const rimGeo = buildWingWallGeometry(rimContour, capY - 0.62, capY + 0.24, 18.0, 4.0, 0);
     const rim = new THREE.Mesh(rimGeo, trimMatDay);
-    rim.position.y = yTop - 0.55;
     rim.rotation.y = ang;
     rim.userData.keepUv = true;
     trimMeshes.push(rim);
@@ -616,7 +625,7 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
       const st = podiumSteps[s];
       const contour = buildScallopedWingContour(st.reach, st.halfW);
       addCustomWall(contour, st.yBot, st.yTop, ang, false, w * 11 + s * 5);
-      addTerraceCap(contour, st.yTop, ang, 0.85);
+      addTerraceCap(contour, st.yTop, ang, 0.85, w * 0.08);
     }
   }
 
@@ -634,7 +643,7 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
     addTerraceCap(pContour, spec.h, vAng, 0.75);
 
     // 底层深灰石材基座台地（贴地 1.4 m）
-    const plinthGeo = buildContourCapGeometry(buildScallopedWingContour(spec.reach + 4.5, spec.halfW + 2.2), 1.4, 1.0);
+    const plinthGeo = buildContourCapGeometry(buildScallopedWingContour(spec.reach + 4.5, spec.halfW + 2.2), 1.35 + idx * 0.08, 1.0);
     const plinth = new THREE.Mesh(plinthGeo, podiumStoneMatDay);
     plinth.position.y = 0;
     plinth.rotation.y = vAng;
@@ -649,7 +658,7 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
   const coreSegments: Array<[number, number, number, number]> = [
     [10.8, 12.0, 280, 0],
     [8.2, 10.8, 210, 280],
-    [6.6, 8.2, 96, 490],
+    [6.6, 8.2, 95.4, 490],
   ];
   for (const [rTop, rBot, h, yBot] of coreSegments) {
     const coreGeo = new THREE.CylinderGeometry(rTop, rBot, h, 6);
@@ -725,7 +734,7 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
 
       const stepsBackNext = !nextTier || nextTier.reaches[w] < reach - 0.5;
       if (stepsBackNext) {
-        addTerraceCap(contour, tier.yTop, ang, 0.7);
+        addTerraceCap(contour, tier.yTop, ang, 0.7, w * 0.08);
       }
 
       // 夜间翼尖鼻脊克制流光灯带
@@ -777,7 +786,7 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
       new THREE.CylinderGeometry(st.halfW * 1.65, st.halfW * 1.65, 1.1, 12),
       trimMatDay,
     );
-    collar.position.y = st.yTop - 0.55;
+    collar.position.y = st.yTop - 0.75;
     trimMeshes.push(collar);
     group.add(collar);
   }
