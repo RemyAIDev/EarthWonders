@@ -98,18 +98,43 @@ function makeGrandeArcheWindowTexture(
   const floorH = h / floors;
   const colW = w / cols;
 
+  // 深夜巴黎商务区办公套间伪随机组团亮灯（约 24% 亮灯率，彻底告别 75% 惨白灯箱感）
+  const litSuite: number[][] = Array.from({ length: floors }, () => Array(cols).fill(0));
+  if (isNight) {
+    let seed = floors * 911 + cols * 353 + 17;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    for (let f = 0; f < floors; f++) {
+      const groups = rand() < 0.78 ? 1 + Math.floor(rand() * 2) : 0;
+      for (let gp = 0; gp < groups; gp++) {
+        const start = Math.floor(rand() * cols);
+        const span = 2 + Math.floor(rand() * 3);
+        const tone = rand() < 0.58 ? 1 : rand() < 0.85 ? 2 : 3; // 1:暖白 2:柔金 3:冷白办公
+        for (let k = 0; k < span; k++) {
+          litSuite[f][(start + k) % cols] = tone;
+        }
+      }
+      for (let col = 0; col < cols; col++) {
+        if (litSuite[f][col] === 0 && rand() < 0.05) {
+          litSuite[f][col] = rand() < 0.7 ? 2 : 3;
+        }
+      }
+    }
+  }
+
   for (let f = 0; f < floors; f++) {
     const y = f * floorH;
     for (let col = 0; col < cols; col++) {
       const x = col * colW;
       if (isNight) {
-        const lit = (f * 7 + col * 13) % 4 !== 0;
-        if (lit) {
-          const warm = (f + col) % 3 === 0;
-          g.fillStyle = warm ? "#fef08a" : "#fed7aa";
+        const tone = litSuite[f][col];
+        if (tone > 0) {
+          g.fillStyle = tone === 1 ? "#fce7a2" : tone === 2 ? "#f6c98e" : "#cfe4ff";
           g.fillRect(x + 2.2, y + 2.2, colW - 4.4, floorH - 4.4);
         } else {
-          g.fillStyle = "#1e293b";
+          g.fillStyle = "#111927";
           g.fillRect(x + 2.2, y + 2.2, colW - 4.4, floorH - 4.4);
         }
       } else {
@@ -443,7 +468,7 @@ export function createGrandeArche(_kit: SurfaceKit) {
     metalness: 0.1,
     emissiveMap: winNightTex,
     emissive: 0xffffff,
-    emissiveIntensity: 0.95,
+    emissiveIntensity: 0.82,
   });
 
   const steelMat = new THREE.MeshStandardMaterial({

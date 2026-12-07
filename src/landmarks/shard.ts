@@ -64,9 +64,9 @@ function makeShardPartialRoomsNightTexture(): THREE.CanvasTexture {
     return (seed - 1) / 2147483646;
   };
 
-  // 底部 79% 为 0–244.3m（72 层）实体使用区，每层精细水平窗带 + 层间实体楼板暗缝
+  // 底部 79% 为 0–244.3m（72 层）实体使用区：校准为 16 列宽幅开间，避免高层收窄处窗格过密
   const floors = 72;
-  const cols = 28;
+  const cols = 16;
   const floorH = (h * 0.79) / floors;
   const colW = w / cols;
 
@@ -74,28 +74,28 @@ function makeShardPartialRoomsNightTexture(): THREE.CanvasTexture {
     // 设备层暗带（29-30 层、66-67 层）
     if (f === 28 || f === 29 || f === 65 || f === 66) continue;
     const y = h - (f + 1) * floorH;
-    // 31-33 餐厅、34-52 香格里拉酒店、68-71 观景层适度偏亮，其余办公/公寓稀疏点亮
+    // 克制深夜亮灯率（与默迪卡 118 等超高层夜景密度协调一致）：办公/公寓 11%、酒店 19%、餐厅/观景 24%
     const prob =
       f >= 30 && f <= 33
-        ? 0.36
+        ? 0.24
         : f >= 34 && f <= 52
-          ? 0.28
+          ? 0.19
           : f >= 68
-            ? 0.34
-            : 0.16;
+            ? 0.24
+            : 0.11;
 
     for (let col = 0; col < cols; col++) {
       if (rand() < prob) {
-        const span = rand() < 0.38 ? 2 : 1;
+        const span = rand() < 0.32 ? 2 : 1;
         const r = rand();
         g.fillStyle =
           r < 0.62
-            ? "rgba(255, 210, 130, 0.95)"
+            ? "rgba(255, 212, 138, 0.88)"
             : r < 0.88
-              ? "rgba(255, 244, 218, 0.90)"
-              : "rgba(196, 232, 255, 0.82)";
-        const winH = Math.max(2.0, floorH * 0.48);
-        g.fillRect(col * colW + 2, y + floorH * 0.28, colW * span - 4, winH);
+              ? "rgba(255, 242, 216, 0.82)"
+              : "rgba(196, 230, 255, 0.76)";
+        const winH = Math.max(2.0, floorH * 0.44);
+        g.fillRect(col * colW + 3, y + floorH * 0.3, colW * span - 6, winH);
         if (span === 2) col++;
       }
     }
@@ -127,7 +127,7 @@ function makeBackpackNightTexture(): THREE.CanvasTexture {
   };
   const startY = Math.floor(h * 0.18);
   const floors = 19;
-  const cols = 16;
+  const cols = 10;
   const fh = (h - startY) / floors;
   const cw = w / cols;
   for (let f = 0; f < floors; f++) {
@@ -494,11 +494,11 @@ export function createTheShard(_kit: SurfaceKit): THREE.Group {
 
   root.userData.setNightMode = (isNight: boolean) => {
     bodyGlassMat.color.setHex(isNight ? 0x162436 : 0xdff1ff);
-    bodyGlassMat.emissiveIntensity = isNight ? 1.55 : 0.0;
+    bodyGlassMat.emissiveIntensity = isNight ? 1.18 : 0.0;
     shardFacetMat.color.setHex(isNight ? 0x1a2a3e : 0xe4f3ff);
-    shardFacetMat.emissiveIntensity = isNight ? 1.45 : 0.0;
+    shardFacetMat.emissiveIntensity = isNight ? 1.12 : 0.0;
     backpackMat.color.setHex(isNight ? 0x182636 : 0xdceeff);
-    backpackMat.emissiveIntensity = isNight ? 1.35 : 0.0;
+    backpackMat.emissiveIntensity = isNight ? 1.05 : 0.0;
     spireGlassMat.emissiveIntensity = isNight ? 1.35 : 0.0;
     spireGlassMat.opacity = isNight ? 0.72 : 0.62;
     steelDiagridMat.emissiveIntensity = isNight ? 1.1 : 0.0;

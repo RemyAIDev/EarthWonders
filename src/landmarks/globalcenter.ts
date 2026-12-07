@@ -257,18 +257,27 @@ function makePodiumTexture(isNight: boolean): THREE.CanvasTexture {
   g.fillStyle = isNight ? "#0d1320" : "#eef2f6";
   g.fillRect(0, 0, w, h);
 
-  // 上下两层干净横向商业窗带
+  // 上下两层商业裙楼窗带（夜间约 34% 商铺与门厅非周期亮灯，消除机械 67% 过亮重复感）
+  let pSeed = 8842;
+  const pRand = () => {
+    pSeed = (pSeed * 16807) % 2147483647;
+    return (pSeed - 1) / 2147483646;
+  };
   for (const wy of [22, 74]) {
     g.fillStyle = isNight ? "#111927" : "#26496b";
     g.fillRect(0, wy, w, 34);
-    for (let x = 0; x < w; x += 24) {
+    for (let x = 0; x < w; x += 32) {
       if (isNight) {
-        const lit = (x / 24 + wy) % 3 !== 0;
-        g.fillStyle = lit ? "rgba(255, 226, 170, 0.72)" : "#080d16";
-        g.fillRect(x + 2, wy + 4, 20, 26);
+        const r = pRand();
+        if (r < 0.34) {
+          g.fillStyle = r < 0.24 ? "rgba(255, 222, 162, 0.78)" : "rgba(202, 228, 255, 0.62)";
+        } else {
+          g.fillStyle = "#080d16";
+        }
+        g.fillRect(x + 2.5, wy + 4, 27, 26);
       } else {
         g.fillStyle = "rgba(186, 224, 248, 0.35)";
-        g.fillRect(x + 2, wy + 2, 18, 28);
+        g.fillRect(x + 2.5, wy + 2, 26, 28);
       }
     }
   }
@@ -281,7 +290,7 @@ function makePodiumTexture(isNight: boolean): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.repeat.set(10, 1);
+  tex.repeat.set(6, 1);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }

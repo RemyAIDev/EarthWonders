@@ -16,19 +16,20 @@ function hash2(a: number, b: number): number {
  * - 日间：经典香槟银白横向阳台挑板 + 清透蓝灰玻璃幕墙
  * - 夜间：深邃黑曜石夜蓝玻璃 + 自然随机散落的暖金/柔白客房内透灯光
  */
-function makeMbsFacadeTexture(night: boolean, floors = 32): THREE.CanvasTexture | null {
+function makeMbsFacadeTexture(night: boolean, floors = 40): THREE.CanvasTexture | null {
   if (typeof document === "undefined") return null;
   const cv = document.createElement("canvas");
+  const texH = floors > 20 ? 1024 : 512;
   cv.width = 512;
-  cv.height = 512;
+  cv.height = texH;
   const ctx = cv.getContext("2d");
   if (!ctx) return null;
 
   ctx.fillStyle = night ? "#0b111a" : "#8aa4b8";
-  ctx.fillRect(0, 0, 512, 512);
+  ctx.fillRect(0, 0, 512, texH);
 
-  const cols = 18;
-  const fh = 512 / floors;
+  const cols = 22;
+  const fh = texH / floors;
   const cw = 512 / cols;
 
   for (let f = 0; f < floors; f++) {
@@ -426,10 +427,10 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
   root.name = "marinabaysands";
 
-  const upperDayTex = makeMbsFacadeTexture(false, 28);
-  const upperNightTex = makeMbsFacadeTexture(true, 28);
-  const lowerDayTex = makeMbsFacadeTexture(false, 8);
-  const lowerNightTex = makeMbsFacadeTexture(true, 8);
+  const upperDayTex = makeMbsFacadeTexture(false, 31);
+  const upperNightTex = makeMbsFacadeTexture(true, 31);
+  const lowerDayTex = makeMbsFacadeTexture(false, 5);
+  const lowerNightTex = makeMbsFacadeTexture(true, 5);
   const poolTex = makePoolWaterTexture();
 
   const upperFacadeMat = new THREE.MeshStandardMaterial({
