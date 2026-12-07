@@ -177,6 +177,9 @@ export function t(
  * 声明式 DOM 国际化刷新：扫描 data-i18n / data-i18n-title / data-i18n-aria-label / data-i18n-placeholder
  */
 export function applyDomI18n(root: ParentNode = document): void {
+  if (typeof document !== "undefined") {
+    delete document.documentElement.dataset.i18nPending;
+  }
   root.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => {
     const key = el.dataset.i18n as UiMessageKey | undefined;
     if (key) el.textContent = t(key);
@@ -261,9 +264,8 @@ export function getWonderSecondaryName(
   wonder: { id: string; nameZh: string; nameEn: string },
   locale: LocaleCode = getLocale(),
 ): string {
-  if (locale === "zh-CN") return wonder.nameEn;
-  if (locale === "ja") return wonder.nameEn;
-  return wonder.nameZh;
+  if (locale === "zh-CN" || locale === "ja") return wonder.nameEn;
+  return "";
 }
 
 export function getLocalizedWonder<
@@ -328,7 +330,7 @@ export function getLocalizedHotspot<
   const override = locale === "zh-CN" ? undefined : hotspotBundles[locale]?.[hotspot.id];
   return {
     name: getHotspotDisplayName(hotspot, locale),
-    secondaryName: locale === "zh-CN" ? hotspot.nameEn : locale === "ja" ? hotspot.nameEn : hotspot.nameZh,
+    secondaryName: locale === "zh-CN" || locale === "ja" ? hotspot.nameEn : "",
     category: getHotspotCategoryLabel(hotspot.category, locale),
     summary: override?.summary ?? hotspot.summary,
     description: override?.description ?? hotspot.description,
@@ -346,6 +348,10 @@ export function getHotspotCategoryLabel(rawCategory: string, locale: LocaleCode 
       return t("hotspot.cat.history", undefined, locale);
     case "隐秘空间":
       return t("hotspot.cat.secret", undefined, locale);
+    case "考古之谜":
+      return t("hotspot.cat.archaeology", undefined, locale);
+    case "军事奇迹":
+      return t("hotspot.cat.military", undefined, locale);
     default:
       return rawCategory;
   }

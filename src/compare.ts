@@ -371,7 +371,7 @@ function renderPresets(): void {
     btn.type = "button";
     btn.className = "pill-btn";
     btn.textContent = t(preset.labelKey);
-    btn.title = preset.description;
+    btn.title = preset.ids.map((id) => { const w = wonderById.get(id); return w ? getWonderDisplayName(w) : id; }).join(" · ");
     if (preset.ids.join(",") === key) {
       btn.classList.add("active");
     }

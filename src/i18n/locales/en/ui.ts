@@ -58,6 +58,7 @@ export const UI_EN: UiMessages = {
   "detail.photoAria": "3D model vs real photo comparison",
   "detail.photoHeadingLeft": "Photo Reference",
   "detail.photoHeadingRight": "3D Model · Real Photo",
+  "detail.photoAlt": "Real photo of {name}",
   "detail.photoError": "{credit} · Photo unavailable, click to open source",
 
   "hotspot.layerAria": "Interactive architectural hotspots",
@@ -67,6 +68,8 @@ export const UI_EN: UiMessages = {
   "hotspot.cat.wonder": "Architectural Wonder",
   "hotspot.cat.engineering": "Engineering",
   "hotspot.cat.history": "History & Legend",
+  "hotspot.cat.archaeology": "Archaeological Mystery",
+  "hotspot.cat.military": "Military Marvel",
   "hotspot.cat.secret": "Hidden Space",
 
   "dock.aria": "Solar lighting and camera controls",

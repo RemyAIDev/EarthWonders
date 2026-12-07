@@ -58,6 +58,7 @@ export const UI_JA: UiMessages = {
   "detail.photoAria": "3Dモデルと実景写真の比較",
   "detail.photoHeadingLeft": "実景比較",
   "detail.photoHeadingRight": "3Dモデル · 実景写真",
+  "detail.photoAlt": "{name} の実景写真",
   "detail.photoError": "{credit} · 画像を読み込めませんでした（クリックで出典を開く）",
 
   "hotspot.layerAria": "建築ディテール・ホットスポット",
@@ -67,6 +68,8 @@ export const UI_JA: UiMessages = {
   "hotspot.cat.wonder": "建築の驚異",
   "hotspot.cat.engineering": "工学技術",
   "hotspot.cat.history": "歴史と伝承",
+  "hotspot.cat.archaeology": "考古学の謎",
+  "hotspot.cat.military": "軍事遺産",
   "hotspot.cat.secret": "内部空間",
 
   "dock.aria": "太陽光・カメラ操作",

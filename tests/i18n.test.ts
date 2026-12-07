@@ -8,6 +8,7 @@ import { HOTSPOTS_JA } from "../src/i18n/locales/ja/hotspots";
 import {
   DEFAULT_LOCALE,
   formatPhotoCredit,
+  getHotspotCategoryLabel,
   LOCALE_REGISTRY,
   UI_DICTIONARIES,
   detectInitialLocale,
@@ -133,6 +134,19 @@ describe("I18n Architecture & Multi-Script Layout Budgets", () => {
       expect(ja.summary.trim().length, `Empty ja summary for ${hs.id}`).toBeGreaterThan(8);
       expect(ja.description.trim().length, `Empty ja description for ${hs.id}`).toBeGreaterThan(15);
       expect(ja.funFact.trim().length, `Empty ja funFact for ${hs.id}`).toBeGreaterThan(8);
+    }
+  });
+
+  it("translates every hotspot category (all 6 categories) cleanly into English and Japanese with zero CJK leaks in en", () => {
+    const allHotspots = Object.values(LANDMARK_HOTSPOTS).flat();
+    const uniqueCats = Array.from(new Set(allHotspots.map((h) => h.category)));
+    expect(uniqueCats.length).toBeGreaterThanOrEqual(6);
+    for (const cat of uniqueCats) {
+      const en = getHotspotCategoryLabel(cat, "en");
+      const ja = getHotspotCategoryLabel(cat, "ja");
+      expect(/[\u4e00-\u9fff]/.test(en), `Unmapped hotspot category in en: ${cat} -> ${en}`).toBe(false);
+      expect(en.trim().length).toBeGreaterThan(0);
+      expect(ja.trim().length).toBeGreaterThan(0);
     }
   });
 });

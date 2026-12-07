@@ -223,7 +223,10 @@ export class HotspotManager {
     const loc = getLocalizedHotspot(hotspot);
     if (badgeEl) badgeEl.textContent = loc.category;
     if (titleZhEl) titleZhEl.textContent = loc.name;
-    if (titleEnEl) titleEnEl.textContent = loc.secondaryName;
+    if (titleEnEl) {
+      titleEnEl.textContent = loc.secondaryName;
+      (titleEnEl as HTMLElement).style.display = loc.secondaryName ? "" : "none";
+    }
     if (summaryEl) summaryEl.textContent = loc.summary;
     if (descEl) descEl.textContent = loc.description;
     if (factEl) factEl.textContent = loc.funFact;

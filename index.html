@@ -26,6 +26,19 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate icon" href="/favicon.ico" />
     <link rel="stylesheet" href="/src/styles.css" />
+    <style>html[data-i18n-pending] body { opacity: 0; } body { transition: opacity 0.12s ease; }</style>
+    <script>
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search).get("lang");
+          var raw = q || localStorage.getItem("ew_locale") || (navigator.languages && navigator.languages[0]) || navigator.language || "en";
+          var low = String(raw).toLowerCase();
+          if (low.indexOf("zh") === 0 || low.indexOf("ja") === 0) {
+            document.documentElement.dataset.i18nPending = "1";
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="app">

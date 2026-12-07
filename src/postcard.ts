@@ -189,7 +189,7 @@ export function generatePostcard(options: PostcardCaptureOptions): HTMLCanvasEle
   ctx.fillStyle = "#94a3b8";
   drawFittedText(
     ctx,
-    `${locWonder.secondaryName.toUpperCase()} · ${locWonder.completed}`,
+    locWonder.secondaryName ? `${locWonder.secondaryName.toUpperCase()} · ${locWonder.completed}` : locWonder.completed,
     padding,
     textStartY + 64,
     leftMaxWidth,

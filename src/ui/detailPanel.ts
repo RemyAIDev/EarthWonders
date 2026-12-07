@@ -123,7 +123,7 @@ export class DetailPanelController {
       detailKicker.textContent = `${String(wonder.index).padStart(2, "0")} / ${String(WONDERS.length).padStart(2, "0")} · ${loc.completed}`;
     }
     if (detailTitle) detailTitle.textContent = loc.name;
-    if (detailEn) detailEn.textContent = `${loc.secondaryName} · ${loc.place}`;
+    if (detailEn) detailEn.textContent = loc.secondaryName ? `${loc.secondaryName} · ${loc.place}` : loc.place;
     if (detailBlurb) detailBlurb.textContent = loc.blurb;
 
     // 渲染技术与工程规格参数 (Specs)
@@ -163,7 +163,7 @@ export class DetailPanelController {
     if (comparisonEl && comparisonImage && comparisonSource && comparisonCredit) {
       if (photo) {
         comparisonImage.classList.remove("image-unavailable");
-        comparisonImage.alt = photo.alt;
+        comparisonImage.alt = t("detail.photoAlt", { name: loc.name });
         comparisonSource.href = photo.page;
         comparisonCredit.textContent = formatPhotoCredit(photo.credit);
 

@@ -77,6 +77,7 @@ export interface UiMessages {
   "detail.photoHeadingLeft": string;
   "detail.photoHeadingRight": string;
   "detail.photoError": string;
+  "detail.photoAlt": string;
 
   // Hotspot Card
   "hotspot.layerAria": string;
@@ -87,6 +88,8 @@ export interface UiMessages {
   "hotspot.cat.engineering": string;
   "hotspot.cat.history": string;
   "hotspot.cat.secret": string;
+  "hotspot.cat.archaeology": string;
+  "hotspot.cat.military": string;
 
   // Solar & Orbit Dock
   "dock.aria": string;

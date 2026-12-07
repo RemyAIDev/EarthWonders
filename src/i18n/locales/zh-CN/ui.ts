@@ -58,6 +58,7 @@ export const UI_ZH_CN: UiMessages = {
   "detail.photoAria": "模型与实景照片对比",
   "detail.photoHeadingLeft": "实景对照",
   "detail.photoHeadingRight": "3D 模型 · 实际照片",
+  "detail.photoAlt": "{name} 实景照片",
   "detail.photoError": "{credit} · 照片加载失败，可打开来源页面查看",
 
   "hotspot.layerAria": "建筑关键构件热点",
@@ -67,6 +68,8 @@ export const UI_ZH_CN: UiMessages = {
   "hotspot.cat.wonder": "建筑奇观",
   "hotspot.cat.engineering": "工程智慧",
   "hotspot.cat.history": "历史传奇",
+  "hotspot.cat.archaeology": "考古之谜",
+  "hotspot.cat.military": "军事奇迹",
   "hotspot.cat.secret": "隐秘空间",
 
   "dock.aria": "昼夜光影与航拍控制",
