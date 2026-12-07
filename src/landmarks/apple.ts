@@ -6,11 +6,11 @@ import { type SurfaceKit } from "../surfaces";
  */
 function makeAppleParkWindowTexture(isNight: boolean): THREE.CanvasTexture {
   const floors = 4;
-  const cols = 64;
-  const cellW = 16;
-  const cellH = 32;
-  const w = cols * cellW; // 1024
-  const h = floors * cellH; // 128
+  const cols = 40; // 搭配 repeat(9, 1) -> 全环 1,448m 共 360 块约 4.0m 宽幅巨型曲面玻璃
+  const cellW = 24;
+  const cellH = 40;
+  const w = cols * cellW; // 960
+  const h = floors * cellH; // 160
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
@@ -19,34 +19,56 @@ function makeAppleParkWindowTexture(isNight: boolean): THREE.CanvasTexture {
   g.fillStyle = isNight ? "#0a0f18" : "#c8d9e8";
   g.fillRect(0, 0, w, h);
 
+  // 夜间办公区成组暖光（约 24% 亮灯率，避免整环 50% 过满与机械周期感）
+  const litMask: number[][] = Array.from({ length: floors }, () => Array(cols).fill(0));
+  if (isNight) {
+    let seed = 2017;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    for (let f = 0; f < floors; f++) {
+      const clusters = 2 + Math.floor(rand() * 2);
+      for (let cl = 0; cl < clusters; cl++) {
+        const start = Math.floor(rand() * cols);
+        const span = 2 + Math.floor(rand() * 3);
+        const tone = rand() < 0.65 ? 1 : 2;
+        for (let k = 0; k < span; k++) {
+          litMask[f][(start + k) % cols] = tone;
+        }
+      }
+      for (let i = 0; i < cols; i++) {
+        if (litMask[f][i] === 0 && rand() < 0.04) litMask[f][i] = 2;
+      }
+    }
+  }
+
   for (let f = 0; f < floors; f++) {
     const y0 = f * cellH;
 
     // 显著的纯白水平层间檐板
-    g.fillStyle = isNight ? "#1c2638" : "#ffffff";
-    g.fillRect(0, y0 + cellH - 6, w, 6);
+    g.fillStyle = isNight ? "#1a2436" : "#ffffff";
+    g.fillRect(0, y0 + cellH - 7, w, 7);
 
     for (let i = 0; i < cols; i++) {
       const x0 = i * cellW;
-      const wx = x0 + 1;
+      const wx = x0 + 1.5;
       const wy = y0 + 2;
-      const ww = cellW - 2;
-      const wh = cellH - 8;
+      const ww = cellW - 3;
+      const wh = cellH - 9;
 
       if (isNight) {
-        const lit = ((f * 13 + i * 7) % 10) > 4;
-        if (lit) {
-          const warm = (f * 5 + i * 3) % 2 === 0;
-          g.fillStyle = warm ? "#ffe5a3" : "#fff1cc";
+        const tone = litMask[f][i];
+        if (tone > 0) {
+          g.fillStyle = tone === 1 ? "#ffe6a8" : "#f3d594";
           g.fillRect(wx, wy, ww, wh);
-          g.fillStyle = "rgba(15, 23, 42, 0.35)";
-          g.fillRect(wx + ww / 2 - 1, wy, 2, wh);
+          g.fillStyle = "rgba(15, 23, 42, 0.28)";
+          g.fillRect(wx + ww / 2 - 0.8, wy, 1.6, wh);
         } else {
-          g.fillStyle = "#0e1522";
+          g.fillStyle = "#0d1420";
           g.fillRect(wx, wy, ww, wh);
         }
       } else {
-        // 日景：清透银白蓝玻璃反射天空质感（绝不发黑）
         const grad = g.createLinearGradient(0, wy, 0, wy + wh);
         grad.addColorStop(0, "#e2f0fc");
         grad.addColorStop(0.45, "#9ec5e6");
@@ -63,7 +85,7 @@ function makeAppleParkWindowTexture(isNight: boolean): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.repeat.set(12, 1);
+  tex.repeat.set(9, 1);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -210,7 +232,7 @@ export function createApplePark(_kit: SurfaceKit): THREE.Group {
     color: 0x162030,
     emissive: new THREE.Color(0xffe6a3),
     emissiveMap: nightTex,
-    emissiveIntensity: 1.15,
+    emissiveIntensity: 0.92,
     roughness: 0.35,
     metalness: 0.1,
     side: THREE.DoubleSide,

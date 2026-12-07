@@ -3,53 +3,87 @@ import { mapped, type SurfaceKit } from "../surfaces";
 
 function makePentagonWindowTexture(isNight: boolean): THREE.CanvasTexture {
   const floors = 5;
-  const cols = 36;
-  const cellW = 16;
-  const cellH = 28;
-  const w = cols * cellW;
-  const h = floors * cellH;
+  const cols = 24; // 搭配每 74m 一块平铺 -> 外环 281m 单边约 91 扇窗（窗距 ~3.08m，贴合实景 92~96 扇窗）
+  const cellW = 32;
+  const cellH = 48;
+  const w = cols * cellW; // 768
+  const h = floors * cellH; // 240
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
   const g = c.getContext("2d")!;
 
-  g.fillStyle = isNight ? "#111622" : "#c5bfb0";
+  g.fillStyle = isNight ? "#111622" : "#c7c0b0";
   g.fillRect(0, 0, w, h);
+
+  // 为深夜值班办公室生成非周期组团亮灯掩码（每层 1~2 组 2~3 连窗，总亮灯率约 17%）
+  const litMask: boolean[][] = Array.from({ length: floors }, () => Array(cols).fill(false));
+  const warmMask: boolean[][] = Array.from({ length: floors }, () => Array(cols).fill(true));
+  if (isNight) {
+    let seed = 5173;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    for (let f = 0; f < floors; f++) {
+      const clusters = 1 + Math.floor(rand() * 2);
+      for (let cl = 0; cl < clusters; cl++) {
+        const start = Math.floor(rand() * cols);
+        const span = 2 + Math.floor(rand() * 2);
+        const isWarm = rand() < 0.72;
+        for (let k = 0; k < span; k++) {
+          const ci = (start + k) % cols;
+          litMask[f][ci] = true;
+          warmMask[f][ci] = isWarm;
+        }
+      }
+      // 零星单窗值班灯
+      for (let i = 0; i < cols; i++) {
+        if (!litMask[f][i] && rand() < 0.05) {
+          litMask[f][i] = true;
+          warmMask[f][i] = rand() < 0.7;
+        }
+      }
+    }
+  }
 
   for (let f = 0; f < floors; f++) {
     const y0 = f * cellH;
-    g.fillStyle = isNight ? "#0b0f18" : "#a59e8e";
-    g.fillRect(0, y0 + cellH - 4, w, 4);
-
-    g.fillStyle = isNight ? "#182030" : "#b0a898";
-    g.fillRect(0, y0 + 2, w, 2);
+    // 印第安纳石灰岩楼层水平檐线与窗台线脚
+    g.fillStyle = isNight ? "#0b0f18" : "#a8a190";
+    g.fillRect(0, y0 + cellH - 6, w, 6);
+    g.fillStyle = isNight ? "#182030" : "#d6d0c1";
+    g.fillRect(0, y0 + 2, w, 3);
 
     for (let i = 0; i < cols; i++) {
       const x0 = i * cellW;
-      const padX = 3;
-      const padY = 6;
+      const padX = 7;
+      const padY = 10;
       const wx = x0 + padX;
       const wy = y0 + padY;
       const ww = cellW - padX * 2;
-      const wh = cellH - padY - 8;
+      const wh = cellH - padY - 12;
 
-      g.fillStyle = isNight ? "#090d14" : "#6a6560";
-      g.fillRect(wx - 1, wy - 1, ww + 2, wh + 2);
+      // 深凹石灰岩窗套
+      g.fillStyle = isNight ? "#080c13" : "#6c675f";
+      g.fillRect(wx - 2, wy - 2, ww + 4, wh + 4);
 
       if (isNight) {
-        // 深夜稀疏化值班办公窗光（约 22% 亮灯率）
-        const lit = (i * 11 + f * 23) % 17 < 4;
-        if (lit) {
-          const warm = (i + f) % 3 !== 0;
-          g.fillStyle = warm ? "#ffd478" : "#d0e4ff";
+        if (litMask[f][i]) {
+          g.fillStyle = warmMask[f][i] ? "#ffd580" : "#c8e0ff";
         } else {
-          g.fillStyle = "#070b12";
+          g.fillStyle = "#080c14";
         }
       } else {
-        const shade = 140 + ((i * 11 + f * 17) % 40);
-        g.fillStyle = `rgb(${shade - 30},${shade},${shade + 25})`;
+        const shade = 112 + ((i * 13 + f * 19) % 26);
+        g.fillStyle = `rgb(${shade - 20},${shade - 6},${shade + 12})`;
       }
       g.fillRect(wx, wy, ww, wh);
+
+      // 经典五角大楼十字窗棂（提升中近景古典办公立面质感）
+      g.fillStyle = isNight ? "rgba(10, 14, 22, 0.45)" : "rgba(218, 214, 204, 0.42)";
+      g.fillRect(wx + ww * 0.5 - 1, wy, 2, wh);
+      g.fillRect(wx, wy + wh * 0.48, ww, 1.5);
     }
   }
 
@@ -89,7 +123,7 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
     map: nightWinTex,
     emissive: new THREE.Color(0xffd285),
     emissiveMap: nightWinTex,
-    emissiveIntensity: 0.95,
+    emissiveIntensity: 0.85,
     roughness: 0.65,
     metalness: 0.08,
     side: THREE.DoubleSide,
@@ -232,8 +266,8 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
 
     const outPts = pXZ(outer);
     const inPts = pXZ(inner);
-    const uOut = (outer * 2 * Math.sin(Math.PI / 5)) / 22;
-    const uIn = (inner * 2 * Math.sin(Math.PI / 5)) / 22;
+    const uOut = (outer * 2 * Math.sin(Math.PI / 5)) / 74;
+    const uIn = (inner * 2 * Math.sin(Math.PI / 5)) / 74;
 
     for (let s = 0; s < 5; s++) {
       const n = (s + 1) % 5;
