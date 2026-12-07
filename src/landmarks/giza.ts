@@ -103,13 +103,6 @@ function createGreatSphinxGroup(
 ): THREE.Group {
   const sphinx = new THREE.Group();
 
-  // 1. 低矮风化基岩底盘（移除不合实景的三面地面高墙箱体，贴合沙漠基岩地表）
-  const bedrockPad = new THREE.Mesh(new THREE.CylinderGeometry(28, 34, 0.9, 16), trenchMat);
-  bedrockPad.scale.set(0.82, 1, 1.65);
-  bedrockPad.position.set(0, 0.45, 6);
-  bedrockPad.userData.skipLines = true;
-  sphinx.add(bedrockPad);
-
   // 2. 卧狮层状风化石身、后臀与卷曲石尾
   const haunch = new THREE.Mesh(new THREE.SphereGeometry(12.2, 20, 14), sphinxMat);
   haunch.scale.set(1.18, 0.82, 1.42);
@@ -417,8 +410,11 @@ export function createGiza(kit: SurfaceKit) {
   khafreBase.position.set(khafreX, 5, khafreZ);
   root.add(khafreBase);
   coursedPyramid(root, khafreMat, 215.3, 136.4, 38, khafreX, khafreZ, 10);
-  const khafreCap = new THREE.Mesh(pyramidGeo(52, 33), pale);
-  khafreCap.position.set(khafreX, 10 + 136.4 - 16.5, khafreZ);
+  // 哈夫拉顶部残存平滑白色图拉石灰岩饰面（pyramidGeo 原点在底面 y=0，精准齐平 53.1° 塔坡，仅外凸 0.6m 石面厚度）
+  const capH = 32;
+  const capBase = 215.3 * (capH / 136.4) + 1.2;
+  const khafreCap = new THREE.Mesh(pyramidGeo(capBase, capH), pale);
+  khafreCap.position.set(khafreX, 10 + 136.4 - capH, khafreZ);
   root.add(khafreCap);
   const causeway = box(root, aged, 565, 2.4, 8, -64, 0, -390);
   causeway.rotation.y = -Math.atan2(92, 562);
