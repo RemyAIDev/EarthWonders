@@ -1917,14 +1917,14 @@ export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
     {
       id: "summitcamp-bighouse",
       wonderId: "summitcamp",
-      nameZh: "深红高脚主楼（Big House）",
+      nameZh: "高脚钢构主楼（Big House）",
       nameEn: "Elevated Big House Headquarters",
       category: "工程智慧",
       position: [-10, 11, -4],
       focusDistance: 72,
       focusHeading: 215,
       focusPitch: -18,
-      summary: "涂装醒目极地警示红的双层钢构主楼，依靠可调节高脚支腿架空于冰盖之上，避免被年均 65 厘米的新雪掩埋。",
+      summary: "深青灰波纹外墙配醒目橙框窗的架空主楼，依靠可调节高脚钢支腿与斜拉索悬空于冰盖之上，避免被年均 65 厘米的新雪掩埋。",
       description:
         "在海拔 3,216 米、终年不化的格陵兰冰盖最高点，任何直接贴地建造的房屋都会在数年内被吹雪彻底吞没。Big House 底部由重型钢支腿高高架起，引导强风从楼底高速穿行吹走积雪，内部集厨房、通信中心、医疗室与冬季留守队员宿舍于一体。",
       funFact: "每年漫长的极夜冬季里，整个格陵兰冰盖中心方圆数百公里仅留守 5 名越冬队员，在低至 -67°C 的酷寒中守护气候观测数据。",
@@ -1939,7 +1939,7 @@ export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
       focusDistance: 78,
       focusHeading: 160,
       focusPitch: -20,
-      summary: "与红主楼呼应的亮绿色科研作业楼，脚下超过 3,000 米的古老冰层封存着地球过去 10 万年的大气气泡档案。",
+      summary: "主楼东侧的墨绿色科研生活楼（Green House），脚下超过 3,000 米的古老冰层封存着地球过去 10 万年的大气气泡档案。",
       description:
         "格陵兰峰顶站最早因 1989 年 GISP2 冰芯钻探计划而建。科学家在这里钻透了 3,053 米冰盖直至基岩，通过分析冰芯中微小的古空气气泡，精准重建了地球十万年来的气候突变与温室气体演变史。",
       funFact: "2021 年 8 月，格陵兰峰顶站首次记录到了有史以来的降雨现象（此前数千年仅降雪），成为全球气候变暖的标志性警钟。",
