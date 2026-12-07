@@ -33,16 +33,21 @@ skyEnv.setPhase(envPhase);
 
 const camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 0.5, 6500);
 const sun = new THREE.DirectionalLight(
-  envPhase === "dusk" ? 0xffb878 : envPhase === "dawn" ? 0xffdfc0 : envPhase === "night" ? 0x8eb4ea : 0xfff2dc,
-  envPhase === "night" ? 0.55 : envPhase === "dusk" || envPhase === "dawn" ? 1.65 : 2.1,
+  envPhase === "dusk" ? 0xffb878 : envPhase === "dawn" ? 0xffdfc0 : envPhase === "night" ? 0xa6c8ff : 0xfff2dc,
+  envPhase === "night" ? 0.88 : envPhase === "dusk" || envPhase === "dawn" ? 1.65 : 2.1,
 );
 sun.position.set(40, 90, 120);
 scene.add(sun);
+if (envPhase === "night") {
+  const starRim = new THREE.DirectionalLight(0x688ec9, 0.28);
+  starRim.position.set(-140, 85, -110);
+  scene.add(starRim);
+}
 scene.add(
   new THREE.HemisphereLight(
-    envPhase === "night" ? 0x2b4c82 : 0xb8d4ff,
-    envPhase === "night" ? 0x0a0f18 : 0x4a3a28,
-    envPhase === "night" ? 0.45 : 0.85,
+    envPhase === "night" ? 0x476ea8 : 0xb8d4ff,
+    envPhase === "night" ? 0x0c1322 : 0x4a3a28,
+    envPhase === "night" ? 0.34 : 0.85,
   ),
 );
 scene.add(new THREE.AmbientLight(0xffffff, envPhase === "night" ? 0.14 : 0.28));

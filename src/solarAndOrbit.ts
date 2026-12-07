@@ -125,6 +125,7 @@ export class SolarController {
   private twilightFillLight: THREE.HemisphereLight | null = null;
   private nightSkyLight: THREE.HemisphereLight | null = null;
   private lunarKeyLight: THREE.DirectionalLight | null = null;
+  private lunarRimLight: THREE.DirectionalLight | null = null;
   private skyEnvManager: SkyEnvironmentManager | null = null;
 
   constructor(
@@ -143,14 +144,19 @@ export class SolarController {
       this.twilightFillLight.name = "SolarTwilightFillLight";
       rawScene.add(this.twilightFillLight);
 
-      this.nightSkyLight = new THREE.HemisphereLight(0x2b4c82, 0x090e18, 0);
+      this.nightSkyLight = new THREE.HemisphereLight(0x476ea8, 0x0c1322, 0);
       this.nightSkyLight.name = "LunarNightSkyLight";
       rawScene.add(this.nightSkyLight);
 
-      this.lunarKeyLight = new THREE.DirectionalLight(0x8eb4ea, 0);
+      this.lunarKeyLight = new THREE.DirectionalLight(0xa6c8ff, 0);
       this.lunarKeyLight.name = "LunarKeyDirectionalLight";
       this.lunarKeyLight.position.set(1, 0.85, 0.65);
       rawScene.add(this.lunarKeyLight);
+
+      this.lunarRimLight = new THREE.DirectionalLight(0x688ec9, 0);
+      this.lunarRimLight.name = "StarlightRimDirectionalLight";
+      this.lunarRimLight.position.set(-1, 0.45, -0.8);
+      rawScene.add(this.lunarRimLight);
       const rawRenderer = (viewer.renderer as unknown as { raw?: THREE.WebGLRenderer } | undefined)?.raw;
       if (rawRenderer) {
         this.skyEnvManager = new SkyEnvironmentManager(rawRenderer, rawScene);
@@ -192,40 +198,92 @@ export class SolarController {
     return isNightHour(hour);
   }
 
+  /**
+   * 计算目标地标在 ECEF 世界坐标系中的精确天顶法向量 up（优先调用 Tellux cartographicToMatrix4，
+   * 绝不依赖切地标瞬间尚未飞抵的旧相机位置 camPos，彻底修复跨半球/预设夜景月光错位问题）
+   */
+  private computeWonderZenithUp(): THREE.Vector3 | null {
+    if (this.currentWonder) {
+      if (typeof this.viewer.cartographicToMatrix4 === "function") {
+        try {
+          const surfaceMat = new THREE.Matrix4();
+          this.viewer.cartographicToMatrix4(
+            [this.currentWonder.longitude, this.currentWonder.latitude, 0],
+            {},
+            surfaceMat,
+          );
+          const pos = new THREE.Vector3().setFromMatrixPosition(surfaceMat);
+          if (pos.lengthSq() > 1) return pos.normalize();
+        } catch {
+          // 回退至标准球面法向量
+        }
+      }
+      const lat = THREE.MathUtils.degToRad(this.currentWonder.latitude);
+      const lon = THREE.MathUtils.degToRad(this.currentWonder.longitude);
+      return new THREE.Vector3(
+        Math.cos(lat) * Math.cos(lon),
+        Math.cos(lat) * Math.sin(lon),
+        Math.sin(lat),
+      ).normalize();
+    }
+    const camPos = (this.viewer.camera as unknown as { raw?: THREE.Camera })?.raw?.position;
+    if (camPos && camPos.lengthSq() > 1) return camPos.clone().normalize();
+    return null;
+  }
+
   private applyTwilightLighting(elevDeg: number) {
     const twilight = this.currentWonder ? computeTwilightFactor(elevDeg) : 0;
     const nightF = this.currentWonder ? computeNightFactor(elevDeg) : 0;
+    const up = this.computeWonderZenithUp();
+
     if (this.twilightFillLight) {
       this.twilightFillLight.intensity = twilight * 0.42;
+      if (up) this.twilightFillLight.position.copy(up);
     }
     if (this.nightSkyLight) {
-      this.nightSkyLight.intensity = nightF * 0.18;
+      this.nightSkyLight.intensity = nightF * 0.34;
+      // 将夜空半球光天顶方向严格对齐当前地标法向量（彻底修复南半球地标天空/地面光倒置）
+      if (up) this.nightSkyLight.position.copy(up);
     }
-    if (this.lunarKeyLight) {
-      this.lunarKeyLight.intensity = nightF * 0.26;
-      // 将冷月光方向锚定到当前相机视角侧上方，保证任何经纬度的暗夜遗址都能获得清晰的月光侧逆光立体轮廓
-      const camPos = (this.viewer.camera as unknown as { raw?: THREE.Camera })?.raw?.position;
-      if (camPos && camPos.lengthSq() > 1) {
-        const up = camPos.clone().normalize();
-        const ref = Math.abs(up.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
-        const east = new THREE.Vector3().crossVectors(ref, up).normalize();
-        const north = new THREE.Vector3().crossVectors(up, east).normalize();
+    if (up) {
+      const ref = Math.abs(up.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+      const east = new THREE.Vector3().crossVectors(ref, up).normalize();
+      const north = new THREE.Vector3().crossVectors(up, east).normalize();
+      if (this.lunarKeyLight) {
+        // 冷银蓝月光主光：以目标地标东北偏上约 43° 侧高角照射，塑造清晰月光银边与立体阴影
+        this.lunarKeyLight.intensity = nightF * 0.88;
         this.lunarKeyLight.position
           .copy(up)
-          .multiplyScalar(0.75)
-          .addScaledVector(east, 0.52)
-          .addScaledVector(north, 0.40)
+          .multiplyScalar(0.68)
+          .addScaledVector(east, 0.56)
+          .addScaledVector(north, 0.48)
+          .normalize()
           .multiplyScalar(1e7);
       }
+      if (this.lunarRimLight) {
+        // 对侧低角度冷蓝星光轮廓补光：柔和勾勒暗面剪影，避免无人工泛光的古迹死黑
+        this.lunarRimLight.intensity = nightF * 0.28;
+        this.lunarRimLight.position
+          .copy(up)
+          .multiplyScalar(0.45)
+          .addScaledVector(east, -0.68)
+          .addScaledVector(north, -0.58)
+          .normalize()
+          .multiplyScalar(1e7);
+      }
+    } else {
+      if (this.lunarKeyLight) this.lunarKeyLight.intensity = nightF * 0.88;
+      if (this.lunarRimLight) this.lunarRimLight.intensity = nightF * 0.28;
     }
+
     const fallback = (
       this.viewer.scene as unknown as {
         atmosphere?: { fallbackAmbientLight?: { intensity: number } };
       } | undefined
     )?.atmosphere?.fallbackAmbientLight;
     if (fallback && typeof fallback.intensity === "number") {
-      // 深夜适度降低均质兜底光，让月光与建筑专属灯光主导明暗层次；晨昏保持柔和过渡
-      fallback.intensity = Math.max(0.06, 0.35 - nightF * 0.29 + twilight * 0.14);
+      // 深夜保持克制的 0.08 兜底光，由冷月光主光与星光补光主导古迹明暗层次
+      fallback.intensity = Math.max(0.08, 0.35 - nightF * 0.27 + twilight * 0.14);
     }
   }
 

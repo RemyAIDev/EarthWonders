@@ -136,6 +136,35 @@ describe("SolarController Unit Tests", () => {
     expect(paused).toBe(false);
     expect(viewer.clock.shouldAnimate).toBe(false);
   });
+
+  it("should anchor moonlight and nightSkyLight to the target wonder zenith even in the Southern Hemisphere", () => {
+    const viewer = createMockViewer();
+    const rawScene = new THREE.Scene();
+    viewer.scene = { raw: rawScene };
+    // Stale camera stuck in Northern Hemisphere (opposite side of globe)
+    viewer.camera.raw.position.set(0, 6_371_000, 0);
+    // Mock cartographicToMatrix4 returning a Southern Hemisphere ECEF surface position
+    const southSurface = new THREE.Vector3(2_000_000, -4_500_000, -4_000_000);
+    viewer.cartographicToMatrix4 = (_c: unknown, _o: unknown, target?: THREE.Matrix4) => (target ?? new THREE.Matrix4()).makeTranslation(southSurface.x, southSurface.y, southSurface.z);
+
+    const sc = new SolarController(viewer);
+    const machu = WONDERS.find((w) => w.id === "machu")!;
+    sc.setWonder(machu, "night");
+
+    const nightSky = rawScene.getObjectByName("LunarNightSkyLight") as THREE.HemisphereLight;
+    const lunarKey = rawScene.getObjectByName("LunarKeyDirectionalLight") as THREE.DirectionalLight;
+    const starRim = rawScene.getObjectByName("StarlightRimDirectionalLight") as THREE.DirectionalLight;
+    const expectedUp = southSurface.clone().normalize();
+
+    expect(nightSky).toBeDefined();
+    expect(lunarKey).toBeDefined();
+    expect(starRim).toBeDefined();
+    expect(nightSky.position.dot(expectedUp)).toBeGreaterThan(0.99);
+    expect(lunarKey.position.clone().normalize().dot(expectedUp)).toBeGreaterThan(0.5);
+    expect(starRim.position.clone().normalize().dot(expectedUp)).toBeGreaterThan(0.3);
+    expect(lunarKey.intensity).toBeGreaterThan(0.7);
+    expect(starRim.intensity).toBeGreaterThan(0.2);
+  });
 });
 
 describe("DroneOrbitController Unit Tests", () => {
