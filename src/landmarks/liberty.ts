@@ -3,8 +3,8 @@ import { type SurfaceKit } from "../surfaces";
 import { stone, box, cyl } from "./_shared";
 
 /**
- * 1024×1024 斯托尼克里克粗凿花岗岩（Stony Creek Granite）同步漫反射 + 凹凸贴图：
- * 还原伍德堡 11 角星形要塞与理查德·莫里斯·亨特古典花岗岩基座的粗犷粗凿石砌块与风雨色晕
+ * 1024x1024 Stony Creek rough-hewn granite diffuse + bump map:
+ * Recreates Fort Wood's 11-pointed star bastion and Richard Morris Hunt's classical granite pedestal with rough-dressed blocks and weathering
  */
 function makeHuntGraniteMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
   const w = 1024;
@@ -24,7 +24,7 @@ function makeHuntGraniteMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Canva
   btx.fillStyle = "#828282";
   btx.fillRect(0, 0, w, h);
 
-  // 舒展柔和的大尺度花岗岩砌石（低色差、浅灰缝，远看沉稳大气不杂乱）
+  // Broad, softly varied granite ashlar blocks (low contrast, light mortar joints for a composed look at distance)
   const rows = 9;
   const rowH = h / rows;
   for (let r = 0; r < rows; r++) {
@@ -49,7 +49,7 @@ function makeHuntGraniteMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Canva
     btx.fillRect(0, y, w, 2.2);
   }
 
-  // 柔和海风风化云斑
+  // Soft sea-breeze weathering clouds
   let seed = 3191;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
@@ -81,8 +81,8 @@ function makeHuntGraniteMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.Canva
 }
 
 /**
- * 512×512 自由女神像氧化铜绿（Verdigris Patina）同步漫反射 + 锤锻铜皮凹凸贴图：
- * 还原标志性柔和海蓝绿铜锈、竖向雨水氧化深痕与铆接铜板微肌理
+ * 512x512 Statue of Liberty verdigris patina diffuse + hammered copper bump map:
+ * Captures the iconic sea-green patina, vertical rainwater streaks, and riveted copper sheet texture
  */
 function makeVerdigrisCopperMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
   const w = 512;
@@ -102,7 +102,7 @@ function makeVerdigrisCopperMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.C
   btx.fillStyle = "#808080";
   btx.fillRect(0, 0, w, h);
 
-  // 有机斑驳氧化铜绿肌理（柔和径向水渍与微弱竖向雨水漫流，杜绝规则网格感）
+  // Organic mottled verdigris patina (soft radial stains and subtle vertical runoff, avoiding grid artifacts)
   let seed = 4817;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
@@ -130,7 +130,7 @@ function makeVerdigrisCopperMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.C
     btx.fill();
   }
 
-  // 柔和竖向雨水氧化渐变（无硬边）
+  // Soft vertical rainwater oxidation gradient (no hard edges)
   for (let i = 0; i < 36; i++) {
     const sx = rand() * w;
     const sw = 18 + rand() * 34;
@@ -157,9 +157,9 @@ function makeVerdigrisCopperMaps(): { map: THREE.CanvasTexture; bumpMap: THREE.C
 }
 
 /**
- * 构建连续雕塑感古罗马长袍（Stola & Palla Drapery）：
- * 通过参数化径向波纹衣褶 + 斜向披肩褶皱 + Contrapposto 前迈重心，
- * 彻底告别生硬拼接圆柱，呈现真实雕塑感自由女神立像体态（y = 0 ~ totalH）。
+ * Builds continuous sculptural Roman drapery (stola & palla):
+ * Uses parametric radial drapery folds, diagonal mantle pleats, and a contrapposto stance
+ * for a seamless sculptural silhouette from y = 0 to totalH.
  */
 function createSculptedRobeGeometry(totalH: number): THREE.BufferGeometry {
   const heightSegs = 28;
@@ -175,10 +175,10 @@ function createSculptedRobeGeometry(totalH: number): THREE.BufferGeometry {
     const r0 = Math.hypot(x, z);
     if (r0 < 0.05) continue;
 
-    const t = THREE.MathUtils.clamp(y / totalH, 0, 1); // 0 = 裙底 (y=47.8m), 1 = 肩部 (y=76.4m)
+    const t = THREE.MathUtils.clamp(y / totalH, 0, 1); // 0 = hem (y=47.8m), 1 = shoulders (y=76.4m)
     const ang = Math.atan2(z, x);
 
-    // 1. 优雅古典人体轮廓收分（宽大裙摆 -> 收腰 -> 丰盈披肩胸肩）
+    // 1. Classical human silhouette taper (wide skirt -> waist -> draped chest and shoulders)
     let rx: number;
     let rz: number;
     if (t < 0.45) {
@@ -194,21 +194,21 @@ function createSculptedRobeGeometry(totalH: number): THREE.BufferGeometry {
       rx = THREE.MathUtils.lerp(2.75, 3.05, Math.sin(k * Math.PI * 0.5));
       rz = THREE.MathUtils.lerp(2.25, 1.98, k);
     } else {
-      // 顶部圆润收肩至颈根，彻底消除生硬水平截断面
+      // Smoothly rounded shoulder taper into the neck base, avoiding a flat cutoff
       const k = (t - 0.89) / 0.11;
       const dome = Math.cos(k * Math.PI * 0.5);
       rx = 1.05 + (3.05 - 1.05) * dome;
       rz = 1.02 + (1.98 - 1.02) * dome;
     }
 
-    // 2. 14 道深邃垂直古典长袍褶皱 + 中段斜向披肩折带（Palla Mantle）
+    // 2. 14 deep vertical classical drapery folds + mid-body diagonal palla mantle fold
     const verticalFolds = Math.sin(ang * 14 + t * 1.4) * (0.28 * (1 - t * 0.45));
     const secondaryFolds = Math.cos(ang * 7 - t * 2.2) * 0.16;
     const mantleBand = Math.exp(-Math.pow((t - 0.56 - Math.sin(ang) * 0.12) / 0.13, 2)) * 0.48;
     const shoulderFade = t > 0.88 ? Math.max(0, 1 - (t - 0.88) / 0.12) : 1;
     const foldAmp = (verticalFolds + secondaryFolds + mantleBand) * shoulderFade;
 
-    // 3. Contrapposto 古典微曲重心（右脚微后撤、左膝微前迈）
+    // 3. Classical contrapposto stance (right foot slightly back, left knee slightly forward)
     const swayX = Math.sin(t * Math.PI) * -0.22;
     const swayZ = (1 - t) * 0.32;
 
@@ -223,7 +223,7 @@ function createSculptedRobeGeometry(totalH: number): THREE.BufferGeometry {
 }
 
 /**
- * 构建 24K 纯金雕塑火焰（LatheGeometry 饱满卷曲火舌）
+ * Builds the 24K gold sculptural flame (full curling tongues via LatheGeometry)
  */
 function createSculptedFlameGeometry(): THREE.LatheGeometry {
   const pts = [
@@ -241,7 +241,7 @@ function createSculptedFlameGeometry(): THREE.LatheGeometry {
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i);
     const t = y / 5.35;
-    // 顶部火舌向海风方向优雅微卷
+    // Upper flame tip curls gently with the sea breeze
     pos.setX(i, pos.getX(i) + Math.sin(t * Math.PI * 1.3) * 0.24 * t);
     pos.setZ(i, pos.getZ(i) + Math.cos(t * Math.PI) * 0.12 * t);
   }
@@ -251,11 +251,11 @@ function createSculptedFlameGeometry(): THREE.LatheGeometry {
 }
 
 /**
- * 自由女神像（Statue of Liberty · 美国纽约自由岛）
- * 严格对照实景航拍图精细重构（总高 93.0 m）：
- * - 伍德堡 11 角星形花岗岩要塞（Fort Wood）：粗凿花岗岩凹凸贴图 + 顶缘石胸墙 + 标志性白色对称大台阶露台
- * - 理查德·莫里斯·亨特古典花岗岩基座：粗凿台基 + 四向三联深凹古典柱廊壁龛 + 悬挑观景阳台 + 40 枚州盾徽阁楼
- * - 雕塑感氧化铜绿自由女神像：连续参数化深褶古罗马长袍 + 斜披肩 + 精细面容与希腊发髻 + 25 扇瞭望窗七芒星王冠 + 高擎 24K 镀金雕塑火炬与《独立宣言》法典
+ * Statue of Liberty (Liberty Island, New York, USA)
+ * Reconstructed from aerial reference photography (total height 93.0 m):
+ * - Fort Wood 11-pointed star granite bastion: rough-hewn granite bump map, parapet wall, and iconic symmetrical white grand staircase terrace
+ * - Richard Morris Hunt classical granite pedestal: rusticated base, four-sided triple recessed colonnade niches, cantilevered observation balcony, and 40-state-shield attic
+ * - Sculptural verdigris Statue of Liberty: continuous parametric deep-fold Roman drapery, diagonal palla, classical face and Greek chignon, 7-ray crown with 25 windows, raised 24K gilded torch, and Declaration of Independence tablet
  */
 export function createStatueOfLiberty(_kit: SurfaceKit) {
   const root = new THREE.Group();
@@ -288,7 +288,7 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
     map: granMap,
     bumpMap: granBump,
     bumpScale: 0.22,
-    color: 0xe6e2d8, // 实景伍德堡顶部标志性浅灰白石大台阶与观景平台
+    color: 0xe6e2d8, // Iconic light gray-white stone grand staircase and terrace atop Fort Wood
     roughness: 0.78,
     metalness: 0.02,
   });
@@ -340,7 +340,7 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
     emissiveIntensity: 1.9,
   });
 
-  // 1. 伍德堡 11 角星形花岗岩要塞（Fort Wood 11-Pointed Star Bastion, y = 0 ~ 8.8 m）
+  // 1. Fort Wood 11-pointed star granite bastion (y = 0 ~ 8.8 m)
   const starShape = new THREE.Shape();
   const numPoints = 11;
   const outerR = 48.0;
@@ -375,10 +375,10 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
   fortMesh.position.set(0, 8.6, 0);
   root.add(fortMesh);
 
-  // 伍德堡顶部标志性浅灰白石星形观景平台 + 入口对称双翼大台阶（严格还原实景航拍图！）
+  // Iconic light stone star observation deck atop Fort Wood + symmetrical twin entrance staircases
   box(root, terraceWhite, 34.0, 2.2, 34.0, 0, 8.65, 0);
   box(root, pedestalTrim, 34.8, 0.38, 34.8, 0, 10.85, 0);
-  // 南北两侧标志性白色对称折返大台阶（对应实景图底座正前方白色阶梯墙）
+  // Symmetrical white switchback grand staircases on the north and south sides
   for (const sz of [-1, 1]) {
     box(root, terraceWhite, 22.0, 2.0, 4.2, 0, 8.7, sz * 18.8);
     box(root, pedestalShadow, 2.4, 1.8, 0.5, 0, 8.75, sz * 20.8);
@@ -389,7 +389,7 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
     }
   }
 
-  // 伍德堡角堡夜间仰射投光灯
+  // Nighttime uplights on Fort Wood bastion corners
   const floodlights: THREE.SpotLight[] = [];
   for (const [fx, fy, fz] of [
     [-24, 9.4, -24],
@@ -405,14 +405,14 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
     cyl(root, bronzePlinth, 0.42, 0.52, 0.65, fx, fy - 0.15, fz, 6);
   }
 
-  // 2. 理查德·莫里斯·亨特古典花岗岩基座（Hunt Pedestal, y = 11.2 ~ 46.8 m）
-  // A. 粗凿花岗岩阶梯基台（y = 11.2 ~ 20.6 m）
+  // 2. Richard Morris Hunt classical granite pedestal (y = 11.2 ~ 46.8 m)
+  // A. Rusticated stepped granite base (y = 11.2 ~ 20.6 m)
   box(root, pedestalBase, 25.4, 4.4, 25.4, 0, 11.2, 0);
   box(root, pedestalTrim, 26.2, 0.75, 26.2, 0, 15.6, 0);
   box(root, pedestalBase, 22.8, 4.0, 22.8, 0, 16.35, 0);
   box(root, pedestalTrim, 23.6, 0.75, 23.6, 0, 20.35, 0);
 
-  // 四方对称古典入口山墙门斗
+  // Four-sided symmetrical classical pedimented entrance porticos
   for (const rot of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
     const pGrp = new THREE.Group();
     box(pGrp, pedestalBase, 7.8, 5.2, 2.0, 0, 11.25, 12.6);
@@ -427,35 +427,35 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
     root.add(pGrp);
   }
 
-  // B. 中层微收分花岗岩柱廊塔身（y = 21.1 ~ 35.8 m，四面还原实景标志性「三联深凹柱廊壁龛」）
+  // B. Slightly tapered middle granite colonnade shaft (y = 21.1 ~ 35.8 m, with triple recessed colonnade niches on all four faces)
   const midH = 14.7;
   const midTower = new THREE.Mesh(new THREE.CylinderGeometry(8.4, 9.8, midH, 4), pedestalBase);
   midTower.rotation.y = Math.PI / 4;
   midTower.position.set(0, 21.1 + midH / 2, 0);
   root.add(midTower);
 
-  // 四面三联深凹壁龛 + 4 根古典花岗岩壁柱与上下线脚（严格还原实景图基座中段！）
+  // Triple recessed niches + 4 classical granite pilasters and moldings on each face
   for (const rot of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
     const wGrp = new THREE.Group();
-    // 三道深凹阴影长窗龛
+    // Three deep shadowed tall window niches
     for (const nx of [-3.1, 0, 3.1]) {
       const niche = box(wGrp, pedestalShadow, 1.95, 10.6, 0.55, nx, 22.8, 6.45);
       niche.userData.skipLines = true;
     }
-    // 4 根古典凸起柱墩与柱头
+    // Four projecting classical piers and capitals
     for (const px of [-4.7, -1.55, 1.55, 4.7]) {
       box(wGrp, pedestalTrim, 1.1, 11.6, 0.9, px, 22.2, 6.6);
       box(wGrp, pedestalTrim, 1.45, 0.55, 1.15, px, 33.8, 6.65);
     }
-    // 上方过梁与挑出檐口
+    // Upper lintel and projecting cornice
     box(wGrp, pedestalTrim, 12.6, 0.95, 1.35, 0, 34.4, 6.6);
     wGrp.rotation.y = rot;
     root.add(wGrp);
   }
 
-  // C. 悬挑观景阳台 + 顶层 40 枚州盾徽阁楼（y = 35.8 ~ 46.8 m）
+  // C. Cantilevered observation balcony + top attic with 40 state shields (y = 35.8 ~ 46.8 m)
   box(root, pedestalTrim, 17.6, 1.1, 17.6, 0, 35.8, 0);
-  // 阳台四周精细护栏
+  // Fine perimeter balustrade around the balcony
   box(root, bronzePlinth, 17.8, 0.85, 0.25, 0, 36.9, 8.65);
   box(root, bronzePlinth, 17.8, 0.85, 0.25, 0, 36.9, -8.65);
   box(root, bronzePlinth, 0.25, 0.85, 17.8, 8.65, 36.9, 0);
@@ -477,10 +477,10 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
   box(root, pedestalTrim, 13.8, 1.1, 13.8, 0, 44.1, 0);
   box(root, bronzePlinth, 11.4, 1.5, 11.4, 0, 45.2, 0);
 
-  // 3. 雕塑感自由女神像主体（Statue Sculpture, y = 46.7 ~ 93.0 m）
+  // 3. Sculptural Statue of Liberty body (y = 46.7 ~ 93.0 m)
   const statueGroup = new THREE.Group();
 
-  // A. 铜像底座与脚下断裂铁链（Broken Shackles, y = 46.7 ~ 47.9 m）
+  // A. Statue plinth and broken shackles at her feet (y = 46.7 ~ 47.9 m)
   box(statueGroup, copperDark, 9.4, 1.15, 9.4, 0, 46.7, 0);
   for (const [cx, cy, cz, rx, ry] of [
     [1.6, 47.95, 2.4, Math.PI / 3, 0.2],
@@ -494,13 +494,13 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
     statueGroup.add(link);
   }
 
-  // B. 连续参数化深褶古罗马长袍与斜披肩（y = 47.8 ~ 76.4 m）
+  // B. Continuous parametric deep-fold Roman drapery and diagonal palla (y = 47.8 ~ 76.4 m)
   const robeMesh = new THREE.Mesh(createSculptedRobeGeometry(28.6), copperDay);
   robeMesh.position.set(0, 47.8, 0);
   robeMesh.userData.skipLines = true;
   statueGroup.add(robeMesh);
 
-  // 柔和古典肩部披帛过渡（自然内嵌衔接长袍与双臂，无机械球关节感）
+  // Soft classical shoulder drapery transition (blends seamlessly into robes and arms without mechanical joints)
   for (const [sx, sy, sz] of [
     [-1.95, 73.8, 0.05],
     [1.92, 73.7, 0.08],
@@ -512,7 +512,7 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
     statueGroup.add(sh);
   }
 
-  // C. 颈部、古典端庄面容与希腊卷曲发髻（y = 76.0 ~ 82.8 m）
+  // C. Neck, serene classical face, and curled Greek hair chignon (y = 76.0 ~ 82.8 m)
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.15, 2.4, 14), copperDay);
   neck.position.set(-0.1, 77.2, 0.15);
   neck.userData.skipLines = true;
@@ -537,7 +537,7 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
     statueGroup.add(hair);
   }
 
-  // D. 七芒星日芒王冠与 25 扇瞭望视窗（y = 80.7 ~ 85.4 m）
+  // D. Seven-rayed diadem crown and 25 observation windows (y = 80.7 ~ 85.4 m)
   const diadem = new THREE.Mesh(new THREE.CylinderGeometry(1.74, 1.66, 0.95, 20, 1, true), copperDay);
   diadem.position.set(-0.1, 81.25, 0.25);
   diadem.userData.skipLines = true;
@@ -548,7 +548,7 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
   windowBand.userData.skipLines = true;
   statueGroup.add(windowBand);
 
-  // 七道放射利芒（微仰向外放射，呼应实景七大洲七大洋剪影）
+  // Seven radiating spikes (angled outward for the seven continents and seven seas)
   for (const deg of [-75, -50, -25, 0, 25, 50, 75]) {
     const rad = (deg * Math.PI) / 180;
     const rayGeo = new THREE.ConeGeometry(0.3, 3.9, 4);
@@ -561,7 +561,7 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
     statueGroup.add(ray);
   }
 
-  // E. 左臂怀抱《独立宣言》法典石板（Tabula Ansata, +X 侧）
+  // E. Left arm cradling the Declaration of Independence tablet (Tabula Ansata, +X side)
   const leftArmCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(2.5, 74.6, 0.1),
     new THREE.Vector3(3.2, 70.6, 0.7),
@@ -581,7 +581,7 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
   tabletInset.userData.skipLines = true;
   statueGroup.add(tabletInset);
 
-  // F. 右臂高擎 24K 镀金火炬（严格对照实景侧面剪影：右臂整体向前倾约 22°，火炬位于面部前方）
+  // F. Right arm raising the 24K gilded torch (tilted ~22 deg forward to match the real profile, placing the torch ahead of the face)
   const rightArmCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-2.05, 74.2, 0.2),
     new THREE.Vector3(-2.32, 79.4, 2.15),
@@ -591,7 +591,7 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
   rightArm.userData.skipLines = true;
   statueGroup.add(rightArm);
 
-  // 贴合上臂自然垂坠的古典长袍袖管（同色铜绿，上收下垂自然衔接肩部与肘部）
+  // Natural hanging classical robe sleeve hugging the upper arm (matching verdigris, bridging shoulder to elbow)
   const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.42, 3.4, 14), copperDay);
   sleeve.position.set(-2.16, 76.05, 0.92);
   sleeve.rotation.set(0.36, 0, 0.05);
@@ -603,12 +603,12 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
   hand.userData.skipLines = true;
   statueGroup.add(hand);
 
-  // 火炬观光厅与 24K 镀金雕塑火炬总成（锚定于右拳前上方）
+  // Torch observation gallery and 24K gilded flame assembly (anchored above the right fist)
   const torchGroup = new THREE.Group();
   torchGroup.position.set(-2.4, 84.65, 4.45);
-  torchGroup.rotation.x = 0.06; // 随手臂微前倾
+  torchGroup.rotation.x = 0.06; // Slight forward tilt following the arm
 
-  // 1. 拳下火炬下柄与底部球饰（Pommel，精准避开前倾前臂）
+  // 1. Lower torch handle and pommel below the fist (clearing the forward-tilted forearm)
   const lowerHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.22, 1.55, 12), copperDark);
   lowerHandle.position.set(0, -0.95, 0.12);
   lowerHandle.rotation.x = -0.18;
@@ -619,7 +619,7 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
   pommel.userData.skipLines = true;
   torchGroup.add(pommel);
 
-  // 2. 拳上火炬立柱与一体化车削古典承托杯座（平滑线脚外展至观景台底，彻底杜绝尖刺毛刺）
+  // 2. Upper torch shaft and lathe-turned classical cup support (smoothly flaring to the balcony underside)
   const cupPts = [
     new THREE.Vector2(0.46, 0.15),
     new THREE.Vector2(0.54, 0.55),
@@ -641,7 +641,7 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
   cupRing.userData.skipLines = true;
   torchGroup.add(cupRing);
 
-  // 3. 环形火炬观光厅露台与镂空护栏（Observation Gallery Deck & Balustrade）
+  // 3. Circular torch observation gallery deck and open balustrade
   const galleryDeck = new THREE.Mesh(new THREE.CylinderGeometry(1.98, 1.88, 0.3, 20), copperHighlight);
   galleryDeck.position.set(0, 2.55, 0);
   galleryDeck.userData.skipLines = true;
@@ -667,7 +667,7 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
     torchGroup.add(post);
   }
 
-  // 4. 观光厅中心圆柱瞭望灯座（带 8 扇深凹观景窗格与顶部挑檐环）
+  // 4. Central cylindrical lantern house (with 8 recessed observation panes and top cornice ring)
   const lanternCore = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.12, 1.65, 16), copperDay);
   lanternCore.position.set(0, 3.48, 0);
   lanternCore.userData.skipLines = true;
@@ -687,7 +687,7 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
   flameCollar.userData.skipLines = true;
   torchGroup.add(flameCollar);
 
-  // 5. 24K 纯金雕塑火舌（自火炬观光厅顶缘腾起）
+  // 5. 24K gold sculptural flame rising from the torch gallery rim
   const flameMesh = new THREE.Mesh(createSculptedFlameGeometry(), torchGoldDay);
   flameMesh.position.set(0, 4.45, 0);
   flameMesh.userData.isTorchFlame = true;
@@ -712,7 +712,7 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
 
   root.add(statueGroup);
 
-  // 皇冠 25 扇瞭望小窗夜间暖微光
+  // Warm nighttime glow from the 25 crown windows
   const crownWinMat = new THREE.MeshStandardMaterial({
     color: 0x1e293b,
     emissive: new THREE.Color(0xffe09a),
@@ -728,7 +728,7 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
     statueGroup.add(cw);
   }
 
-  // 底座与星形要塞定向暖白仰射光
+  // Directional warm-white uplights on the pedestal and star bastion
   const statueTarget = new THREE.Object3D();
   statueTarget.position.set(0, 66, 0);
   root.add(statueTarget);
@@ -745,7 +745,7 @@ export function createStatueOfLiberty(_kit: SurfaceKit) {
     upSpots.push(sp);
   }
 
-  // 4. 昼夜模式切换
+  // 4. Day/night mode toggle
   root.userData.setNightMode = (night: boolean) => {
     flameMesh.material = night ? torchGoldNight : torchGoldDay;
     flameCore.visible = night;

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { type SurfaceKit } from "../surfaces";
 
 /**
- * 确定性伪随机数（避免跨会话渲染抖动）
+ * Deterministic pseudo-random helper (avoids cross-session rendering jitter)
  */
 function seededRand(seed: number): number {
   const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
@@ -10,10 +10,10 @@ function seededRand(seed: number): number {
 }
 
 /**
- * 程序化生成哈利法塔大尺度非周期玻璃幕墙贴图（含同步凹凸贴图）：
- * - 1 块 1024×1024 纹理覆盖 16 层（~57.6 m）× 24 扇玻璃单元（~36.0 m），消除周期平铺感
- * - 日间：银蓝高反光低辐射中空玻璃 + 水平铝合金层间饰带 + 竖向拉丝不锈钢管状立柱
- * - 夜间：深邃夜蓝玻璃 + 约 19% 自然成组点亮的暖金/柔白套房与办公窗口（无刺眼横条）
+ * Procedurally generate Burj Khalifa large-scale non-periodic glass curtain-wall texture (with synced bump map):
+ * - A single 1024x1024 texture spans 16 floors (~57.6 m) x 24 glass bays (~36.0 m) to eliminate visible tiling
+ * - Day: reflective silver-blue low-E glass + horizontal aluminum spandrel bands + vertical brushed stainless-steel tubular fins
+ * - Night: deep night-blue glass + ~19% naturally clustered warm-gold/soft-white suite and office windows (no harsh horizontal bands)
  */
 function makeBurjFacadeMaps(isNight: boolean): {
   map: THREE.CanvasTexture;
@@ -79,7 +79,7 @@ function makeBurjFacadeMaps(isNight: boolean): {
     const glassY = y + spandrelH;
     const glassH = floorH - spandrelH - 3;
 
-    // 水平层间饰带（Spandrel band）
+    // Horizontal spandrel band
     g.fillStyle = isNight ? "#0a1322" : "#6b8299";
     g.fillRect(0, y, w, spandrelH);
     g.fillStyle = isNight ? "rgba(148, 184, 218, 0.14)" : "rgba(226, 238, 248, 0.72)";
@@ -92,7 +92,7 @@ function makeBurjFacadeMaps(isNight: boolean): {
       bg.fillRect(0, y + spandrelH - 2, w, 2);
     }
 
-    // 夜间按套房/办公区成组决定亮灯（1~3 扇相邻窗格成簇）
+    // Clustered nighttime lighting by suite/office bay (1 to 3 adjacent lit panes per cluster)
     let col = 0;
     while (col < cols) {
       const clusterSeed = f * 97 + col * 13 + 7;
@@ -172,7 +172,7 @@ function makeBurjFacadeMaps(isNight: boolean): {
     }
   }
 
-  // 竖向拉丝不锈钢管状立柱（Tubular stainless steel vertical fins）
+  // Tubular brushed stainless-steel vertical fins
   for (let cIdx = 0; cIdx < cols; cIdx++) {
     const x = Math.round(cIdx * colW);
     g.fillStyle = isNight ? "rgba(130, 152, 178, 0.22)" : "rgba(236, 243, 250, 0.92)";
@@ -222,7 +222,7 @@ function makeBurjFacadeMaps(isNight: boolean): {
 }
 
 /**
- * 机械设备层双层水平铝合金百叶贴图（对应 17/40/73/109/136/155 层 6 道避难与设备环带）
+ * Mechanical floor double-height horizontal aluminum louver texture (for the 6 refuge/MEP bands at floors 17/40/73/109/136/155)
  */
 function makeMechanicalBandTexture(isNight: boolean): THREE.CanvasTexture {
   const w = 256;
@@ -261,12 +261,12 @@ interface ContourPoint {
 }
 
 /**
- * 依据 SOM 官方标准层平面图生成单翼多瓣弧形轮廓（Scalloped Multi-Lobe Wing）：
- * - 每个主翼沿 +X 轴由多个逐级收窄的圆柱弧面子单元（bays）串联，并在翼尖以圆润尖拱（ogival nose）收口
+ * Generate a single wing's scalloped multi-lobe profile from SOM's official typical floor plans:
+ * - Each wing chains progressively narrower cylindrical scalloped bays along +X, terminating in a rounded ogival nose
  */
 function buildScallopedWingContour(reach: number, baseHalfW: number): ContourPoint[] {
   const pts: ContourPoint[] = [];
-  const startX = 2.0; // 深入核心筒内部，确保三翼在根部严丝合缝咬合
+  const startX = 2.0; // Extend deep into the central core so all three wings interlock seamlessly at the root
   const clampedReach = Math.max(9.5, reach);
 
   const bayLen = 9.0;
@@ -300,7 +300,7 @@ function buildScallopedWingContour(reach: number, baseHalfW: number): ContourPoi
     }
   };
 
-  // 1. 右侧（+Z）从核心向翼尖串联多瓣弧面
+  // 1. Right side (+Z): chain scalloped arc bays from core to wingtip
   for (let b = 0; b < bayCount; b++) {
     const x0 = startX + b * actualBayLen;
     const x1 = x0 + actualBayLen;
@@ -310,7 +310,7 @@ function buildScallopedWingContour(reach: number, baseHalfW: number): ContourPoi
     pushArcSide(x0, x1, hw0, hw1, bulge, 1, 5, false);
   }
 
-  // 2. 翼尖圆弧/微尖拱鼻端（Hymenocallis 蜘蛛兰花瓣尖端）
+  // 2. Wingtip rounded/ogival nose (inspired by the Hymenocallis spider-lily petal)
   const noseStartX = startX + bodyLen;
   const noseSegs = 10;
   for (let i = 1; i <= noseSegs; i++) {
@@ -323,7 +323,7 @@ function buildScallopedWingContour(reach: number, baseHalfW: number): ContourPoi
     pts.push({ x, z, crease: i === noseSegs });
   }
 
-  // 3. 左侧（-Z）从翼尖返回核心串联对称多瓣弧面
+  // 3. Left side (-Z): chain symmetric scalloped arc bays back from wingtip to core
   for (let b = bayCount - 1; b >= 0; b--) {
     const x0 = startX + b * actualBayLen;
     const x1 = x0 + actualBayLen;
@@ -333,17 +333,17 @@ function buildScallopedWingContour(reach: number, baseHalfW: number): ContourPoi
     pushArcSide(x0, x1, hw0, hw1, bulge, -1, 5, true);
   }
 
-  // 4. 闭合回核心侧
+  // 4. Close back to the core side
   pts.push({ x: startX, z: baseHalfW, crease: true });
 
   return pts;
 }
 
 /**
- * 构建单翼侧立面自定义弧长 UV 几何体：
- * - U 轴按真实弧长（米）展开，V 轴按世界高度 Y（米）展开
- * - 外法线严格朝外（CCW 绕序 (a, d, b) & (a, c, d)），避免背面剔除穿帮
- * - 弧瓣内部光滑着色，瓣间凹槽处保留锐利法线
+ * Build custom arc-length UV side-wall geometry for a single wing:
+ * - U follows true arc length (meters), V follows world height Y (meters)
+ * - Outward normals use strict CCW winding (a, d, b) & (a, c, d) to prevent backface culling
+ * - Smooth shading across each curved lobe with crisp crease normals at lobe junctions
  */
 function buildWingWallGeometry(
   contour: ContourPoint[],
@@ -388,7 +388,7 @@ function buildWingWallGeometry(
       const b = a + 1;
       const c = a + 2;
       const d = a + 3;
-      // 轮廓在 XZ 平面绕 +Y 逆时针（+Z -> +X -> -Z），外法线朝外需三角形 (a, d, b) 与 (a, c, d)
+      // Profile winds CCW around +Y in XZ (+Z -> +X -> -Z), so outward normals require triangles (a, d, b) and (a, c, d)
       indices.push(a, d, b, a, c, d);
     }
 
@@ -404,7 +404,7 @@ function buildWingWallGeometry(
 }
 
 /**
- * 由多瓣轮廓生成水平退台屋顶盖板（含微凸女儿墙压顶）
+ * Generate a horizontal setback roof cap from the scalloped wing profile (with subtle raised parapet coping)
  */
 function buildContourCapGeometry(contour: ContourPoint[], thickness: number, scale = 1.0): THREE.BufferGeometry {
   const shape = new THREE.Shape();
@@ -421,14 +421,14 @@ function buildContourCapGeometry(contour: ContourPoint[], thickness: number, sca
 }
 
 /**
- * 11. 迪拜哈利法塔 (Burj Khalifa · 828 m) SOM 官方图纸高精度重构：
- * - 严格参照 SOM 官方标准层平面图（ArchDaily）、扶壁核心筒结构平面及 Tier 0–27 全级退台表：
- *   1. 六边形中央核心筒（Buttressed Hexagonal Core）+ 三翼多瓣弧形柱面单元（Scalloped Bays）
- *   2. 18 级真实非线性主体螺旋退台（Tier 0~17，7–163 层，28 m -> 586 m），逐级剥离最外侧弧瓣
- *   3. 6 道真实双层铝合金百叶机械/避难设备环带（17 / 40 / 73 / 109 / 136 / 155 层）
- *   4. 10 级伸缩钢构塔尖（Tier 18~27，586 m -> 828 m）：下部三瓣钢构过渡段 + 上部六段管状伸缩桅杆 + 航空红灯
- *   5. 参照 SOM 功能轴测图重塑底层多级弧形退台裙楼及翼间玻璃入口展厅
- *   6. 1024×1024 大尺度非周期幕墙贴图（带同步凹凸与拉丝不锈钢竖肋）+ 真实夜景套房成组亮灯
+ * 11. Burj Khalifa (Dubai, 828 m) — precision reconstruction from SOM architectural plans:
+ * - Modeled after SOM's official floor plans, buttressed hexagonal core, and Tier 0-27 setback schedule:
+ *   1. Buttressed hexagonal central core + three scalloped multi-lobe wings
+ *   2. 18 authentic non-linear spiral main setbacks (Tier 0-17, floors 7-163, 28 m -> 586 m), shedding outermost lobes in sequence
+ *   3. 6 double-height louvered mechanical/refuge bands (floors 17, 40, 73, 109, 136, 155)
+ *   4. 10-tier telescopic steel spire (Tier 18-27, 586 m -> 828 m): lower 3-lobe steel transition + 6 tubular mast sections + aviation beacon
+ *   5. Lower multi-tier curved podium and inter-wing glass entrance pavilions per SOM Program Axonometric
+ *   6. 1024x1024 non-periodic curtain-wall texture (synced bump + stainless-steel vertical fins) + clustered night suite lighting
  */
 export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
   const group = new THREE.Group();
@@ -591,7 +591,7 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
     yStagger = 0,
   ) => {
     const capY = yTop + yStagger;
-    // 单层屋顶盖板（唯一水平顶面，彻底杜绝双盖板共面 Z-fighting 闪烁）
+    // Single roof cap layer (sole horizontal top surface, preventing coplanar Z-fighting flicker)
     const capGeo = buildContourCapGeometry(contour, thickness, 0.997);
     const cap = new THREE.Mesh(capGeo, terraceRoofMatDay);
     cap.position.y = capY - thickness;
@@ -600,7 +600,7 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
     roofMeshes.push(cap);
     group.add(cap);
 
-    // 退台外缘采用空心竖向金属女儿墙压顶（无水平顶面与屋顶共面重叠）
+    // Hollow vertical metallic parapet coping around setback edges (no horizontal top face overlapping the roof)
     const rimContour = contour.map((pt) => ({ x: pt.x * 1.005, z: pt.z * 1.005, crease: pt.crease }));
     const rimGeo = buildWingWallGeometry(rimContour, capY - 0.62, capY + 0.24, 18.0, 4.0, 0);
     const rim = new THREE.Mesh(rimGeo, trimMatDay);
@@ -611,7 +611,7 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
   };
 
   // =========================================================================
-  // 1. 底层多级退台裙楼与翼间玻璃入口展厅（对照 SOM Program Axonometric）
+  // 1. Lower multi-tier setback podium and inter-wing glass entrance pavilions (per SOM Program Axonometric)
   // =========================================================================
   const podiumSteps: Array<{ reach: number; halfW: number; yBot: number; yTop: number }> = [
     { reach: 76, halfW: 19.0, yBot: 0, yTop: 9.5 },
@@ -629,12 +629,12 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 翼间三处独立弧形玻璃入口展厅（阿玛尼酒店 / 住宅大堂 / 办公附楼）
+  // Three standalone curved glass entrance pavilions between wings (Armani Hotel / Residences Lobby / Office Annex)
   const valleyAngles = [Math.PI / 3, Math.PI, (5 * Math.PI) / 3];
   const pavilionSpecs = [
-    { reach: 42, halfW: 13.2, h: 14.5 }, // 阿玛尼酒店大堂侧翼
-    { reach: 38, halfW: 12.2, h: 12.5 }, // 住宅独立入口展厅
-    { reach: 50, halfW: 15.2, h: 18.5 }, // 办公附楼（Office Annex）
+    { reach: 42, halfW: 13.2, h: 14.5 }, // Armani Hotel lobby wing
+    { reach: 38, halfW: 12.2, h: 12.5 }, // Residences private entrance pavilion
+    { reach: 50, halfW: 15.2, h: 18.5 }, // Office Annex
   ];
   valleyAngles.forEach((vAng, idx) => {
     const spec = pavilionSpecs[idx];
@@ -642,7 +642,7 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
     addCustomWall(pContour, 0, spec.h, vAng, false, idx * 17 + 3);
     addTerraceCap(pContour, spec.h, vAng, 0.75);
 
-    // 底层深灰石材基座台地（贴地 1.4 m）
+    // Ground-level dark-gray stone plinth terrace (1.4 m flush base)
     const plinthGeo = buildContourCapGeometry(buildScallopedWingContour(spec.reach + 4.5, spec.halfW + 2.2), 1.35 + idx * 0.08, 1.0);
     const plinth = new THREE.Mesh(plinthGeo, podiumStoneMatDay);
     plinth.position.y = 0;
@@ -653,7 +653,7 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
   });
 
   // =========================================================================
-  // 2. 六边形中央核心筒（内嵌于三翼根部交汇处，消除中低区多余棱角凸出）
+  // 2. Buttressed hexagonal central core (nested inside the three-wing junction to avoid extraneous lower-zone corners)
   // =========================================================================
   const coreSegments: Array<[number, number, number, number]> = [
     [10.8, 12.0, 280, 0],
@@ -670,7 +670,7 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
   }
 
   // =========================================================================
-  // 3. 18 级真实非线性主体螺旋退台（Tier 0–17，对应 7–163 层，28 m -> 586 m）
+  // 3. 18 authentic non-linear spiral main setbacks (Tier 0-17, floors 7-163, 28 m -> 586 m)
   // =========================================================================
   interface MainTierSpec {
     yBottom: number;
@@ -737,7 +737,7 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
         addTerraceCap(contour, tier.yTop, ang, 0.7, w * 0.08);
       }
 
-      // 夜间翼尖鼻脊克制流光灯带
+      // Subtle nighttime LED shimmer strip along the wingtip nose ridge
       const segH = tier.yTop - tier.yBottom;
       const finX = reach + 0.22;
       const fin = new THREE.Mesh(new THREE.BoxGeometry(0.45, segH * 0.96, 0.55), bandMat);
@@ -750,14 +750,14 @@ export function createBurjKhalifa(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 555 m "At The Top SKY" 云端观景台外挑金属檐环
+  // Cantilevered metallic cornice ring for the 555 m 'At The Top SKY' observation deck
   const skyDeckRing = new THREE.Mesh(new THREE.CylinderGeometry(13.2, 12.8, 1.8, 18), trimMatDay);
   skyDeckRing.position.y = 555.0;
   trimMeshes.push(skyDeckRing);
   group.add(skyDeckRing);
 
   // =========================================================================
-  // 4. 10 级伸缩钢构塔尖（Tier 18–27，586 m -> 828 m）
+  // 4. 10-tier telescopic steel spire (Tier 18-27, 586 m -> 828 m)
   // =========================================================================
   const lowerSpireTiers: Array<{ yBot: number; yTop: number; reaches: [number, number, number]; halfW: number }> = [
     { yBot: 586, yTop: 608, reaches: [11.6, 10.2, 10.8], halfW: 5.0 },

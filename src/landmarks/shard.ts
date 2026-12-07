@@ -3,7 +3,7 @@ import { type SurfaceKit } from "../surfaces";
 import { box, cyl, stone } from "./_shared";
 
 /**
- * 程序化生成碎片大厦低铁超白玻璃幕墙白昼贴图（精确 72 层水平楼板带 + 细密银白竖挺）
+ * Procedurally generates The Shard's daytime low-iron extra-white glass curtain wall texture (72 horizontal floor bands + fine silver-white mullions)
  */
 function makeShardDayGlassTexture(): THREE.CanvasTexture {
   const w = 256;
@@ -13,7 +13,7 @@ function makeShardDayGlassTexture(): THREE.CanvasTexture {
   c.height = h;
   const g = c.getContext("2d")!;
 
-  // 顶部映照伦敦淡蓝天光、中下部清透银蓝玻璃渐变
+  // Upper sky-blue London reflection fading into crisp silver-blue glazing below
   const grad = g.createLinearGradient(0, 0, 0, h);
   grad.addColorStop(0.0, "#edf6ff");
   grad.addColorStop(0.25, "#c9e2f8");
@@ -22,12 +22,12 @@ function makeShardDayGlassTexture(): THREE.CanvasTexture {
   g.fillStyle = grad;
   g.fillRect(0, 0, w, h);
 
-  // 72 层水平楼板线与双层玻璃幕墙竖挺
+  // 72 horizontal floor slab lines and double-skin glass facade mullions
   const floors = 72;
   const fh = h / floors;
   for (let i = 0; i < floors; i++) {
     const y = i * fh;
-    // 设备层/转换层（约 28/33/52/66 层）略深
+    // Mechanical/transfer floors (around floors 28/33/52/66) slightly darker
     const isMech = i === 10 || i === 24 || i === 44;
     g.fillStyle = isMech ? "rgba(42, 66, 92, 0.36)" : "rgba(255, 255, 255, 0.34)";
     g.fillRect(0, y, w, isMech ? 3.2 : 1.5);
@@ -45,7 +45,7 @@ function makeShardDayGlassTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 程序化生成碎片大厦夜间“部分房间亮灯”贴图（办公/餐厅/香格里拉酒店/云端公寓分区随机点亮）
+ * Procedurally generates The Shard's nighttime partially-lit interior texture (zoned offices, restaurants, Shangri-La Hotel, and sky residences)
  */
 function makeShardPartialRoomsNightTexture(): THREE.CanvasTexture {
   const w = 512;
@@ -64,17 +64,17 @@ function makeShardPartialRoomsNightTexture(): THREE.CanvasTexture {
     return (seed - 1) / 2147483646;
   };
 
-  // 底部 79% 为 0–244.3m（72 层）实体使用区：校准为 16 列宽幅开间，避免高层收窄处窗格过密
+  // Bottom 79% is the occupied 0-244.3 m (72 floors) zone: calibrated to 16 wide bays to keep upper tapered panes clean
   const floors = 72;
   const cols = 16;
   const floorH = (h * 0.79) / floors;
   const colW = w / cols;
 
   for (let f = 0; f < floors; f++) {
-    // 设备层暗带（29-30 层、66-67 层）
+    // Dark mechanical bands (floors 29-30 and 66-67)
     if (f === 28 || f === 29 || f === 65 || f === 66) continue;
     const y = h - (f + 1) * floorH;
-    // 克制深夜亮灯率（与默迪卡 118 等超高层夜景密度协调一致）：办公/公寓 11%、酒店 19%、餐厅/观景 24%
+    // Restrained late-night occupancy density (matching supertall night standards): offices/residences 11%, hotel 19%, restaurants/viewing 24%
     const prob =
       f >= 30 && f <= 33
         ? 0.24
@@ -160,7 +160,7 @@ function makeBackpackTexture(): THREE.CanvasTexture {
   g.fillStyle = grad;
   g.fillRect(0, 0, w, h);
 
-  // 顶部 15% 为特征深灰金属百叶设备层
+  // Top 15% dark-gray louvered mechanical plant levels
   g.fillStyle = "#526578";
   g.fillRect(0, 0, w, h * 0.16);
   g.fillStyle = "rgba(255,255,255,0.22)";
@@ -168,7 +168,7 @@ function makeBackpackTexture(): THREE.CanvasTexture {
     g.fillRect(0, y, w, 1);
   }
 
-  // 下部 19 层规整办公玻璃幕墙网格
+  // Lower 19 floors of regular office curtain-wall grid
   for (let y = Math.floor(h * 0.16); y < h; y += 12) {
     g.fillStyle = "rgba(255, 255, 255, 0.38)";
     g.fillRect(0, y, w, 1.8);
@@ -186,12 +186,12 @@ function makeBackpackTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 伦敦碎片大厦（The Shard）建筑图纸精准重构版（总高 309.6 米，基于伦佐·皮亚诺平面与立面图）：
- * - 非八棱锥，而是基于不规则近方形平面（底宽 ~56m × 56m）逐级收分至 72 层观景台（244.3m，~18m × 18m）
- * - 四面环绕 8 片扁平倾斜玻璃“碎片”（每面一大一小风车式错位叠搭），形成立面上标志性的斜向裂隙（Fractures）
- * - 东侧完整还原 19 层标志性矩形玻璃“背包（Backpack）”办公扩展翼楼及顶部百叶设备层、底层纤细树状入口柱廊
- * - 72–95 层（244.3m–309.6m）开放式锯齿尖塔：暴露内部钢构斜交网格（Diagrid）与顶部经典不对称 V 形玻璃双峰
- * - 夜间呈现“部分房间随机暖光亮灯 + 顶部冰晶尖塔泛光”。
+ * The Shard (London) - architectural-drawing accurate reconstruction (total height 309.6 m, based on Renzo Piano plans & elevations):
+ * - Not a simple octagonal pyramid, but an irregular near-square plan (~56 m x 56 m base) tapering to the Level 72 viewing gallery (244.3 m, ~18 m x 18 m)
+ * - Wrapped by 8 flat sloped glass "shards" (one large and one small offset pinwheel-style per face) creating signature diagonal facade fractures
+ * - East side includes the 19-story rectangular glass "Backpack" office extension with top louvered plant levels and slender tree-like ground colonnade
+ * - Levels 72-95 (244.3-309.6 m) open jagged spire exposing the internal steel diagrid and classic asymmetric V-notch twin glass peaks
+ * - Night mode: random warm interior room lighting + glowing crystalline spire uplighting.
  */
 export function createTheShard(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -202,7 +202,7 @@ export function createTheShard(_kit: SurfaceKit): THREE.Group {
   const backpackTex = makeBackpackTexture();
   const backpackNightTex = makeBackpackNightTexture();
 
-  // 主体实体楼层幕墙材质（0–244.3m，带夜间部分房间亮灯）
+  // Main occupied floor curtain-wall material (0-244.3 m, with partial nighttime interior lights)
   const bodyGlassMat = new THREE.MeshStandardMaterial({
     map: dayTex,
     color: 0xdff1ff,
@@ -213,7 +213,7 @@ export function createTheShard(_kit: SurfaceKit): THREE.Group {
     emissiveIntensity: 0.0,
   });
 
-  // 8 片外挂倾斜超白玻璃碎片材质（含 244.3m 以上半透光开放式尖塔刃片）
+  // 8 exterior sloped extra-white glass shard blades (including translucent open spire tips above 244.3 m)
   const shardFacetMat = new THREE.MeshStandardMaterial({
     map: dayTex,
     color: 0xe4f3ff,
@@ -225,7 +225,7 @@ export function createTheShard(_kit: SurfaceKit): THREE.Group {
     side: THREE.DoubleSide,
   });
 
-  // 尖塔上部 244.3–309.6m 半透明玻璃刃片材质（透出内部钢构斜交网格 Diagrid）
+  // Upper spire translucent glass blade material (244.3-309.6 m, revealing the internal steel diagrid)
   const spireGlassMat = new THREE.MeshStandardMaterial({
     map: dayTex,
     color: 0xeaf6ff,
@@ -268,20 +268,20 @@ export function createTheShard(_kit: SurfaceKit): THREE.Group {
     metalness: 0.25,
   });
 
-  // 1. 伦敦桥枢纽广场基座与首层挑高大堂柱廊（Floors 0–1，0 -> 11m）
+  // 1. London Bridge concourse plinth and double-height ground lobby colonnade (Floors 0-1, 0 -> 11 m)
   box(root, plazaMat, 96, 2.0, 88, 6, 0, 0);
-  // 首层内退玻璃大堂与外围纤细白色斜撑柱廊
+  // Recessed ground-floor glass lobby and perimeter slender white angled strut colonnade
   box(root, fractureDarkMat, 48, 9.0, 48, 0, 2.0, 0);
   for (let i = -24; i <= 24; i += 8) {
     cyl(root, finMat, 0.35, 0.45, 9.5, i, 2.0, 27.5, 6);
     cyl(root, finMat, 0.35, 0.45, 9.5, i, 2.0, -27.5, 6);
     cyl(root, finMat, 0.35, 0.45, 9.5, -27.5, 2.0, i, 6);
   }
-  // 入口玻璃雨棚环带
+  // Perimeter glass entrance canopy ring
   box(root, finMat, 58, 1.0, 58, 0, 11.2, 0);
 
-  // 2. 四方形逐级收分核心建筑体量（Level 2 -> Level 72，11m -> 244.3m）
-  // 依据平面图精确尺度：底 ~54m×54m，102.8m 处 ~41m，183.8m 处 ~27.5m，244.3m 处 ~17.5m
+  // 2. Four-sided tapered core building mass (Level 2 -> Level 72, 11 m -> 244.3 m)
+  // True plan dimensions: ~54 m x 54 m base, ~41 m at 102.8 m, ~27.5 m at 183.8 m, ~17.5 m at 244.3 m
   const buildTaperedQuad = (y0: number, y1: number, hw0: number, hw1: number, mat: THREE.Material) => {
     const pos = new Float32Array([
       // +Z face
@@ -317,50 +317,50 @@ export function createTheShard(_kit: SurfaceKit): THREE.Group {
     return mesh;
   };
 
-  // 分段忠实还原立面细微收分曲线（0–244.3m）
+  // Segmented taper faithfully following the subtle elevation curve (0-244.3 m)
   buildTaperedQuad(11.0, 102.8, 26.8, 20.4, bodyGlassMat); // Floors 2-28 Offices
   buildTaperedQuad(102.8, 183.8, 20.4, 14.0, bodyGlassMat); // Floors 31-52 Restaurants & Hotel
   buildTaperedQuad(183.8, 244.3, 14.0, 8.6, bodyGlassMat);  // Floors 53-72 Residences & Observatory
 
-  // 3. 标志性 19 层东侧矩形“背包（Backpack）”办公扩展翼楼（+X 侧，总高 74m，含顶部百叶设备层）
+  // 3. Iconic 19-story east rectangular glass "Backpack" office extension (+X side, 74 m tall with top louvered plant levels)
   const backpackMesh = box(root, backpackMat, 24, 64, 34, 35, 11.0, 3);
   backpackMesh.userData.keepUv = true;
-  // 背包翼楼下方架空入口柱廊
+  // Elevated entrance colonnade beneath the Backpack wing
   for (let bz = -12; bz <= 18; bz += 7.5) {
     cyl(root, finMat, 0.4, 0.48, 9.5, 45.5, 2.0, bz, 6);
   }
   box(root, finMat, 25, 1.0, 35, 35, 10.6, 3);
   box(root, finMat, 24.4, 0.9, 34.4, 35, 75.0, 3);
 
-  // 4. 8 片扁平倾斜超白玻璃“碎片（Shards）”——四面风车式大小双片错位叠搭
-  // 精确还原图纸中的斜向立面裂隙（Fractures）、角部飞翼及 244.3–309.6m 锯齿开放尖塔
+  // 4. Eight flat sloped extra-white glass "Shards" - pinwheel-staggered large and small blades on all four faces
+  // Faithfully reproduces the diagonal facade fractures, corner fins, and 244.3-309.6 m jagged open spire
   type ShardSpec = {
     sideAngle: number;  // 0=+Z, PI/2=+X, PI=-Z, 3PI/2=-X
-    uBase0: number;     // 底部横向左端（局部 X）
-    uBase1: number;     // 底部横向右端
-    uTop0: number;      // 顶部横向左端
-    uTop1: number;      // 顶部横向右端
-    zBase: number;      // 底部外凸距离（局部 Z）
-    zTop: number;       // 顶部外凸距离
+    uBase0: number;     // Bottom left horizontal extent (local X)
+    uBase1: number;     // Bottom right horizontal extent
+    uTop0: number;      // Top left horizontal extent
+    uTop1: number;      // Top right horizontal extent
+    zBase: number;      // Bottom outward offset (local Z)
+    zTop: number;       // Top outward offset
     yBase: number;
     yTop: number;
     hasSpireExtension: boolean;
   };
 
   const shardSpecs: ShardSpec[] = [
-    // +Z 北/主立面（主大片直冲 309.6m 最高峰 + 右侧微错位副片至 274m，中间形成清晰斜裂隙）
+    // +Z North/Main facade (primary shard rising to 309.6 m apex + offset secondary shard to 274 m forming a crisp diagonal fracture)
     { sideAngle: 0, uBase0: -28.4, uBase1: 14.0, uTop0: -5.6, uTop1: 2.2, zBase: 28.4, zTop: 4.0, yBase: 11, yTop: 309.6, hasSpireExtension: true },
     { sideAngle: 0, uBase0: 9.5, uBase1: 28.2, uTop0: 1.5, uTop1: 7.4, zBase: 29.4, zTop: 6.8, yBase: 11, yTop: 274.0, hasSpireExtension: true },
 
-    // +X 东立面（主片直冲 304.2m 构成顶部双峰 V 形缺口 + 副片至 262m）
+    // +X East facade (primary shard rising to 304.2 m forming the twin-peak V-notch + secondary shard to 262 m)
     { sideAngle: Math.PI / 2, uBase0: -28.0, uBase1: 12.5, uTop0: -4.8, uTop1: 2.6, zBase: 28.4, zTop: 4.3, yBase: 11, yTop: 304.2, hasSpireExtension: true },
     { sideAngle: Math.PI / 2, uBase0: 8.5, uBase1: 28.0, uTop0: 1.8, uTop1: 7.8, zBase: 29.3, zTop: 7.4, yBase: 11, yTop: 262.0, hasSpireExtension: true },
 
-    // -Z 南立面（主片至 298.5m + 副片至 282m）
+    // -Z South facade (primary shard to 298.5 m + secondary shard to 282 m)
     { sideAngle: Math.PI, uBase0: -28.2, uBase1: 13.5, uTop0: -5.2, uTop1: 2.4, zBase: 28.4, zTop: 4.6, yBase: 11, yTop: 298.5, hasSpireExtension: true },
     { sideAngle: Math.PI, uBase0: 9.0, uBase1: 28.2, uTop0: 1.6, uTop1: 6.9, zBase: 29.4, zTop: 6.2, yBase: 11, yTop: 282.0, hasSpireExtension: true },
 
-    // -X 西立面（主片至 292.0m + 副片至 256m）
+    // -X West facade (primary shard to 292.0 m + secondary shard to 256 m)
     { sideAngle: (3 * Math.PI) / 2, uBase0: -28.0, uBase1: 13.0, uTop0: -5.0, uTop1: 2.6, zBase: 28.4, zTop: 4.9, yBase: 11, yTop: 292.0, hasSpireExtension: true },
     { sideAngle: (3 * Math.PI) / 2, uBase0: 8.8, uBase1: 27.8, uTop0: 1.8, uTop1: 7.8, zBase: 29.3, zTop: 7.8, yBase: 11, yTop: 256.0, hasSpireExtension: true },
   ];
@@ -413,15 +413,15 @@ export function createTheShard(_kit: SurfaceKit): THREE.Group {
     const t0 = new THREE.Vector3(s.uTop0, s.yTop, s.zTop);
     const t1 = new THREE.Vector3(s.uTop1, s.yTop - 5.2, s.zTop);
 
-    // 下部实体幕墙碎片（11m -> 244.3m）
+    // Lower occupied curtain-wall shard (11 m -> 244.3 m)
     addPlanarQuad(sg, b0, b1, m1, m0, s.yBase / 309.6, splitY / 309.6, shardFacetMat);
 
-    // 上部开放式半透明玻璃尖塔刃片（244.3m -> yTop）
+    // Upper open translucent glass spire blade (244.3 m -> yTop)
     if (s.yTop > 244.5) {
       addPlanarQuad(sg, m0, m1, t1, t0, splitY / 309.6, s.yTop / 309.6, spireGlassMat);
     }
 
-    // 碎片左右双侧锐利银白结构边肋（勾勒图纸中标志性的斜向裂隙与交错尖峰）
+    // Crisp silver-white structural edge ribs flanking each shard (outlining the signature fractures and staggered peaks)
     for (const [pA, pB] of [
       [b0, t0],
       [b1, t1],
@@ -433,7 +433,7 @@ export function createTheShard(_kit: SurfaceKit): THREE.Group {
       rib.userData.skipLines = true;
       sg.add(rib);
     }
-    // 顶部斜切收口银白框线
+    // Sloped silver-white top edge trim
     const topEdge = new THREE.Mesh(
       new THREE.TubeGeometry(new THREE.LineCurve3(t0, t1), 1, 0.36, 4, false),
       finMat,
@@ -444,7 +444,7 @@ export function createTheShard(_kit: SurfaceKit): THREE.Group {
     root.add(sg);
   }
 
-  // 5. 72–87 层开放式尖塔内部钢构斜交网格（Diagrid Spire Structure，244.3m -> 296m）
+  // 5. Internal steel diagrid structure inside the open Levels 72-87 spire (244.3 m -> 296 m)
   const diagridPts: Array<[THREE.Vector3, THREE.Vector3]> = [];
   const spireLevels = 5;
   for (let i = 0; i < spireLevels; i++) {
@@ -480,7 +480,7 @@ export function createTheShard(_kit: SurfaceKit): THREE.Group {
   diagInst.instanceMatrix.needsUpdate = true;
   root.add(diagInst);
 
-  // 顶部航空警示灯
+  // Rooftop aviation warning beacon
   const beaconMat = new THREE.MeshStandardMaterial({
     color: 0xff3b30,
     emissive: 0xff2211,

@@ -3,7 +3,7 @@ import { type SurfaceKit } from "../surfaces";
 import { box, cyl, column, gableRoofGeo } from "./_shared";
 
 /**
- * 程序化生成佩特拉纳巴泰玫瑰红砂岩层理贴图（丰富地质沉积条带 + 垂直风化裂隙）
+ * Procedurally generates Petra Nabataean rose-red sandstone strata texture (rich sedimentary bands + vertical weathering fissures)
  */
 function makeRoseSandstoneTexture(): THREE.CanvasTexture {
   const w = 512;
@@ -13,7 +13,7 @@ function makeRoseSandstoneTexture(): THREE.CanvasTexture {
   c.height = h;
   const g = c.getContext("2d")!;
 
-  // 温暖玫瑰赭红基调
+  // Warm rose-ochre base tone
   const base = g.createLinearGradient(0, 0, 0, h);
   base.addColorStop(0.0, "#bf7056");
   base.addColorStop(0.32, "#d18266");
@@ -22,7 +22,7 @@ function makeRoseSandstoneTexture(): THREE.CanvasTexture {
   g.fillStyle = base;
   g.fillRect(0, 0, w, h);
 
-  // 有机波浪状沙漠砂岩沉积层理（玫瑰粉、浅米黄、深红褐交替）
+  // Organic undulating desert sandstone strata (alternating rose pink, pale cream, and deep russet)
   const bandColors = [
     "rgba(236, 178, 146, 0.36)",
     "rgba(142, 68, 50, 0.34)",
@@ -46,7 +46,7 @@ function makeRoseSandstoneTexture(): THREE.CanvasTexture {
     g.fill();
   }
 
-  // 垂直水蚀与风化暗影岩隙
+  // Vertical water-erosion and weathered shadow crevices
   for (let v = 0; v < 28; v++) {
     const x = (v * 53) % w;
     const vw = 2 + (v % 4);
@@ -63,7 +63,7 @@ function makeRoseSandstoneTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 纳巴泰宝库中央圆亭（Tholos）标志性的内凹曲线圆锥屋顶（Ogee Conical Roof）
+ * Iconic concave ogee conical roof for the Treasury's central Tholos rotunda
  */
 function makeTholosRoofGeo(radius: number, height: number, segments = 24): THREE.LatheGeometry {
   const pts = [
@@ -79,19 +79,19 @@ function makeTholosRoofGeo(radius: number, height: number, segments = 24): THREE
 }
 
 /**
- * 上层翼楼的真正“断山花（Broken Pediment）”向内倾斜三角半山花几何体
- * dir = -1 为左翼（右高左低或左高右低：佩特拉卡兹尼为外侧高、向中央圆亭内侧斜降）
+ * True broken-pediment inward-sloping half-gable geometry for the upper wings
+ * dir = -1 for left wing (outer edge high, sloping inward toward the central Tholos)
  */
 function makeBrokenPedimentGeo(width: number, rise: number, depth: number, sx: number): THREE.ExtrudeGeometry {
   const hw = width / 2;
   const shape = new THREE.Shape();
   if (sx < 0) {
-    // 左翼：外侧（-hw）高起，内侧（+hw）低落指向中央圆亭
+    // Left wing: outer edge (-hw) high, inner edge (+hw) sloping down toward the central Tholos
     shape.moveTo(-hw, 0);
     shape.lineTo(hw, 0);
     shape.lineTo(-hw, rise);
   } else {
-    // 右翼：外侧（+hw）高起，内侧（-hw）低落指向中央圆亭
+    // Right wing: outer edge (+hw) high, inner edge (-hw) sloping down toward the central Tholos
     shape.moveTo(-hw, 0);
     shape.lineTo(hw, 0);
     shape.lineTo(hw, rise);
@@ -103,16 +103,16 @@ function makeBrokenPedimentGeo(width: number, rise: number, depth: number, sx: n
 }
 
 /**
- * 佩特拉古城 · 卡兹尼宝库与蜿蜒蛇道峡谷（Petra · Al-Khazneh & Winding Siq）
+ * Petra - Al-Khazneh (The Treasury) & Winding Siq Canyon
  *
- * 坐标系约定：
- * - 宝库正面朝向 -Z（与 modelHeading=-100 / flyHeading=252 及 hotspots.ts 严格对齐），
- *   相机位于 -Z 前庭广场侧面向 +Z 仰望宝库立面，确保默认视角正面无遮挡完整呈现。
- * - 精细复刻下层 6 根凹槽科林斯柱、10 级仪式石阶、深邃门洞与三角门楣、左右浮雕壁龛、
- *   15 组额枋雕饰与 25 枚齿饰檐口、中央大三角山花、上层中央 Tholos 圆柱亭（8 柱 + 曲线锥顶 + 皇家宝瓮）
- *   以及左右对称断山花翼楼与神龛。
- * - 背后与两侧环抱分层玫瑰砂岩有机峭壁，右前方延伸出 S 形蜿蜒蛇道峡谷。
- * - 夜景模式（Petra by Night）：广场与蛇道错落纸袋烛灯 + 暖琥珀岩壁泛光。
+ * Coordinate convention:
+ * - Treasury facade faces -Z (strictly aligned with modelHeading=-100 / flyHeading=252 and hotspots.ts),
+ *   placing the camera in the -Z forecourt looking toward +Z for a completely unobstructed front view.
+ * - Detailed lower 6 fluted Corinthian columns, 10 ceremonial steps, deep portal with triangular pediment, flanking relief niches,
+ *   15 frieze carvings, 25 cornice dentils, central grand triangular pediment, upper central Tholos rotunda (8 columns + ogee cone roof + royal urn),
+ *   and symmetrical broken-pediment wings with niches.
+ * - Layered rose-sandstone cliffs wrap behind and beside the facade, with an S-curved Siq canyon extending to the front-right.
+ * - Night mode (Petra by Night): scattered paper-bag candle lanterns across the forecourt and Siq + warm amber cliff uplighting.
  */
 export function createPetra(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -134,7 +134,7 @@ export function createPetra(_kit: SurfaceKit): THREE.Group {
     emissive: 0x000000,
     emissiveIntensity: 0.0,
   });
-  // 宝库立面多层次玫瑰砂岩色阶（突出柱列、浮雕、凹槽与阴影的立体雕刻感）
+  // Multi-tone rose-sandstone palette highlighting columns, reliefs, flutes, and recessed shadows
   const facadeMainMat = new THREE.MeshStandardMaterial({
     map: rockTex,
     color: 0xe39c82,
@@ -145,7 +145,7 @@ export function createPetra(_kit: SurfaceKit): THREE.Group {
   });
   const facadeLightMat = new THREE.MeshStandardMaterial({
     map: rockTex,
-    color: 0xf4bda6, // 高光精雕构件：柱身、柱头、额枋、山花、圆亭、宝瓮
+    color: 0xf4bda6, // Highlight carved elements: shafts, capitals, entablatures, pediments, Tholos, and urn
     roughness: 0.78,
     metalness: 0.05,
     emissive: 0x000000,
@@ -153,7 +153,7 @@ export function createPetra(_kit: SurfaceKit): THREE.Group {
   });
   const facadeBandMat = new THREE.MeshStandardMaterial({
     map: rockTex,
-    color: 0xc26e55, // 柱身竖槽、额枋浮雕块、线脚阴影带
+    color: 0xc26e55, // Column flutes, frieze relief blocks, and molding shadow bands
     roughness: 0.88,
     metalness: 0.03,
     emissive: 0x000000,
@@ -165,7 +165,7 @@ export function createPetra(_kit: SurfaceKit): THREE.Group {
     metalness: 0.02,
   });
 
-  // 辅助函数：生成带有机起伏岩面的雕凿岩块（保留 CanvasTexture UV）
+  // Helper: generates organically sculpted rock masses while preserving CanvasTexture UVs
   const addSculptedCrag = (
     w: number,
     h: number,
@@ -205,25 +205,25 @@ export function createPetra(_kit: SurfaceKit): THREE.Group {
   };
 
   // =========================================================================
-  // 1. 峡谷砂石地面与前庭广场（向 -Z 方向展开，承接正面视线）
+  // 1. Canyon sandy floor and forecourt plaza (expanding toward -Z to frame the front approach)
   // =========================================================================
-  // 去除外围大圆形沙盘底板，玫瑰砂岩峡谷直接落位地表（y = 0）
+  // No artificial circular base disc; rose-sandstone canyon sits directly at ground level (y = 0)
 
   // =========================================================================
-  // 2. 宝库背后与两侧的玫瑰砂岩绝壁（位于 +Z 后方及左右翼，绝不遮挡 -Z 正面）
+  // 2. Rose-sandstone cliffs behind and flanking the Treasury (+Z rear and side wings, never obstructing the -Z front view)
   // =========================================================================
   addSculptedCrag(54, 58, 20, 0, 0.5, 13, 0, cliffMat, 11);
-  // 顶部自然岩峰层次
+  // Natural upper cliff peak stratification
   addSculptedCrag(34, 14, 14, -4, 51, 16, 0.12, cliffDeepMat, 14);
   addSculptedCrag(26, 12, 12, 14, 49, 14, -0.18, cliffMat, 17);
-  // 左侧内凹岩壁翼（柔和退让，留出开阔采光与视角）
+  // Left recessed cliff wing (steps back gently for open light and sightlines)
   addSculptedCrag(18, 52, 22, -24, 0.5, 2, -0.28, cliffDeepMat, 22);
   addSculptedCrag(15, 42, 16, -32, 0.5, -11, -0.48, cliffMat, 25);
-  // 右侧内凹岩壁翼（衔接蜿蜒蛇道峡谷出口）
+  // Right recessed cliff wing (connects into the winding Siq canyon mouth)
   addSculptedCrag(18, 52, 20, 24, 0.5, 3, 0.24, cliffDeepMat, 33);
 
   // =========================================================================
-  // 3. S 形蜿蜒蛇道峡谷（向 -Z 右前方优雅延伸，形成峡谷入口感且不挡正面）
+  // 3. S-shaped winding Siq canyon (curves to the front-right -Z for canyon entry depth without blocking the facade)
   // =========================================================================
   const siqOuterWall: Array<[number, number, number, number, number]> = [
     [33, -10, 14, 38, 0.45],
@@ -245,12 +245,12 @@ export function createPetra(_kit: SurfaceKit): THREE.Group {
   });
 
   // =========================================================================
-  // 4. 卡兹尼宝库神殿立面（Al-Khazneh，真实比例：高 39.5m × 宽 25.3m，面朝 -Z）
+  // 4. Al-Khazneh Treasury facade (true proportions: 39.5 m tall x 25.3 m wide, facing -Z)
   // =========================================================================
   const F = new THREE.Group();
   F.position.set(0, 0.9, 0);
 
-  // 4.1 仪式台基与 10 级宽阔石阶（面朝 -Z）
+  // 4.1 Ceremonial podium and 10 broad stone steps (facing -Z)
   box(F, facadeMainMat, 27.6, 2.2, 7.2, 0, 0, -1.0);
   box(F, facadeBandMat, 28.0, 0.32, 7.5, 0, 2.05, -1.1);
   for (let i = 0; i < 10; i++) {
@@ -258,22 +258,22 @@ export function createPetra(_kit: SurfaceKit): THREE.Group {
     const stepZ = -6.8 + i * 0.28;
     box(F, facadeLightMat, stepW, 0.22, 0.55, 0, i * 0.22, stepZ);
   }
-  // 台阶两侧低矮护栏石墩
+  // Low flanking parapet blocks beside the steps
   for (const sx of [-1, 1]) {
     box(F, facadeMainMat, 1.1, 1.6, 3.0, sx * 7.6, 0, -5.6);
     box(F, facadeLightMat, 1.3, 0.28, 3.2, sx * 7.6, 1.6, -5.6);
   }
 
-  // 4.2 下层背景岩壁、深邃中央门洞与左右浮雕壁龛
+  // 4.2 Lower recessed cliff wall, deep central portal, and flanking relief niches
   box(F, cliffDeepMat, 26.0, 16.8, 4.8, 0, 2.2, 1.6);
-  // 内凹门廊背景墙（比最深岩壁略浅，增加进深层次）
+  // Recessed portico backing wall (slightly lighter than deepest cliff for depth layering)
   box(F, facadeMainMat, 24.4, 16.4, 1.6, 0, 2.2, -0.4);
 
-  // 中央神殿大门（层叠门框 + 幽暗内室 + 经典三角门楣）
+  // Central temple doorway (stepped frame, dark inner chamber, and classical triangular lintel)
   box(F, facadeLightMat, 6.8, 10.6, 1.1, 0, 2.2, -1.5);
   box(F, facadeBandMat, 5.6, 9.8, 1.2, 0, 2.2, -1.65);
   box(F, darkChamberMat, 4.4, 8.8, 2.4, 0, 2.2, -1.35);
-  // 门楣横向线脚与清晰三角小山花
+  // Horizontal lintel moldings and crisp small triangular pediment
   box(F, facadeLightMat, 7.6, 0.65, 1.4, 0, 12.8, -1.7);
   const doorPed = new THREE.Mesh(gableRoofGeo(7.8, 1.1, 2.2), facadeLightMat);
   doorPed.position.set(0, 13.45, -1.75);
@@ -282,105 +282,105 @@ export function createPetra(_kit: SurfaceKit): THREE.Group {
   doorTympanum.position.set(0, 13.6, -2.18);
   F.add(doorTympanum);
 
-  // 下层左右两侧凹入壁龛（卡斯托耳与波吕丢刻斯马神浮雕位）
+  // Flanking lower recessed niches (Castor and Pollux equestrian relief bays)
   for (const sx of [-1, 1]) {
     const nx = sx * 8.6;
-    // 外框壁柱与浅浮雕基座
+    // Framing pilasters and low relief pedestals
     box(F, facadeLightMat, 4.0, 7.6, 0.7, nx, 3.4, -1.25);
     box(F, darkChamberMat, 2.9, 6.2, 1.1, nx, 4.0, -1.15);
-    // 壁龛内抽象石刻浮雕立像（基座 + 躯干 + 顶部浅拱额）
+    // Abstract carved relief figures inside niches (plinth + torso + shallow arch head)
     box(F, facadeBandMat, 1.8, 0.9, 0.5, nx, 4.0, -1.35);
     cyl(F, facadeMainMat, 0.46, 0.58, 3.4, nx, 4.9, -1.35, 10);
     const figHead = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), facadeLightMat);
     figHead.position.set(nx, 8.75, -1.35);
     F.add(figHead);
-    // 壁龛上方小三角楣饰
+    // Small triangular pediment over each niche
     const nichePed = new THREE.Mesh(gableRoofGeo(4.3, 0.75, 1.15), facadeLightMat);
     nichePed.position.set(nx, 11.0, -1.35);
     F.add(nichePed);
   }
 
-  // 4.3 下层 6 根高大凹槽科林斯柱（柱墩 + column 柱身与柱头 + 5 道立体竖槽）
+  // 4.3 Six tall fluted lower Corinthian columns (plinth + shaft/capital + 5 raised flute ribs)
   const colXs = [-11.2, -7.0, -3.5, 3.5, 7.0, 11.2];
   for (const cx of colXs) {
-    // 方形双层阿提卡柱墩
+    // Double-tier square Attic column plinths
     box(F, facadeMainMat, 2.05, 0.85, 2.05, cx, 2.2, -3.6);
     box(F, facadeLightMat, 1.75, 0.45, 1.75, cx, 3.05, -3.6);
-    // 经典科林斯柱体（含柱基环、略收分柱身、层叠柱头与顶板）
+    // Classical Corinthian column (base torus, slightly tapered shaft, layered capital, and abacus)
     column(F, facadeLightMat, 14.8, 0.78, cx, 3.5, -3.6);
-    // 5 条正面立体竖向凹槽棱筋，增强侧光与正午明暗刻画
+    // Five raised front vertical flute ribs enhancing side-light and midday relief
     for (let flute = -2; flute <= 2; flute++) {
       const ang = flute * 0.34;
       const fx = cx + Math.sin(ang) * 0.73;
       const fz = -3.6 - Math.cos(ang) * 0.73;
       box(F, facadeBandMat, 0.08, 11.4, 0.08, fx, 4.7, fz);
     }
-    // 科林斯茛苕叶柱头环饰
+    // Corinthian acanthus-leaf capital ring
     cyl(F, facadeBandMat, 1.02, 0.82, 0.75, cx, 16.7, -3.6, 12);
     box(F, facadeLightMat, 2.1, 0.38, 2.1, cx, 18.0, -3.6);
   }
 
-  // 4.4 下层精细额枋、15 组浮雕壁带、25 枚齿饰（Dentils）与突檐
+  // 4.4 Lower entablature, 15 frieze relief blocks, 25 dentils, and projecting cornice
   box(F, facadeLightMat, 26.8, 1.15, 4.4, 0, 18.35, -2.1);
   box(F, facadeMainMat, 26.4, 1.35, 4.2, 0, 19.5, -2.0);
-  // 15 组竖向三槽板 / 玫瑰花饰浮雕块
+  // 15 vertical triglyph/rosette frieze relief blocks
   for (let i = 0; i < 15; i++) {
     const fx = -11.9 + i * 1.7;
     box(F, facadeBandMat, 0.72, 0.95, 0.38, fx, 19.7, -4.18);
     box(F, facadeLightMat, 0.96, 0.22, 0.48, fx, 20.68, -4.22);
   }
-  // 25 枚经典希腊化齿饰（Dentils）
+  // 25 classical Hellenistic cornice dentils
   for (let i = 0; i < 25; i++) {
     const dx = -12.6 + i * 1.05;
     box(F, facadeLightMat, 0.44, 0.42, 0.48, dx, 20.92, -4.35);
   }
-  // 突出宽檐口
+  // Projecting wide cornice
   box(F, facadeLightMat, 27.6, 0.72, 4.9, 0, 21.35, -2.2);
   box(F, facadeBandMat, 27.2, 0.28, 4.6, 0, 22.07, -2.1);
 
-  // 4.5 下层中央古典大三角山花（含凹入山花心、斜檐线脚与山花顶饰）
+  // 4.5 Central lower classical grand triangular pediment (recessed tympanum, raking moldings, and finial)
   const mainPedOuter = new THREE.Mesh(gableRoofGeo(15.2, 1.8, 3.85), facadeLightMat);
   mainPedOuter.position.set(0, 22.1, -3.65);
   F.add(mainPedOuter);
   const mainPedInner = new THREE.Mesh(gableRoofGeo(12.2, 0.6, 2.85), facadeBandMat);
   mainPedInner.position.set(0, 22.35, -4.35);
   F.add(mainPedInner);
-  // 山花中央太阳圆盘雕饰
+  // Central solar disc carving in the pediment
   const sunDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.35, 16), facadeLightMat);
   sunDisc.rotation.x = Math.PI / 2;
   sunDisc.position.set(0, 23.6, -4.62);
   F.add(sunDisc);
 
-  // 4.6 上层高台基座（Attic Plinth）
+  // 4.6 Upper Attic plinth pedestal
   box(F, facadeMainMat, 26.2, 2.45, 5.2, 0, 22.35, -0.4);
   box(F, facadeLightMat, 26.8, 0.45, 5.5, 0, 24.75, -0.5);
 
-  // 4.7 上层中央标志性圆柱亭（Tholos Rotunda）+ 内凹曲线锥顶 + 皇家大宝瓮（Urn）
+  // 4.7 Upper central Tholos rotunda + concave ogee conical roof + royal Urn
   const tholosZ = -2.2;
-  // 圆亭核心石鼓
+  // Rotunda core stone drum
   cyl(F, cliffDeepMat, 3.05, 3.15, 9.8, 0, 25.2, tholosZ, 20);
-  // 圆亭正面 3 处浅浮雕女神像装饰（蒂刻-伊西斯）
+  // Three front shallow-relief goddess figures (Tyche-Isis) on the rotunda
   for (const ang of [-0.62, 0, 0.62]) {
     const sx = Math.sin(ang) * 3.12;
     const sz = tholosZ - Math.cos(ang) * 3.12;
     box(F, darkChamberMat, 1.15, 4.4, 0.45, sx, 27.0, sz);
     cyl(F, facadeLightMat, 0.28, 0.36, 3.2, sx, 27.3, sz - 0.12, 8);
   }
-  // 环绕圆亭前方的 6 根独立纤细科林斯柱 + 后侧 2 根半柱
+  // Six freestanding slender Corinthian columns around the front + two engaged rear columns
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
     const px = Math.cos(a) * 4.05;
     const pz = tholosZ - Math.sin(a) * 3.85;
     column(F, facadeLightMat, 9.6, 0.42, px, 25.2, pz);
   }
-  // 圆亭环形额枋与齿饰檐口
+  // Rotunda circular entablature and dentil cornice
   cyl(F, facadeMainMat, 4.45, 4.35, 0.95, 0, 34.8, tholosZ, 24);
   cyl(F, facadeLightMat, 4.78, 4.55, 0.58, 0, 35.75, tholosZ, 24);
-  // 标志性纳巴泰内凹曲线锥顶（Ogee Conical Roof）
+  // Iconic Nabataean concave ogee conical roof
   const tholosRoof = new THREE.Mesh(makeTholosRoofGeo(4.65, 5.2, 24), facadeLightMat);
   tholosRoof.position.set(0, 36.3, tholosZ);
   F.add(tholosRoof);
-  // 顶部皇家大宝瓮（四段式精细雕琢：基座 + 细颈 + 宝瓮腹 + 莲蕾顶饰）
+  // Rooftop royal Urn (four-part carving: base, slender neck, urn body, and lotus bud finial)
   cyl(F, facadeBandMat, 0.62, 0.92, 1.0, 0, 41.2, tholosZ, 12);
   cyl(F, facadeLightMat, 0.42, 0.58, 0.65, 0, 42.2, tholosZ, 12);
   const urnBody = new THREE.Mesh(new THREE.SphereGeometry(1.12, 14, 12), facadeLightMat);
@@ -389,12 +389,12 @@ export function createPetra(_kit: SurfaceKit): THREE.Group {
   F.add(urnBody);
   cyl(F, facadeLightMat, 0.18, 0.42, 0.9, 0, 45.0, tholosZ, 10);
 
-  // 4.8 上层左右对称断山花翼楼（Broken Pediment Wings + 凹入神龛 + 小山花）
+  // 4.8 Symmetrical upper broken-pediment wings (recessed shrines + half-pediments)
   for (const sx of [-1, 1]) {
     const wx = sx * 9.5;
-    // 翼楼退入墙体
+    // Wing recessed backing wall
     box(F, facadeMainMat, 7.2, 9.8, 4.4, wx, 25.2, -0.5);
-    // 翼楼凹入暗影壁龛 + 胜利女神浮雕 + 三角小神龛楣
+    // Wing recessed shadow niche + Nike relief + small triangular shrine pediment
     box(F, facadeLightMat, 3.2, 6.2, 0.6, wx, 26.2, -2.65);
     box(F, darkChamberMat, 2.3, 5.0, 0.9, wx, 26.7, -2.55);
     cyl(F, facadeLightMat, 0.34, 0.42, 3.1, wx, 27.1, -2.72, 8);
@@ -402,24 +402,24 @@ export function createPetra(_kit: SurfaceKit): THREE.Group {
     wingAedicula.position.set(wx, 32.4, -2.72);
     F.add(wingAedicula);
 
-    // 每侧翼楼 3 根立柱（外侧双柱 + 内侧收边柱）
+    // Three columns per wing (outer pair + inner return column)
     column(F, facadeLightMat, 9.6, 0.46, wx + sx * 2.55, 25.2, -3.15);
     column(F, facadeLightMat, 9.6, 0.46, wx - sx * 2.35, 25.2, -3.15);
     column(F, facadeBandMat, 9.6, 0.42, wx + sx * 0.1, 25.2, -3.45);
 
-    // 翼楼额枋与檐口
+    // Wing entablature and cornice
     box(F, facadeMainMat, 7.6, 1.0, 4.2, wx, 34.8, -1.6);
     box(F, facadeLightMat, 8.1, 0.58, 4.6, wx, 35.8, -1.7);
 
-    // 真正的三角半山花（断山花：外高内低向中央圆亭斜降）
+    // True triangular half-pediment (broken pediment: outer high, sloping down toward the central Tholos)
     const brokenPed = new THREE.Mesh(makeBrokenPedimentGeo(7.8, 3.4, 3.6, sx), facadeLightMat);
     brokenPed.position.set(wx, 36.35, -1.85);
     F.add(brokenPed);
-    // 断山花外角顶饰（Acroterion）
+    // Outer corner acroterion ornament on the broken pediment
     cyl(F, facadeLightMat, 0.32, 0.48, 1.1, wx + sx * 3.5, 39.7, -2.8, 10);
   }
 
-  // 保留宝库立面 CanvasTexture UV，不被全局 finishSurfaces 覆盖拉伸
+  // Preserve Treasury facade CanvasTexture UVs from global finishSurfaces re-projection
   F.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
       obj.userData.keepUv = true;
@@ -428,7 +428,7 @@ export function createPetra(_kit: SurfaceKit): THREE.Group {
   root.add(F);
 
   // =========================================================================
-  // 5. “佩特拉之夜（Petra by Night）”有机错落纸袋烛灯 + 温暖琥珀岩壁泛光
+  // 5. "Petra by Night": organically scattered paper-bag candle lanterns + warm amber cliff uplighting
   // =========================================================================
   const lanternCoords: Array<[number, number, number]> = [];
   let seed = 707;
@@ -436,7 +436,7 @@ export function createPetra(_kit: SurfaceKit): THREE.Group {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
   };
-  // 前庭广场（-Z 侧）自然散布 36 盏纸袋烛灯
+  // 36 paper-bag candle lanterns scattered naturally across the -Z forecourt
   for (let i = 0; i < 36; i++) {
     const angle = (rand() - 0.5) * Math.PI * 0.92;
     const radius = 8.2 + rand() * 17.5;
@@ -445,7 +445,7 @@ export function createPetra(_kit: SurfaceKit): THREE.Group {
     const sc = 0.72 + rand() * 0.58;
     lanternCoords.push([lx, lz, sc]);
   }
-  // 蜿蜒蛇道峡谷路径（-Z 右侧）散布 14 盏引路烛灯
+  // 14 guiding candle lanterns lining the winding Siq canyon path (-Z right)
   const siqPath: Array<[number, number]> = [
     [16, -17], [19, -20], [22, -23], [24, -27], [23, -31], [21, -35], [19, -39],
     [17, -42], [20, -26], [25, -29], [22, -33], [18, -37], [15, -45], [13, -48],
@@ -495,7 +495,7 @@ export function createPetra(_kit: SurfaceKit): THREE.Group {
   haloInst.instanceMatrix.needsUpdate = true;
   root.add(bagInst, haloInst);
 
-  // 夜间温暖烛火向上泛光（置于 -Z 广场前方打亮整个立面、柱列与圆亭）
+  // Warm nighttime candle-amber uplighting positioned in the -Z forecourt to illuminate the facade, columns, and Tholos
   const facadeWarmLight = new THREE.PointLight(0xff9b42, 0, 125, 1.3);
   facadeWarmLight.position.set(0, 14, -14);
   const upperWarmLight = new THREE.PointLight(0xffb566, 0, 100, 1.4);

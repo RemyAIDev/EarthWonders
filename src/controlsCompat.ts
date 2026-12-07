@@ -9,7 +9,7 @@ function getRawControls(viewer: InstanceType<typeof tellux.Viewer> | null | unde
 }
 
 /**
- * 彻底重置相机控制器的累积旋转、拖拽和地球惯性，避免飞行交接时镜头被意外弹飞或甩失
+ * Fully reset accumulated camera controller rotation, drag, and globe inertia to prevent camera jumps on flight handoff.
  */
 export function resetControlsInertia(viewer: InstanceType<typeof tellux.Viewer> | null | undefined): void {
   const raw = getRawControls(viewer);
@@ -29,7 +29,7 @@ export function resetControlsInertia(viewer: InstanceType<typeof tellux.Viewer> 
 }
 
 /**
- * 精确同步 GlobeControls 旋转轴心点到指定的三维世界坐标
+ * Accurately sync the GlobeControls pivot point to the given 3D world coordinates.
  */
 export function updateControlsPivot(
   viewer: InstanceType<typeof tellux.Viewer> | null | undefined,
@@ -48,7 +48,7 @@ export function updateControlsPivot(
 }
 
 /**
- * 启用或禁用控制器并清除残留动量
+ * Enable or disable the controller and clear residual momentum.
  */
 export function setControlsEnabled(
   viewer: InstanceType<typeof tellux.Viewer> | null | undefined,
@@ -62,7 +62,7 @@ export function setControlsEnabled(
 }
 
 /**
- * 动态调整相机近/远裁剪平面并屏蔽射线误触高度偏移
+ * Dynamically adjust camera near/far clip planes and suppress spurious raycast altitude offsets.
  */
 export function keepCameraTuned(viewer: InstanceType<typeof tellux.Viewer> | null | undefined): void {
   if (!viewer) return;
@@ -81,7 +81,7 @@ export function keepCameraTuned(viewer: InstanceType<typeof tellux.Viewer> | nul
 const patchedBlackscreenViewers = new WeakSet<object>();
 
 /**
- * 屏蔽 ANGLE / Windows 平台下导致黑屏的多余后处理 Pass（幂等保护，避免每帧重复包裹回调）
+ * Suppress redundant post-processing passes that cause black screens on ANGLE/Windows (idempotent to avoid per-frame re-wrapping).
  */
 export function suppressBlackscreenEffects(viewer: InstanceType<typeof tellux.Viewer> | null | undefined): void {
   if (!viewer || patchedBlackscreenViewers.has(viewer)) return;

@@ -51,7 +51,7 @@ export function setupKeyboardShortcuts(actions: KeyboardActions): () => void {
       return;
     }
     if (target instanceof HTMLInputElement) {
-      // 滑块 input[type="range"] 仅保留方向/步进键调节刻度，全局快捷键如 R/O/Esc/Space 依然生效
+      // Keep arrow/step keys for range sliders while allowing global shortcuts like R/O/Esc/Space to work normally
       if (target.type !== "range" || SLIDER_NAVIGATION_KEYS.has(event.key)) {
         return;
       }

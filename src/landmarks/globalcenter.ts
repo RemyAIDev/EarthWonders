@@ -2,10 +2,10 @@ import * as THREE from "three";
 import { type SurfaceKit } from "../surfaces";
 
 /**
- * 成都新世纪环球中心实景波浪檐口高度曲线（四面统一：中间高、两头翘）：
- * - u = 0（立面中点）：约 82 m 饱满波峰
- * - |u| = 0.5（中翼波谷）：约 69.4 m 优雅波谷
- * - |u| = 1.0（四角飞檐）：约 100 m 高高上翘的展翅尖角
+ * New Century Global Center (Chengdu) undulating cornice height curve (uniform on all 4 faces: high center, upturned corners):
+ * - u = 0 (facade midpoint): ~82m full crest
+ * - |u| = 0.5 (mid-wing trough): ~69.4m graceful valley
+ * - |u| = 1.0 (four upturned corners): ~100m soaring wingtip peaks
  */
 function eaveWaveY(u: number): number {
   const a = Math.min(1, Math.abs(u));
@@ -14,7 +14,7 @@ function eaveWaveY(u: number): number {
 }
 
 /**
- * 生成日间银蓝菱形斜交网壳玻璃幕墙贴图（还原实景斜向菱格结构光影 + 18 层水平楼板）
+ * Generates daytime silver-blue diagrid glass curtain-wall texture (diagonal steel lattice shadows + 18 horizontal floor slabs)
  */
 function makeGlobalCenterDayTexture(): THREE.CanvasTexture {
   const w = 1024;
@@ -24,7 +24,7 @@ function makeGlobalCenterDayTexture(): THREE.CanvasTexture {
   c.height = h;
   const g = c.getContext("2d")!;
 
-  // 晴空银蓝反光中空玻璃基底
+  // Clear-sky silver-blue reflective insulated glass base
   const bg = g.createLinearGradient(0, 0, 0, h);
   bg.addColorStop(0.0, "#b8d6ea");
   bg.addColorStop(0.45, "#7fa9c9");
@@ -32,7 +32,7 @@ function makeGlobalCenterDayTexture(): THREE.CanvasTexture {
   g.fillStyle = bg;
   g.fillRect(0, 0, w, h);
 
-  // 18 层清晰水平楼层横挺与反光玻璃带
+  // 18 crisp horizontal floor spandrels and reflective glass bands
   const floors = 18;
   const fh = h / floors;
   for (let f = 0; f < floors; f++) {
@@ -43,13 +43,13 @@ function makeGlobalCenterDayTexture(): THREE.CanvasTexture {
     g.fillRect(0, y + 3.2, w, 2.0);
   }
 
-  // 疏朗竖向玻璃幕墙分格线
+  // Spaced vertical curtain-wall mullion divisions
   g.fillStyle = "rgba(230, 240, 248, 0.36)";
   for (let x = 0; x < w; x += 24) {
     g.fillRect(x, 0, 1.5, h);
   }
 
-  // 标志性建筑外立面大尺度斜向菱形钢结构肌理（Diagrid shadow bands）
+  // Iconic large-scale exterior diagonal steel diagrid shadow bands
   g.strokeStyle = "rgba(38, 62, 86, 0.34)";
   g.lineWidth = 4.5;
   const step = 128;
@@ -74,9 +74,9 @@ function makeGlobalCenterDayTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 生成北/南/西三面夜间写字楼与洲际酒店稀疏室内窗光贴图：
- * - 深邃黑曜石玻璃基底
- * - 克制稀疏的办公套间与酒店客房暖白/香槟灯火（约 12~14% 亮灯率，绝不密集杂乱）
+ * Generates sparse nighttime office & InterContinental Hotel interior window-light texture for north/south/west facades:
+ * - Deep obsidian glass base
+ * - Restrained sparse warm-white/champagne office suites and guest rooms (~12-14% lit ratio)
  */
 function makeGlobalCenterNightOfficeTexture(): THREE.CanvasTexture {
   const w = 1024;
@@ -102,10 +102,10 @@ function makeGlobalCenterNightOfficeTexture(): THREE.CanvasTexture {
 
   for (let f = 1; f < floors - 1; f++) {
     const y = f * fh;
-    // 约 35% 楼层整层熄灯，营造真实深夜写字楼明暗层次
+    // ~35% of floors completely dark for realistic late-night office tower contrast
     if (rand() < 0.35) continue;
 
-    // 每层仅点亮 2~4 处零星办公套间或客房（每处 1~3 窗宽，整体亮灯率 ~12%）
+    // Only 2-4 scattered lit office suites or guest rooms per floor (1-3 windows wide each, ~12% overall lit ratio)
     const suites = 2 + Math.floor(rand() * 3);
     for (let s = 0; s < suites; s++) {
       const startCol = Math.floor(rand() * cols);
@@ -125,7 +125,7 @@ function makeGlobalCenterNightOfficeTexture(): THREE.CanvasTexture {
     }
   }
 
-  // 黑色楼板层间带与竖挺遮挡，保持干净建筑比例
+  // Dark horizontal floor spandrel bands and vertical mullions preserving clean architectural proportions
   g.fillStyle = "#040811";
   for (let f = 0; f < floors; f++) {
     g.fillRect(0, f * fh, w, 6);
@@ -143,8 +143,8 @@ function makeGlobalCenterNightOfficeTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 生成东面天府大道主立面覆盖整幅幕墙的巨型 LED 媒体灯光秀贴图：
- * - 深邃夜蓝/靛紫动态媒体画布 + 流光海浪光带 + 醒目「I❤️CD」城市地标媒体字样 + LED 点阵栅格
+ * Generates full-facade giant LED media light-show texture for the east Tianfu Avenue facade:
+ * - Deep night-blue/indigo dynamic media canvas + flowing ocean-wave ribbons + bold "I heart CD" landmark lettering + LED matrix grid
  */
 function makeEastLedScreenTexture(): THREE.CanvasTexture {
   const w = 1024;
@@ -154,7 +154,7 @@ function makeEastLedScreenTexture(): THREE.CanvasTexture {
   c.height = h;
   const g = c.getContext("2d")!;
 
-  // 深夜城市蓝紫媒体基底
+  // Deep urban night blue-violet media canvas
   const bg = g.createLinearGradient(0, 0, w, h);
   bg.addColorStop(0.0, "#050b1d");
   bg.addColorStop(0.28, "#0f1e4f");
@@ -164,7 +164,7 @@ function makeEastLedScreenTexture(): THREE.CanvasTexture {
   g.fillStyle = bg;
   g.fillRect(0, 0, w, h);
 
-  // 动态流光波浪光带（呼应海洋主题与波浪屋顶）
+  // Flowing luminous wave ribbons (echoing the marine theme and wave roof)
   for (let band = 0; band < 4; band++) {
     g.beginPath();
     const baseY = h * (0.28 + band * 0.16);
@@ -179,7 +179,7 @@ function makeEastLedScreenTexture(): THREE.CanvasTexture {
     g.stroke();
   }
 
-  // 璀璨光点星河
+  // Sparkling starfield light dots
   let seed = 8899;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
@@ -196,7 +196,7 @@ function makeEastLedScreenTexture(): THREE.CanvasTexture {
     g.fillRect(px - r * 3, py - r * 3, r * 6, r * 6);
   }
 
-  // 东立面巨型 LED 媒体字样「I ❤️ CD」（针对 500m×75m 超宽幕墙做水平压缩预补偿，确保立体渲染后字形与红心比例完美端正）
+  // Giant east-facade LED lettering "I heart CD" (horizontally pre-compressed for the 500m x 75m ultra-wide facade so rendered proportions stay crisp)
   const drawScaledText = (text: string, cx: number, cy: number) => {
     g.save();
     g.translate(cx, cy);
@@ -213,7 +213,7 @@ function makeEastLedScreenTexture(): THREE.CanvasTexture {
   drawScaledText("I", w * 0.21, h * 0.48);
   drawScaledText("CD", w * 0.76, h * 0.48);
 
-  // 矢量发光红心（同步水平压缩预补偿，呈现饱满端正红心）
+  // Vector glowing red heart (matching horizontal pre-compression for balanced proportions)
   g.save();
   g.translate(w * 0.30, h * 0.475);
   g.scale(0.38, 1.0);
@@ -229,7 +229,7 @@ function makeEastLedScreenTexture(): THREE.CanvasTexture {
   g.fill();
   g.restore();
 
-  // 建筑立面水平 LED 灯条栅格质感（使巨幕真实贴合玻璃幕墙楼层）
+  // Horizontal LED light-strip raster texture aligning the giant media screen with curtain-wall floors
   g.fillStyle = "rgba(4, 9, 22, 0.42)";
   for (let y = 0; y < h; y += 8) {
     g.fillRect(0, y, w, 3);
@@ -244,7 +244,7 @@ function makeEastLedScreenTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 生成两层裙楼白色水平挑檐窗带贴图
+ * Generates two-story white horizontal-overhang podium window ribbon texture
  */
 function makePodiumTexture(isNight: boolean): THREE.CanvasTexture {
   const w = 512;
@@ -257,7 +257,7 @@ function makePodiumTexture(isNight: boolean): THREE.CanvasTexture {
   g.fillStyle = isNight ? "#0d1320" : "#eef2f6";
   g.fillRect(0, 0, w, h);
 
-  // 上下两层商业裙楼窗带（夜间约 34% 商铺与门厅非周期亮灯，消除机械 67% 过亮重复感）
+  // Two-story retail podium window ribbons (~34% non-periodic lit storefronts/lobbies at night)
   let pSeed = 8842;
   const pRand = () => {
     pSeed = (pSeed * 16807) % 2147483647;
@@ -281,7 +281,7 @@ function makePodiumTexture(isNight: boolean): THREE.CanvasTexture {
       }
     }
   }
-  // 洁白水平楼层压顶条
+  // Crisp white horizontal floor coping strips
   g.fillStyle = isNight ? "#263144" : "#ffffff";
   g.fillRect(0, 0, w, 16);
   g.fillRect(0, 56, w, 16);
@@ -296,30 +296,30 @@ function makePodiumTexture(isNight: boolean): THREE.CanvasTexture {
 }
 
 /**
- * 14. 成都新世纪环球中心（New Century Global Center）高精度实景重构：
- * 1. 四面从地面两层裙楼起向外倾斜外扩的巨型倒梯形玻璃幕墙（352×452m 底座外扩至 410×510m 檐口）
- * 2. 四面统一「中间高、两头翘」海鸥展翅波浪屋顶（中峰 82m / 波谷 69m / 四角上翘 100m）+ 5 层叠级白色流线屋顶边沿
- * 3. 东侧天府大道「母螃蟹腹部」宽圆拱形横百叶主入口壳体（宽 96m × 高 52m，饱满外鼓并与倾斜幕墙自然融合）
- * 4. 夜间：东立面整幅巨型 LED 媒体幕墙流动光影 + 北/南/西三面稀疏写字楼房间窗光 + 5 层屋顶檐口冰蓝流线轮廓灯
- * 5. 中央镂空室内天堂岛海洋乐园玻璃筒拱苍穹（含白色空间网架拱肋、造浪池与黄金沙滩）
+ * 14. New Century Global Center (Chengdu) high-precision reconstruction:
+ * 1. Four outward-sloping inverted-trapezoid glass curtain walls rising from the 2-story podium (352x452m base flaring to 410x510m eaves)
+ * 2. Gull-wing undulating wave roof on all four faces (82m center crest / 69m troughs / 100m upturned corners) + 5-tier stepped white streamlined eaves
+ * 3. East Tianfu Avenue broad arched horizontal-louvered entrance shell (96m wide x 52m tall, bulging outward and blending into the sloped facade)
+ * 4. Night mode: full east-facade LED media wall + sparse office/hotel window lights on north/south/west + 5-tier ice-blue streamlined roof rim lights
+ * 5. Central open-span Paradise Island Water Park glass barrel-vault dome (with white space-frame ribs, wave pool, and sandy beach)
  */
 export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
   const group = new THREE.Group();
   group.name = "ChengduGlobalCenter";
 
-  // 真实世界尺度（单位：米）：
-  // -X 东面天府大道（长 500m 沿 Z），+X 西面益州大道，+Z 北面锦城大道，-Z 南面锦城湖（宽 400m 沿 X）
+  // Real-world dimensions (meters):
+  // -X east Tianfu Ave (500m along Z), +X west Yizhou Ave, +Z north Jincheng Ave, -Z south Jincheng Lake (400m along X)
   const PODIUM_H = 14.0;
-  const BASE_HX = 176.0;        // 底部东西半宽（总宽 352m）
-  const BASE_HZ = 226.0;        // 底部南北半长（总长 452m）
-  const MID_TOP_HX = 190.0;     // 中央大面檐口东西半宽（外倾仅 +14m，与地面夹角较陡 ~77°）
-  const MID_TOP_HZ = 240.0;     // 中央大面檐口南北半长（外倾仅 +14m，与地面夹角较陡 ~77°）
-  const CORNER_TOP_HX = 218.0;  // 四角翼面飞檐东西半宽（大幅外挑 +42m，与地面夹角较缓 ~64°）
-  const CORNER_TOP_HZ = 268.0;  // 四角翼面飞檐南北半长（大幅外挑 +42m，与地面夹角较缓 ~64°）
-  const U_FOLD = 0.46;          // 三折面顶部折线转折点（位于波谷附近）
+  const BASE_HX = 176.0;        // Base east-west half-width (352m total)
+  const BASE_HZ = 226.0;        // Base north-south half-length (452m total)
+  const MID_TOP_HX = 190.0;     // Central main-face cornice east-west half-width (+14m flare, steeper ~77 deg angle)
+  const MID_TOP_HZ = 240.0;     // Central main-face cornice north-south half-length (+14m flare, steeper ~77 deg angle)
+  const CORNER_TOP_HX = 218.0;  // Corner wingtip cornice east-west half-width (+42m wide flare, shallower ~64 deg angle)
+  const CORNER_TOP_HZ = 268.0;  // Corner wingtip cornice north-south half-length (+42m wide flare, shallower ~64 deg angle)
+  const U_FOLD = 0.46;          // Top crease inflection point for the three-facet facade (near the wave trough)
 
-  const ATRIUM_HX = 78.0; // 中央中庭东西半宽（156m）
-  const ATRIUM_HZ = 122.0; // 中央中庭南北半长（244m）
+  const ATRIUM_HX = 78.0; // Central atrium east-west half-width (156m)
+  const ATRIUM_HZ = 122.0; // Central atrium north-south half-length (244m)
 
   const dayFacadeTex = makeGlobalCenterDayTexture();
   const nightOfficeTex = makeGlobalCenterNightOfficeTexture();
@@ -327,7 +327,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
   const podiumDayTex = makePodiumTexture(false);
   const podiumNightTex = makePodiumTexture(true);
 
-  // 外倾玻璃幕墙在正午挑檐阴影下补充柔和天光反射基底，还原实景晴空银蓝玻璃质感
+  // Soft sky-reflection boost on outward-sloping curtain walls under midday eave shadows for clear-sky silver-blue glass
   const wallMatDay = new THREE.MeshPhysicalMaterial({
     map: dayFacadeTex,
     color: 0xf4f8fc,
@@ -398,7 +398,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
   });
 
   // =========================================================================
-  // 1. 底层两层洁白水平挑檐裙楼基座（y = 0 ~ 14 m）
+  // 1. Ground-level two-story white horizontal-overhang podium base (y = 0 ~ 14m)
   // =========================================================================
   const podiumMesh = new THREE.Mesh(
     new THREE.BoxGeometry(BASE_HX * 2, PODIUM_H, BASE_HZ * 2),
@@ -410,11 +410,11 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
   group.add(podiumMesh);
 
   // =========================================================================
-  // 2. 四面三折面外倾玻璃幕墙（中间陡峭大面 ~77° + 两侧角上缓倾飞翼面 ~64° + 清晰直线折痕边界）
+  // 2. Four-sided tri-faceted outward-sloping glass curtain walls (steeper ~77 deg center + shallower ~64 deg corner wings + crisp straight creases)
   // =========================================================================
-  // 沿任意立面 u ∈ [-1, 1] 计算顶部檐口外扩点：
-  // - |u| <= U_FOLD：位于中间较陡大面顶沿（外扩至 midOut）
-  // - |u| >  U_FOLD：位于两侧角上较缓飞翼面顶沿（线性大角度外挑至 cornerOut）
+  // Compute top cornice flare point along any facade u in [-1, 1]:
+  // - |u| <= U_FOLD: along steeper central main face (flaring to midOut)
+  // - |u| >  U_FOLD: along shallower corner wing face (flaring linearly to cornerOut)
   const sampleTopEdgePoint = (
     u: number,
     outDir: THREE.Vector3,
@@ -436,7 +436,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
     );
   };
 
-  // 构建带清晰直线折痕边界的三折面幕墙（三个独立子面不共用折线法线，产生实景锐利折面光影交界）
+  // Build tri-faceted curtain wall with sharp straight crease lines (three separate sub-faces without shared crease normals)
   const buildThreeFacetFacade = (
     outDir: THREE.Vector3,
     alongDir: THREE.Vector3,
@@ -470,7 +470,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
         outDir.z * baseOut + alongDir.z * (u * baseAlong),
       );
 
-    // (A) 中间较陡主面（底边 u ∈ [-1, +1] -> 顶边 u ∈ [-U_FOLD, +U_FOLD]，左右边界为严格笔直斜线！）
+    // (A) Steeper central main face (base u in [-1, +1] -> top u in [-U_FOLD, +U_FOLD], strictly straight diagonal side edges)
     const centerSegs = 28;
     const rows = 4;
     const cStart = positions.length / 3;
@@ -501,7 +501,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
       }
     }
 
-    // (B) 左侧与右侧角上较缓飞翼三角折面（以裙楼底角为顶点，向顶沿 U_FOLD..±1 扇形外挑！）
+    // (B) Shallower left and right corner triangular wing facets (pivoting from podium base corners to top U_FOLD..+-1)
     const wingSegs = 14;
     for (const side of [-1, 1]) {
       const pCornerBot = botPt(side);
@@ -509,7 +509,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
       for (let i = 0; i < wingSegs; i++) {
         const t0 = i / wingSegs;
         const t1 = (i + 1) / wingSegs;
-        // 保持与中央面一致的逆时针外法向绕序
+        // Maintain consistent CCW outward-facing winding order with central face
         const u0 = side < 0
           ? THREE.MathUtils.lerp(-1, -U_FOLD, t0)
           : THREE.MathUtils.lerp(U_FOLD, 1, t0);
@@ -523,7 +523,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
         pushTri(pCornerBot, [uCornerTex, 0], pt1, [ut1, 1], pt0, [ut0, 1]);
       }
 
-      // 沿直线折痕边界（裙楼底角 -> 顶沿 ±U_FOLD）增设精致银白结构折脊线，清晰标示三面直线边界
+      // Sleek silver-white structural crease ribs along the straight facet boundaries (podium corners -> top +-U_FOLD)
       const pFoldTop = sampleTopEdgePoint(side * U_FOLD, outDir, alongDir, midOut, cornerOut, cornerAlong);
       const creaseGeo = new THREE.TubeGeometry(new THREE.LineCurve3(pCornerBot, pFoldTop), 1, 0.72, 6, false);
       const creaseMesh = new THREE.Mesh(creaseGeo, whiteTrimMat);
@@ -544,7 +544,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
     return mesh;
   };
 
-  // 四条高耸外挑的转角大脊柱（从裙楼四角直抵 100m 上翘飞檐尖角）
+  // Four soaring outward-leaning corner spine ribs (from podium corners up to the 100m upturned wingtips)
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
       const pBot = new THREE.Vector3(sx * BASE_HX, PODIUM_H, sz * BASE_HZ);
@@ -558,7 +558,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 东立面 (-X，面向天府大道)：alongDir = +Z
+  // East facade (-X, facing Tianfu Ave): alongDir = +Z
   const eastFacade = buildThreeFacetFacade(
     new THREE.Vector3(-1, 0, 0),
     new THREE.Vector3(0, 0, 1),
@@ -574,7 +574,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
   eastWallMatDay.emissiveMap = eastDayTex;
   eastFacade.material = eastWallMatDay;
 
-  // 北立面 (+Z)：alongDir = +X
+  // North facade (+Z): alongDir = +X
   const northFacade = buildThreeFacetFacade(
     new THREE.Vector3(0, 0, 1),
     new THREE.Vector3(1, 0, 0),
@@ -582,7 +582,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
     3.2,
     wallMatDay,
   );
-  // 西立面 (+X)：alongDir = -Z
+  // West facade (+X): alongDir = -Z
   const westFacade = buildThreeFacetFacade(
     new THREE.Vector3(1, 0, 0),
     new THREE.Vector3(0, 0, -1),
@@ -590,7 +590,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
     4.0,
     wallMatDay,
   );
-  // 南立面 (-Z)：alongDir = -X
+  // South facade (-Z): alongDir = -X
   const southFacade = buildThreeFacetFacade(
     new THREE.Vector3(0, 0, -1),
     new THREE.Vector3(-1, 0, 0),
@@ -601,7 +601,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
   const sideFacades = [northFacade, westFacade, southFacade];
 
   // =========================================================================
-  // 3. 屋顶边沿 5 层叠级波浪白色流线挑檐（严密贴合三折面外挑檐口轮廓）
+  // 3. 5-tier stepped undulating white streamlined roof eaves (conforming tightly to the tri-faceted cornice)
   // =========================================================================
   const buildPerimeterLoop = (
     expandXZ: number,
@@ -610,22 +610,22 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
     segsZ = 44,
   ): THREE.Vector3[] => {
     const pts: THREE.Vector3[] = [];
-    // 东沿 (-X, along +Z)
+    // East eave (-X, along +Z)
     for (let i = 0; i < segsZ; i++) {
       const u = (i / segsZ) * 2 - 1;
       pts.push(sampleTopEdgePoint(u, new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, 1), MID_TOP_HX, CORNER_TOP_HX, CORNER_TOP_HZ, yOffset, expandXZ));
     }
-    // 北沿 (+Z, along +X)
+    // North eave (+Z, along +X)
     for (let i = 0; i < segsX; i++) {
       const u = (i / segsX) * 2 - 1;
       pts.push(sampleTopEdgePoint(u, new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), MID_TOP_HZ, CORNER_TOP_HZ, CORNER_TOP_HX, yOffset, expandXZ));
     }
-    // 西沿 (+X, along -Z)
+    // West eave (+X, along -Z)
     for (let i = 0; i < segsZ; i++) {
       const u = (i / segsZ) * 2 - 1;
       pts.push(sampleTopEdgePoint(u, new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1), MID_TOP_HX, CORNER_TOP_HX, CORNER_TOP_HZ, yOffset, expandXZ));
     }
-    // 南沿 (-Z, along -X)
+    // South eave (-Z, along -X)
     for (let i = 0; i < segsX; i++) {
       const u = (i / segsX) * 2 - 1;
       pts.push(sampleTopEdgePoint(u, new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), MID_TOP_HZ, CORNER_TOP_HZ, CORNER_TOP_HX, yOffset, expandXZ));
@@ -633,7 +633,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
     return pts;
   };
 
-  // 构建 5 层逐级微外挑的扁平流线白色屋顶边沿（实景 5 层叠级挑檐，四角锐利上翘）
+  // Build 5 progressively overhanging flat streamlined white roof eave tiers with sharp upturned corners
   const eaveLayerMeshes: Array<{ mesh: THREE.Mesh; isLed: boolean }> = [];
   for (let layer = 0; layer < 5; layer++) {
     const expand = 1.2 + layer * 1.15;
@@ -643,12 +643,12 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
     const bandH = layer === 4 ? 1.8 : 1.45;
     const bandDepth = 3.2;
 
-    // 用分段直边扁平带精确构筑，保持四角尖锐飞檐而不被样条圆滑化
+    // Constructed as segmented straight-edge flat bands to preserve crisp corner wingtips without spline rounding
     const positions: number[] = [];
     const indices: number[] = [];
     for (let i = 0; i < nPts; i++) {
       const p = loopPts[i];
-      // 向内收 3.2m 作为底面宽度
+      // Inset 3.2m inward for soffit width
       const inX = p.x - Math.sign(p.x) * bandDepth;
       const inZ = p.z - Math.sign(p.z) * bandDepth;
       // 0: outer bottom, 1: outer top, 2: inner top, 3: inner bottom
@@ -663,11 +663,11 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
       const next = (i + 1) % nPts;
       const a = i * 4;
       const b = next * 4;
-      // 外立面
+      // Outer fascia
       indices.push(a, b, b + 1, a, b + 1, a + 1);
-      // 顶面
+      // Top surface
       indices.push(a + 1, b + 1, b + 2, a + 1, b + 2, a + 2);
-      // 底面
+      // Bottom soffit
       indices.push(a + 3, b + 3, b, a + 3, b, a);
     }
     const geo = new THREE.BufferGeometry();
@@ -678,19 +678,19 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
     const mesh = new THREE.Mesh(geo, whiteTrimMat);
     mesh.userData.skipLines = true;
     group.add(mesh);
-    // 夜间第 1、3、5 层亮起实景经典冰蓝流线屋顶光带，第 2、4 层保持深暗层次
+    // At night, tiers 1, 3, and 5 glow with signature ice-blue streamlined roof light bands while tiers 2 and 4 stay dark for contrast
     eaveLayerMeshes.push({ mesh, isLed: layer === 0 || layer === 2 || layer === 4 });
   }
 
   // =========================================================================
-  // 4. 环形曲面大屋顶（从外圈波浪檐口平滑斜向收敛至中央中庭天井）
+  // 4. Sweeping annular curved roof (sloping smoothly from outer undulating cornice inward to central atrium)
   // =========================================================================
   const outerRoofLoop = buildPerimeterLoop(0.8, 0.2, 36, 44);
   const innerRoofLoop: THREE.Vector3[] = [];
   for (const p of outerRoofLoop) {
     const scaleX = Math.abs(p.x) > 1 ? ATRIUM_HX / (CORNER_TOP_HX + 0.8) : 1;
     const scaleZ = Math.abs(p.z) > 1 ? ATRIUM_HZ / (CORNER_TOP_HZ + 0.8) : 1;
-    // 按比例映射至中央矩形中庭边沿（y = 66m）
+    // Map proportionally to central rectangular atrium rim (y = 66m)
     const ix = THREE.MathUtils.clamp(p.x * scaleX, -ATRIUM_HX, ATRIUM_HX);
     const iz = THREE.MathUtils.clamp(p.z * scaleZ, -ATRIUM_HZ, ATRIUM_HZ);
     innerRoofLoop.push(new THREE.Vector3(ix, 66.0, iz));
@@ -718,7 +718,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
   group.add(roofMesh);
 
   // =========================================================================
-  // 5. 中央天堂岛海洋乐园玻璃筒拱苍穹 + 空间网架拱肋 + 造浪池与沙滩
+  // 5. Central Paradise Island Water Park glass barrel-vault dome + space-frame ribs + wave pool and beach
   // =========================================================================
   const glassVaultMatDay = new THREE.MeshPhysicalMaterial({
     color: 0x5cc4f5,
@@ -772,7 +772,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
     group.add(rib);
   }
 
-  // 室内造浪池与黄金沙滩
+  // Indoor wave pool and golden sandy beach
   const pool = new THREE.Mesh(
     new THREE.BoxGeometry(92, 1.5, 150),
     new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.14, metalness: 0.2 }),
@@ -788,26 +788,26 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
   group.add(beach);
 
   // =========================================================================
-  // 6. 东侧天府大道主入口 —— 「母螃蟹腹部」宽圆拱形横百叶壳体
-  //    宽 98 m × 高 52 m，自地面宽大圆润外鼓（向外凸出 ~20 m），向上优雅弧收融入倾斜东立面
+  // 6. East Tianfu Avenue main entrance -- broad arched horizontal-louvered shell
+  //    98m wide x 52m tall, bulging ~20m outward at the base and tapering smoothly into the sloped east facade
   // =========================================================================
   const crabGroup = new THREE.Group();
   const crabRows = 18;
   const crabCols = 24;
   const crabMaxH = 52.0;
-  const crabBaseHalfZ = 49.0; // 底部宽 98m
-  const crabMaxOutX = 21.0;   // 向东（-X）外鼓 21m
+  const crabBaseHalfZ = 49.0; // 98m base width
+  const crabMaxOutX = 21.0;   // Bulging 21m eastward (-X)
 
-  // 倾斜东立面在高度 y 处的基准 X 坐标（y=0..14 在 -BASE_HX，y=14..82 线性外扩至 -TOP_HX）
+  // Baseline X coordinate of sloped east facade at height y (y=0..14 at -BASE_HX, y=14..82 flaring linearly to -TOP_HX)
   const eastWallXAtY = (y: number): number => {
     if (y <= PODIUM_H) return -BASE_HX;
     const t = Math.min(1, (y - PODIUM_H) / (eaveWaveY(0) - PODIUM_H));
     return THREE.MathUtils.lerp(-BASE_HX, -MID_TOP_HX, t);
   };
 
-  // 母螃蟹腹部半宽轮廓函数（底部宽圆、中段丰满微收、顶部圆拱收尖）
+  // Entrance shell half-width profile (broad rounded base, full mid-section, arched crest)
   const crabHalfWidthAtV = (v: number): number => {
-    // v ∈ [0, 1]：0 为地面，1 为拱顶
+    // v in [0, 1]: 0 at ground, 1 at arch crown
     return crabBaseHalfZ * Math.pow(Math.max(0, 1 - Math.pow(v, 1.65)), 0.58);
   };
 
@@ -818,7 +818,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
     const y = v * crabMaxH;
     const halfW = crabHalfWidthAtV(v);
     const wallX = eastWallXAtY(y);
-    // 向东外鼓深度随高度圆润收敛至 0（顶部严密嵌入倾斜东幕墙）
+    // Eastward bulge depth tapers smoothly to 0 at the crown (embedding flush into the sloped east curtain wall)
     const bulgeDepth = crabMaxOutX * Math.pow(Math.cos(v * Math.PI * 0.5), 0.72);
     for (let c = 0; c <= crabCols; c++) {
       const s = c / crabCols; // 0 .. 1
@@ -862,7 +862,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
   crabShellMesh.userData.skipLines = true;
   crabGroup.add(crabShellMesh);
 
-  // 母螃蟹腹部壳体表面标志性密排水平洁白百叶肋条（16 道水平弧肋，完美还原实景壳体横纹！）
+  // Signature dense horizontal white louver ribs across the entrance shell (16 horizontal curved ribs)
   for (let r = 1; r <= 15; r++) {
     const v = r / 16;
     const y = v * crabMaxH;
@@ -881,7 +881,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
     crabGroup.add(ribMesh);
   }
 
-  // 主入口底层暖光迎宾门廊光带（地面拱门透出柔和暖白迎宾灯）
+  // Warm welcoming entrance-portal light strip at ground level
   const entryGlowMat = new THREE.MeshStandardMaterial({
     color: 0x1e293b,
     emissive: new THREE.Color(0xffe0a3),
@@ -895,7 +895,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
   group.add(crabGroup);
 
   // =========================================================================
-  // 7. 昼夜切换与东立面巨型 LED 媒体幕墙动态流动光效
+  // 7. Day/night switcher and dynamic east-facade giant LED media wall animation
   // =========================================================================
   let ledAnimTime = 0;
 
@@ -925,7 +925,7 @@ export function createChengduGlobalCenter(_kit: SurfaceKit): THREE.Group {
   group.userData.updateAnimation = (dt: number, isNight: boolean) => {
     if (!isNight) return;
     ledAnimTime += dt;
-    // 东立面 LED 巨幕缓慢呼吸微闪，模拟真实城市地标媒体立面质感
+    // Subtle breathing shimmer on the east LED media wall simulating a live urban landmark facade
     const pulse = 0.92 + 0.14 * Math.sin(ledAnimTime * 1.1);
     eastWallMatNightLed.emissiveIntensity = 1.25 * pulse;
     eaveLedNightMat.emissiveIntensity = 1.05 + 0.20 * Math.sin(ledAnimTime * 0.8);

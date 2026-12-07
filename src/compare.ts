@@ -64,7 +64,7 @@ let currentEnv: SkyEnvPhase =
 let currentAngle: CompareCameraAngle = "perspective";
 let showRuler = true;
 
-// Three.js 场景与渲染器
+// Three.js scene and renderer
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(stage.clientWidth, stage.clientHeight);
@@ -85,7 +85,7 @@ controls.maxPolarAngle = Math.PI * 0.495;
 controls.minDistance = 20;
 controls.maxDistance = 12000;
 
-// 灯光系统 + 程序化天空 PMREM 环境反射
+// Lighting system + procedural sky PMREM environment reflections
 const sunLight = new THREE.DirectionalLight(0xfff4e0, 2.0);
 sunLight.position.set(420, 760, 560);
 scene.add(sunLight);
@@ -102,7 +102,7 @@ scene.add(ambientLight);
 
 const skyEnv = new SkyEnvironmentManager(renderer, scene);
 
-// 统一地平线底盘与米制网格
+// Unified horizon baseplate and metric grid
 const groundPlane = new THREE.Mesh(
   new THREE.CircleGeometry(7500, 72),
   new THREE.MeshStandardMaterial({
@@ -289,7 +289,7 @@ function rebuildRuler(layout: LineupLayout): void {
     opacity: 0.34,
   });
 
-  // 垂直左右立柱标尺
+  // Left and right vertical ruler posts
   const topY = ticks[ticks.length - 1] ?? Math.max(layout.maxHeight, 50);
   for (const sideX of [-halfW, halfW]) {
     const postGeo = new THREE.BufferGeometry().setFromPoints([
@@ -423,7 +423,7 @@ function renderSlotPanel(): void {
       const nextId = select.value;
       const dupIdx = selectedIds.indexOf(nextId);
       if (dupIdx !== -1 && dupIdx !== idx) {
-        // 交换位置，避免重复
+        // Swap positions to avoid duplicates
         selectedIds[dupIdx] = selectedIds[idx];
       }
       selectedIds[idx] = nextId;
@@ -518,7 +518,7 @@ async function rebuildLineup(): Promise<void> {
     });
   }
 
-  // 清理旧模型
+  // Clean up previous models
   for (const old of loadedSlots) {
     lineupRoot.remove(old.group);
     disposeGroup(old.group);
@@ -553,7 +553,7 @@ async function rebuildLineup(): Promise<void> {
   };
 }
 
-// 交互事件绑定
+// Bind interaction events
 btnAddSlot.addEventListener("click", () => {
   if (selectedIds.length >= MAX_COMPARE_SLOTS) return;
   const candidate = WONDERS.find((w) => !selectedIds.includes(w.id));

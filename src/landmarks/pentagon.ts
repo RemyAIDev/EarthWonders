@@ -2,16 +2,16 @@ import * as THREE from "three";
 import { mapped, type SurfaceKit } from "../surfaces";
 
 /**
- * 程序化生成五角大楼印第安纳石灰岩 5 层立面贴图与同步凹凸贴图：
- * - 日间：暖米色印第安纳石灰岩墙墩 + 经典十字窗棂 + 深凹窗套 + 同步 bumpMap
- * - 夜间：模拟华盛顿联邦建筑外立面底部柔和暖金洗墙泛光 + 约 18% 非周期值班办公室连窗亮灯
+ * Procedurally generates The Pentagon's 5-story Indiana limestone facade diffuse + bump maps:
+ * - Day: warm buff Indiana limestone piers, classic cross-mullion windows, deep reveals, and synced bumpMap
+ * - Night: soft warm-gold Washington federal wall-wash uplighting + ~18% non-periodic occupied office window clusters
  */
 function makePentagonFacadeMaps(isNight: boolean): {
   map: THREE.CanvasTexture;
   bumpMap: THREE.CanvasTexture | null;
 } {
   const floors = 5;
-  const cols = 24; // 搭配每 74m 平铺 -> 外环 281m 单边约 91 扇窗（窗距 ~3.08m，贴合实景 92~96 扇窗）
+  const cols = 24; // Tiled every 74 m -> ~91 windows per 281 m outer wall (~3.08 m spacing, matching the real 92-96 windows)
   const cellW = 32;
   const cellH = 48;
   const w = cols * cellW; // 768
@@ -143,12 +143,12 @@ function makePentagonFacadeMaps(isNight: boolean): {
 }
 
 /**
- * 五角大楼（The Pentagon）实景航拍框架精修版：
- * - 严格按实景俯瞰图重建 5 环与 4 道宽阔采光井比例（每环垂直宽 ~15.4m，采光井净宽 ~10.2m，底部 2 层裙房贯通承托采光井底面）
- * - 5 条贯通顶点的宽幅斜坡石板屋顶放射主翼连廊（与外环 E、内环 A 坡屋顶无缝咬合成标志性“五辐石板坡顶轮毂”）+ 5 条中段平顶次级连廊
- * - 中环 B/C/D 为深灰平屋面配浅米石灰岩女儿墙压顶与克制低矮屋顶机电群
- * - 贴墙嵌入式新古典主义十柱入口门廊（River Entrance & Mall Entrance）+ 5 英亩中央庭院步道、咖啡亭与树丛
- * - 夜间华盛顿联邦建筑暖金石灰岩洗墙泛光与非周期稀疏值班办公窗光
+ * The Pentagon - aerial-accurate architectural edition:
+ * - Rebuilds the 5 concentric rings and 4 wide lightwells to aerial proportions (~15.4 m ring depth, ~10.2 m clear lightwell width, bridged at the bottom by a continuous 2-story podium)
+ * - Sloped slate hip roofs on outer Ring E, inner Ring A, and the 10 perpendicular connecting corridors
+ * - Dark-gray flat roofs on middle Rings B/C/D framed by pale limestone parapets and restrained rooftop mechanical units
+ * - Embedded neoclassical 10-column entrance porticos (River Entrance & Mall Entrance) + 5-acre central courtyard with radial paths, cafe pavilion, and trees
+ * - Nighttime Washington federal warm-gold limestone uplighting and sparse non-periodic office window lights
  */
 export function createPentagon(kit: SurfaceKit): THREE.Group {
   const group = new THREE.Group();
@@ -162,9 +162,9 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
   const COURT_R = COURT_SIDE / (2 * SIN36); // ~93.5m
   const BUILDING_H = 23.5;
   const BASE_H = 1.5;
-  const PODIUM_H = 8.4; // 实景一、二层裙房在采光井底部贯通，采光井自三层向上敞开
+  const PODIUM_H = 8.4; // First two floors form a continuous podium beneath the lightwells; lightwells open from floor 3 upward
   const RING_COUNT = 5;
-  // 对照实景航拍图：4 道宽阔采光井（径向 12.6m -> 垂直净宽 10.2m）+ 5 道精干环楼（径向 19.0m -> 垂直宽 15.4m）
+  // Aerial proportions: 4 wide lightwells (12.6 m radial -> 10.2 m perpendicular clear width) + 5 crisp rings (19.0 m radial -> 15.4 m perpendicular depth)
   const LIGHT_COURT = 12.6;
   const usable = OUTER_R - COURT_R - LIGHT_COURT * (RING_COUNT - 1);
   const RING_W = usable / RING_COUNT; // ~19.0m
@@ -191,22 +191,22 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
   });
 
   const slateRoofMat = new THREE.MeshStandardMaterial({
-    color: 0x73756f, // 哑光暖灰石板斜坡屋顶（去金属银反光，贴合航拍自然石材灰）
+    color: 0x73756f, // Matte warm-gray slate pitched roof (no metallic sheen, matching natural aerial stone gray)
     roughness: 0.91,
     metalness: 0.02,
   });
   const flatRoofMat = new THREE.MeshStandardMaterial({
-    color: 0x5c625e, // 中环 B/C/D 深灰沥青平屋面（与浅米色石灰岩女儿墙形成清晰明暗对比）
+    color: 0x5c625e, // Dark-gray flat asphalt roofs on middle Rings B/C/D (contrasting clearly with pale limestone parapets)
     roughness: 0.92,
     metalness: 0.04,
   });
   const wellFloorMat = new THREE.MeshStandardMaterial({
-    color: 0xbcb5a6, // 采光井底部二层裙房屋顶浅米灰铺面
+    color: 0xbcb5a6, // Light warm-gray paving on the 2-story podium roof at the bottom of lightwells
     roughness: 0.9,
     metalness: 0.03,
   });
   const limestoneMat = new THREE.MeshStandardMaterial({
-    color: 0xc8bca6, // 自然哑光米白/浅暖灰印第安纳石灰石
+    color: 0xc8bca6, // Natural matte buff/warm-gray Indiana limestone
     roughness: 0.90,
     metalness: 0.01,
   });
@@ -284,7 +284,7 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 外环 E 与内环 A 的斜坡石板屋顶（Sloped Hip Roof）
+  // Sloped hip slate roof for outer Ring E and inner Ring A
   function addSlopedRingRoof(outerR: number, innerR: number, yBase: number, ridgeH: number) {
     const midR = (outerR + innerR) * 0.5;
     const oPts = pXZ(outerR);
@@ -300,7 +300,7 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
         iPts[s].x, yBase, iPts[s].z,
         iPts[n].x, yBase, iPts[n].z,
       ]);
-      // 顺时针外圈顶点需反向绕序，使法线朝上 (+Y)，让 E/A 环斜坡石板屋顶与 10 条连廊坡顶材质完全统一
+      // Reverse winding for clockwise outer vertices so normals point +Y, matching the slate roof material on Rings E/A and all 10 corridors
       const idx = [
         0, 2, 1, 0, 3, 2,
         3, 5, 2, 3, 4, 5,
@@ -316,11 +316,11 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 1. 五边形基座台地 + 实景一/二层裙房贯通底板（承托 4 道敞开式采光井底面）
+  // 1. Pentagonal plinth terrace + continuous 2-story podium deck supporting the 4 open lightwells
   addPentagonRingSlabs(OUTER_R + 6.5, COURT_R - 6, 0.2, BASE_H, limestoneMat);
   addPentagonRingSlabs(OUTER_R - 1.0, COURT_R + 1.0, BASE_H, PODIUM_H, wellFloorMat);
 
-  // 2. 5 英亩中央庭院（Ground Zero）：草坪 + 放射步道 + 中心咖啡亭 + 树丛
+  // 2. 5-acre central courtyard (Ground Zero): lawn, radial walkways, central cafe pavilion, and tree clusters
   const courtLawn = new THREE.Mesh(new THREE.CircleGeometry(COURT_R - 6.5, 5), lawnMat);
   courtLawn.rotation.x = -Math.PI / 2;
   courtLawn.rotation.z = Math.PI / 10;
@@ -380,7 +380,7 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
   treeInst.userData.skipLines = true;
   group.add(treeInst);
 
-  // 3. 五层同心五边形立面墙、宽阔采光井、外/内环斜坡石板屋顶与中环平屋面
+  // 3. Five concentric 5-story pentagonal facade walls, wide lightwells, outer/inner sloped slate roofs, and middle flat roofs
   function addFacadeWall(
     a: THREE.Vector3,
     b: THREE.Vector3,
@@ -425,15 +425,15 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
     const inner = outer - RING_W;
     const isSlopedRing = r === 0 || r === RING_COUNT - 1;
 
-    // 环楼顶部石灰岩女儿墙压顶边框（在深灰屋顶四周形成清晰浅米轮廓线）
+    // Pale limestone parapet coping around ring roofs (forming crisp light outlines against dark roofs)
     addPentagonRingSlabs(outer + 0.45, inner - 0.45, BASE_H + BUILDING_H - 0.3, 1.0, limestoneMat);
 
     if (isSlopedRing) {
       addSlopedRingRoof(outer - 0.25, inner + 0.25, BASE_H + BUILDING_H + 0.68, 3.8);
     } else {
-      // 中环 B/C/D：深灰平屋面（略低于外/内环坡顶，层次与实景俯瞰图一致）
+      // Middle Rings B/C/D: dark-gray flat roofs (slightly lower than outer/inner pitched roofs, matching aerial depth)
       addPentagonRingSlabs(outer - 0.85, inner + 0.85, BASE_H + BUILDING_H + 0.35, 0.42, flatRoofMat);
-      // 屋顶克制小型分散机电通风亭（绝不用一整条巨型灰块盖满屋顶）
+      // Restrained, scattered small rooftop mechanical penthouses (avoiding oversized gray blocks)
       const midR = (outer + inner) * 0.5;
       const mPts = pXZ(midR);
       for (let s = 0; s < 5; s++) {
@@ -461,15 +461,15 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 4. 真实五角大楼 10 条垂直连廊（Corridors 1–10）：
-  //    绝非沿五边形对角线放射！而是从内环 A 的 5 个角点分别向相邻两条外立面作 90° 垂直伸展，
-  //    在每一面中央围出规整的矩形采光井区，并在 5 个转角处形成标志性 V 形三角角翼（严格对照俯瞰图）
+  // 4. The Pentagon's 10 true perpendicular connecting corridors (Corridors 1-10):
+  //    Not diagonal spokes! Two corridors extend at 90 deg from each Ring A vertex perpendicular to the two adjacent outer facades,
+  //    framing neat rectangular lightwells along each side and iconic V-shaped triangular wedges at all 5 corners
   const roofBaseY = BASE_H + BUILDING_H + 0.68;
   const spokeRidgeH = 3.68;
   const ringAMidR = COURT_R + RING_W * 0.55;
   const ringEMidR = OUTER_R - RING_W * 0.55;
   const ringAPts = pXZ(ringAMidR);
-  const perpSpan = (ringEMidR - ringAMidR) * COS36; // 垂直于外立面的净跨度 (~100m)
+  const perpSpan = (ringEMidR - ringAMidR) * COS36; // Perpendicular span to the outer facade (~100 m)
   const wingW = 13.8;
 
   for (let s = 0; s < 5; s++) {
@@ -477,12 +477,12 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
     const p0 = ringAPts[s];
     const p1 = ringAPts[n];
     const edgeDir = new THREE.Vector3().subVectors(p1, p0).normalize();
-    // 严格垂直于第 s 条外立面的外法线方向（90° 垂直连廊走向）
+    // Outward normal perpendicular to outer facade s (90-degree corridor direction)
     const outNormal = new THREE.Vector3(-edgeDir.z, 0, edgeDir.x);
     const edgeMid = new THREE.Vector3().addVectors(p0, p1).multiplyScalar(0.5);
     if (outNormal.dot(edgeMid) < 0) outNormal.negate();
 
-    // 从内环 A 两个端点各引出一条 90° 垂直连廊直抵外环 E 屋脊中线（每面 2 条 × 5 面 = 10 条）
+    // Extend one 90-degree corridor from each of the two Ring A endpoints to the Ring E ridge centerline (2 per side x 5 sides = 10)
     for (const [anchorPt, insetSign] of [
       [p0, 1],
       [p1, -1],
@@ -494,14 +494,14 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
       corrG.position.set(centerPt.x, 0, centerPt.z);
       corrG.lookAt(centerPt.x + outNormal.x * 10, 0, centerPt.z + outNormal.z * 10);
 
-      // 石灰岩全高连廊主体
+      // Full-height limestone corridor body
       const body = new THREE.Mesh(new THREE.BoxGeometry(wingW, BUILDING_H + 0.35, perpSpan), limestoneMat);
       body.position.set(0, BASE_H + (BUILDING_H + 0.35) * 0.5, 0);
       body.castShadow = true;
       body.receiveShadow = true;
       corrG.add(body);
 
-      // 双坡石板屋顶（与外环 E / 内环 A 坡屋顶同高咬合，形成俯瞰图标志性平行垂直连廊屋脊）
+      // Gabled slate roof interlocking seamlessly with Rings E and A pitched roofs
       const roofShape = new THREE.Shape();
       roofShape.moveTo(-wingW * 0.5, 0);
       roofShape.lineTo(wingW * 0.5, 0);
@@ -519,7 +519,7 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 5. 两座贴墙嵌入式新古典主义十柱入口门廊（River Entrance & Mall Entrance，克制挑出深度 4.2m 贴合俯瞰图）
+  // 5. Two recessed neoclassical 10-column entrance porticos (River Entrance & Mall Entrance, restrained 4.2 m projection)
   const outerPtsE = pXZ(OUTER_R);
   const porticoGlowMat = new THREE.MeshStandardMaterial({
     color: 0x38322a,
@@ -537,7 +537,7 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
     porticoG.lookAt(mid.x + outwardDir.x * 10, BASE_H, mid.z + outwardDir.z * 10);
 
     const pW = 48;
-    const pD = 4.5; // 贴墙嵌入比例，与俯瞰图河滨入口一致
+    const pD = 4.5; // Flush-recessed proportions matching the aerial River Entrance
     const pH = BUILDING_H + 1.0;
     const steps = new THREE.Mesh(new THREE.BoxGeometry(pW + 6, 1.8, pD + 4.5), limestoneMat);
     steps.position.set(0, 0.2, pD * 0.5 + 0.8);
@@ -558,7 +558,7 @@ export function createPentagon(kit: SurfaceKit): THREE.Group {
     group.add(porticoG);
   }
 
-  // 6. 夜间景观照明：外围五角石墙泛光 + 门廊柱列暖光 + 中央庭院低位步道灯
+  // 6. Nighttime landscape lighting: outer pentagonal wall floodlights, warm portico colonnade glow, and low courtyard path lights
   const courtLampMat = new THREE.MeshStandardMaterial({
     color: 0x334155,
     emissive: new THREE.Color(0xffcf78),

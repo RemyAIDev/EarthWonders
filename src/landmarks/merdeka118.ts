@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { type SurfaceKit } from "../surfaces";
 
 /**
- * 程序化生成吉隆坡热带晴空—云带—城市天际线等距柱状环境反射贴图
- * 强化天空明暗梯度，让默迪卡 118 不同倾角的钻石三角切面产生鲜明的冷暖蓝银折射反差
+ * Procedurally generates a Kuala Lumpur tropical sky-cloud-skyline equirectangular environment map
+ * Enhances sky brightness gradients so Merdeka 118's angled diamond facets catch crisp cool/warm silver-blue contrast
  */
 function makeKLGlassEnvMap(): THREE.CanvasTexture {
   const w = 512;
@@ -49,9 +49,9 @@ function makeKLGlassEnvMap(): THREE.CanvasTexture {
 }
 
 /**
- * 程序化生成默迪卡 118 宋吉锦（Songket）钻石切面玻璃幕墙贴图
- * - 日景：高反差蓝银玻璃幕墙 + 水平层间深色铝板 + 精致马来宋吉锦菱形编织金属暗纹
- * - 夜景：深黑曜石玻璃内透出的稀疏写字楼/酒店星点窗光
+ * Procedurally generates Merdeka 118 Songket diamond-facet glass curtain wall textures
+ * - Day: high-contrast blue-silver glazing, dark horizontal spandrel bands, and subtle Malay Songket diamond weave pattern
+ * - Night: deep obsidian glass with sparse office/hotel pinpoint interior window lights
  */
 function makeMerdekaFacadeTextures(): {
   dayMap: THREE.CanvasTexture;
@@ -85,20 +85,20 @@ function makeMerdekaFacadeTextures(): {
     dg.fillStyle = `rgba(${Math.round(122 * shade)}, ${Math.round(176 * shade)}, ${Math.round(226 * shade)}, 0.34)`;
     dg.fillRect(0, y0 + 10, sz, fh - 12);
 
-    // 水平层间深色阴影铝板（Spandrel）
+    // Dark horizontal shadow spandrel bands
     dg.fillStyle = "rgba(15, 32, 54, 0.68)";
     dg.fillRect(0, y0, sz, 9);
     dg.fillStyle = "rgba(224, 240, 255, 0.42)";
     dg.fillRect(0, y0 + 9, sz, 2);
   }
 
-  // 竖向阳极氧化银铝龙骨
+  // Vertical anodized silver-aluminum mullions
   for (let x = 0; x < sz; x += 16) {
     dg.fillStyle = x % 64 === 0 ? "rgba(232, 242, 252, 0.48)" : "rgba(186, 212, 235, 0.24)";
     dg.fillRect(x, 0, x % 64 === 0 ? 2 : 1, sz);
   }
 
-  // 马来传统宋吉锦（Songket）菱形/斜纹几何织锦叠纹（4×4 重复菱格 + 嵌套银白细菱）
+  // Traditional Malay Songket diamond/diagonal woven motif overlay (4x4 diamond grid + nested silver-white diamonds)
   const cell = sz / 4;
   for (let r = 0; r < 4; r++) {
     for (let c = 0; c < 4; c++) {
@@ -107,7 +107,7 @@ function makeMerdekaFacadeTextures(): {
       const rx = cell * 0.48;
       const ry = cell * 0.48;
 
-      // 交替菱形微弱明暗反光面（再现宋吉锦编织光泽）
+      // Subtle alternating reflective diamond sheen (evoking woven Songket luster)
       dg.fillStyle = (r + c) % 2 === 0 ? "rgba(218, 238, 255, 0.16)" : "rgba(14, 34, 62, 0.16)";
       dg.beginPath();
       dg.moveTo(cx, cy - ry);
@@ -117,12 +117,12 @@ function makeMerdekaFacadeTextures(): {
       dg.closePath();
       dg.fill();
 
-      // 外菱银白斜交筋线
+      // Outer diamond silver-white diagonal ribs
       dg.strokeStyle = "rgba(230, 244, 255, 0.44)";
       dg.lineWidth = 2.4;
       dg.stroke();
 
-      // 内嵌宋吉锦双层小菱纹
+      // Nested double Songket inner diamond motif
       dg.strokeStyle = "rgba(210, 232, 252, 0.30)";
       dg.lineWidth = 1.4;
       dg.beginPath();
@@ -140,7 +140,7 @@ function makeMerdekaFacadeTextures(): {
   dayMap.wrapT = THREE.RepeatWrapping;
   dayMap.colorSpace = THREE.SRGBColorSpace;
 
-  // 夜景室内窗光（稀疏写字楼/酒店星点内透光）
+  // Nighttime interior window lights (sparse office/hotel pinpoint glow)
   const nc = document.createElement("canvas");
   nc.width = sz;
   nc.height = sz;
@@ -175,7 +175,7 @@ function makeMerdekaFacadeTextures(): {
   return { dayMap, nightEmissiveMap };
 }
 
-/** 轻量级棱脊结构杆累加器：合并全部钻石折面金属肋与夜间 LED 轮廓灯带为单个 Draw Call */
+/** Lightweight structural ridge accumulator: merges all diamond-facet metal ribs and night LED edge strips into a single draw call */
 class RidgeAccumulator {
   private positions: number[] = [];
   private normals: number[] = [];
@@ -222,9 +222,9 @@ class RidgeAccumulator {
 }
 
 /**
- * 将相邻截面环之间的四边形剖分为平面着色的钻石三角切面，
- * 并基于每个三角面的真实三维法线倾角写入逐面晶体折射顶点色（vertexColors），
- * 使相邻切面即使在正午高太阳高度角下也能呈现鲜明立体的蓝银—深钴钻石光影反差！
+ * Triangulates quads between adjacent profile rings into flat-shaded diamond facets,
+ * baking per-facet crystalline vertexColors from true 3D face normals so adjacent facets show
+ * crisp silver-blue vs. deep-cobalt contrast even under high midday sun.
  */
 function buildFacetedShellGeometry(
   rings: THREE.Vector3[][],
@@ -282,12 +282,12 @@ function buildFacetedShellGeometry(
     }
 
     if (withCrystalColors) {
-      // 结合法线俯仰（朝天面更亮银白、朝地面更深钴蓝）+ 方位光向 + 相邻切面交替微差
+      // Combine normal pitch (sky-facing brighter silver-white, ground-facing deeper cobalt), azimuth lighting, and alternating facet contrast
       const skyDot = THREE.MathUtils.clamp(triN.y * 2.8, -0.45, 0.45);
       const sunDot = triN.dot(keyDir);
       const altBias = (facetIndex % 2 === 0 ? 0.08 : -0.07);
       const lum = THREE.MathUtils.clamp(0.76 + skyDot * 0.55 + sunDot * 0.28 + altBias, 0.42, 1.18);
-      // 亮面偏清透银白蓝，暗面偏深邃海蓝钢色，还原默迪卡 118 真实钻石切割晶体感
+      // Bright facets shift crisp silver-blue; shaded facets shift deep ocean steel-blue for crystalline diamond relief
       const r = THREE.MathUtils.clamp(0.68 * lum + Math.max(0, lum - 0.85) * 0.45, 0.28, 1.0);
       const g = THREE.MathUtils.clamp(0.84 * lum + Math.max(0, lum - 0.85) * 0.32, 0.40, 1.0);
       const bl = THREE.MathUtils.clamp(0.98 * lum, 0.56, 1.0);
@@ -320,7 +320,7 @@ function buildFacetedShellGeometry(
       const uB = arcAcc + segW;
       arcAcc = uB;
 
-      // 交错对角线剖分，再现默迪卡 118 宋吉锦（Songket）大型钻石三角折面节奏
+      // Alternating diagonal triangulation reproducing Merdeka 118's large Songket diamond facet rhythm
       const flip = ((i + diagModes[r]) % 2) === 0;
       if (flip) {
         pushOutwardTri(b0, b1, t1, uA, uB, uB, cx, cz, facetCounter++);
@@ -343,11 +343,11 @@ function buildFacetedShellGeometry(
 }
 
 /**
- * 默迪卡 118（Merdeka 118 / Menara Merdeka 118）
- * 马来西亚吉隆坡 · 建筑总高 678.9 米（世界第二高楼、东南亚第一高楼）：
- * - 1:1 实测尺度：518.2 m 强立体钻石多面体玻璃主塔（118 层）+ 160.7 m 偏心不对称棱面尖塔
- * - 6 段深凹凸宋吉锦（Songket）钻石折纸壳体 + 逐面法线晶体折射着色 + 鲜明银白铝棱脊骨架
- * - 夜间严格遵循暗黑曜石玻璃 + 稀疏室内星点窗光 + 克制棱脊 LED，无外部泛光灯
+ * Merdeka 118 (Menara Merdeka 118, Kuala Lumpur, Malaysia)
+ * Total height 678.9 m (world's second-tallest building, tallest in Southeast Asia):
+ * - 1:1 scale: 518.2 m sculpted diamond-polyhedron glass main tower (118 floors) + 160.7 m eccentric faceted spire
+ * - 6 deep Songket origami-diamond faceted tiers + per-face crystalline normal shading + crisp silver-white aluminum ridge frame
+ * - Night mode: dark obsidian glass, sparse pinpoint interior lights, and restrained ridge LEDs with no external floodlights
  */
 export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -356,7 +356,7 @@ export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
   const envMap = makeKLGlassEnvMap();
   const { dayMap, nightEmissiveMap } = makeMerdekaFacadeTextures();
 
-  // 主体钻石切面玻璃幕墙材质（启用 vertexColors 强化相邻钻石切面冷暖明暗晶体反差）
+  // Main diamond-facet curtain wall material (vertexColors enabled for crisp adjacent facet contrast)
   const glassMat = new THREE.MeshPhysicalMaterial({
     map: dayMap,
     emissiveMap: nightEmissiveMap,
@@ -373,7 +373,7 @@ export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
     flatShading: true,
   });
 
-  // 顶层观景台及机械百叶深色玻璃带
+  // Upper observation deck and dark mechanical louver glass band
   const skyDeckMat = new THREE.MeshPhysicalMaterial({
     color: 0x2d5882,
     emissive: new THREE.Color(0xdbeafe),
@@ -385,7 +385,7 @@ export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
     envMapIntensity: 1.5,
   });
 
-  // 偏心尖塔蓝银晶体折面钢铝外壳
+  // Eccentric spire blue-silver faceted steel-aluminum cladding
   const spireFacetMat = new THREE.MeshPhysicalMaterial({
     color: 0xdce8f4,
     vertexColors: true,
@@ -397,7 +397,7 @@ export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
     flatShading: true,
   });
 
-  // 鲜明阳极氧化银白铝棱脊骨架（日间清晰勾勒宋吉锦大型钻石切面，避免远景变暗线框）
+  // Crisp anodized silver-white aluminum ridge frame (clearly defines large Songket diamond facets without darkening at distance)
   const ridgeMat = new THREE.MeshStandardMaterial({
     color: 0xf1f6fc,
     roughness: 0.24,
@@ -406,7 +406,7 @@ export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
     emissiveIntensity: 0.16,
   });
 
-  // 底部入口折面大堂雨棚
+  // Ground-level faceted entrance lobby canopy
   const canopyMat = new THREE.MeshPhysicalMaterial({
     color: 0x325172,
     roughness: 0.18,
@@ -417,8 +417,8 @@ export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
     flatShading: true,
   });
 
-  // 1. 构造 6 段强立体钻石折纸截面环（y = 0 ~ 518.2 m）
-  // 增大 midPush 凹凸幅度（+8.2 / -5.4 / +8.5 / -5.2 / +6.2）并交替扭转，使钻石三角切面在正午实景中清晰立体！
+  // 1. Build 6 deeply sculpted diamond-origami profile rings (y = 0 ~ 518.2 m)
+  // Amplify midPush relief (+8.2 / -5.4 / +8.5 / -5.2 / +6.2) with alternating twist so diamond facets read clearly in midday light
   interface RingSpec {
     y: number;
     hx: number;
@@ -431,17 +431,17 @@ export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
   }
 
   const ringSpecs: RingSpec[] = [
-    // 地面底座：稳健八角菱形扩张，直接植根 y = 0 卫星地表
+    // Ground base: broad octagonal-diamond footprint grounded directly at y = 0
     { y: 0.0,   hx: 37.5, hz: 35.5, midPushX: 7.5,  midPushZ: 7.0,  shiftX: 0.0,  shiftZ: 0.0,  twist: 0.0 },
-    // 底层巨幅钻石内切折角（y = 96 m）
+    // Lower dramatic inward diamond fold (y = 96 m)
     { y: 96.0,  hx: 34.0, hz: 32.0, midPushX: -5.2, midPushZ: 7.2,  shiftX: -0.4, shiftZ: 0.2,  twist: 0.035 },
-    // 下中腰外凸钻石肩（y = 192 m）
+    // Lower-mid outward diamond shoulder (y = 192 m)
     { y: 192.0, hx: 30.2, hz: 28.5, midPushX: 7.8,  midPushZ: -4.8, shiftX: -0.9, shiftZ: 0.4,  twist: -0.035 },
-    // 中上腰收束折面（y = 290 m）
+    // Upper-mid inward pinch facet (y = 290 m)
     { y: 290.0, hx: 27.8, hz: 26.2, midPushX: -5.0, midPushZ: 7.6,  shiftX: -1.2, shiftZ: 0.5,  twist: 0.04 },
-    // 高位最醒目的钻石外挑肩线（y = 392 m）
+    // Prominent upper outward diamond shoulder (y = 392 m)
     { y: 392.0, hx: 30.0, hz: 26.0, midPushX: 7.2,  midPushZ: -4.4, shiftX: -0.8, shiftZ: 0.3,  twist: -0.03 },
-    // 顶部观景塔冠肩线（y = 512 m）
+    // Top observation crown shoulder (y = 512 m)
     { y: 512.0, hx: 22.8, hz: 20.5, midPushX: -3.2, midPushZ: 4.5,  shiftX: -0.4, shiftZ: 0.2,  twist: 0.0 },
   ];
 
@@ -465,7 +465,7 @@ export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
     });
   });
 
-  // 顶部塔冠不对称斜切（西侧保持 518.2 m 平顶观景冠，东侧挑起至 524 m 承接偏心尖塔）
+  // Asymmetric sloped crown cut (west holds 518.2 m flat viewing crown; east rises to 524 m to receive the eccentric spire)
   const crownRing = rings[rings.length - 1].map((v) => {
     const dy = v.x < -10 ? 11.5 : v.x > 10 ? 4.8 : 2.2;
     return new THREE.Vector3(v.x * 0.94, v.y + dy, v.z * 0.94);
@@ -479,7 +479,7 @@ export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
   shellMesh.userData.skipLines = true;
   root.add(shellMesh);
 
-  // 顶部封盖（不对称多边形折面屋顶）
+  // Top cap (asymmetric faceted polygonal roof)
   const capPositions: number[] = [];
   const capColors: number[] = [];
   const capCenter = new THREE.Vector3(-1.0, 519.0, 0.2);
@@ -498,13 +498,13 @@ export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
   capMesh.userData.skipLines = true;
   root.add(capMesh);
 
-  // 2. 顶部双层全景玻璃观景带（The View at 118，位于西侧冠部 y = 500 ~ 514 m）
+  // 2. Upper double-height panoramic glass observation band (The View at 118, west crown y = 500 ~ 514 m)
   const obsBand = new THREE.Mesh(new THREE.BoxGeometry(24.5, 9.6, 34.0), skyDeckMat);
   obsBand.position.set(10.5, 507.5, 0.2);
   obsBand.userData.skipLines = true;
   root.add(obsBand);
 
-  // 3. 8.4 km 建筑棱脊骨架与宋吉锦大菱形铝肋（加粗至 1.15–1.45 m，远景清晰勾勒钻石折面而非虚线网格）
+  // 3. 8.4 km architectural ridge frame and Songket diamond aluminum ribs (1.15-1.45 m thick for crisp distant readability)
   const ridgeAcc = new RidgeAccumulator();
   for (let r = 0; r < rings.length - 1; r++) {
     const bot = rings[r];
@@ -515,7 +515,7 @@ export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
       const isCorner = i % 2 === 0;
       ridgeAcc.addSegment(bot[i], top[i], isCorner ? 1.45 : 1.05);
 
-      // 分段钻石转折腰线
+      // Tiered horizontal diamond belt ridges
       if (r >= 1 && r <= 4) {
         ridgeAcc.addSegment(bot[i], bot[j], 1.15);
       }
@@ -523,7 +523,7 @@ export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
         ridgeAcc.addSegment(top[i], top[j], 1.35);
       }
 
-      // 标志性斜向钻石折痕（宋吉锦 V / X 几何棱脊）
+      // Signature diagonal diamond fold lines (Songket V/X geometric ridges)
       const flip = ((i + diagModes[r]) % 2) === 0;
       if (flip) {
         ridgeAcc.addSegment(bot[i], top[j], 1.18);
@@ -536,13 +536,13 @@ export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
   ridgeMesh.userData.skipLines = true;
   root.add(ridgeMesh);
 
-  // 4. 160.7 m 偏心不对称棱面尖塔（y = 510 ~ 678.9 m，坐落于 ESE 侧 x = -13.5, z = 2.5）
+  // 4. 160.7 m eccentric asymmetric faceted spire (y = 510 ~ 678.9 m, positioned ESE at x = -13.5, z = 2.5)
   const spX = -13.5;
   const spZ = 2.5;
   const spireRingSpecs: Array<[number, number, number, number]> = [
     [508.0, 9.2, 8.0, 0.0],
     [538.0, 6.4, 5.6, 0.22],
-    [568.0, 5.1, 4.5, -0.08], // 566 m 尖塔内部最高观景层钻石微凸段
+    [568.0, 5.1, 4.5, -0.08], // Subtle diamond bulge for the 566 m highest spire observation deck
     [604.0, 3.3, 2.9, 0.26],
     [644.0, 1.9, 1.7, 0.0],
     [678.9, 0.50, 0.50, 0.0],
@@ -561,7 +561,7 @@ export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
   spireMesh.userData.skipLines = true;
   root.add(spireMesh);
 
-  // 尖塔 3 条主棱脊银白灯带
+  // Three main silver-white LED ridge strips along the spire
   const spireRidgeAcc = new RidgeAccumulator();
   for (let r = 0; r < spireRings.length - 1; r++) {
     for (const k of [0, 2, 4]) {
@@ -572,7 +572,7 @@ export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
   spireRidgeMesh.userData.skipLines = true;
   root.add(spireRidgeMesh);
 
-  // 678.9 m 塔尖航空障碍红灯
+  // Red aviation obstruction beacon at 678.9 m spire tip
   const beaconMat = new THREE.MeshStandardMaterial({
     color: 0xff3b30,
     emissive: new THREE.Color(0xff2d20),
@@ -584,7 +584,7 @@ export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
   beacon.userData.skipLines = true;
   root.add(beacon);
 
-  // 5. 底层贴地三角折面大堂雨棚（直接坐落于 y = 0 卫星地表，无人工大底盘）
+  // 5. Ground-level triangular faceted lobby canopy (seated directly at y = 0 with no artificial base pad)
   const lobbyBase: THREE.Vector3[] = [
     new THREE.Vector3(24, 0, -28),
     new THREE.Vector3(54, 0, -14),
@@ -618,7 +618,7 @@ export function createMerdeka118(_kit: SurfaceKit): THREE.Group {
   lCapMesh.userData.skipLines = true;
   root.add(lCapMesh);
 
-  // 6. 夜间模式：暗黑曜石玻璃 + 稀疏写字楼/酒店星点窗光 + 克制棱脊 LED，无外部泛光灯
+  // 6. Night mode: dark obsidian glass, sparse office/hotel pinpoint lights, and restrained ridge LEDs (no external floodlights)
   root.userData.setNightMode = (isNight: boolean) => {
     glassMat.color.setHex(isNight ? 0x0e1622 : 0xffffff);
     glassMat.emissiveIntensity = isNight ? 1.35 : 0.0;

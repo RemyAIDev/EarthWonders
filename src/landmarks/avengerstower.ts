@@ -3,7 +3,7 @@ import { type SurfaceKit } from "../surfaces";
 import { box, stone } from "./_shared";
 
 /**
- * 程序化生成曼哈顿晴空—天际线环境反射贴图
+ * Procedurally generate Manhattan clear-sky and skyline environment reflection map
  */
 function makeManhattanEnvMap(): THREE.CanvasTexture {
   const w = 512;
@@ -36,7 +36,7 @@ function makeManhattanEnvMap(): THREE.CanvasTexture {
 }
 
 /**
- * 程序化生成主塔外侧钢蓝玻璃幕墙日/夜贴图（还原参考图清透蓝青色大板幕墙 + 水平铝分格 + 夜间黑曜石星点内透）
+ * Procedurally generate main tower exterior steel-blue glass curtain-wall day/night textures (crisp cyan-blue panels + horizontal aluminum mullions + dark obsidian starry interior glow at night)
  */
 function makeBlueShellTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE.CanvasTexture } {
   const w = 256;
@@ -53,14 +53,14 @@ function makeBlueShellTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE
   dg.fillStyle = grad;
   dg.fillRect(0, 0, w, h);
 
-  // 水平楼层幕墙分格带
+  // Horizontal floor spandrel mullion bands
   for (let y = 0; y < h; y += 22) {
     dg.fillStyle = "rgba(18, 36, 52, 0.48)";
     dg.fillRect(0, y, w, 2.6);
     dg.fillStyle = "rgba(215, 238, 252, 0.28)";
     dg.fillRect(0, y + 2.6, w, 1.4);
   }
-  // 竖向幕墙龙骨
+  // Vertical curtain-wall mullions
   for (let x = 0; x < w; x += 28) {
     dg.fillStyle = x % 84 === 0 ? "rgba(225, 240, 252, 0.42)" : "rgba(185, 218, 238, 0.22)";
     dg.fillRect(x, 0, x % 84 === 0 ? 2.2 : 1.2, h);
@@ -101,7 +101,7 @@ function makeBlueShellTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE
 }
 
 /**
- * 程序化生成大弧门内凹银灰网格中庭玻璃幕墙贴图（还原参考图中央弧形区域密集规整的银框深蓝窗格）
+ * Procedurally generate recessed arched atrium silver-grid curtain-wall texture (dense silver-framed dark blue window grid in the central arch)
  */
 function makeAtriumGridTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE.CanvasTexture } {
   const sz = 512;
@@ -158,7 +158,7 @@ function makeAtriumGridTextures(): { dayMap: THREE.CanvasTexture; nightMap: THRE
 }
 
 /**
- * 程序化生成底层三层退台式 200 Park Ave 暖米灰石材裙楼窗格贴图（还原参考图规整浅米石材矩形窗洞）
+ * Procedurally generate lower 3-tier stepped 200 Park Ave warm beige-gray stone podium window texture
  */
 function makePodiumStoneTextures(): { dayMap: THREE.CanvasTexture; nightMap: THREE.CanvasTexture } {
   const w = 256;
@@ -179,7 +179,7 @@ function makePodiumStoneTextures(): { dayMap: THREE.CanvasTexture; nightMap: THR
       dg.fillStyle = "#2b323b";
       dg.fillRect(c * cw + 3.2, r * rh + 4.5, cw - 6.4, rh - 9.0);
     }
-    // 水平石材层间线条
+    // Horizontal stone floor course lines
     dg.fillStyle = "rgba(255, 250, 240, 0.35)";
     dg.fillRect(0, r * rh, w, 1.5);
   }
@@ -212,7 +212,7 @@ function makePodiumStoneTextures(): { dayMap: THREE.CanvasTexture; nightMap: THR
   return { dayMap, nightMap };
 }
 
-/** 构造八角切角棱柱（带按米缩放规范 UV） */
+/** Build a chamfered octagonal prism with meter-scaled normalized UVs */
 function makeOctagonPrism(w: number, d: number, h: number, chamfer = 10, uvScale = 24): THREE.BufferGeometry {
   const hw = w / 2;
   const hd = d / 2;
@@ -237,7 +237,7 @@ function makeOctagonPrism(w: number, d: number, h: number, chamfer = 10, uvScale
   return geo;
 }
 
-/** 规范化 ExtrudeGeometry 的按米 UV */
+/** Normalize ExtrudeGeometry UVs to meter scale */
 function normalizeMetricUV(geo: THREE.BufferGeometry, tileMeters = 36): void {
   const uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) {
@@ -246,7 +246,7 @@ function normalizeMetricUV(geo: THREE.BufferGeometry, tileMeters = 36): void {
   uv.needsUpdate = true;
 }
 
-/** 构造带方向与粗细的结构斜撑杆 */
+/** Build a directional structural diagonal brace strut with given thickness */
 function addStrut(
   parent: THREE.Object3D,
   mat: THREE.Material,
@@ -266,8 +266,8 @@ function addStrut(
 }
 
 /**
- * 构造严格还原参考图的 3D 复仇者联盟「A」字 + 背后发光圆环徽标
- * 关键要求：夜间「A」字本体与「A」背后的圆环必须同时清晰发光！
+ * Build the 3D Avengers 'A' emblem with backlit glowing ring matching reference imagery
+ * Key requirement: at night, both the 'A' body and the ring behind it must glow brightly together!
  */
 function buildAvengersLogo(
   bezelMat: THREE.Material,
@@ -277,7 +277,7 @@ function buildAvengersLogo(
 ): THREE.Group {
   const g = new THREE.Group();
 
-  // 1. 「A」背后的深色金属立体倒角外框 + 内嵌青蓝发光环 + 亮青白边缘轮廓线
+  // 1. Dark metallic 3D beveled outer frame behind the 'A' + inset cyan-blue glowing ring + bright cyan-white edge rim
   const ringOuterR = 16.5;
   const ringInnerR = 12.2;
   const makeRingShape = (rOut: number, rIn: number) => {
@@ -290,7 +290,7 @@ function buildAvengersLogo(
     return s;
   };
 
-  // 深色金属立体倒角外框（z = 0..1.6）
+  // Dark metallic 3D beveled outer frame (z = 0..1.6)
   const bezelGeo = new THREE.ExtrudeGeometry(makeRingShape(ringOuterR + 1.25, ringInnerR - 1.05), {
     depth: 1.45,
     bevelEnabled: true,
@@ -303,7 +303,7 @@ function buildAvengersLogo(
   bezelMesh.userData.skipLines = true;
   g.add(bezelMesh);
 
-  // 圆环内嵌发光主体（z = 1.25..2.35，柔和深青蓝面光）
+  // Inset glowing ring body (z = 1.25..2.35, soft deep cyan-blue face glow)
   const ringGlowGeo = new THREE.ExtrudeGeometry(makeRingShape(ringOuterR, ringInnerR), {
     depth: 1.1,
     bevelEnabled: false,
@@ -314,7 +314,7 @@ function buildAvengersLogo(
   ringGlowMesh.userData.skipLines = true;
   g.add(ringGlowMesh);
 
-  // 圆环内外双缘亮青白轮廓发光描边（z = 2.15..2.65）
+  // Bright cyan-white inner and outer glowing ring outline rims (z = 2.15..2.65)
   for (const [rOut, rIn] of [
     [ringOuterR + 0.18, ringOuterR - 0.55],
     [ringInnerR + 0.55, ringInnerR - 0.18],
@@ -330,7 +330,7 @@ function buildAvengersLogo(
     g.add(edgeMesh);
   }
 
-  // 2. 经典斜体带箭簇横杠的 3D 复仇者「A」字：深色金属倒角外框 + 内嵌发光面 + 亮青白轮廓描边
+  // 2. Classic italicized 3D Avengers 'A' with arrow crossbar: dark metallic beveled frame + inset glowing face + bright cyan-white outline
   const aShape = new THREE.Shape();
   aShape.moveTo(-14.2, -16.5);
   aShape.lineTo(-9.2, -16.5);
@@ -341,9 +341,9 @@ function buildAvengersLogo(
   aShape.lineTo(2.4, 18.8);
   aShape.closePath();
 
-  // 精密 CNC 硬朗折角三层叠构：深色金属 45° 倒角外框 -> 精确等宽亮青白轮廓层 -> 内嵌发光面（杜绝样条抖动）
+  // Precision CNC crisp-corner 3-layer stack: dark metal 45-deg beveled casing -> uniform-width bright cyan-white outline -> inset glowing face
   const addSharpLayeredShape = (shape: THREE.Shape, zBase: number) => {
-    // 1) 外层深色金属硬朗 45° 倒角机壳
+    // 1) Outer dark metallic 45-deg beveled casing
     const bezelGeo = new THREE.ExtrudeGeometry(shape, {
       depth: 1.75,
       bevelEnabled: true,
@@ -356,7 +356,7 @@ function buildAvengersLogo(
     bezelMesh.userData.skipLines = true;
     g.add(bezelMesh);
 
-    // 2) 中层精确等宽亮青白硬朗轮廓框（与每条直线边和锐角严格平行）
+    // 2) Middle uniform-width crisp bright cyan-white outline frame (parallel to every straight edge and sharp corner)
     const rimGeo = new THREE.ExtrudeGeometry(shape, {
       depth: 0.42,
       bevelEnabled: true,
@@ -369,7 +369,7 @@ function buildAvengersLogo(
     rimMesh.userData.skipLines = true;
     g.add(rimMesh);
 
-    // 3) 正面内嵌深青蓝发光面（略前凸 0.14m，自然衬出四周 0.38m 笔直高亮轮廓边）
+    // 3) Front inset deep cyan-blue glowing face (protruding 0.14 m to reveal a crisp 0.38 m bright outline rim)
     const faceGeo = new THREE.ExtrudeGeometry(shape, {
       depth: 0.18,
       bevelEnabled: false,
@@ -382,7 +382,7 @@ function buildAvengersLogo(
 
   addSharpLayeredShape(aShape, 2.2);
 
-  // 「A」字标志性向右突出的箭头横杠（采用同一硬朗精工三层叠构）
+  // Signature right-pointing arrow crossbar of the 'A' (using the same 3-layer crisp-edge stack)
   const arrowShape = new THREE.Shape();
   arrowShape.moveTo(-5.8, -5.6);
   arrowShape.lineTo(4.2, -5.6);
@@ -399,13 +399,13 @@ function buildAvengersLogo(
 }
 
 /**
- * 复仇者大厦（Avengers Tower · 纽约曼哈顿 200 Park Avenue）
- * 严格对照实景/模型参考图重构（总高 ~350 m）：
- * 1. 底层三层阶梯退台式暖米灰石材裙楼（规整矩形窗格 + 深色平屋顶平台，直接贴合卫星地表）
- * 2. 经典大弧形蓝银玻璃主塔身：左侧挺拔钢蓝玻璃直立面、中央巨幅抛物线大弧内凹银框网格幕墙、右侧斜切拉丝钛银主脊梁
- * 3. 240 m 悬挑半圆前端昆式战机停机坪 + 上方前倾悬挑复仇者全景大厅与外露 V/X 金属桁架 + 屋顶太阳能网格
- * 4. 双面巨型 3D 复仇者「A」字 + 背后发光圆环徽标（夜间「A」与圆环同步高亮发光！）
- * 5. 左侧不对称阶梯刀锋塔冠直插 350 m
+ * Avengers Tower (200 Park Avenue, Manhattan, New York)
+ * Reconstructed to match reference imagery (~350 m total height):
+ * 1. Lower 3-tier stepped warm beige-gray stone podium (regular rectangular windows + dark flat roof decks, flush with terrain)
+ * 2. Iconic arched blue-silver glass main shaft: tall steel-blue left facade, recessed parabolic arched silver-grid atrium, diagonal brushed-titanium right spine
+ * 3. Cantilevered semicircular Quinjet landing pad at 240 m + cantilevered forward-leaning Avengers penthouse with exposed V/X trusses + rooftop solar grid
+ * 4. Double-sided giant 3D Avengers 'A' + glowing ring emblem (both 'A' and ring illuminate brightly at night)
+ * 5. Asymmetric stepped blade crown on the left rising to 350 m
  */
 export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -416,7 +416,7 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
   const atriumTex = makeAtriumGridTextures();
   const podiumTex = makePodiumStoneTextures();
 
-  // 材质体系：日间清透金属与玻璃质感，夜间遵循暗黑曜石玻璃内透窗光标准（无外部泛光）
+  // Material system: crisp daytime metal/glass; nighttime follows dark obsidian interior window-glow standard (no external floodwash)
   const podiumStoneMat = new THREE.MeshStandardMaterial({
     map: podiumTex.dayMap,
     emissiveMap: podiumTex.nightMap,
@@ -483,7 +483,7 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
 
   const padDeckMat = stone(0x2c3440, 0.72, 0.22);
 
-  // 「A」字与背后圆环专用发光材质（日间呈清晰冰蓝金属光泽，夜间同步璀璨自发光！）
+  // Dedicated emissive materials for the 'A' and backing ring (icy blue metallic sheen by day, vivid self-illumination at night)
   const logoRingGlowMat = new THREE.MeshStandardMaterial({
     color: 0xdcebf7,
     emissive: new THREE.Color(0x38d8ff),
@@ -514,7 +514,7 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
   });
 
   // =========================================================================
-  // 1. 底层三层阶梯退台式 200 Park Avenue 暖米灰石材裙楼（y = 0 ~ 52 m，直接贴合地表）
+  // 1. Lower 3-tier stepped 200 Park Avenue warm beige-gray stone podium (y = 0 to 52 m, flush with terrain)
   // =========================================================================
   const addPodiumTier = (w: number, d: number, y0: number, h: number, chamfer: number, xOff = 0) => {
     const body = new THREE.Mesh(makeOctagonPrism(w, d, h, chamfer, 20), podiumStoneMat);
@@ -523,7 +523,7 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
     body.userData.skipLines = true;
     root.add(body);
 
-    // 顶部白色檐口收边 + 深色平屋顶露台
+    // Top white cornice coping + dark flat roof terrace
     const cornice = new THREE.Mesh(makeOctagonPrism(w + 1.2, d + 1.2, 1.1, chamfer, 20), podiumCorniceMat);
     cornice.position.set(xOff, y0 + h, 0);
     cornice.userData.skipLines = true;
@@ -535,22 +535,22 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
     root.add(roof);
   };
 
-  // 第 1 层最宽裙楼基座（y = 0 ~ 14 m）
+  // Tier 1 widest podium base (y = 0 to 14 m)
   addPodiumTier(96, 56, 0, 14, 10, 2);
-  // 第 2 层中阶退台（y = 14 ~ 26 m）
+  // Tier 2 middle setback (y = 14 to 26 m)
   addPodiumTier(84, 48, 14, 12, 10, 0);
-  // 第 3 层高挑八角主裙楼（y = 26 ~ 52 m）
+  // Tier 3 tall octagonal upper podium (y = 26 to 52 m)
   addPodiumTier(74, 42, 26, 26, 11, -1);
 
   // =========================================================================
-  // 2. 标志性大弧形蓝银玻璃主塔身（y = 52 ~ 244 m）
-  //    还原参考图精髓：左侧挺拔钢蓝玻璃直墙 + 中央巨幅抛物线大弧内凹网格幕墙 + 右侧斜向拉丝钛银大脊梁
+  // 2. Signature arched blue-silver glass main tower shaft (y = 52 to 244 m)
+  //    Tall steel-blue left facade + recessed parabolic arched grid curtain wall + diagonal brushed-titanium right spine
   // =========================================================================
-  // 2a. 外层钢蓝玻璃弧形主壳（左侧实体塔身 + 上方顺滑拱起包覆中央大弧中庭，厚 32 m）
+  // 2a. Outer steel-blue glass curved main shell (solid left shaft + smooth arch crowning the central atrium, 32 m thick)
   const shellShape = new THREE.Shape();
   shellShape.moveTo(-34, 52);
   shellShape.lineTo(-17, 52);
-  // 中央大弧内凹窗户的优雅左/顶抛物线轮廓（从 y=52, x=-17 攀升至 y=158, x=-15 再弧扫向右上方 x=+22, y=236）
+  // Parabolic left/top arch profile for the central recessed window (climbing from y=52, x=-17 to y=158, x=-15, sweeping to x=+22, y=236)
   shellShape.bezierCurveTo(-18, 138, -14, 212, 20, 236);
   shellShape.lineTo(34, 240);
   shellShape.lineTo(34, 244);
@@ -569,13 +569,13 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
   shellMesh.userData.skipLines = true;
   root.add(shellMesh);
 
-  // 2b. 中央内凹大弧形银框深蓝网格玻璃中庭（厚 28 m，略微内退 2 m 形成强烈立体阴影层次！）
+  // 2b. Central recessed arched silver-grid dark-blue glass atrium (28 m thick, recessed 2 m for strong depth shadows)
   const atriumShape = new THREE.Shape();
   atriumShape.moveTo(-18.5, 52);
   atriumShape.lineTo(25.5, 52);
-  // 右侧斜向收分直抵大弧拱顶
+  // Right diagonal taper up to the arch crown
   atriumShape.bezierCurveTo(22, 118, 10, 184, -3, 224);
-  // 沿大弧曲线回落左侧
+  // Follow the arch curve back down the left side
   atriumShape.bezierCurveTo(-14, 198, -18.5, 138, -18.5, 52);
   atriumShape.closePath();
 
@@ -591,7 +591,7 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
   atriumMesh.userData.skipLines = true;
   root.add(atriumMesh);
 
-  // 2c. 右侧斜扫玻璃翼芯与标志性双侧拉丝钛银大弧脊梁（从右基座 x=31, y=52 斜上直托悬挑甲板！）
+  // 2c. Right diagonal glass wing core and twin brushed-titanium arched spines (sweeping from right base x=31, y=52 up to the cantilevered deck)
   const rightSpineShape = new THREE.Shape();
   rightSpineShape.moveTo(23, 52);
   rightSpineShape.lineTo(31, 52);
@@ -612,7 +612,7 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
   rightSpineMesh.userData.skipLines = true;
   root.add(rightSpineMesh);
 
-  // 勾勒大弧拱与右侧斜脊的醒目拉丝钛银金属包边条（双面，严格贴合参考图光洁银边）
+  // Prominent brushed-titanium trim strips framing the central arch and right diagonal spine (both sides)
   for (const sideZ of [-15.8, 15.8]) {
     const archCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-17.2, 52, sideZ),
@@ -625,7 +625,7 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
     archTrim.userData.skipLines = true;
     root.add(archTrim);
 
-    // 右侧斜向拉丝钛银主脊梁（底部微喇叭收脚坐落裙楼顶面）
+    // Right diagonal brushed-titanium main spine (slightly flared base resting on the podium roof)
     const diagCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(29.5, 52, sideZ * 0.96),
       new THREE.Vector3(23.5, 118, sideZ * 0.96),
@@ -637,13 +637,13 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
     root.add(diagTrim);
   }
 
-  // 左侧圆角弧面立柱收边与清晰水平分段金属腰线
+  // Left rounded-corner vertical edge trim and crisp horizontal metallic belt courses
   for (const ly of [104, 156, 206, 240]) {
     box(root, brushedSilverMat, 18, 1.3, 32.8, -25.5, ly, 0);
   }
 
   // =========================================================================
-  // 3. 240 m 悬挑半圆前端「昆式战机停机坪」（还原参考图修长纤薄圆弧悬挑甲板！）
+  // 3. Cantilevered semicircular Quinjet landing pad at 240 m (slender sweeping circular deck)
   // =========================================================================
   const makeLandingPadShape = (extra = 0) => {
     const s = new THREE.Shape();
@@ -677,7 +677,7 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
   padDeckMesh.userData.skipLines = true;
   root.add(padDeckMesh);
 
-  // 停机坪圆形着陆靶环与外缘微弧引航光带
+  // Circular landing pad target ring and curved perimeter guide-light strip
   const padRing = new THREE.Mesh(new THREE.RingGeometry(8.6, 10.0, 36), padGlowMat);
   padRing.rotation.x = -Math.PI / 2;
   padRing.position.set(42, 242.65, 0);
@@ -692,13 +692,13 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
   root.add(padArcGlow);
 
   // =========================================================================
-  // 4. 244 ~ 282 m 悬挑前倾复仇者全景大厅 + 外露斜撑桁架 + 屋顶太阳能网格板
+  // 4. Cantilevered forward-leaning Avengers panoramic lounge (244 to 282 m) + exposed diagonal trusses + rooftop solar grid
   // =========================================================================
-  // 左侧实心主塔段（y = 244 ~ 282 m，承托巨型 A 徽标与上方刀锋塔冠）
+  // Solid left main shaft segment (y = 244 to 282 m, supporting the giant 'A' emblem and blade crown above)
   const upperTowerBase = box(root, blueGlassMat, 36, 38, 31, -16, 244, 0);
   upperTowerBase.userData.keepUv = true;
 
-  // 右侧前倾悬挑全景休息厅（y = 256 ~ 282 m，底部腾空留出机库/停机坪净高，前端锐利前倾！）
+  // Right forward-leaning cantilevered panoramic lounge (y = 256 to 282 m, open underneath for hangar/pad clearance)
   const loungeShape = new THREE.Shape();
   loungeShape.moveTo(0, 256);
   loungeShape.lineTo(31, 256);
@@ -712,11 +712,11 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
   loungeMesh.userData.skipLines = true;
   root.add(loungeMesh);
 
-  // 悬挑大厅上/下银色水平结构边框（移除原穿模实心黑块，保持整座复仇者全景厅落地玻璃完整通透）
+  // Upper/lower silver horizontal structural frames of the cantilevered lounge (keeping floor-to-ceiling glazing clear and unobstructed)
   box(root, brushedSilverMat, 72, 2.2, 31.6, 1, 280.8, 0);
   box(root, brushedSilverMat, 38, 2.0, 29.6, 16, 255.2, 0);
 
-  // 大厅与停机坪之间的标志性外露斜撑金属桁架（V/X 钢构，对应参考图 A 字右侧镂空钢结构）
+  // Exposed diagonal V/X steel trusses between the lounge and landing pad (open lattice to the right of the 'A')
   for (const sideZ of [-14.2, 14.2]) {
     addStrut(root, brushedSilverMat, new THREE.Vector3(2, 243, sideZ), new THREE.Vector3(12, 256, sideZ), 0.72);
     addStrut(root, brushedSilverMat, new THREE.Vector3(12, 243, sideZ), new THREE.Vector3(2, 256, sideZ), 0.72);
@@ -726,11 +726,11 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
     addStrut(root, brushedSilverMat, new THREE.Vector3(26, 257, sideZ), new THREE.Vector3(34, 279, sideZ), 0.85);
   }
 
-  // 282 m 悬挑大厅平屋顶黑色太阳能/天窗阵列板
+  // Black solar/skylight array on the 282 m lounge flat roof
   box(root, darkTrimMat, 30, 0.9, 23, 17, 283.0, 0);
 
   // =========================================================================
-  // 5. 282 ~ 352 m 左侧不对称阶梯刀锋塔冠（钢蓝玻璃本体 + 右缘阶梯拉丝钛银背脊）
+  // 5. Asymmetric stepped blade crown on the left (282 to 352 m: steel-blue glass body + stepped brushed-titanium right spine)
   // =========================================================================
   const crownShape = new THREE.Shape();
   crownShape.moveTo(-34, 282);
@@ -750,7 +750,7 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
   crownMesh.userData.skipLines = true;
   root.add(crownMesh);
 
-  // 刀锋塔冠右侧阶梯斜扫银色金属脊背与顶部收边
+  // Stepped diagonal silver metallic spine and top coping along the right edge of the blade crown
   const crownSpineShape = new THREE.Shape();
   crownSpineShape.moveTo(-4.5, 282);
   crownSpineShape.lineTo(0.5, 282);
@@ -768,7 +768,7 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
   crownSpineMesh.userData.skipLines = true;
   root.add(crownSpineMesh);
 
-  // 塔冠顶盖银边与航空障碍红灯
+  // Crown cap silver trim and red aviation obstruction beacons
   box(root, brushedSilverMat, 16, 1.2, 28.2, -26.5, 352, 0);
   const beaconMat = new THREE.MeshStandardMaterial({
     color: 0xff3b30,
@@ -782,7 +782,7 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
   root.add(beacon);
 
   // =========================================================================
-  // 6. 双面巨型 3D 复仇者「A」字 + 背后发光圆环徽标（位于 y = 263 m 标志性高位）
+  // 6. Double-sided giant 3D Avengers 'A' + glowing ring emblem (mounted high at y = 263 m)
   // =========================================================================
   const logoFront = buildAvengersLogo(darkTrimMat, logoRingGlowMat, logoLetterGlowMat, logoContourGlowMat);
   logoFront.position.set(-14.5, 263.5, -15.6);
@@ -794,10 +794,10 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
   root.add(logoBack);
 
   // =========================================================================
-  // 7. 夜间模式：暗黑曜石玻璃内透窗光 + 复仇者「A」与背后圆环同步高亮发光 + 停机坪引航光环
+  // 7. Night mode: dark obsidian glass with interior window glow + bright Avengers 'A' and ring + landing pad guide ring
   // =========================================================================
   root.userData.setNightMode = (isNight: boolean) => {
-    // 玻璃与石材主楼切暗，仅靠内部窗光贴图自发光（无外部泛光）
+    // Darken glass and stone tower exterior so interior window-glow maps dominate without external floodlight wash
     blueGlassMat.color.setHex(isNight ? 0x0d1520 : 0xffffff);
     blueGlassMat.emissiveIntensity = isNight ? 1.35 : 0.0;
     blueGlassMat.envMapIntensity = isNight ? 0.12 : 1.45;
@@ -812,18 +812,18 @@ export function createAvengersTower(_kit: SurfaceKit): THREE.Group {
     brushedSilverMat.color.setHex(isNight ? 0x3b4654 : 0xd9e1ea);
     brushedSilverMat.envMapIntensity = isNight ? 0.16 : 1.35;
 
-    // 悬挑复仇者全景大厅暖金内透
+    // Warm gold interior glow for the cantilevered Avengers panoramic lounge
     loungeGlassMat.color.setHex(isNight ? 0x162230 : 0x20354b);
     loungeGlassMat.emissiveIntensity = isNight ? 0.95 : 0.0;
     loungeGlassMat.envMapIntensity = isNight ? 0.15 : 1.4;
 
-    // 核心亮点：夜间「A」字本体与「A」背后圆环同步明亮发光！
-    // 面光略收、边缘轮廓高光璀璨，凸显深色金属倒角框与立体轮廓感
+    // Signature night highlight: both the 'A' body and backing ring illuminate brightly together
+    // Soften face glow slightly while keeping edge rims vivid to emphasize the dark metallic beveled frame
     logoRingGlowMat.emissiveIntensity = isNight ? 1.55 : 0.22;
     logoLetterGlowMat.emissiveIntensity = isNight ? 1.65 : 0.28;
     logoContourGlowMat.emissiveIntensity = isNight ? 3.2 : 0.45;
 
-    // 停机坪引航光环与塔顶航空红灯
+    // Landing pad guide ring and rooftop red aviation beacons
     padGlowMat.emissiveIntensity = isNight ? 2.1 : 0.35;
     beaconMat.emissiveIntensity = isNight ? 3.5 : 0.35;
   };

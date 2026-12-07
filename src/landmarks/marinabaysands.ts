@@ -3,7 +3,7 @@ import { type SurfaceKit } from "../surfaces";
 import { box, cyl, stone } from "./_shared";
 
 /**
- * 确定性伪随机函数，避免规则模运算在远景产生几何马赛克/摩尔纹
+ * Deterministic pseudo-random helper to prevent regular modulo moire/checkerboard artifacts at distance
  */
 function hash2(a: number, b: number): number {
   let n = Math.imul(a * 374761393 + b * 668265263, 1274126177);
@@ -12,9 +12,9 @@ function hash2(a: number, b: number): number {
 }
 
 /**
- * 程序化生成滨海湾金沙 55 层酒店幕墙纹理：
- * - 日间：经典香槟银白横向阳台挑板 + 清透蓝灰玻璃幕墙
- * - 夜间：深邃黑曜石夜蓝玻璃 + 自然随机散落的暖金/柔白客房内透灯光
+ * Procedurally generates Marina Bay Sands 55-story hotel curtain-wall textures:
+ * - Day: champagne silver-white horizontal balcony slabs + crisp blue-gray glass
+ * - Night: deep obsidian blue glass + naturally scattered warm-gold and soft-white interior room lights
  */
 function makeMbsFacadeTexture(night: boolean, floors = 40): THREE.CanvasTexture | null {
   if (typeof document === "undefined") return null;
@@ -65,7 +65,7 @@ function makeMbsFacadeTexture(night: boolean, floors = 40): THREE.CanvasTexture 
 }
 
 /**
- * 程序化生成无边泳池水波纹理
+ * Procedurally generates infinity pool water ripple texture
  */
 function makePoolWaterTexture(): THREE.CanvasTexture | null {
   if (typeof document === "undefined") return null;
@@ -96,9 +96,9 @@ function makePoolWaterTexture(): THREE.CanvasTexture | null {
 }
 
 /**
- * 构造滨海湾金沙弯曲船形空中花园（Sands SkyPark）2D 轮廓：
- * - 北端 (+Z) 保持 66.5 m 优雅流线尖形悬挑船首
- * - 南端 (-Z) 严格还原实景平齐微圆角的「方船尾」（非两头尖）
+ * Builds the 2D outline of the curved ship-shaped Sands SkyPark:
+ * - North end (+Z): keeps the 66.5 m sleek pointed cantilevered bow
+ * - South end (-Z): matches the real flat, gently rounded square stern (not double-pointed)
  */
 function buildCurvedSkyParkShape(
   arcX: (z: number) => number,
@@ -109,16 +109,16 @@ function buildCurvedSkyParkShape(
   segs = 48,
 ): THREE.Shape {
   const widthProfile = (z: number): number => {
-    const t = (z - zMin) / (zMax - zMin); // 0 = 南端平齐方船尾, 1 = 北端尖船首
+    const t = (z - zMin) / (zMax - zMin); // 0 = flat square south stern, 1 = pointed north bow
     if (t <= 0) return maxHalfW * 0.84;
     if (t >= 1) return 0;
     if (t < 0.04) {
-      // 南端微圆角平齐船尾（迅速展开至全宽，呈方正船尾轮廓）
+      // Gently rounded flat south stern (widens rapidly to full beam)
       const u = t / 0.04;
       return maxHalfW * (0.84 + 0.16 * Math.sin(u * Math.PI * 0.5));
     }
     if (t > 0.72) {
-      // 北端 66.5 m 悬挑船首优雅流线收尖
+      // Sleek tapered 66.5 m cantilevered north bow
       const u = (1 - t) / 0.28;
       return maxHalfW * Math.pow(Math.sin(u * Math.PI * 0.5), 0.78);
     }
@@ -153,7 +153,7 @@ function buildCurvedSkyParkShape(
 }
 
 /**
- * 构造弧形弯曲的 150 m 无边际泳池平面轮廓（紧贴空中花园面向滨海湾 +X 一侧边缘）
+ * Builds the curved 150 m infinity pool footprint along the Marina Bay (+X) edge of SkyPark
  */
 function buildCurvedPoolShape(
   arcX: (z: number) => number,
@@ -185,7 +185,7 @@ function buildCurvedPoolShape(
 }
 
 /**
- * 构造艺术科学博物馆（ArtScience Museum）单片弧形白色莲花瓣 3D 壳体（带顶部斜切采光天窗）
+ * Builds a single curved white lotus petal 3D shell for the ArtScience Museum (with angled top skylight)
  */
 function createLotusPetal(
   reach: number,
@@ -248,21 +248,21 @@ function createLotusPetal(
 }
 
 /**
- * 构造严格对照 17 级卫星底图与实景航拍的「锯齿阶梯边 + 白色大跨度扇形斜坡折板屋面」滨水巨型裙房
- * - 每一跨（bay）沿临湾侧（+X）呈现标志性的阶梯锯齿退台轮廓
- * - 屋面由临湾低檐（yLow）向海湾大道高脊（yHigh）优雅单坡/微拱抬升，并饰以显著白色大跨结构折肋
+ * Builds the stepped sawtooth-edge waterfront podiums with sweeping white pleated roofs matching 17-level satellite imagery:
+ * - Each bay steps inward/outward along the bayfront (+X) in the signature sawtooth profile
+ * - Roof slopes/arches smoothly from the low bayfront eaves (yLow) up to the Bayfront Ave ridge (yHigh) with bold white ribs
  */
 function createSawtoothPodiumHall(opts: {
-  // 东侧（临海湾大道）起止点 (xEast0, z0) -> (xEast1, z1)
+  // East edge (along Bayfront Ave) start/end (xEast0, z0) -> (xEast1, z1)
   eastStart: [number, number];
   eastEnd: [number, number];
-  // 西侧（临滨海湾拱廊）起止点 (xWest0, z0) -> (xWest1, z1)
+  // West edge (along Marina Bay galleria) start/end (xWest0, z0) -> (xWest1, z1)
   westStart: [number, number];
   westEnd: [number, number];
   bays: number;
-  sawtoothInset: number; // 临湾侧锯齿退台深度
-  yLow: number;          // 临湾低檐高度
-  yHigh: number;         // 靠塔楼高脊高度
+  sawtoothInset: number; // Sawtooth setback depth along the bayfront edge
+  yLow: number;          // Low bayfront eave height
+  yHigh: number;         // High ridge height toward the hotel towers
   glassMat: THREE.Material;
   whiteRoofMat: THREE.Material;
   ribMat: THREE.Material;
@@ -274,7 +274,7 @@ function createSawtoothPodiumHall(opts: {
   const [wx0, wz0] = opts.westStart;
   const [wx1, wz1] = opts.westEnd;
 
-  // 逐跨构造锯齿退台玻璃主体 + 倾斜白色大屋面 + 醒目白色折肋，精准还原卫星图中的锯齿大白顶
+  // Build each bay's stepped glass mass, sloped white roof, and prominent white ribs
   for (let i = 0; i < opts.bays; i++) {
     const t0 = i / opts.bays;
     const t1 = (i + 1) / opts.bays;
@@ -282,13 +282,13 @@ function createSawtoothPodiumHall(opts: {
 
     const eA = new THREE.Vector2(THREE.MathUtils.lerp(ex0, ex1, t0), THREE.MathUtils.lerp(ez0, ez1, t0));
     const eB = new THREE.Vector2(THREE.MathUtils.lerp(ex0, ex1, t1), THREE.MathUtils.lerp(ez0, ez1, t1));
-    // 锯齿退台：每跨前端略收、后端外探，形成实景卫星图清晰可见的阶梯锯齿临湾轮廓
+    // Sawtooth setback: front of each bay tucks in and rear projects out, creating the stepped waterfront profile
     const sawA = opts.sawtoothInset * ((i % 2 === 0 ? 0.15 : 0.85));
     const sawB = opts.sawtoothInset * ((i % 2 === 0 ? 0.92 : 0.25));
     const wA = new THREE.Vector2(THREE.MathUtils.lerp(wx0, wx1, t0) - sawA, THREE.MathUtils.lerp(wz0, wz1, t0));
     const wB = new THREE.Vector2(THREE.MathUtils.lerp(wx0, wx1, t1) - sawB, THREE.MathUtils.lerp(wz0, wz1, t1));
 
-    // 1. 玻璃幕墙裙房主体（从地面 y = 0 拔起至屋檐下）
+    // 1. Glass curtain-wall podium body (rising from y = 0 to eaves)
     const footprint = new THREE.Shape();
     footprint.moveTo(eA.x, eA.y);
     footprint.lineTo(wA.x, wA.y);
@@ -304,7 +304,7 @@ function createSawtoothPodiumHall(opts: {
     bodyMesh.userData.skipLines = true;
     g.add(bodyMesh);
 
-    // 临湾底层暖光玻璃商业橱窗带
+    // Ground-level warm-lit retail storefront band along the bayfront
     const bayMidX = (wA.x + wB.x) * 0.5 - 1.0;
     const bayMidZ = (wA.y + wB.y) * 0.5;
     const bayLen = wA.distanceTo(wB);
@@ -315,13 +315,13 @@ function createSawtoothPodiumHall(opts: {
     glowBand.userData.skipLines = true;
     g.add(glowBand);
 
-    // 2. 白色单坡微拱折板大屋面（沿每跨从临湾低檐 yLow 优雅抬升至东侧高脊 yHigh）
+    // 2. White mono-slope subtly arched pleated roof (rising from bayfront yLow to east ridge yHigh)
     const crestLift = Math.sin(tm * Math.PI) * 3.5;
     const yW = opts.yLow + crestLift * 0.35;
     const yE = opts.yHigh + crestLift;
     const thick = 2.0;
 
-    // 顶面与底面 8 顶点构造厚实斜坡大屋顶块
+    // 8-vertex solid sloped roof slab (top and bottom faces)
     const verts = new Float32Array([
       // top quad (0..3)
       eA.x, yE, eA.y,
@@ -350,7 +350,7 @@ function createSawtoothPodiumHall(opts: {
     roofMesh.userData.skipLines = true;
     g.add(roofMesh);
 
-    // 3. 跨间白色结构折肋脊线（清晰呈现卫星图与航拍图上的白色放射肋纹）
+    // 3. Prominent white structural roof ribs between bays
     const pStart = new THREE.Vector3(eA.x, yE + 0.55, eA.y);
     const pEnd = new THREE.Vector3(wA.x, yW + 0.55, wA.y);
     const dir = new THREE.Vector3().subVectors(pEnd, pStart);
@@ -366,7 +366,7 @@ function createSawtoothPodiumHall(opts: {
 }
 
 /**
- * 构造沿滨海湾水岸绵延 550 m 的「滨海湾购物中心弧形玻璃天窗长廊」（The Shoppes Waterfront Galleria）
+ * Builds the 550 m curved glass-skylight waterfront promenade (The Shoppes Waterfront Galleria)
  */
 function createWaterfrontGalleria(
   spinePts: Array<[number, number]>,
@@ -390,11 +390,11 @@ function createWaterfrontGalleria(
     seg.position.set((x0 + x1) * 0.5, 0, (z0 + z1) * 0.5);
     seg.rotation.y = yaw;
 
-    // 玻璃长廊主体 + 底层商业暖光带
+    // Glass galleria body + warm ground-level retail band
     box(seg, glassMat, width, wallH, segLen, 0, 0, 0);
     box(seg, glowMat, width + 0.6, 4.2, segLen - 1.0, 0, 1.8, 0);
 
-    // 优雅微拱白色透明天窗顶棚与横向拱肋
+    // Gently arched translucent white skylight canopy and transverse ribs
     const archGeo = new THREE.CylinderGeometry(width * 0.52, width * 0.52, segLen, 12, 1, false, 0, Math.PI);
     archGeo.rotateZ(Math.PI / 2);
     archGeo.rotateY(Math.PI / 2);
@@ -417,11 +417,11 @@ function createWaterfrontGalleria(
 }
 
 /**
- * 新加坡滨海湾金沙（Marina Bay Sands）1:1 实景建筑群与卫星底图精确对齐版：
- * - 三座 55 层微倾双腿酒店塔楼与 310 m 弯曲空中花园严格贴合 ArcGIS 17 级卫星底图弧线
- * - 空中花园北端保留 66.5 m 尖船首悬挑，南端严格还原平齐微圆角方船尾（非两头尖）
- * - 主体前方严格按卫星底图尺寸与位置重构三座巨型「锯齿阶梯边 + 白色大跨折板斜屋面」裙房（购物中心、大剧院、210 m 金沙会展中心）+ 550 m 临湾弧形玻璃拱廊
- * - 精准对位水岸两座水晶岛阁（LV 水晶阁与 Apple 银色水岸球体）及西北岬角 76 m 10 瓣白色莲花「艺术科学博物馆」
+ * Marina Bay Sands (Singapore) - 1:1 architectural complex aligned to satellite imagery:
+ * - Three 55-story sloped twin-leg hotel towers and 310 m curved SkyPark matching the ArcGIS level-17 satellite curve
+ * - SkyPark features the 66.5 m pointed north bow cantilever and flat rounded south stern
+ * - Front waterfront features three large sawtooth white-roofed podiums (Shoppes, Sands Theatre, 210 m Expo & Convention Centre) + 550 m curved waterfront galleria
+ * - Accurately positioned floating Crystal Pavilions (LV Island Maison & Apple Marina Bay Sands sphere) and 76 m 10-petal white lotus ArtScience Museum
  */
 export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -459,7 +459,7 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
     metalness: 0.32,
     clearcoat: 0.7,
   });
-  // 实景卫星图中三座巨型裙房标志性的明快纯白大跨屋面（日间洁白、夜间自然暗影无自发光）
+  // Bright white long-span podium roofs seen in satellite imagery (crisp by day, naturally shadowed at night)
   const podiumWhiteRoofMat = new THREE.MeshStandardMaterial({
     color: 0xf7f9fb,
     roughness: 0.42,
@@ -552,12 +552,12 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
   });
 
   // ─────────────────────────────────────────────────────────────
-  // 0. 严格贴合 ArcGIS 17 级卫星底图的滨海湾塔楼与空中花园弧线
-  //    (+Z = NNE 船首方向, +X = WNW 滨海湾方向)
-  //    卫星图实测：z=+164 -> x≈-10, z=+80 -> x≈-6, z=0 -> x≈0, z=-84 -> x≈+10, z=-134 -> x≈+18
+  // 0. Tower and SkyPark arc aligned to ArcGIS level-17 satellite imagery
+  //    (+Z = NNE toward bow, +X = WNW toward Marina Bay)
+  //    Satellite measurements: z=+164 -> x~-10, z=+80 -> x~-6, z=0 -> x~0, z=-84 -> x~+10, z=-134 -> x~+18
   // ─────────────────────────────────────────────────────────────
   const arcX = (z: number) => {
-    const u = (z - 65.0) / 195.0; // 在北段微直、向南段自然弯向滨海湾 (+X)
+    const u = (z - 65.0) / 195.0; // Slightly straighter in the north, curving naturally toward Marina Bay (+X) in the south
     return -7.5 + 24.5 * u * u;
   };
   const arcSlope = (z: number) => {
@@ -567,7 +567,7 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
   const arcYaw = (z: number) => Math.atan(arcSlope(z));
 
   // ─────────────────────────────────────────────────────────────
-  // 1. 三座 55 层微倾双腿酒店塔楼（沿卫星底图弧线精准定位与切向旋转）
+  // 1. Three 55-story sloped twin-leg hotel towers (positioned and tangentially rotated along the satellite arc)
   // ─────────────────────────────────────────────────────────────
   const towerZList = [78, -6, -90];
   const towerHeight = 194;
@@ -667,7 +667,7 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
     root.add(tGroup);
   }
 
-  // 连接三座塔楼底层的弧形通透玻璃中庭连廊
+  // Curved glazed ground-level atrium linking the three towers
   for (const az of [36, -48]) {
     const atrium = new THREE.Mesh(new THREE.BoxGeometry(46, 17, 42), darkAtriumMat);
     atrium.position.set(arcX(az) - 4, 8.5, az);
@@ -677,7 +677,7 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
   }
 
   // ─────────────────────────────────────────────────────────────
-  // 2. 弯曲船形空中花园（Sands SkyPark：北端尖船首悬挑 + 南端平齐方船尾）
+  // 2. Curved ship-shaped Sands SkyPark (pointed north bow cantilever + flat south stern)
   // ─────────────────────────────────────────────────────────────
   const skyParkY = 197.0;
   const zMinHull = -134;
@@ -717,7 +717,7 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
   deckMesh.position.set(0, topDeckY + 0.6, 0);
   root.add(deckMesh);
 
-  // 150 m 弯曲无边际泳池
+  // 150 m curved infinity pool
   const poolRimShape = buildCurvedPoolShape(arcX, arcSlope, -78, 72, 4.0, 17.5, 30);
   const poolRimGeo = new THREE.ExtrudeGeometry(poolRimShape, { depth: 0.9, bevelEnabled: false });
   poolRimGeo.rotateX(Math.PI / 2);
@@ -735,7 +735,7 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
   poolMesh.userData.skipLines = true;
   root.add(poolMesh);
 
-  // 船顶南端方船尾建筑体（Spago / 观景阁）与北端观景餐厅亭
+  // South stern rooftop pavilion (Spago / observation lounge) and north observation restaurant pavilion
   for (const [offsetX, pz, pw, pd] of [
     [-2.5, -110, 22, 24],
     [-7.5, 92, 15, 20],
@@ -782,10 +782,10 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
   addPalmTree(0, 132, 6.4);
 
   // ─────────────────────────────────────────────────────────────
-  // 3. 主体前方三座按 17 级卫星底图精准对位的巨型「锯齿白顶裙房」与 550 m 临湾弧形拱廊
-  //    尺寸、方位、斜切角度与锯齿折板屋面严格对应卫星底图建筑轮廓
+  // 3. Three large sawtooth white-roofed podiums and 550 m curved waterfront galleria aligned to satellite footprints
+  //    Dimensions, headings, bevels, and pleated roofs match the satellite outlines
   // ─────────────────────────────────────────────────────────────
-  // 3a. 北翼巨型锯齿白顶展厅（Casino / 购物中心北馆，约 108 m × 96 m）
+  // 3a. North wing sawtooth white-roofed hall (Casino / Shoppes North, ~108 m x 96 m)
   root.add(
     createSawtoothPodiumHall({
       eastStart: [122, 108],
@@ -803,7 +803,7 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
     }),
   );
 
-  // 3b. 中央巨型扇形锯齿白顶大剧院与中庭（Sands Theatre / Casino Center，约 130 m × 125 m）
+  // 3b. Central fan-shaped sawtooth white-roofed theatre & atrium (Sands Theatre / Casino Center, ~130 m x 125 m)
   root.add(
     createSawtoothPodiumHall({
       eastStart: [126, -42],
@@ -821,7 +821,7 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
     }),
   );
 
-  // 3c. 南翼超大型金沙会展中心（Sands Expo & Convention Centre，长达 215 m × 宽 120 m！）
+  // 3c. South wing mega-hall (Sands Expo & Convention Centre, 215 m long x 120 m wide)
   root.add(
     createSawtoothPodiumHall({
       eastStart: [145, -274],
@@ -839,7 +839,7 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
     }),
   );
 
-  // 3d. 沿滨海湾水岸全线贯通的 550 m 弧形玻璃拱顶购物长廊（The Shoppes Waterfront Galleria）
+  // 3d. Continuous 550 m curved glass-vaulted waterfront galleria (The Shoppes Waterfront Galleria)
   root.add(
     createWaterfrontGalleria(
       [
@@ -860,7 +860,7 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
     ),
   );
 
-  // 3e. 水岸两座精准对位的标志性水晶岛阁（北：LV 菱形水上岛阁；南：Apple 滨海湾银色水岸球体）
+  // 3e. Two iconic waterfront Crystal Pavilions (North: LV diamond island pavilion; South: Apple Marina Bay Sands silver sphere)
   // LV Island Maison (x = +332, z = +92)
   {
     const lvGrp = new THREE.Group();
@@ -883,7 +883,7 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
     lvGrp.add(lvMesh, lvRoof);
     root.add(lvGrp);
   }
-  // Apple Marina Bay Sands 水上银色球体 (x = +348, z = -136)
+  // Apple Marina Bay Sands floating silver sphere (x = +348, z = -136)
   {
     const appleGrp = new THREE.Group();
     appleGrp.position.set(348, 0, -136);
@@ -895,14 +895,14 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
     dome.position.y = 1.6;
     dome.userData.skipLines = true;
     appleGrp.add(dome);
-    // 连接岸边的纤细木栈桥
+    // Slender timber boardwalk linking to shore
     box(appleGrp, deckWoodMat, 34, 1.2, 5.0, -24, 1.0, 0);
     root.add(appleGrp);
   }
 
   // ─────────────────────────────────────────────────────────────
-  // 4. 新加坡艺术科学博物馆（ArtScience Museum · 10 瓣白色莲花雕塑）
-  //    严格按 17 级卫星底图坐标精准定位在西北岬角 (x = +290, z = +222)，直径 ~76 m
+  // 4. ArtScience Museum (10-petal white lotus sculpture)
+  //    Positioned on the northwest promontory per level-17 satellite coordinates (x = +290, z = +222), diameter ~76 m
   // ─────────────────────────────────────────────────────────────
   const asmGroup = new THREE.Group();
   asmGroup.position.set(290, 0, 222);
@@ -942,7 +942,7 @@ export function createMarinaBaySands(_kit: SurfaceKit): THREE.Group {
   root.add(asmGroup);
 
   // ─────────────────────────────────────────────────────────────
-  // 5. 夜间模式：无外部环境泛光，纯黑曜石玻璃内透窗光 + 泳池/船舷灯带 + 商业长廊内透
+  // 5. Night mode: no external floodlights; dark obsidian glass with interior window glow, pool/hull strips, and lit retail galleria
   // ─────────────────────────────────────────────────────────────
   root.userData.setNightMode = (isNight: boolean) => {
     for (const fm of [upperFacadeMat, lowerFacadeMat]) {

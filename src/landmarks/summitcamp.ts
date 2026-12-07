@@ -3,7 +3,7 @@ import { type SurfaceKit } from "../surfaces";
 import { box, cyl, gableRoofGeo, stone } from "./_shared";
 
 /**
- * 程序化生成极地站竖向波纹钢板/木饰板贴图与同步凹凸贴图（还原格陵兰峰顶站 Big House 深青灰竖向压型外墙）
+ * Procedurally generates vertical corrugated steel/panel albedo and matching bump maps (Big House dark slate-blue ribbed siding).
  */
 function makeCorrugatedMetalMaps(
   baseHex: string,
@@ -58,11 +58,12 @@ function makeCorrugatedMetalMaps(
 }
 
 /**
- * 格陵兰峰顶科研站（Summit Camp / NSF Summit Station, Greenland）实景校准版：
- * - 对照实景照片（summitcamp.jpg）校准高脚主楼（Big House）：深青灰竖向波纹外墙 + 醒目橙框立窗 + 平缓微坡雪顶 + 白色可调液压钢支腿桁架与交叉拉索 + 端头红色圆柱油罐与双侧阶梯平台
- * - 紧邻主楼后侧布置白色测地线雷达穹顶（Radome）与 50 米镂空钢桁架大气通量观测塔（精确锚定热点 [-34, 12, -16]）
- * - 东侧保留低调耐寒的墨绿科考生活楼（Green House，精确锚定热点 [24, 9, -8]）+ 极地光伏阵
- * - 远侧保留夏季橙色圆顶帐篷、红色 PistenBully 雪地履带车与旗标雪地跑道
+ * NSF Summit Station (Summit Camp, Greenland) — photo-calibrated edition:
+ * - Elevated Big House calibrated to reference imagery: dark slate-blue vertical corrugated cladding, bold orange-framed vertical windows,
+ *   gently sloped snow roof, light-gray adjustable hydraulic steel legs with X-bracing, red cylindrical fuel tank, and dual stair platforms
+ * - White geodesic radome and 50 m open-truss atmospheric flux tower behind Big House (anchored to hotspot [-34, 12, -16])
+ * - Muted dark-green Green House berthing/science building to the east (anchored to hotspot [24, 9, -8]) + polar solar array
+ * - Distant orange summer dome tents, red PistenBully tracked snowcat, and flagged skiway
  */
 export function createSummitCamp(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -73,7 +74,7 @@ export function createSummitCamp(_kit: SurfaceKit): THREE.Group {
     metalness: 0.02,
   });
 
-  // 实景深青灰/蓝灰竖向波纹钢板（Big House）+ 同步凹凸贴图
+  // Dark slate-blue vertical corrugated steel cladding (Big House) + matching bump map
   const bhMaps = makeCorrugatedMetalMaps("#3f5459", "#2a393d");
   const bigHouseSlate = new THREE.MeshStandardMaterial({
     map: bhMaps.map,
@@ -84,7 +85,7 @@ export function createSummitCamp(_kit: SurfaceKit): THREE.Group {
     metalness: 0.2,
   });
 
-  // 低调沉稳的极地墨绿科考生活楼（Green House）+ 同步凹凸贴图
+  // Muted polar dark-green siding (Green House) + matching bump map
   const ghMaps = makeCorrugatedMetalMaps("#2f6348", "#1e4230");
   const greenHouseMat = new THREE.MeshStandardMaterial({
     map: ghMaps.map,
@@ -96,7 +97,7 @@ export function createSummitCamp(_kit: SurfaceKit): THREE.Group {
   });
 
   const steelLightMat = new THREE.MeshStandardMaterial({
-    color: 0xcbd5e1, // 实景高脚支腿与底部桁架为浅灰白涂装钢构
+    color: 0xcbd5e1, // Light gray-white painted steel for elevated legs and underframe truss
     roughness: 0.42,
     metalness: 0.58,
   });
@@ -110,14 +111,14 @@ export function createSummitCamp(_kit: SurfaceKit): THREE.Group {
     roughness: 0.72,
     metalness: 0.12,
   });
-  const woodDeckMat = stone(0x8b6f4e, 0.86, 0.04); // 端头实景木护栏与室外门廊
+  const woodDeckMat = stone(0x8b6f4e, 0.86, 0.04); // Timber railing and exterior porch at end entrance
   const orangeTrimMat = new THREE.MeshStandardMaterial({
-    color: 0xd97706, // 实景标志性橙黄色窗框
+    color: 0xd97706, // Signature orange-yellow window frames
     roughness: 0.48,
     metalness: 0.15,
   });
   const fuelRedMat = new THREE.MeshStandardMaterial({
-    color: 0xb91c1c, // 实景前端平台红色卧式油罐
+    color: 0xb91c1c, // Horizontal red fuel tank on front deck
     roughness: 0.44,
     metalness: 0.35,
   });
@@ -144,7 +145,7 @@ export function createSummitCamp(_kit: SurfaceKit): THREE.Group {
     metalness: 0.35,
   });
 
-  // 1. 雪地跑道压雪痕与防风雪黑色导航旗杆（远侧 y = 0 贴合冰盖）
+  // 1. Groomed skiway tracks and black wind-resistant marker flags (flush on ice sheet y = 0)
   box(root, snowShadowMat, 108, 0.24, 16, 0, 0.0, 38);
   const flagMat = stone(0x111827, 0.85, 0.05);
   for (let i = 0; i < 6; i++) {
@@ -153,7 +154,7 @@ export function createSummitCamp(_kit: SurfaceKit): THREE.Group {
     box(root, flagMat, 0.85, 0.5, 0.06, fx + 0.42, 2.4, 29.5);
   }
 
-  // 2. 标志性深青灰高脚钢构主楼（Big House，精确锚定热点 [-10, 11, -4]）
+  // 2. Elevated dark slate-blue Big House (anchored to hotspot [-10, 11, -4])
   const bhX = -10;
   const bhZ = -4;
   const bhW = 10.6;
@@ -161,22 +162,22 @@ export function createSummitCamp(_kit: SurfaceKit): THREE.Group {
   const bhL = 24.4;
   const legH = 3.8;
 
-  // 2.1 双排 6 对浅灰白可调液压钢支腿 + 底部抗风雪钢桁架框架 + 交叉斜拉索
+  // 2.1 Two rows of 6 adjustable light-gray hydraulic steel legs + underframe wind truss + X-bracing
   const legZs = [-10.2, -6.1, -2.0, 2.0, 6.1, 10.2];
   for (const sx of [-4.6, 4.6]) {
-    // 纵梁
+    // Longitudinal beams
     box(root, steelLightMat, 0.55, 0.75, bhL + 1.4, bhX + sx, legH - 0.55, bhZ);
     for (const sz of legZs) {
-      // 竖向钢支腿（贯通外墙立柱抱箍，还原实景外置竖向液压导轨）
+      // Vertical steel legs extending into exterior hydraulic jack guides
       cyl(root, steelLightMat, 0.24, 0.28, legH + bhH + 0.2, bhX + sx, 0.0, bhZ + sz, 8);
-      // 底部雪橇防沉垫板
+      // Base ski-style anti-sink bearing pads
       box(root, steelLightMat, 1.1, 0.16, 1.1, bhX + sx, 0.0, bhZ + sz);
     }
   }
   for (const sz of legZs) {
     box(root, steelLightMat, bhW + 0.4, 0.65, 0.42, bhX, legH - 0.5, bhZ + sz);
   }
-  // 支腿间交叉细钢斜拉索（X-bracing）
+  // Crossed steel tension cables (X-bracing) between legs
   for (let i = 0; i < legZs.length - 1; i++) {
     const zMid = bhZ + (legZs[i] + legZs[i + 1]) / 2;
     const span = legZs[i + 1] - legZs[i];
@@ -193,41 +194,41 @@ export function createSummitCamp(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 2.2 深青灰竖向波纹主楼舱体 + 平缓微坡雪白顶檐
+  // 2.2 Dark slate-blue corrugated main cabin + gently sloped white snow roof
   const bhBody = box(root, bigHouseSlate, bhW, bhH, bhL, bhX, legH + 0.15, bhZ);
   bhBody.userData.keepUv = true;
   const bhRoof = new THREE.Mesh(gableRoofGeo(bhW + 0.8, bhL + 0.8, 1.15), roofWhiteMat);
   bhRoof.position.set(bhX, legH + 0.15 + bhH, bhZ);
   root.add(bhRoof);
-  // 屋顶排烟管与细通信桅杆
+  // Roof exhaust stacks and slender communications mast
   cyl(root, steelLightMat, 0.2, 0.22, 3.6, bhX - 1.8, legH + bhH + 0.7, bhZ - 6.8, 8);
   cyl(root, steelLightMat, 0.08, 0.1, 6.2, bhX + 2.2, legH + bhH + 0.5, bhZ + 6.5, 6);
 
-  // 2.3 实景标志性橙框立式矩形窗（两侧错落排布）
+  // 2.3 Signature orange-framed vertical rectangular windows staggered along both sides
   for (const wz of [-8.2, -3.4, 2.2, 6.8, 8.8]) {
     for (const sx of [-1, 1]) {
-      // 橙色外窗框
+      // Orange outer window frame
       box(root, orangeTrimMat, 0.22, 2.15, 1.55, bhX + sx * (bhW / 2 + 0.04), legH + 1.35, bhZ + wz);
-      // 深蓝玻璃窗芯（极夜发暖光）
+      // Deep-blue window glazing (warm glow during polar night)
       box(root, winMat, 0.28, 1.75, 1.18, bhX + sx * (bhW / 2 + 0.06), legH + 1.55, bhZ + wz);
     }
   }
 
-  // 2.4 前端木护栏入口门廊、卧式红色燃料罐与两端室外楼梯（高度还原 summitcamp.jpg 前景左侧）
+  // 2.4 Front timber-railed entrance porch, horizontal red fuel tank, and end stairs
   const frontZ = bhZ + bhL / 2 + 1.8;
   box(root, steelLightMat, bhW - 1.2, 0.35, 3.6, bhX, legH, frontZ);
-  // 木质安全护栏
+  // Timber safety railing
   box(root, woodDeckMat, bhW - 1.2, 0.14, 0.14, bhX, legH + 1.35, frontZ + 1.7);
   box(root, woodDeckMat, 0.14, 0.14, 3.6, bhX - (bhW - 1.2) / 2, legH + 1.35, frontZ);
   for (const px of [-4.4, -2.0, 0.4, 2.8, 4.4]) {
     box(root, woodDeckMat, 0.14, 1.35, 0.14, bhX + px, legH + 0.1, frontZ + 1.7);
   }
-  // 标志性卧式红色圆柱柴油罐
+  // Iconic horizontal red cylindrical diesel tank
   const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 2.5, 14), fuelRedMat);
   tank.rotation.x = Math.PI / 2;
   tank.position.set(bhX + 3.2, legH + 1.25, frontZ - 0.1);
   root.add(tank);
-  // 前后室外钢梯
+  // Front and rear exterior steel stairs
   const frontStair = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.35, 6.2), steelDarkMat);
   frontStair.position.set(bhX - 3.6, legH * 0.5, frontZ + 3.8);
   frontStair.rotation.x = 0.62;
@@ -237,7 +238,7 @@ export function createSummitCamp(_kit: SurfaceKit): THREE.Group {
   rearStair.rotation.x = -0.62;
   root.add(rearStair);
 
-  // 紧贴主楼前端一侧的细长气象桁架桅杆（呼应 summitcamp.jpg 左上角纤细铝桁架塔）
+  // Slender aluminum weather truss mast beside front corner of Big House
   const nearMastX = bhX - 5.8;
   const nearMastZ = bhZ + 9.2;
   for (const [ox, oz] of [
@@ -252,7 +253,7 @@ export function createSummitCamp(_kit: SurfaceKit): THREE.Group {
     box(root, steelLightMat, 1.0, 0.08, 1.0, nearMastX, y, nearMastZ);
   }
 
-  // 3. 白色测地雷达穹顶（Radome）+ 50 米大气边界层观测铁塔（精确锚定热点 [-34, 12, -16]，并从主楼视角可同框呈现）
+  // 3. White geodesic radome + 50 m atmospheric boundary-layer tower (anchored to hotspot [-34, 12, -16])
   const radomeX = -27;
   const radomeZ = -13;
   cyl(root, steelLightMat, 4.6, 5.0, 3.2, radomeX, 0.0, radomeZ, 16);
@@ -284,7 +285,7 @@ export function createSummitCamp(_kit: SurfaceKit): THREE.Group {
   beacon.position.set(towerX, 46.6, towerZ);
   root.add(beacon);
 
-  // 4. 东侧沉稳墨绿科考生活楼（Green House，精确锚定热点 [24, 9, -8]）+ 极地光伏阵
+  // 4. East dark-green science/berthing building (Green House, anchored to hotspot [24, 9, -8]) + polar solar array
   const ghX = 23;
   const ghZ = -8;
   for (const sx of [-4.0, 4.0]) {
@@ -309,7 +310,7 @@ export function createSummitCamp(_kit: SurfaceKit): THREE.Group {
     cyl(root, steelDarkMat, 0.14, 0.18, 2.2, ghX + 9.2, 0.0, ghZ - 4.5 + p * 4.5, 6);
   }
 
-  // 5. 远侧夏季橙色圆顶帐篷与红色 PistenBully 雪地履带车（拉大间距保持冰原通透感）
+  // 5. Distant orange summer dome tents and red PistenBully snowcat (spaced out for open ice-sheet feel)
   const tents: Array<[number, number]> = [
     [12, 16],
     [20, 19],
@@ -329,7 +330,7 @@ export function createSummitCamp(_kit: SurfaceKit): THREE.Group {
   box(root, winMat, 1.5, 1.15, 2.3, catX + 1.85, 1.5, catZ);
   box(root, steelLightMat, 0.45, 1.35, 4.4, catX + 3.3, 0.15, catZ);
 
-  // 6. 极夜暗夜模式（由高脚主楼与绿楼橙框暖窗 + 观测塔红灯点亮冰原）
+  // 6. Polar night mode (illuminated by warm Big House/Green House windows and red tower beacon)
   const campGlow = new THREE.PointLight(0xffcf87, 0, 105, 1.5);
   campGlow.position.set(0, 12, 6);
   root.add(campGlow);

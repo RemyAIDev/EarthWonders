@@ -55,7 +55,7 @@ export function setupMobileInteractions(config: MobileInteractionsConfig): () =>
   };
 
   // =========================================================================
-  // 1. 详情抽屉 (#detail) 展开/收起与防误折叠手势
+  // 1. Detail drawer (#detail) expand/collapse and anti-accidental-collapse gestures
   // =========================================================================
   const toggleDetailExpansion = () => {
     if (!detailEl) return;
@@ -108,7 +108,7 @@ export function setupMobileInteractions(config: MobileInteractionsConfig): () =>
           detailEl?.classList.remove("mobile-peek");
           detailEl?.classList.add("mobile-expanded");
         } else {
-          // 仅当手势起始于顶部抓手/标题区，或起始时内容已在顶部时才折叠，避免向上回滚误折叠
+          // Only collapse if the swipe started on the top handle/header or while scrolled to the top, preventing accidental collapse when scrolling back up
           if (detailStartedOnHandle || detailStartScrollTop <= 4) {
             detailEl?.classList.remove("mobile-expanded");
             detailEl?.classList.add("mobile-peek");
@@ -122,7 +122,7 @@ export function setupMobileInteractions(config: MobileInteractionsConfig): () =>
   detailEl?.addEventListener("touchend", handleDetailTouchEnd, { passive: true });
 
   // =========================================================================
-  // 2. 地标列表抽屉 (#panel) 按钮切换 + 跟手下滑收起手势
+  // 2. Landmark list drawer (#panel) toggle button + drag-down-to-dismiss gesture
   // =========================================================================
   const handleOpenList = (e: MouseEvent) => {
     e.stopPropagation();
@@ -196,7 +196,7 @@ export function setupMobileInteractions(config: MobileInteractionsConfig): () =>
     const deltaX = Math.abs(e.touches[0].clientX - panelStartX);
 
     if (!panelDragging) {
-      // 若横向滑动或向上滑动，则让位给列表正常滚动
+      // Yield to normal list scrolling on horizontal or upward swipes
       if (deltaY <= 8 || deltaX > deltaY) {
         if (deltaY < -6 || deltaX > 12) {
           panelCanDragDismiss = false;
@@ -252,7 +252,7 @@ export function setupMobileInteractions(config: MobileInteractionsConfig): () =>
   panelEl?.addEventListener("touchcancel", handlePanelTouchCancel, { passive: true });
 
   // =========================================================================
-  // 3. 点击 3D 画布空白处自动收起抽屉（首屏默认展开态同样生效，拖拽旋转不误触）
+  // 3. Tap empty 3D canvas space to auto-collapse drawers (works from initial expanded state too; ignores drag-orbit)
   // =========================================================================
   let viewerDownX = 0;
   let viewerDownY = 0;

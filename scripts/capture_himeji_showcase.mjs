@@ -21,12 +21,12 @@ try {
   await page.goto("http://localhost:5173/?id=himeji", { waitUntil: "load", timeout: 45000 });
   await new Promise((r) => setTimeout(r, 7000));
 
-  // 1. 全景日间页面截图 (包含左侧详情、实景照片、3D模型、右侧地标导航)
+  // 1. Full daytime page screenshot (detail panel, real photo, 3D model, and landmark sidebar)
   const pageDayPath = join(artifactDir, "himeji_page_day.png");
   await page.screenshot({ path: pageDayPath, type: "png" });
   console.log("✓ Saved himeji_page_day.png");
 
-  // 2. 纯净 3D 模型近景鉴赏截图 (隐藏侧边栏面板以突出 3D 飞檐与天守群精细建模)
+  // 2. Clean 3D close-up screenshot (hide sidebars to highlight eaves and keep complex details)
   await page.evaluate(() => {
     const detail = document.getElementById("detail");
     const panel = document.getElementById("panel");
@@ -43,7 +43,7 @@ try {
   await page.screenshot({ path: modelCloseupPath, type: "png" });
   console.log("✓ Saved himeji_model_pure.png");
 
-  // 恢复 UI 显示
+  // Restore UI visibility
   await page.evaluate(() => {
     const detail = document.getElementById("detail");
     const panel = document.getElementById("panel");
@@ -56,7 +56,7 @@ try {
   });
   await new Promise((r) => setTimeout(r, 500));
 
-  // 3. 白鹭夜光投光效果截图 (Night Mode)
+  // 3. White Heron night illumination screenshot (Night Mode)
   console.log("Toggling Night Mode...");
   const btnNightmode = await page.$("#btn-nightmode");
   if (btnNightmode) {
@@ -65,12 +65,12 @@ try {
     const nightPath = join(artifactDir, "himeji_page_night.png");
     await page.screenshot({ path: nightPath, type: "png" });
     console.log("✓ Saved himeji_page_night.png");
-    // 恢复日间
+    // Restore daytime
     await page.evaluate((btn) => btn.click(), btnNightmode);
     await new Promise((r) => setTimeout(r, 500));
   }
 
-  // 4. 点击热点 1：五重六阶大天守与金光鯱瓦
+  // 4. Click hotspot 1: Five-tiered six-story main keep and golden shachihoko roof tiles
   console.log("Clicking Hotspot 1 (大天守与金光鯱瓦)...");
   await page.evaluate(() => {
     const pins = document.querySelectorAll(".hotspot-pin");
@@ -81,7 +81,7 @@ try {
   await page.screenshot({ path: spot1Path, type: "png" });
   console.log("✓ Saved himeji_hotspot_shachihoko.png");
 
-  // 5. 点击热点 2：连立式天守群与四合渡橹迷宫
+  // 5. Click hotspot 2: Connected keep complex and four-sided watariyagura labyrinth
   console.log("Clicking Hotspot 2 (连立式天守群与四合渡橹迷宫)...");
   await page.evaluate(() => {
     const pins = document.querySelectorAll(".hotspot-pin");

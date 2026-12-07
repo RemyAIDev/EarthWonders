@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { mapped, type SurfaceKit } from "../surfaces";
 import { box, cyl, extrudeY, partialRing, stone } from "./_shared";
 
-/** 合批几何累加器：将大量重复装饰构件合并为极少数 Draw Call */
+/** Batched geometry accumulator: merges repeated decorative elements into minimal draw calls. */
 class BatchBuilder {
   private positions: number[] = [];
   private normals: number[] = [];
@@ -107,7 +107,7 @@ function makeEtoilePlazaTexture(): THREE.CanvasTexture | null {
   ctx.fillStyle = "#6c675f";
   ctx.fillRect(0, 0, 1024, 1024);
 
-  // 12 道星形广场放射花岗岩楔形拼接（对应戴高乐广场 12 条林荫大道）
+  // 12 radiating granite paving wedges matching the 12 avenues of Place Charles de Gaulle
   for (let i = 0; i < 24; i++) {
     const a0 = (i / 24) * Math.PI * 2 - Math.PI / 24;
     const a1 = ((i + 1) / 24) * Math.PI * 2 - Math.PI / 24;
@@ -119,7 +119,7 @@ function makeEtoilePlazaTexture(): THREE.CanvasTexture | null {
     ctx.fill();
   }
 
-  // 同心圆环斑岩镶边与中心凯旋门基台投影框
+  // Concentric porphyry rings and central arch footprint border
   for (const [r, w, col] of [
     [486, 8, "#56514b"],
     [455, 4, "#9d978c"],
@@ -133,7 +133,7 @@ function makeEtoilePlazaTexture(): THREE.CanvasTexture | null {
     ctx.stroke();
   }
 
-  // 精细花岗岩颗粒噪点
+  // Fine granite speckle grain
   for (let i = 0; i < 4800; i++) {
     const px = ((i * 7919) % 1024);
     const py = ((i * 104729) % 1024);
@@ -155,12 +155,12 @@ function makeGreekMeanderTexture(): THREE.CanvasTexture | null {
   ctx.fillStyle = "#e7dcc8";
   ctx.fillRect(0, 0, 512, 128);
 
-  // 上下凹槽线
+  // Top and bottom recessed grooves
   ctx.fillStyle = "#b0a189";
   ctx.fillRect(0, 8, 512, 8);
   ctx.fillRect(0, 112, 512, 8);
 
-  // 经典回字纹连续浮雕凹凸（4 组无缝循环）
+  // Classic Greek key (meander) continuous relief bump (4 seamless repeats)
   ctx.strokeStyle = "#8a7a62";
   ctx.lineWidth = 11;
   ctx.lineCap = "square";
@@ -194,7 +194,7 @@ function makeArmyFriezeTexture(): THREE.CanvasTexture | null {
   if (!created) return null;
   const { canvas, ctx } = created;
 
-  // 新古典浅浮雕底面微阴影渐变（仿造石灰岩自然采光漫反射）
+  // Subtle neoclassical bas-relief limestone shading gradient
   const bg = ctx.createLinearGradient(0, 0, 0, 128);
   bg.addColorStop(0, "#8f816d");
   bg.addColorStop(0.18, "#bfb29d");
@@ -207,7 +207,7 @@ function makeArmyFriezeTexture(): THREE.CanvasTexture | null {
   ctx.fillRect(0, 0, 1024, 7);
   ctx.fillRect(0, 121, 1024, 7);
 
-  // 密集交叠的大军出征/凯旋群像浅浮雕（无栅栏感，呈现连绵起伏石雕）
+  // Dense overlapping Departure/Return of the Armies bas-relief frieze
   for (let i = 0; i < 86; i++) {
     const x = i * 12 + 3;
     const seed = (i * 53 + 17) % 19;
@@ -215,25 +215,25 @@ function makeArmyFriezeTexture(): THREE.CanvasTexture | null {
     const h = isRider ? 84 : 64 + (seed % 5) * 4;
     const topY = 115 - h;
 
-    // 柔和右侧投影
+    // Soft right-side drop shadow
     ctx.fillStyle = "rgba(92, 80, 64, 0.55)";
     ctx.beginPath();
     ctx.ellipse(x + 6, topY + h * 0.56, isRider ? 9 : 6, h * 0.44, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 衣褶与躯干石雕高光
+    // Drapery and torso carved stone highlights
     ctx.fillStyle = "#efe6d6";
     ctx.beginPath();
     ctx.ellipse(x + 4, topY + h * 0.58, isRider ? 7.5 : 4.8, h * 0.4, (seed % 3 - 1) * 0.1, 0, Math.PI * 2);
     ctx.fill();
 
-    // 头部与头盔
+    // Heads and helmets
     ctx.fillStyle = "#f5eee0";
     ctx.beginPath();
     ctx.arc(x + 3.5, topY + 7, 4.1, 0, Math.PI * 2);
     ctx.fill();
 
-    // 古典圆盾、飘扬披风与长矛军旗
+    // Classical round shields, flowing cloaks, spears, and standards
     if (i % 5 === 0) {
       ctx.fillStyle = "#e6dac6";
       ctx.beginPath();
@@ -263,7 +263,7 @@ function makeBasReliefPanelTexture(): THREE.CanvasTexture | null {
   if (!created) return null;
   const { canvas, ctx } = created;
 
-  // 新古典历史浅浮雕凹槽石灰岩底面
+  // Recessed neoclassical historical bas-relief limestone panel ground
   const bg = ctx.createLinearGradient(0, 0, 0, 384);
   bg.addColorStop(0, "#9d8e78");
   bg.addColorStop(0.22, "#c8bba6");
@@ -272,7 +272,7 @@ function makeBasReliefPanelTexture(): THREE.CanvasTexture | null {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 768, 384);
 
-  // 古典叙事构图：中央指挥将领/凯旋战车 + 两侧交叠军阵与飞翔胜利天使
+  // Classical narrative composition: central commander/chariot flanked by overlapping soldiers and winged Victory
   for (let i = 0; i < 24; i++) {
     const cx = 36 + i * 30 + ((i * 7) % 11) - 5;
     const isHero = i === 11 || i === 12;
@@ -281,25 +281,25 @@ function makeBasReliefPanelTexture(): THREE.CanvasTexture | null {
     const baseY = 358;
     const topY = baseY - figH;
 
-    // 浮雕暗影烘托
+    // Relief shadow backing
     ctx.fillStyle = "rgba(86, 75, 60, 0.58)";
     ctx.beginPath();
     ctx.ellipse(cx + 6, topY + figH * 0.55, isHero ? 20 : 15, figH * 0.45, 0.06, 0, Math.PI * 2);
     ctx.fill();
 
-    // 古典长袍/铠甲躯干与动态褶皱
+    // Classical robes/armor torsos with dynamic folds
     ctx.fillStyle = isHero ? "#f8f2e6" : "#ede3d1";
     ctx.beginPath();
     ctx.ellipse(cx, topY + figH * 0.56, isHero ? 18 : 13, figH * 0.42, (i % 3 - 1) * 0.14, 0, Math.PI * 2);
     ctx.fill();
 
-    // 侧首/头盔高光
+    // Profile head and helmet highlights
     ctx.fillStyle = "#f7f0e3";
     ctx.beginPath();
     ctx.arc(cx - 2, topY + 18, isHero ? 14 : 11, 0, Math.PI * 2);
     ctx.fill();
 
-    // 斜持长矛、旗帜与展开弧形风衣
+    // Diagonal spears, banners, and billowing cloaks
     if (i % 4 === 1) {
       ctx.strokeStyle = "#f4ebdc";
       ctx.lineWidth = 4;
@@ -333,7 +333,7 @@ function makeInscriptionsTexture(): THREE.CanvasTexture | null {
   ctx.fillStyle = "#e6dbc8";
   ctx.fillRect(0, 0, 512, 1024);
 
-  // 古典双框分隔线
+  // Classical double-frame divider lines
   ctx.strokeStyle = "#b5a68e";
   ctx.lineWidth = 4;
   ctx.strokeRect(18, 22, 476, 980);
@@ -376,7 +376,7 @@ function makeTombSlabTexture(): THREE.CanvasTexture | null {
   if (!created) return null;
   const { canvas, ctx } = created;
 
-  // 深色洛林花岗岩与青铜镌刻墓碑面
+  // Dark Lorraine granite slab with bronze inscription
   ctx.fillStyle = "#2d2a27";
   ctx.fillRect(0, 0, 512, 768);
 
@@ -400,7 +400,7 @@ function makeTombSlabTexture(): THREE.CanvasTexture | null {
   return tex;
 }
 
-/** 构造在 (Z, Y) 截面挖空半圆小拱门的双联桥墩截面：x_shape = z, y_shape = h */
+/** Builds twin pier cross-section in (Z, Y) with semicircular transverse arch cutout: x_shape = z, y_shape = h. */
 function buildLowerPierGeo(
   depthZ: number,
   heightY: number,
@@ -426,13 +426,13 @@ function buildLowerPierGeo(
     curveSegments: 32,
   });
   geo.translate(0, 0, -extrudeX / 2);
-  // 绕 Y 轴顺/逆时针旋转 90° 使 Extrude 方向对齐 +X，截面 X 轴对应世界 Z
+  // Rotate ±90° around Y so extrusion aligns to +X and shape X maps to world Z
   geo.rotateY(Math.PI / 2);
   geo.computeVertexNormals();
   return geo;
 }
 
-/** 构造在 (X, Y) 截面挖空主大拱门の上层拱肩块：x_shape = x, y_shape = h - mainSpring */
+/** Builds upper spandrel block in (X, Y) with semicircular main-arch cutout: x_shape = x, y_shape = h - mainSpring. */
 function buildUpperArchSpandrelGeo(
   totalWidthX: number,
   heightSpanY: number,
@@ -460,7 +460,7 @@ function buildUpperArchSpandrelGeo(
   return geo;
 }
 
-/** 构造半圆形拱门线脚环 (Archivolt) */
+/** Builds a semicircular arch molding ring (archivolt). */
 function buildArchivoltGeo(
   innerR: number,
   outerR: number,
@@ -483,7 +483,7 @@ function buildArchivoltGeo(
   return geo;
 }
 
-/** 构造梯形拱顶楔石 (Keystone Console) */
+/** Builds a trapezoidal keystone console. */
 function buildKeystoneGeo(topW: number, botW: number, h: number, d: number): THREE.BufferGeometry {
   const shape = new THREE.Shape();
   shape.moveTo(-botW / 2, -h / 2);
@@ -497,7 +497,7 @@ function buildKeystoneGeo(topW: number, botW: number, h: number, d: number): THR
   return geo;
 }
 
-/** 构造雕塑用的展翅石雕羽翼轮廓 (Feathered Stone Wing) */
+/** Builds a sculpted feathered stone wing silhouette. */
 function buildCurvedWingGeo(span: number, chord: number, thickness: number): THREE.BufferGeometry {
   const s = new THREE.Shape();
   s.moveTo(0, chord * 0.16);
@@ -521,13 +521,13 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
   root.name = "triomphe";
 
-  // ── 材质定义与昼夜切换追踪 ──────────────────────────────────
+  // ── Material definitions & day/night tracking ────────────────────────────
   const swapEntries: { mesh: THREE.Mesh; day: THREE.Material; night: THREE.Material }[] = [];
   const registerSwap = (mesh: THREE.Mesh, day: THREE.Material, night: THREE.Material) => {
     swapEntries.push({ mesh, day, night });
   };
 
-  // 巴黎卢泰西亚暖乳白石灰岩（Pierre de Lutèce）
+  // Warm creamy Parisian limestone (Pierre de Lutèce)
   const stoneMainDay = mapped(kit.tura, {
     color: 0xf4ecde,
     roughness: 0.85,
@@ -543,7 +543,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   stoneMainNight.emissive = new THREE.Color(0x9c6222);
   stoneMainNight.emissiveIntensity = 0.24;
 
-  // 檐口、拱卷线脚、壁柱、顶冠亮奶油色石材
+  // Bright cream stone for cornices, archivolts, pilasters, and crowning elements
   const stoneTrimDay = mapped(kit.tura, {
     color: 0xf9f3e6,
     roughness: 0.82,
@@ -559,7 +559,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   stoneTrimNight.emissive = new THREE.Color(0xb2732d);
   stoneTrimNight.emissiveIntensity = 0.28;
 
-  // 高/浅浮雕及 30 面盾牌精细浅色石材
+  // Fine light stone for high/low reliefs and the 30 shields
   const stoneReliefDay = stone(0xf7efe0, 0.78, 0.04);
   const stoneReliefNight = new THREE.MeshStandardMaterial({
     color: 0xffe6bd,
@@ -569,7 +569,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     emissiveIntensity: 0.34,
   });
 
-  // 藻井深凹槽与浮雕背景阴影石材
+  // Shaded dark stone for deep coffer recesses and relief backings
   const stoneRecessDay = stone(0xb9ac99, 0.92, 0.02);
   const stoneRecessNight = new THREE.MeshStandardMaterial({
     color: 0xd9a86c,
@@ -618,12 +618,12 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     return m;
   };
 
-  // ── 1. 戴高乐星形广场台基 (Place Charles de Gaulle, R = 36.5m) ─
-  // 加厚实心台基（y = -1.2 ~ +0.50m）避免贴合地表产生 Z-fighting
+  // ── 1. Place Charles de Gaulle star plaza plinth (R = 36.5 m) ──────────
+  // Thickened solid plinth (y = -1.2 to +0.50 m) to prevent ground Z-fighting
   const islandSolid = cyl(root, graniteDark, 36.5, 37.2, 1.7, 0, -1.2, 0, 48);
   islandSolid.userData.skipLines = true;
 
-  // 外缘环绕路缘石环（空心环带，避免遮挡中央星芒石板）
+  // Perimeter granite curb ring (hollow ring leaving central star paving exposed)
   const curbGeo = extrudeY(partialRing(36.3, 36.3, 35.15, 35.15, 0, Math.PI * 2, 64), 0.24);
   const curbRing = new THREE.Mesh(curbGeo, graniteLight);
   curbRing.position.set(0, 0.36, 0);
@@ -641,7 +641,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   plazaDisc.userData.keepUv = true;
   root.add(plazaDisc);
 
-  // 外圈 36 根巴黎星形广场古典花岗岩防撞石柱
+  // Outer ring of 36 classical Parisian granite bollards
   const bollardBatch = new BatchBuilder();
   const bollardBodyGeo = new THREE.CylinderGeometry(0.28, 0.34, 0.95, 10);
   const bollardDomeGeo = new THREE.SphereGeometry(0.28, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2);
@@ -660,7 +660,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   bollardsMesh.userData.skipLines = true;
   root.add(bollardsMesh);
 
-  // ── 2. 凯旋门真实主尺度参数 (单位：米) ────────────────────────
+  // ── 2. True Arc de Triomphe dimensions (meters) ────────────────────────
   const W = 44.82;
   const D = 22.21;
   const Wm = 14.62;
@@ -676,7 +676,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   const pierCornerCenterZ = (Rt + D / 2) / 2; // 7.6625m
   const spandrelTop = 31.2;
 
-  // ── 3. 四隅角柱分层基座 (Pier Plinths, h = -0.10 ~ 2.75m) ───
+  // ── 3. Stepped pier plinths (h = -0.10 to 2.75 m) ────────────────────
   const plinthBatch = new BatchBuilder();
   const trimBatch = new BatchBuilder();
 
@@ -690,24 +690,24 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
       const cz2 = sz * (pierCornerCenterZ + 0.08);
       plinthBatch.addBox(cx2, y0 + 1.75, cz2, 15.5, 1.2, 7.3);
 
-      // 柱基上沿突缘线脚
+      // Projecting upper plinth molding
       trimBatch.addBox(cx2, y0 + 2.55, cz2, 15.66, 0.4, 7.46);
     }
   }
   const plinthsMesh = makeMainMesh(plinthBatch.toGeometry(), stoneMainDay, stoneMainNight);
   plinthsMesh.name = "pierPlinths";
 
-  // ── 4. 主体下部双联桥墩 (含横贯小拱门曲面, h = 0 ~ 21.88m) ──
+  // ── 4. Lower twin piers with transverse vault (h = 0 to 21.88 m) ───────
   const lowerPierGeo = buildLowerPierGeo(D, springMain, pierW, Rt, springTrans);
   for (const sx of [-1, 1]) {
     const pier = makeMainMesh(lowerPierGeo, stoneMainDay, stoneMainNight);
     pier.position.set(sx * pierCenterX, y0, 0);
   }
 
-  // 小拱门起拱点水平柱头线脚 (Transverse Impost, h = 14.08 ~ 14.68m)
+  // Transverse arch impost molding (h = 14.08 to 14.68 m)
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      // 只包围四个角柱，保持横贯小拱门通道净空 [-4.22, +4.22]
+      // Wraps only the four corner piers, keeping the transverse passage [-4.22, +4.22] clear
       const cx = sx * (pierCenterX + 0.12);
       const cz = sz * (pierCornerCenterZ + 0.1);
       trimBatch.addBox(cx, y0 + 14.22, cz, 15.56, 0.28, 7.22);
@@ -715,7 +715,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // ── 5. 主大拱起拱柱头与希腊回字纹连续饰带 (h = 20.10 ~ 22.18m) ─
+  // ── 5. Main arch impost & continuous Greek key frieze (h = 20.10–22.18 m) ─
   const meanderTex = makeGreekMeanderTexture();
   const meanderMatDay = meanderTex
     ? new THREE.MeshStandardMaterial({
@@ -739,15 +739,15 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
 
   for (const sx of [-1, 1]) {
     const cxImpost = sx * (pierCenterX + 0.1);
-    // 下部承托线脚
+    // Lower supporting molding
     trimBatch.addBox(cxImpost, y0 + 20.26, 0, 15.72, 0.34, 23.02);
-    // 上部大幅出挑柱头檐口
+    // Bold projecting upper impost cornice
     trimBatch.addBox(cxImpost, y0 + 21.56, 0, 15.86, 0.42, 23.22);
     trimBatch.addBox(sx * (pierCenterX + 0.16), y0 + 21.96, 0, 16.06, 0.42, 23.56);
 
-    // 连续希腊回字纹饰带
+    // Continuous Greek key (meander) frieze band
     const bandGeo = new THREE.BoxGeometry(15.52, 0.94, 22.8);
-    // 按各面周长设置平铺 UV 重复次数，保持回字纹比例一致
+    // Scale UV repeat by face width to maintain consistent meander proportions
     const uvAttr = bandGeo.getAttribute("uv") as THREE.BufferAttribute;
     for (let i = 0; i < uvAttr.count; i++) {
       uvAttr.setX(i, uvAttr.getX(i) * 5);
@@ -759,12 +759,12 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     bandMesh.position.set(sx * (pierCenterX + 0.06), y0 + 20.89, 0);
   }
 
-  // ── 6. 上部大拱拱肩实体块 (Grande Voûte, h = 21.88 ~ 31.20m) ─
+  // ── 6. Upper main-arch spandrel mass (Grande Voûte, h = 21.88–31.20 m) ─
   const upperArchGeo = buildUpperArchSpandrelGeo(W, spandrelTop - springMain, D, Rm);
   const upperArch = makeMainMesh(upperArchGeo, stoneMainDay, stoneMainNight);
   upperArch.position.set(0, y0 + springMain, 0);
 
-  // ── 7. 大拱与侧拱门半圆拱卷线脚 + 拱顶心石 + 飞翔胜利女神浮雕 ─
+  // ── 7. Main & side archivolts + keystones + winged Victory reliefs ────
   const mainArchivoltGeo = buildArchivoltGeo(Rm, Rm + 1.12, 0.56, 40);
   const transArchivoltGeo = buildArchivoltGeo(Rt, Rt + 0.72, 0.44, 30);
 
@@ -774,7 +774,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   for (const sz of [-1, 1]) {
     const archMesh = makeMainMesh(mainArchivoltGeo, stoneTrimDay, stoneTrimNight);
     archMesh.position.set(0, y0 + springMain, sz * (D / 2 + 0.16));
-    // 楔形拱顶心石 (Flush Keystone Console, 齐平大拱檐沿不突入内部曲面)
+    // Flush keystone console (aligned with arch rim without protruding into the vault)
     const ks = makeMainMesh(mainKeystoneGeo, stoneTrimDay, stoneTrimNight);
     ks.position.set(0, y0 + Hm + 0.65, sz * (D / 2 + 0.24));
     trimBatch.addBox(0, y0 + Hm + 1.62, sz * (D / 2 + 0.34), 2.15, 0.36, 0.84);
@@ -788,7 +788,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     tks.position.set(sx * (W / 2 + 0.2), y0 + Ht + 0.48, 0);
   }
 
-  // ── 8. 主拱与横拱穹顶立体藻井与八瓣玫瑰花饰 (Batched Coffers) ─
+  // ── 8. Batched 3D vault coffers & eight-petal rosettes ─────────────────
   const cofferFrameBatch = new BatchBuilder();
   const cofferRecessBatch = new BatchBuilder();
   const rosetteBatch = new BatchBuilder();
@@ -803,7 +803,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   const tmpQuat = new THREE.Quaternion();
   const petalQuat = new THREE.Quaternion();
 
-  // 沿沿圆弧填充立体藻井的共用构造器
+  // Shared builder populating 3D coffers along a semicircular barrel vault
   const populateVaultCoffers = (
     isMainVault: boolean,
     rVault: number,
@@ -836,20 +836,20 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
           posVec.set(ax, y0 + springH + sinA * (rVault - 0.03), cosA * (rVault - 0.03));
           targetVec.set(ax, y0 + springH, 0);
         }
-        // 使网格局部 +Y 指向拱心（径向朝内）
+        // Orient local +Y radially inward toward vault center
         const inward = targetVec.clone().sub(posVec).normalize();
         tmpQuat.setFromUnitVectors(upVec, inward);
         if (!isMainVault) {
-          // 旋转 90° 让 cellLen 对应局部轴对齐
+          // Rotate 90° to align cellLen with the local vault axis
           const twist = new THREE.Quaternion().setFromAxisAngle(inward, Math.PI / 2);
           tmpQuat.premultiply(twist);
         }
         tempMat.compose(posVec, tmpQuat, new THREE.Vector3(1, 1, 1));
 
-        // 凹入底板 (较暗背景)
+        // Recessed coffer backing plate (darker stone)
         cofferRecessBatch.addBoxMatrix(tempMat, cellArc - ribT * 1.1, 0.06, cellLen - ribT * 1.1);
 
-        // 4 条方框线脚围框（向拱内轻微凸出，产生清晰阳光投影与立体感）
+        // Four perimeter coffer frame moldings projecting slightly inward for crisp shadows
         const rimW = cellArc - ribT * 0.2;
         const rimL = cellLen - ribT * 0.2;
         const offX = (cellArc - ribT) * 0.48;
@@ -864,7 +864,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
         rotMat.copy(tempMat).multiply(new THREE.Matrix4().makeTranslation(0, ribH * 0.5, -offZ));
         cofferFrameBatch.addBoxMatrix(rotMat, rimW, ribH, ribT);
 
-        // 中心八瓣玫瑰花饰
+        // Central eight-petal carved rosette
         rotMat.copy(tempMat)
           .multiply(new THREE.Matrix4().makeTranslation(0, 0.12 * rosScale, 0))
           .multiply(new THREE.Matrix4().makeScale(rosScale, rosScale, rosScale));
@@ -882,7 +882,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     }
   };
 
-  // 大拱 9×6 = 54 格藻井，左右两横拱各 5×4 = 20 格藻井
+  // Main vault: 9x6 = 54 coffers; each transverse vault: 5x4 = 20 coffers
   populateVaultCoffers(true, Rm, springMain, -9.8, 9.8, 9, 6);
   populateVaultCoffers(false, Rt, springTrans, -21.2, -8.4, 5, 4);
   populateVaultCoffers(false, Rt, springTrans, 8.4, 21.2, 5, 4);
@@ -901,7 +901,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   );
   cofferFrameMesh.name = "vaultCofferFrames";
 
-  // ── 9. 四尊纪念性巨型高浮雕 (Haut-Reliefs, h = 2.75 ~ 17.8m) ──
+  // ── 9. Four monumental high-relief sculptures (Haut-Reliefs, h = 2.75–17.8 m) ─
   const sculptBatch = new BatchBuilder();
   const sculptCyl = new THREE.CylinderGeometry(0.42, 0.56, 3.6, 8);
   const sculptHead = new THREE.SphereGeometry(0.42, 8, 6);
@@ -931,17 +931,17 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
 
   const buildHighRelief = (cx: number, frontSign: number, isMarseillaise: boolean, isTriumph: boolean) => {
     const zWall = frontSign * (D / 2);
-    const zOff = frontSign; // 朝外法向
+    const zOff = frontSign; // Outward normal direction
 
-    // 突出的雕像纪念座基 (h = 2.75 ~ 4.40m)
+    // Projecting sculptural pedestal (h = 2.75 to 4.40 m)
     trimBatch.addBox(cx, y0 + 3.1, zWall + zOff * 0.72, 6.4, 0.7, 1.5);
     trimBatch.addBox(cx, y0 + 3.9, zWall + zOff * 0.62, 5.9, 0.9, 1.3);
     trimBatch.addBox(cx, y0 + 4.42, zWall + zOff * 0.74, 6.25, 0.28, 1.56);
 
-    // 贴附墩壁的中层浮雕石幔底衬（无缝承托金字塔形群雕，消除悬空断裂感）
+    // Stone drapery backing slab anchoring the pyramidal relief group seamlessly to the pier
     addSculptPart(robeConeGeo, cx, y0 + 8.6, zWall + zOff * 0.36, 0, 0, 0, 2.05, 1.48, 0.36);
 
-    // 底层 5 尊出征/凯旋英雄群像与垂幔 (h = 4.55 ~ 9.6m)
+    // Lower tier: 5 heroic figures with drapery (h = 4.55 to 9.6 m)
     const lowerOffsets: [number, number, number, number][] = [
       [-1.95, 0.0, 0.68, -0.14],
       [-0.95, 0.55, 0.92, -0.05],
@@ -957,7 +957,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
       addSculptPart(sculptCyl, cx + ox * 0.92, figY - 0.5, figZ + zOff * 0.18, zOff * 0.14, 0, tiltZ * 1.3, 1.25, 0.75, 0.5);
     }
 
-    // 中层 4 尊高举盾旗英雄，紧密衔接上下构图 (h = 8.4 ~ 12.6m)
+    // Middle tier: 4 shield-and-banner heroes bridging lower and upper composition (h = 8.4 to 12.6 m)
     const midOffsets: [number, number, number, number][] = [
       [-1.35, 9.8, 0.72, -0.12],
       [-0.4, 10.6, 0.88, -0.04],
@@ -969,20 +969,20 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
       addSculptPart(sculptHead, cx + ox - tiltZ * 0.6, y0 + my + 1.9, zWall + zOff * (oz + 0.12), 0, 0, 0, 0.95, 1.05, 0.95);
     }
 
-    // 英雄手中圆盾、头盔与军旗长矛
+    // Round shields, helmets, standards, and spears
     addSculptPart(sculptShield, cx - 1.3, y0 + 7.4, zWall + zOff * 1.16, Math.PI / 2, 0, 0.2, 0.92, 1, 0.92);
     addSculptPart(sculptShield, cx + 1.4, y0 + 7.1, zWall + zOff * 1.18, Math.PI / 2, 0, -0.25, 0.98, 1, 0.98);
     sculptBatch.addBox(cx - 2.05, y0 + 9.4, zWall + zOff * 0.92, 0.15, 5.2, 0.15);
 
-    // 上部核心天翼主神像 (h = 11.4 ~ 17.6m，无缝衔接中层衣褶，头冠领先羽翼)
+    // Upper winged centerpiece figure (h = 11.4 to 17.6 m, crown rising above wings)
     const apexZ = zWall + zOff * 0.84;
     const apexY = y0 + 13.4;
     if (isMarseillaise) {
-      // 吕德《马赛曲》飞翔自由女神：雄健身躯 + 展翅掠空羽翼 + 高举号召利剑
+      // Rude's La Marseillaise winged Genius of Liberty: dynamic torso, outspread wings, raised sword
       addSculptPart(sculptCyl, cx, apexY, apexZ, zOff * 0.14, 0, -0.05, 1.38, 1.25, 0.92);
       addSculptPart(sculptCyl, cx + 0.08, apexY - 1.65, apexZ - zOff * 0.12, zOff * 0.1, 0, 0.04, 1.56, 0.88, 0.72);
       addSculptPart(sculptHead, cx - 0.12, apexY + 2.35, apexZ + zOff * 0.24, 0, 0, 0, 1.18, 1.28, 1.15);
-      // 羽状双翼向左右后方斜展（与头部构成刚毅三角形巅峰轮廓）
+      // Swept feathered wings forming a bold triangular apex silhouette
       addSculptPart(wingGeo, cx + 0.32, apexY + 1.05, zWall + zOff * 0.44, zOff * 0.06, -zOff * 0.22, 0.08, 0.96, 1.0, 0.92);
       addSculptPart(wingGeo, cx - 0.32, apexY + 1.05, zWall + zOff * 0.44, zOff * 0.06, Math.PI + zOff * 0.22, 0.08, 0.96, 1.0, 0.92);
       addSculptPart(wingGeo, cx + 0.26, apexY + 0.18, zWall + zOff * 0.36, zOff * 0.05, -zOff * 0.18, -0.22, 0.74, 0.8, 0.82);
@@ -995,7 +995,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
       );
       sculptBatch.addBoxMatrix(swordM, 1, 1, 1);
     } else if (isTriumph) {
-      // 《1810年凯旋》：收敛稳重的戴冠皇帝金字塔主像 + 收拢护翼 + 直立号角/权杖
+      // Triumph of 1810: composed crowned imperial figure, folded wings, upright trumpet/scepter
       addSculptPart(sculptCyl, cx, apexY - 0.2, apexZ, zOff * 0.08, 0, 0, 1.42, 1.24, 0.9);
       addSculptPart(sculptCyl, cx, apexY - 1.65, apexZ - zOff * 0.14, 0, 0, 0, 1.52, 0.9, 0.7);
       addSculptPart(sculptHead, cx, apexY + 2.15, apexZ + zOff * 0.2, 0, 0, 0, 1.12, 1.22, 1.1);
@@ -1003,7 +1003,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
       addSculptPart(wingGeo, cx - 0.22, apexY + 0.65, zWall + zOff * 0.38, 0, Math.PI + zOff * 0.22, -0.28, 0.66, 0.78, 0.82);
       sculptBatch.addBox(cx + 1.55, y0 + 13.8, zWall + zOff * 0.75, 0.16, 4.6, 0.16);
     } else {
-      // 《1814抵抗》&《1815和平》
+      // Resistance of 1814 & Peace of 1815
       addSculptPart(sculptCyl, cx, apexY - 0.15, apexZ, zOff * 0.1, 0, 0.04, 1.44, 1.2, 0.92);
       addSculptPart(sculptCyl, cx, apexY - 1.6, apexZ - zOff * 0.12, 0, 0, 0, 1.54, 0.9, 0.72);
       addSculptPart(sculptHead, cx + 0.08, apexY + 2.1, apexZ + zOff * 0.22, 0, 0, 0, 1.1, 1.2, 1.1);
@@ -1012,14 +1012,14 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     }
   };
 
-  // 香榭丽舍正面 (+Z): 右墩=马赛曲 (+14.86), 左墩=1810凯旋 (-14.86)
+  // Champs-Élysées front (+Z): right pier = La Marseillaise (+14.86), left pier = Triumph of 1810 (-14.86)
   buildHighRelief(+pierCenterX, +1, true, false);
   buildHighRelief(-pierCenterX, +1, false, true);
-  // 大军大道背面 (-Z): 抵抗与和平
+  // Grande Armée rear (-Z): Resistance & Peace
   buildHighRelief(+pierCenterX, -1, false, false);
   buildHighRelief(-pierCenterX, -1, false, false);
 
-  // 主大拱门角三角拱肩浮雕《飞翔声誉女神 Renommées》
+  // Main-arch spandrel reliefs: Winged Renommées (Fame)
   for (const sz of [-1, 1]) {
     for (const sx of [-1, 1]) {
       const zSp = sz * (D / 2 + 0.18);
@@ -1040,7 +1040,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // ── 10. 六幅带框大型历史浅浮雕画板 (h = 23.2 ~ 28.4m) ────────
+  // ── 10. Six framed historical bas-relief panels (h = 23.2–28.4 m) ───────
   const basTex = makeBasReliefPanelTexture();
   const basMatDay = basTex
     ? new THREE.MeshStandardMaterial({
@@ -1113,16 +1113,16 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     );
   }
 
-  // 更新藻井底面合并网格（把画板凹面也一起包含进去）
+  // Rebuild dark-recess merged mesh including the panel backings
   cofferRecessMesh.geometry.dispose();
   cofferRecessMesh.geometry = cofferRecessBatch.toGeometry();
 
-  // ── 11. 宏伟主檐部与大军出征浮雕带 (Entablature, h = 31.2 ~ 37.85m) ─
-  // 11a. 额枋线脚 (Architrave, h = 31.20 ~ 32.15m)
+  // ── 11. Grand entablature & frieze (h = 31.2–37.85 m) ──────────────────
+  // 11a. Architrave moldings (h = 31.20 to 32.15 m)
   trimBatch.addBox(0, y0 + 31.42, 0, W + 0.7, 0.46, D + 0.7);
   trimBatch.addBox(0, y0 + 31.9, 0, W + 1.25, 0.5, D + 1.25);
 
-  // 11b. 连续绕圈《大军出征与凯旋》长卷浮雕带 (h = 32.15 ~ 34.80m)
+  // 11b. Continuous wraparound Departure & Return of the Armies frieze (h = 32.15 to 34.80 m)
   const friezeTex = makeArmyFriezeTexture();
   const friezeMatDay = friezeTex
     ? new THREE.MeshStandardMaterial({
@@ -1155,11 +1155,11 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   });
   friezeWall.position.set(0, y0 + 33.475, 0);
 
-  // 11c. 主檐口齿饰 (Dentils)、大托臂 (Modillions) 与深邃挑檐 (h = 34.80 ~ 37.85m)
+  // 11c. Main cornice dentils, modillions, and deep overhang (h = 34.80 to 37.85 m)
   trimBatch.addBox(0, y0 + 35.12, 0, W + 1.4, 0.65, D + 1.4);
   trimBatch.addBox(0, y0 + 35.92, 0, W + 2.1, 0.96, D + 2.1);
 
-  // 密排石质细齿饰 + 66 个雄伟托臂牛腿
+  // Fine stone dentils + 66 bold modillion brackets
   const modBatch = new BatchBuilder();
   for (let i = 0; i < 22; i++) {
     const mx = -21.8 + (i / 21) * 43.6;
@@ -1176,11 +1176,11 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   const modMesh = makeMainMesh(modBatch.toGeometry(), stoneTrimDay, stoneTrimNight);
   modMesh.name = "entablatureModillions";
 
-  // 大幅出挑斜挑檐板（塑造实景照片中剧烈的檐下阴影！）
+  // Deeply projecting sloped cornice slab casting dramatic underside shadow
   trimBatch.addBox(0, y0 + 36.75, 0, W + 4.2, 0.72, D + 4.2);
   trimBatch.addBox(0, y0 + 37.48, 0, W + 4.7, 0.76, D + 4.7);
 
-  // ── 12. 阁楼层 (Attique) 与 30 面战功圆盾 (h = 37.85 ~ 47.40m) ─
+  // ── 12. Attic story (Attique) & 30 victory shields (h = 37.85–47.40 m) ─
   trimBatch.addBox(0, y0 + 38.42, 0, W + 0.9, 1.15, D + 0.9);
   const atticWall = makeMainMesh(
     new THREE.BoxGeometry(W - 0.35, 6.2, D - 0.35),
@@ -1189,13 +1189,13 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   );
   atticWall.position.set(0, y0 + 42.1, 0);
 
-  // 11 (正面) + 11 (背面) + 4 (左端) + 4 (右端) = 30 面纪念圆盾与分隔壁柱
+  // 11 (front) + 11 (rear) + 4 (left) + 4 (right) = 30 commemorative shields with dividing pilasters
   const shieldRimGeo = new THREE.TorusGeometry(1.14, 0.16, 10, 24);
   const shieldDiscGeo = new THREE.CylinderGeometry(1.12, 1.12, 0.24, 24);
   const shieldBossGeo = new THREE.SphereGeometry(0.36, 12, 8);
   const shieldMat4 = new THREE.Matrix4();
 
-  // 正背面 11 个开间（12 根壁柱分隔）
+  // Front & rear facades: 11 bays (12 pilasters)
   const frontAtticSpan = 41.2;
   for (let i = 0; i <= 11; i++) {
     const px = -frontAtticSpan / 2 + (i / 11) * frontAtticSpan;
@@ -1229,7 +1229,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 左右短端面 4 个开间（5 根壁柱分隔）
+  // Left & right end facades: 4 bays (5 pilasters)
   const sideAtticSpan = 17.8;
   for (let i = 0; i <= 4; i++) {
     const pz = -sideAtticSpan / 2 + (i / 4) * sideAtticSpan;
@@ -1263,7 +1263,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 合并所有雕像、花饰与 30 面圆盾 (skipLines = true 保持圆润雕塑质感)
+  // Merge all reliefs, rosettes, and 30 shields (skipLines = true for smooth sculptural look)
   const rosetteMesh = makeMainMesh(rosetteBatch.toGeometry(), stoneReliefDay, stoneReliefNight, {
     skipLines: true,
   });
@@ -1273,20 +1273,20 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   });
   sculptMesh.name = "sculpturesAndShields";
 
-  // 阁楼上檐口 (Attic Cornice, h = 45.20 ~ 47.40m)
+  // Attic cornice (h = 45.20 to 47.40 m)
   trimBatch.addBox(0, y0 + 45.55, 0, W + 0.8, 0.72, D + 0.8);
   trimBatch.addBox(0, y0 + 46.28, 0, W + 1.85, 0.74, D + 1.85);
   trimBatch.addBox(0, y0 + 47.02, 0, W + 2.65, 0.76, D + 2.65);
 
-  // ── 13. 屋顶女儿墙与 66 枚古典山墙冠饰天际线 (h = 47.40 ~ 49.54m) ─
-  // 围合女儿墙实心石壁
+  // ── 13. Roof parapet & 66 classical antefixae roofline (h = 47.40–49.54 m) ─
+  // Solid enclosing parapet walls
   const pThick = 1.05;
   trimBatch.addBox(0, y0 + 47.88, D / 2 - pThick / 2, W + 0.35, 0.96, pThick);
   trimBatch.addBox(0, y0 + 47.88, -(D / 2 - pThick / 2), W + 0.35, 0.96, pThick);
   trimBatch.addBox(W / 2 - pThick / 2, y0 + 47.88, 0, pThick, 0.96, D - pThick * 2);
   trimBatch.addBox(-(W / 2 - pThick / 2), y0 + 47.88, 0, pThick, 0.96, D - pThick * 2);
 
-  // 屋顶观景大露台铺装与中央隐蔽登顶楼梯亭 (低于天际线)
+  // Rooftop observation deck paving and concealed central stair pavilion (below skyline)
   const roofDeck = makeMainMesh(
     new THREE.BoxGeometry(W - 2.1, 0.3, D - 2.1),
     graniteLight,
@@ -1295,7 +1295,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   roofDeck.position.set(0, y0 + 47.55, 0);
   trimBatch.addBox(0, y0 + 48.2, 0, 7.6, 1.0, 4.8);
 
-  // 顶部棕榈叶纹山墙冠饰（Antefixae / Acrotères，精准抵至 49.54m）
+  // Palmette cresting ornaments (Antefixae / Acrotères) reaching exactly 49.54 m
   const acroBatch = new BatchBuilder();
   const acroCenterGeo = new THREE.CylinderGeometry(0.18, 0.42, 1.18, 6);
   const acroSideGeo = new THREE.BoxGeometry(0.28, 0.85, 0.28);
@@ -1330,11 +1330,11 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   });
   acroMesh.name = "roofAcroteria";
 
-  // 合并提交所有结构线脚与框条
+  // Merge and submit all structural moldings and trims
   const trimMesh = makeMainMesh(trimBatch.toGeometry(), stoneTrimDay, stoneTrimNight);
   trimMesh.name = "architecturalMoldings";
 
-  // ── 14. 拱洞内壁战役名录与将领镌刻碑牌 ──────────────────────
+  // ── 14. Inner vault battle & general inscription tablets ────────────────
   const inscrTex = makeInscriptionsTexture();
   const inscrMatDay = inscrTex
     ? new THREE.MeshStandardMaterial({ map: inscrTex, roughness: 0.88 })
@@ -1359,7 +1359,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
       plaque.position.set(sx * (Rm - 0.04), y0 + 8.3, sz * pierCornerCenterZ);
       plaque.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2;
     }
-    // 拱门内壁横向小拱门上方横条石碑
+    // Horizontal inscribed stone tablets above the transverse arches
     const topPlaqueGeo = new THREE.PlaneGeometry(7.6, 1.55);
     const topPlaque = makeMainMesh(topPlaqueGeo, inscrMatDay, inscrMatNight, {
       keepUv: true,
@@ -1369,7 +1369,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     topPlaque.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2;
   }
 
-  // ── 15. 无名烈士墓与长明火 (Tombe du Soldat Inconnu & Flamme) ─
+  // ── 15. Tomb of the Unknown Soldier & Eternal Flame (Tombe du Soldat Inconnu) ─
   const tombCurb = box(root, graniteDark, 3.6, 0.14, 5.6, 0, y0, 0);
   tombCurb.userData.skipLines = false;
 
@@ -1381,7 +1381,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   tombSlab.userData.keepUv = true;
   tombSlab.userData.skipLines = true;
 
-  // 环绕无名烈士墓的 8 根矮柱链条护栏
+  // 8 low bollards and chain barrier surrounding the Tomb of the Unknown Soldier
   for (const px of [-2.05, 0, 2.05]) {
     for (const pz of [-3.05, 3.05]) {
       const post = cyl(root, bronzeDark, 0.07, 0.09, 0.65, px, y0, pz, 8);
@@ -1393,7 +1393,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     postMid.userData.skipLines = true;
   }
 
-  // 青铜剑叶花萼火盆 (Flamme du Souvenir, z = +1.55m)
+  // Bronze sword-leaf brazier (Flamme du Souvenir, z = +1.55 m)
   const flameZ = 1.55;
   const flameBaseY = y0 + 0.2;
   const brazierDish = cyl(root, giltBronze, 0.68, 0.45, 0.22, 0, flameBaseY, flameZ, 16);
@@ -1408,7 +1408,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     root.add(petal);
   }
 
-  // 永不熄灭的长明圣火 (外焰+内焰+暖橙点光源，适配无色调映射防过曝裁切)
+  // Eternal Flame (outer/inner flames + warm orange point light tuned to avoid blowout)
   const flameOuterMat = new THREE.MeshStandardMaterial({
     color: 0xffa030,
     emissive: 0xff6d00,
@@ -1437,14 +1437,14 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
   flameLight.position.set(0, flameBaseY + 1.4, flameZ);
   root.add(flameLight);
 
-  // ── 16. 夜间金色建筑泛光灯具系统 + 拱门内侧玫瑰藻井暖光层次 ──
+  // ── 16. Nighttime golden floodlighting & warm vault coffer wash ────────
   const nightLights: THREE.PointLight[] = [];
   for (const [lx, ly, lz, dist] of [
     [-19.5, 4.5, 13.5, 72],
     [19.5, 4.5, 13.5, 72],
     [-19.5, 4.5, -13.5, 72],
     [19.5, 4.5, -13.5, 72],
-    [0, 25.5, 0, 56], // 主拱顶玫瑰藻井柔和暖金洗顶光
+    [0, 25.5, 0, 56], // Soft warm-gold uplight washing the main vault coffers
   ] as [number, number, number, number][]) {
     const pt = new THREE.PointLight(0xffbe6b, 0, dist, 1.55);
     pt.position.set(lx, y0 + ly, lz);
@@ -1465,7 +1465,7 @@ export function createArcDeTriomphe(kit: SurfaceKit): THREE.Group {
     flameOuterMat.emissiveIntensity = night ? 2.2 : 1.8;
   };
 
-  // 长明圣火轻微摇曳呼吸动画（即使白天也有极柔和微动，夜间伴随克制暖光轻颤）
+  // Gentle flickering animation for the Eternal Flame (subtle by day, accompanied by soft warm flicker at night)
   root.userData.updateAnimation = (dt: number, isNight: boolean) => {
     flameTime += dt;
     const f1 = Math.sin(flameTime * 7.2) * 0.08 + Math.sin(flameTime * 13.5) * 0.05;

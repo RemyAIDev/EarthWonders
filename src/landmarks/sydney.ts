@@ -8,11 +8,11 @@ function makeSydneyTileTexture(): THREE.CanvasTexture {
   c.height = sz;
   const g = c.getContext("2d")!;
 
-  // 瑞典 Höganäs 自洁瓷砖底色：珍珠微光纯白
+  // Swedish Höganäs self-cleaning ceramic tile base: pearlescent off-white
   g.fillStyle = "#fafaf9";
   g.fillRect(0, 0, sz, sz);
 
-  // 绘制标志性人字形（Chevron）交错拼贴瓦盖（Tile Lids）网格
+  // Draw signature chevron tile-lid grid pattern
   const lidW = 32;
   const lidH = 64;
   for (let y = 0; y < sz; y += lidH) {
@@ -64,7 +64,7 @@ interface UtzonVaultOptions {
   peakH: number;
   depthD: number;
   facing: 1 | -1;
-  /** 球面拱脊起始/顶端角度与前探比例：用于还原实景三层贝壳由低平前倾到高耸陡立的逐步上抬倾角 */
+  /** Spherical ridge start/apex angles and forward lean: models the progressive lift from low forward-leaning outer shells to tall steep main vaults. */
   thetaBase?: number;
   thetaTip?: number;
   tipOverhangRatio?: number;
@@ -78,7 +78,7 @@ interface UtzonVaultOptions {
   mullionMat: THREE.Material;
 }
 
-// 乌松球面三角形尖顶风帆壳体构建器 (Pointed Spherical-Triangle Utzon Sail)
+// Utzon pointed spherical-triangle sail shell builder
 function makeUtzonSphericalVault(opts: UtzonVaultOptions): THREE.Group {
   const vault = new THREE.Group();
   const {
@@ -99,13 +99,13 @@ function makeUtzonSphericalVault(opts: UtzonVaultOptions): THREE.Group {
     mullionMat,
   } = opts;
 
-  // 双偏移圆心哥特式尖拱剖面参数（保证两侧翼面在中央脊线以锐利尖顶交汇，绝非平顶圆穹）
+  // Dual-offset-center Gothic pointed arch profile (wings meet at a crisp central ridge, never a flat dome)
   const cArc = 0.85;
   const rArc = Math.hypot(cArc, 1 + cArc);
   const aTop = Math.atan2(1 + cArc, cArc);
   const aBot = Math.atan2(cArc, 1 + cArc);
 
-  // 纵向主脊球面圆弧参数（按层级逐步上抬：外层低平前探 -> 中层昂扬上扬 -> 主峰高耸陡立）
+  // Longitudinal main-ridge spherical arc (rising progressively: low forward outer -> lifted middle -> steep main peak)
   const sinBase = Math.sin(thetaBase);
   const sinSpan = Math.sin(thetaTip) - sinBase;
   const cosBase = Math.cos(thetaBase);
@@ -125,10 +125,10 @@ function makeUtzonSphericalVault(opts: UtzonVaultOptions): THREE.Group {
     const ry = peakH * spineYFrac;
     const rz = zRear + spineZFrac * (zTip - zRear);
 
-    // 球面三角扇面宽度：前端宽阔，顺滑收敛至后部基座铰接支承点
+    // Spherical triangle fan width: broad at mouth, smoothly converging to rear hinged pedestal
     const halfW = (spanW * 0.5) * Math.pow(Math.max(0, 1 - u), 0.82) + 0.55;
 
-    // 尖拱横截面双圆弧坐标 (v=0 为中央尖脊，v=1 为两侧落脚边缘)
+    // Pointed-arch cross-section dual-arc coords (v=0 at central ridge, v=1 at side springings)
     const a = aTop + v * (aBot - aTop);
     const xFrac = -cArc + rArc * Math.cos(a);
     const yFrac = Math.max(0, -cArc + rArc * Math.sin(a));
@@ -136,7 +136,7 @@ function makeUtzonSphericalVault(opts: UtzonVaultOptions): THREE.Group {
     const cx0 = side * halfW * xFrac;
     const cy0 = ry * yFrac;
 
-    // 开口拱缘由前探尖顶向两侧角点陡峭斜向后掠，塑造标志性飞扬尖喙侧面轮廓
+    // Mouth edge sweeps steeply back from the projecting beak toward both corners for the signature soaring profile
     const sweepRatio = Math.pow(Math.max(0, v), 1.15);
     const mouthDeltaZ = -facing * sweepRatio * (tipOverhang + cornerSweepBack) * (1 - u);
     const cz0 = rz + mouthDeltaZ;
@@ -145,7 +145,7 @@ function makeUtzonSphericalVault(opts: UtzonVaultOptions): THREE.Group {
       return new THREE.Vector3(cx0, cy0, cz0);
     }
 
-    // 预制混凝土辐射状箱形肋拱浅槽肌理（中央脊线 v=0 处保持锐利零扰动）
+    // Precast concrete radiating fan-rib fluting (zero perturbation along central ridge v=0)
     const ribEnvelope = Math.sin(v * Math.PI * 0.5) * (1 - u * 0.85);
     const flute = Math.cos(v * Math.PI * 14.0) * 0.12 * ribEnvelope;
     const cx = cx0 + side * flute * Math.cos(v * Math.PI * 0.5);
@@ -199,7 +199,7 @@ function makeUtzonSphericalVault(opts: UtzonVaultOptions): THREE.Group {
   shellMesh.userData.keepUv = true;
   vault.add(shellMesh);
 
-  // 1. 实心预制混凝土拱口尖拱封边 (Crisp Pointed Precast Concrete Arch Rim)
+  // 1. Crisp pointed precast concrete arch rim
   const rimPositions: number[] = [];
   const rimIndices: number[] = [];
   for (const side of [-1, 1] as const) {
@@ -235,7 +235,7 @@ function makeUtzonSphericalVault(opts: UtzonVaultOptions): THREE.Group {
   const rimMesh = new THREE.Mesh(rimGeo, archRimMat);
   vault.add(rimMesh);
 
-  // 2. 锐利菱形刀锋拱脊封顶梁 (Sharp Beveled Diamond Spine Cap，强化尖顶脊线)
+  // 2. Sharp beveled diamond spine cap accentuating the pointed ridge
   const spineHalfW = 0.42;
   const spineApexH = 0.65;
   const spineSteps = 26;
@@ -245,7 +245,7 @@ function makeUtzonSphericalVault(opts: UtzonVaultOptions): THREE.Group {
     const u = i / spineSteps;
     const c = evalPoint(u, 0, 1, false);
     const wScale = 1 - u * 0.55;
-    // 3 顶点 V 型脊盖：左肩、顶棱、右肩
+    // 3-vertex V-shaped ridge cap: left shoulder, crest, right shoulder
     spinePos.push(
       c.x - spineHalfW * wScale, Math.max(0, c.y - 0.12), c.z,
       c.x, c.y + spineApexH * wScale, c.z + facing * 0.18 * (1 - u),
@@ -270,7 +270,7 @@ function makeUtzonSphericalVault(opts: UtzonVaultOptions): THREE.Group {
   const spineMesh = new THREE.Mesh(spineGeo, ridgeMat);
   vault.add(spineMesh);
 
-  // 3. 彼得·霍尔 (Peter Hall) 折角外悬挑琥珀色几何玻璃幕墙 (紧密贴合尖拱开口曲率，高窗型内收衔接入前壳脊背)
+  // 3. Peter Hall faceted cantilevered amber glass curtain wall (hugging arch mouth; clerestory type tucks into the forward shell back)
   if (hasGlass) {
     const folds = 6;
     const glassPos: number[] = [];
@@ -284,10 +284,10 @@ function makeUtzonSphericalVault(opts: UtzonVaultOptions): THREE.Group {
     for (let k = 0; k <= folds; k++) {
       const alpha = (k / folds) * 2.0 - 1.0; // [-1, 1]
       const side: 1 | -1 = alpha >= 0 ? 1 : -1;
-      // 若为上方二阶高侧窗，收窄展开角保证下缘落回下层壳体顶部内侧，绝不悬空外挑成平棚
+      // For upper clerestory glass, narrow the sweep angle so the base lands inside the lower shell crown without overhanging
       const vFrac = Math.abs(alpha) * (isClerestory ? 0.58 : 1.0);
 
-      // 精确取同一尖拱前缘并向壳内微收，确保顶部尖顶严丝合缝
+      // Match the pointed arch leading edge slightly recessed inside the shell for a tight apex fit
       const archPt = evalPoint(0.035, vFrac, side, false);
       const ty = Math.max(glassBaseY + 1.5, archPt.y * 0.96);
       const tx = archPt.x * 0.93;
@@ -295,7 +295,7 @@ function makeUtzonSphericalVault(opts: UtzonVaultOptions): THREE.Group {
       topPts.push(new THREE.Vector3(tx, ty, tz));
 
       if (isClerestory) {
-        // 高侧窗底部顺势向壳体内下收，密合衔接前置壳体脊背
+        // Clerestory base tucks smoothly into the preceding shell spine
         const bx = tx * 0.96;
         const by = Math.max(0, glassBaseY - 4.0);
         const bz = tz - facing * 1.4;
@@ -306,7 +306,7 @@ function makeUtzonSphericalVault(opts: UtzonVaultOptions): THREE.Group {
         const mz = (tz + bz) * 0.5 + facing * (k % 2 === 1 ? 1.2 : 0.3);
         midPts.push(new THREE.Vector3(mx, my, mz));
       } else {
-        // 主迎面厅：底层向外前探俯瞰海港
+        // Main front hall: lower glass flares outward overlooking the harbor
         const bx = alpha * (spanW * 0.47);
         const by = 0;
         const bz = zTip + facing * (glassCantilever - vFrac * (tipOverhang + cornerSweepBack * 0.8));
@@ -353,7 +353,7 @@ function makeUtzonSphericalVault(opts: UtzonVaultOptions): THREE.Group {
     gMesh.userData.isGlass = true;
     vault.add(gMesh);
 
-    // 青铜折框骨架立柱 (Dark Bronze Vertical Mullions)
+    // Dark bronze vertical mullions
     for (let k = 0; k <= folds; k++) {
       const pts = [topPts[k], midPts[k], botPts[k]];
       const mCurve = new THREE.CatmullRomCurve3(pts);
@@ -366,7 +366,7 @@ function makeUtzonSphericalVault(opts: UtzonVaultOptions): THREE.Group {
   return vault;
 }
 
-// 侧向过渡连接百叶壳体 (Side Louvre Shells between main vaults)
+// Side louvre shells between main vaults
 function makeSideLouvreShell(
   spanW: number,
   peakH: number,
@@ -472,7 +472,7 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
 
 
   // ==========================================
-  // 1. 贝尼朗角花岗岩纪念碑式台基（严格按 183m × 120m 实测尺度贴合卫星半岛轮廓，去除伸入海面的超大底板）
+  // 1. Bennelong Point monumental granite podium (183 m x 120 m true scale hugging the peninsula contour)
   // ==========================================
   const PODIUM_H = 11.5;
 
@@ -494,7 +494,7 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
   mainPodiumMesh.position.set(0, PODIUM_H, 0);
   group.add(mainPodiumMesh);
 
-  // 标志性粉红花岗岩踏面 / 深色踢面与夜间台阶灯带材质（让每一级台阶线条清晰可读）
+  // Signature pink-granite treads, dark risers, and nighttime step strip lights for crisp step definition
   const stepTreadMat = new THREE.MeshStandardMaterial({
     color: 0xcabaa5,
     roughness: 0.78,
@@ -512,7 +512,7 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
     roughness: 0.3,
   });
 
-  // 1A. 南侧 94m 宽宏伟纪念碑大台阶（Monumental Steps：3 段阶梯 + 2 层观景歇台 + 两侧阶梯式花岗岩护墙）
+  // 1A. South 94 m Monumental Steps (3 stair flights + 2 viewing landings + stepped granite cheek walls)
   const stairW = 94;
   const flights = 3;
   const stepsPerFlight = 7;
@@ -528,17 +528,17 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
       curTopY -= rise;
       curZ -= stepD;
       const h = Math.max(0.35, curTopY);
-      // 浅色花岗岩踏面实体
+      // Light pink-granite tread
       const tread = new THREE.Mesh(new THREE.BoxGeometry(stairW, h, stepD + 0.08), stepTreadMat);
       tread.position.set(0, h * 0.5, curZ);
       group.add(tread);
-      // 深色踢面阴影线，远近皆能看清层层阶梯韵律
+      // Dark riser shadow line for clear step rhythm at all distances
       const riser = new THREE.Mesh(new THREE.BoxGeometry(stairW + 0.1, rise * 0.72, 0.16), stepRiserMat);
       riser.position.set(0, curTopY + rise * 0.36, curZ - stepD * 0.5);
       riser.userData.skipLines = true;
       group.add(riser);
     }
-    // 每一段阶梯底部的宽阔歇台与夜间暗藏暖光灯带
+    // Broad landing at the base of each flight with concealed warm night light strip
     if (f < flights - 1) {
       curZ -= landingDepth * 0.5;
       const landH = Math.max(0.4, curTopY);
@@ -553,7 +553,7 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
       curZ -= landingDepth * 0.5;
     }
   }
-  // 大台阶东西两侧阶梯式花岗岩扶手护墙（Cheek Walls）
+  // Stepped granite cheek walls flanking the monumental stairs
   const stairTotalLen = mzSouth - curZ + 1.2;
   for (const side of [-1, 1] as const) {
     const cx = side * (stairW * 0.5 + 1.4);
@@ -567,7 +567,7 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 1B. 北侧临海阶梯观景露台（紧邻大音乐厅与歌剧院北玻璃幕墙下方的弧形阶梯踏步）
+  // 1B. North harborfront stepped viewing terrace below the Concert Hall and Theatre glass walls
   for (let nt = 0; nt < 5; nt++) {
     const h = PODIUM_H * (1 - (nt + 1) * 0.17);
     const zPos = mzNorth + (nt + 0.5) * 2.2;
@@ -582,13 +582,13 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
   }
 
   // ==========================================
-  // 2. 西主厅：大音乐厅 (Concert Hall - Hall A，位于 +X 西侧，3 组朝北海港层叠主帆 + 1 组朝南尖帆，最高 67m)
+  // 2. West Main Hall: Concert Hall (Hall A on +X west, 3 north-facing stepped sails + 1 south-facing sail, peak 67 m)
   // ==========================================
   const hallA = new THREE.Group();
   hallA.position.set(14, PODIUM_H, 4);
-  hallA.rotation.y = 0.04; // 贴合卫星底图微偏轴线
+  hallA.rotation.y = 0.04; // Slight axis rotation matching satellite imagery
 
-  // 北侧 3 组层叠迎海风帆（facing = +1，由北向南逐级攀升至 55.5m 主峰）
+  // 3 stepped north-facing harbor sails (facing = +1, climbing south to 55.5 m peak)
   const vA_n1 = makeUtzonSphericalVault({
     spanW: 38,
     peakH: 31,
@@ -649,7 +649,7 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
   vA_n3.position.set(0, 0, 4);
   hallA.add(vA_n3);
 
-  // 南侧背靠背反扣尖帆（facing = -1，朝南侧大台阶展开）
+  // Back-to-back south-facing sail (facing = -1, opening toward the Monumental Steps)
   const vA_s1 = makeUtzonSphericalVault({
     spanW: 42,
     peakH: 44,
@@ -680,11 +680,11 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
   group.add(hallA);
 
   // ==========================================
-  // 3. 东副厅：琼·萨瑟兰歌剧院厅 (Joan Sutherland Theatre - Hall B，位于 -X 东侧，向东北偏转 ~11°)
+  // 3. East Hall: Joan Sutherland Theatre (Hall B on -X east, rotated ~11° NE)
   // ==========================================
   const hallB = new THREE.Group();
   hallB.position.set(-30, PODIUM_H, -2);
-  hallB.rotation.y = -0.19; // 还原卫星底图中东厅相对西厅约 11° 的微张夹角
+  hallB.rotation.y = -0.19; // Reproduce the ~11° splay angle between east and west halls seen in satellite imagery
 
   const vB_n1 = makeUtzonSphericalVault({
     spanW: 31,
@@ -772,7 +772,7 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
   group.add(hallB);
 
   // ==========================================
-  // 4. 西南前庭：贝尼朗餐厅双壳组群 (Bennelong Restaurant - Hall C，对向菱形双帆，x = +38, z = -56)
+  // 4. SW Forecourt: Bennelong Restaurant twin-shell group (Hall C, opposing diamond sails at x = +38, z = -56)
   // ==========================================
   const restGroup = new THREE.Group();
   restGroup.position.set(38, PODIUM_H, -56);
@@ -814,14 +814,14 @@ export function createSydneyOperaHouse(_kit: SurfaceKit): THREE.Group {
 
   group.add(restGroup);
 
-  // 柔和悉尼港夜间建筑仰射灯光（Three.js r184 自然物理光强）
+  // Soft nighttime Sydney Harbour architectural uplighting (Three.js r184 physical intensities)
   const harborLightW = new THREE.PointLight(0xfff1d6, 0, 220, 1.65);
   harborLightW.position.set(42, 34, 24);
   const harborLightE = new THREE.PointLight(0xfff1d6, 0, 220, 1.65);
   harborLightE.position.set(-48, 32, 12);
   group.add(harborLightW, harborLightE);
 
-  // 夜间模式联动
+  // Night mode toggle
   group.userData.setNightMode = (night: boolean) => {
     harborLightW.intensity = night ? 950 : 0;
     harborLightE.intensity = night ? 850 : 0;

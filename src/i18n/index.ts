@@ -174,7 +174,7 @@ export function t(
 }
 
 /**
- * 声明式 DOM 国际化刷新：扫描 data-i18n / data-i18n-title / data-i18n-aria-label / data-i18n-placeholder
+ * Declarative DOM i18n refresh: scans data-i18n / data-i18n-title / data-i18n-aria-label / data-i18n-placeholder.
  */
 export function applyDomI18n(root: ParentNode = document): void {
   if (typeof document !== "undefined") {
@@ -199,7 +199,7 @@ export function applyDomI18n(root: ParentNode = document): void {
 }
 
 /**
- * 渲染轻量语言切换胶囊（EN | 中 | 日），支持多处挂载并自动同步激活态
+ * Render lightweight language switcher pill (EN | ZH | JA), supporting multiple mount points with synced active state.
  */
 export function mountLanguageSwitcher(
   container: HTMLElement | null,
@@ -248,7 +248,7 @@ export function buildLocalizedHref(path: string, extraParams?: Record<string, st
 }
 
 /**
- * 地标主/副名称本地化（Phase 2 接入日文专用地标名后自动生效）
+ * Localize landmark primary/secondary names (auto-activates once Japanese landmark names are registered in Phase 2).
  */
 export function getWonderDisplayName(
   wonder: { id: string; nameZh: string; nameEn: string },

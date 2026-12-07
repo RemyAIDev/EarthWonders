@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { type SurfaceKit } from "../surfaces";
 
 /**
- * 程序化生成索尔兹伯里风化萨森巨石与地衣苔藓纹理（告别纯色方盒积木感）
+ * Procedurally generates weathered Salisbury sarsen stone and lichen/moss texture.
  */
 function makeSarsenStoneTexture(): THREE.CanvasTexture {
   const w = 512;
@@ -19,7 +19,7 @@ function makeSarsenStoneTexture(): THREE.CanvasTexture {
   g.fillStyle = grad;
   g.fillRect(0, 0, w, h);
 
-  // 粗粒硅质砂岩斑驳风化肌理
+  // Coarse silicified sandstone mottled weathering grain
   let s = 301;
   const rand = () => {
     s = (s * 16807) % 2147483647;
@@ -36,7 +36,7 @@ function makeSarsenStoneTexture(): THREE.CanvasTexture {
     g.fill();
   }
 
-  // 标志性英国灰绿/浅黄地衣与苔藓斑块（Lichen Patches）
+  // Signature British gray-green and pale-yellow lichen patches
   for (let i = 0; i < 75; i++) {
     const x = rand() * w;
     const y = rand() * h;
@@ -48,7 +48,7 @@ function makeSarsenStoneTexture(): THREE.CanvasTexture {
     g.fill();
   }
 
-  // 垂直雨水蚀痕与风化裂纹
+  // Vertical rain streaks and weathering fissures
   for (let v = 0; v < 24; v++) {
     const x = rand() * w;
     g.fillStyle = "rgba(42, 42, 38, 0.18)";
@@ -63,7 +63,7 @@ function makeSarsenStoneTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 构建自然风化、带微倒角与有机凹凸起伏的巨石几何体（取代生硬直角 BoxGeometry）
+ * Builds organically weathered megalith geometry with soft bevels and surface relief.
  */
 function makeWeatheredMonolithGeo(
   w: number,
@@ -80,7 +80,7 @@ function makeWeatheredMonolithGeo(
     let z = pos.getZ(i);
     const hFrac = (y + h / 2) / h; // 0..1
     const edgeFactor = Math.abs(x / (w * 0.5)) * Math.abs(z / (d * 0.5));
-    // 顶部轻微风化收窄与棱角微倒圆
+    // Slight weathered taper toward the top and softened edges
     const taper = 1 - hFrac * taperTop - edgeFactor * 0.08;
     const n1 = Math.sin(y * 1.4 + x * 2.1 + seed * 3.1) * 0.09;
     const n2 = Math.cos(y * 1.9 - z * 2.5 + seed * 5.3) * 0.08;
@@ -95,13 +95,12 @@ function makeWeatheredMonolithGeo(
 }
 
 /**
- * 巨石阵（Stonehenge）
- * 英国威尔特郡索尔兹伯里平原新石器时代巨石天文环阵：
- * - 外围微起伏草丘、环形土堤与壕沟（Henge）
- * - 30 柱风化萨森巨石外环 + 贴合圆环曲率的弧形石过梁（保留东北完整、西南风化缺口）
- * - 威尔士蓝砂岩内环与马蹄阵
- * - 中央 5 座高大三石塔马蹄阵（Trilithons）与祭坛石
- * - 精确对齐夏至日出方位（东北 ~50°）的踵石（Heel Stone）与夜间柔和考古地灯
+ * Stonehenge
+ * Neolithic megalithic monument on Salisbury Plain, Wiltshire, England:
+ * - Outer sarsen circle of 30 weathered uprights with curved lintels (intact NE arc, weathered SW gap)
+ * - Inner Welsh bluestone circle and horseshoe
+ * - Central horseshoe of 5 tall trilithons and the Altar Stone
+ * - Heel Stone aligned to the summer solstice sunrise azimuth (NE ~50°) under dark-sky preservation lighting
  */
 export function createStonehenge(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -133,9 +132,9 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
     emissiveIntensity: 0.0,
   });
 
-  // 1. 巨石直接植根于实景卫星草坪（y = 0），不铺设多余大圆形底座
+  // 1. Stones rise directly from satellite turf (y = 0) with no artificial circular base
 
-  // 2. 外圈风化萨森巨石环（半径 16.5m，共 30 个柱位）
+  // 2. Outer weathered sarsen circle (radius 16.5 m, 30 stone positions)
   const outerR = 16.5;
   const standingSet = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 16, 21, 22, 26, 27, 28, 29]);
   const lintelSet = new Set([0, 1, 2, 3, 4, 5, 6, 7, 27, 28, 29]);
@@ -155,7 +154,7 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
       upright.userData.skipLines = true;
       root.add(upright);
     } else if (i % 2 === 0) {
-      // 倒塌半埋的风化巨石
+      // Fallen, half-buried weathered megalith
       const fGeo = makeWeatheredMonolithGeo(2.0, 0.95, 3.8, 50 + i, 0.05);
       const fallen = new THREE.Mesh(fGeo, sarsenDark);
       fallen.position.set(x * 1.06, 0.35, z * 1.06);
@@ -170,7 +169,7 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
       const aMid = (a + aNext) / 2;
       const lx = Math.cos(aMid) * outerR;
       const lz = Math.sin(aMid) * outerR;
-      // 微弯曲过梁贴合外圆弧线
+      // Gently curved lintel following the outer circle arc
       const lGeo = makeWeatheredMonolithGeo(3.55, 0.88, 1.28, 90 + i, 0.04);
       const lintel = new THREE.Mesh(lGeo, sarsenMat);
       lintel.position.set(lx, 4.35 + 0.44, lz);
@@ -181,7 +180,7 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 3. 内圈威尔士蓝砂岩环（半径 12.2m，自然风化细柱）
+  // 3. Inner Welsh bluestone circle (radius 12.2 m, slender weathered uprights)
   for (let i = 0; i < 24; i++) {
     if (i % 5 === 3) continue;
     const a = (i / 24) * Math.PI * 2 + 0.1;
@@ -195,7 +194,7 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
     root.add(bs);
   }
 
-  // 4. 中央 5 座巨型三石塔马蹄阵（Trilithons，开口朝东北夏至日出方位）
+  // 4. Central horseshoe of 5 giant trilithons opening toward the NE summer solstice sunrise
   const trilithonAngles = [1.55, 2.25, 3.05, 3.85, 4.55];
   const trilithonHeights = [6.2, 6.9, 7.6, 6.8, 6.1];
   trilithonAngles.forEach((ang, idx) => {
@@ -235,7 +234,7 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
     root.add(g);
   });
 
-  // 中央祭坛石（Altar Stone）
+  // Central Altar Stone
   const altar = new THREE.Mesh(makeWeatheredMonolithGeo(4.6, 0.65, 1.18, 230, 0.04), bluestoneMat);
   altar.position.set(-1.5, 0.32, 0.4);
   altar.rotation.y = 0.72;
@@ -243,7 +242,7 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
   altar.userData.skipLines = true;
   root.add(altar);
 
-  // 5. 夏至日出踵石（Heel Stone，距圆心 38m，精确对齐夏至轴线）
+  // 5. Summer solstice Heel Stone (38 m from center, aligned to solstice axis)
   const solsticeAng = Math.PI * 0.25;
   const heel = new THREE.Mesh(makeWeatheredMonolithGeo(2.6, 5.1, 2.3, 250, 0.22), sarsenMat);
   heel.position.set(Math.cos(solsticeAng) * 38, 2.45, -Math.sin(solsticeAng) * 38);
@@ -252,12 +251,12 @@ export function createStonehenge(_kit: SurfaceKit): THREE.Group {
   heel.userData.skipLines = true;
   root.add(heel);
 
-  // 6. 夜间柔和考古暖地灯（勾勒风化三石塔剪影）
+  // 6. Nighttime silhouette lighting setup
   const nightLamp = new THREE.PointLight(0xffd28a, 0, 72, 1.65);
   nightLamp.position.set(0, 6.5, 0);
   root.add(nightLamp);
 
-  // 暗夜保护模式：巨石阵无人工泛光灯，完全由全局冷银蓝月光与夜空勾勒史前巨石剪影
+  // Dark-sky preservation mode: no artificial floodlights; prehistoric silhouettes are lit solely by cool moonlight and night sky
   root.userData.setNightMode = (_isNight: boolean) => {
     nightLamp.intensity = 0.0;
     sarsenMat.emissive.setHex(0x000000);

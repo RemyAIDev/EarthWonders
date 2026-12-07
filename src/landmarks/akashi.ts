@@ -3,16 +3,16 @@ import { type SurfaceKit } from "../surfaces";
 import { box, cyl, stone } from "./_shared";
 
 /**
- * 明石海峡大桥（Akashi Kaikyō Bridge）1:1 真实世界尺度版：
- * 全长 3,911 米（主跨 1,991 米 + 两侧边跨各 960 米），双钢桁架抗风主塔高 282.8 米，
- * 桥面通航净空 65 米、宽 35.5 米，精确跨越神户舞子与淡路岛岩屋之间的明石海峡。
- * 采用 3 段独立重力抛物线主缆（主跨与边跨均为向下凹垂 y'' > 0）+ 精确贴合吊索 + 夜间珍珠彩灯链。
+ * Akashi Kaikyo Bridge (1:1 real-world scale):
+ * Total length 3,911 m (1,991 m main span + two 960 m side spans), twin wind-resistant steel truss towers 282.8 m tall,
+ * 65 m navigation clearance and 35.5 m deck width, spanning the Akashi Strait between Maiko (Kobe) and Iwaya (Awaji Island).
+ * Uses 3 independent gravity-catenary parabolic main cables (downward sag y'' > 0 on main and side spans) + fitted vertical suspenders + night pearl light chain.
  */
 export function createAkashiKaikyoBridge(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
 
   const towerMat = new THREE.MeshStandardMaterial({
-    color: 0x9ab0b6, // 标志性浅灰绿涂装
+    color: 0x9ab0b6, // Iconic pale gray-green paint finish
     roughness: 0.4,
     metalness: 0.42,
   });
@@ -33,33 +33,33 @@ export function createAkashiKaikyoBridge(_kit: SurfaceKit): THREE.Group {
   });
   const concreteMat = stone(0xb8b5ad, 0.88, 0.04);
 
-  // 1:1 真实工程尺度（单位：米）
-  const halfMain = 995.5;   // 主跨 1,991m
-  const halfTotal = 1955.5; // 全长 3,911m（两侧边跨各 960m）
-  const deckY = 65;         // 真实 65m 通航净空
-  const towerTopY = 282.8;  // 真实 282.8m 塔顶索鞍高度
-  const deckW = 35.5;       // 真实 35.5m 双向六车道加劲桁架宽度
+  // 1:1 real-world engineering dimensions (meters)
+  const halfMain = 995.5;   // 1,991 m main span
+  const halfTotal = 1955.5; // 3,911 m total length (two 960 m side spans)
+  const deckY = 65;         // True 65 m navigation clearance
+  const towerTopY = 282.8;  // True 282.8 m tower-top cable saddle height
+  const deckW = 35.5;       // True 35.5 m 6-lane stiffening truss width
   const cableHalfX = 18.2;
 
-  // 1. 双层钢桁架加劲梁与六车道沥青桥面
+  // 1. Double-deck steel stiffening truss and 6-lane asphalt roadway
   box(root, deckRoadMat, deckW - 2, 3.0, halfTotal * 2, 0, deckY + 2.5, 0);
   box(root, trussDarkMat, deckW + 2, 12.0, halfTotal * 2, 0, deckY - 9.5, 0);
   for (const sx of [-1, 1]) {
     box(root, towerMat, 1.4, 3.2, halfTotal * 2, sx * (deckW / 2 + 0.5), deckY + 3.5, 0);
   }
 
-  // 2. 两端巨型重力式混凝土锚碇（神户舞子侧 & 淡路岛侧）
+  // 2. Massive gravity concrete anchorages at both ends (Maiko/Kobe side & Awaji Island side)
   for (const sz of [-1, 1]) {
     const az = sz * halfTotal;
     box(root, concreteMat, 64, 68, 78, 0, -4, az);
     box(root, stone(0x9ca3af, 0.86), 52, 10, 62, 0, 64, az);
   }
 
-  // 3. 两座 282.8m 巨型钢桁架抗风桥塔（直径 80m 水下沉箱 + 5 道横梁 + 标志性 X 形斜撑）
+  // 3. Twin 282.8 m steel truss wind-resistant towers (80 m underwater caissons + 5 crossbeams + iconic X-bracing)
   const towerBeaconMats: THREE.MeshStandardMaterial[] = [];
   for (const sz of [-1, 1]) {
     const tz = sz * halfMain;
-    // 圆形巨型水下沉箱基础
+    // Circular underwater caisson foundation
     cyl(root, concreteMat, 38, 42, 22, 0, -6, tz, 28);
     box(root, concreteMat, 58, 12, 28, 0, 16, tz);
 
@@ -72,7 +72,7 @@ export function createAkashiKaikyoBridge(_kit: SurfaceKit): THREE.Group {
       col.position.set(sx * cableHalfX, towerColBase + towerColH / 2, tz);
       root.add(col);
 
-      // 塔顶索鞍（Cable Saddle）
+      // Tower-top cable saddles
       box(root, trussDarkMat, 6.2, 4.5, 9.0, sx * cableHalfX, towerTopY - 2.0, tz);
 
       const bMat = new THREE.MeshStandardMaterial({
@@ -88,7 +88,7 @@ export function createAkashiKaikyoBridge(_kit: SurfaceKit): THREE.Group {
       root.add(beacon);
     }
 
-    // 5 道主横梁与标志性 X 形抗风交叉斜撑
+    // 5 main crossbeams and iconic X-shaped wind bracing
     const beamLevels = [deckY - 8, 114, 166, 218, 270];
     for (let i = 0; i < beamLevels.length; i++) {
       const by = beamLevels[i];
@@ -111,7 +111,7 @@ export function createAkashiKaikyoBridge(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 4. 真实受重力抛物线悬索函数（主跨与两侧边跨均向下凹垂 y'' > 0，塔顶索鞍呈清晰折角）
+  // 4. Gravity parabolic suspension cable curve (downward sag y'' > 0 on main and side spans, crisp bend at tower saddles)
   const midSpanY = deckY + 8.0;
   const anchorY = deckY + 6.0;
   const sideSpanSag = 38.0;
@@ -166,7 +166,7 @@ export function createAkashiKaikyoBridge(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // InstancedMesh 垂直吊索
+  // InstancedMesh vertical suspender cables
   const suspGeo = new THREE.CylinderGeometry(0.45, 0.45, 1, 5);
   const suspInst = new THREE.InstancedMesh(suspGeo, cableMat, suspenderPositions.length);
   const dummy = new THREE.Object3D();
@@ -180,7 +180,7 @@ export function createAkashiKaikyoBridge(_kit: SurfaceKit): THREE.Group {
   suspInst.instanceMatrix.needsUpdate = true;
   root.add(suspInst);
 
-  // InstancedMesh 夜间珍珠彩灯
+  // InstancedMesh nighttime pearl illumination lights
   const pearlMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     emissive: 0xffffff,
@@ -218,7 +218,7 @@ export function createAkashiKaikyoBridge(_kit: SurfaceKit): THREE.Group {
     root.add(strip);
   }
 
-  // 双 282.8m 主塔底部暖白仰射光
+  // Warm-white uplighting at the base of the twin 282.8 m towers
   const akTowerLights: THREE.PointLight[] = [];
   for (const sz of [-1, 1]) {
     const tl = new THREE.PointLight(0xfff1dc, 0, 320, 1.4);
@@ -227,13 +227,13 @@ export function createAkashiKaikyoBridge(_kit: SurfaceKit): THREE.Group {
     akTowerLights.push(tl);
   }
 
-  // 动态渐变“珍珠”彩灯串（明石海峡大桥标志性季节彩虹珍珠流动灯效）
+  // Animated gradient 'pearl' light strand (Akashi Kaikyo Bridge's signature seasonal rainbow pearl lighting)
   const pearlStops = [
-    new THREE.Color(0x38bdf8), // 濑户内海蓝
-    new THREE.Color(0x34d399), // 翡翠绿
-    new THREE.Color(0xfbbf24), // 珍珠暖金
-    new THREE.Color(0xf472b6), // 樱粉
-    new THREE.Color(0xa78bfa), // 紫罗兰
+    new THREE.Color(0x38bdf8), // Seto Inland Sea blue
+    new THREE.Color(0x34d399), // Emerald green
+    new THREE.Color(0xfbbf24), // Warm pearl gold
+    new THREE.Color(0xf472b6), // Sakura pink
+    new THREE.Color(0xa78bfa), // Violet
   ];
   const pearlColorA = new THREE.Color();
   let akAnimTime = 0;

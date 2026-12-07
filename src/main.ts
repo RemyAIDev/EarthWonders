@@ -36,13 +36,13 @@ import { setupKeyboardShortcuts } from "./ui/keyboard";
 import { setupMobileInteractions } from "./ui/mobile";
 import { SPACE_VIEW, WONDERS, type Wonder } from "./wonders";
 
-// 启动阶段立即安装智能瓦片提供器拦截器，确保所有地图瓦片请求均受级联与重采样保护
+// Install the smart tile provider interceptor at startup so all map tile requests have fallback and resampling protection
 installTileProvider();
 
 const ARCGIS_WORLD_IMAGERY =
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 
-// DOM 元素引用
+// DOM element references
 const listEl = document.getElementById("wonder-list");
 const panelEl = document.getElementById("panel");
 const btnMobileList = document.getElementById("btn-mobile-list");
@@ -113,7 +113,7 @@ function setStatus(text: string) {
   if (statusEl) statusEl.textContent = text;
 }
 
-// 核心应用状态
+// Core application state
 let viewer: InstanceType<typeof tellux.Viewer> | null = null;
 let isWebGLContextLost = false;
 const appState = new ExplorationState();
@@ -352,7 +352,7 @@ async function visit(wonder: Wonder, initialPreset?: SolarPreset) {
 
   solarController?.setWonder(wonder, initialPreset);
 
-  // 飞行前即刻收窄邻近可见性，确保场景中仅激活目标及其 50km 内的地标与灯光
+  // Narrow neighbor visibility before flying so only the target and landmarks/lights within 50 km are active
   if (landmarkManager) {
     try {
       const targetMat = new THREE.Matrix4();
@@ -375,7 +375,7 @@ async function visit(wonder: Wonder, initialPreset?: SolarPreset) {
     landmarkManager?.updateProximityVisibility(arrivedPivot);
     landmarkOrbitManager?.activate(wonder, arrivedPivot);
     if (window.innerWidth <= 1080) {
-      collapsePanel(); // 窄屏及移动端自动收起列表抽屉
+      collapsePanel(); // Auto-collapse the list drawer on narrow screens and mobile
     }
   } else {
     setStatus(t("status.flightInterrupted", { name: getWonderDisplayName(wonder) }));
@@ -420,7 +420,7 @@ async function flyToSpace() {
   solarController?.setWonder(null);
   hotspotManager?.setActiveWonder(null);
   detailPanel.hideDetail();
-  expandPanel(); // 返回太空视角时自动展开景点列表
+  expandPanel(); // Auto-expand the landmark list when returning to space view
   renderList();
   setStatus(t("status.spaceView"));
   await flightController.flyToSpace();
@@ -559,7 +559,7 @@ function bindViewerEvents(current: InstanceType<typeof tellux.Viewer>) {
       maxDragDistSq = 0;
     });
 
-    // 兜底处理：兼容近景 LandmarkOrbitManager setPointerCapture 场景下直接轻点地球上可见地标名称
+    // Fallback: support tapping visible globe landmark labels while LandmarkOrbitManager holds setPointerCapture
     hostEl.addEventListener("click", (e) => {
       if (flightController?.isFlying) return;
       if (maxDragDistSq > 36) return;
@@ -706,7 +706,7 @@ async function boot() {
   landmarkMarkerList = initLandmarkMarkers(current, WONDERS);
   bindViewerEvents(current);
 
-  // 初始化飞行与巡礼子系统
+  // Initialize flight and tour subsystem
   flightController = new FlightController({
     viewer: current,
     btnTour,
@@ -769,7 +769,7 @@ async function boot() {
     window.open(url.toString(), "_blank", "noopener");
   });
 
-  // 绑定移动端及折叠抽屉与手势交互
+  // Bind mobile/collapsible drawers and gesture interactions
   setupMobileInteractions({
     panelEl,
     detailEl,
@@ -785,7 +785,7 @@ async function boot() {
     onCollapsePanel: () => collapsePanel(),
   });
 
-  // 绑定键盘快捷键
+  // Bind keyboard shortcuts
   setupKeyboardShortcuts({
     onVisitWonder: (w) => void visit(w),
     onEscape: () => {
@@ -811,7 +811,7 @@ async function boot() {
     onToggleList: () => togglePanel(),
   });
 
-  // 全局沉浸模式事件绑定
+  // Bind global Zen / immersive mode events
   const btnZen = document.getElementById("btn-zen");
   const zenToast = document.getElementById("zen-toast");
   btnZen?.addEventListener("click", () => toggleZenMode());
@@ -838,7 +838,7 @@ async function boot() {
     if (appState.zenModeActive) toggleZenMode(false);
   });
 
-  // 绑定主题风貌分类切换
+  // Bind theme category switching
   const categoryTabs = document.getElementById("category-tabs");
   categoryTabs?.addEventListener("click", (e) => {
     const target = (e.target as HTMLElement).closest<HTMLButtonElement>(".cat-tab");
@@ -859,7 +859,7 @@ async function boot() {
     setStatus(t("status.categorySwitched", { category: target.textContent?.trim() ?? "" }));
   });
 
-  // 绑定深度工程剖析模式 (Pentagon3D 模式)
+  // Bind deep engineering cutaway mode (Pentagon3D mode)
   const btnWireframe = document.getElementById("btn-wireframe");
   const btnNightmode = document.getElementById("btn-nightmode");
 
@@ -887,7 +887,7 @@ async function boot() {
     }
   });
 
-  // 初始化昼夜光影控制器（由唯一状态源同步预设、时间标签、滑块、延时按钮与夜景联动）
+  // Initialize solar lighting controller (single source of truth syncing presets, time readout, slider, timelapse, and night lights)
   solarController = new SolarController(
     current,
     undefined,
@@ -895,7 +895,7 @@ async function boot() {
   );
   syncSolarUI(solarController.getState());
 
-  // 初始化地标微观检视控制器 (Landmark Orbit & Viewport Controls)
+  // Initialize landmark close-up inspection controller (Landmark Orbit & Viewport Controls)
   landmarkOrbitManager = new LandmarkOrbitManager({
     viewer: current,
     container,
@@ -917,7 +917,7 @@ async function boot() {
     },
   });
 
-  // 初始化无人机航拍控制器
+  // Initialize aerial drone orbit controller
   droneOrbitController = new DroneOrbitController(current, (isOrbiting) => {
     updateDroneBtn();
     hotspotManager?.setOrbitMode(isOrbiting);
@@ -935,22 +935,22 @@ async function boot() {
     }
   });
 
-  // 加载地标材质系统并初始化 LandmarkManager
+  // Load landmark material system and initialize LandmarkManager
   setStatus(t("status.loadingMaterials"));
   const kit = await loadSurfaceKit();
   landmarkManager = new LandmarkManager(current, kit);
   landmarkManager.preloadBackground();
 
-  // 首屏瓦片与材质就绪，平滑淡出冷启动加载器
+  // Initial tiles and materials ready; smoothly fade out cold-start loader
   const loaderEl = document.getElementById("earth-loader");
   if (loaderEl) {
     loaderEl.classList.add("hidden");
     setTimeout(() => loaderEl.remove(), 700);
   }
 
-  // 初始化 3D 热点管理器
+  // Initialize 3D hotspot manager
   if (hotspotLayer) {
-    // 允许鼠标悬停在热点图钉上时滚轮缩放穿透到 3D 场景容器
+    // Allow wheel zoom to pass through to the 3D scene container when hovering over hotspot pins
     hotspotLayer.addEventListener(
       "wheel",
       (e) => {
@@ -984,7 +984,7 @@ async function boot() {
     );
   }
 
-  // 绑定光影预设、滑块、延时与移动端折叠面板事件
+  // Bind solar presets, time slider, timelapse, and mobile dock collapse events
   btnSolarRealtime?.addEventListener("click", () => {
     solarController?.setRealtime();
     setStatus(t("status.realtimeRestored"));
@@ -1113,10 +1113,10 @@ async function boot() {
     current.destroy();
   });
 
-  // 初始化大气与环境动态气候管理器
+  // Initialize atmospheric and dynamic weather manager
   atmosphereManager = new AtmosphereManager();
 
-  // 检查 URL 深度链接参数
+  // Check URL deep-link parameters
   const urlParams = new URLSearchParams(window.location.search);
   const targetId = urlParams.get("id");
   const rawTime = urlParams.get("time");
@@ -1141,7 +1141,7 @@ async function boot() {
     }
   }
 
-  // 启动高帧率连续更新循环
+  // Start high-frame-rate continuous render loop
   let lastFrameTime = performance.now();
   const renderLoop = (now: number) => {
     const dt = (now - lastFrameTime) / 1000;

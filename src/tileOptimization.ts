@@ -42,12 +42,12 @@ function getImageOverlayPlugins(tileset: OptimizedTileset): TilesetPluginLike[] 
 }
 
 /**
- * 构建 3D-Tiles 下载队列优先级比较器：
- * 注意 3d-tiles-renderer PriorityQueue 通过 Array.sort 后 pop() 队尾元素优先执行，
- * ImageOverlayPlugin 传入的是负时间戳 (-performance.now())。
- * 比较结果 > 0 时排在队尾最先出队：
- * - 几何瓦片（无 numeric priority -> +Infinity）优先于底图影像请求；
- * - 同为影像请求时保持 FIFO（较早入队者 priority 较大/较接近 0，先于新请求出队），避免远景/背景瓦片被持续饿死。
+ * Build 3D-Tiles download queue priority comparator:
+ * Note that 3d-tiles-renderer PriorityQueue sorts via Array.sort then pop()s the tail element first,
+ * and ImageOverlayPlugin passes negative timestamps (-performance.now()).
+ * Items returning > 0 sit at the tail and dequeue first:
+ * - Geometry tiles (no numeric priority -> +Infinity) take precedence over basemap imagery requests;
+ * - Among imagery requests, preserve FIFO (earlier items have larger priority closer to 0) so distant/background tiles don't starve.
  */
 export function createDownloadPriorityComparator(
   originalCallback: ((a: unknown, b: unknown) => number) | null | undefined,
@@ -66,7 +66,7 @@ export function createDownloadPriorityComparator(
 }
 
 /**
- * 主动触发一次失败瓦片与失败影像叠层的复位重抓，并在下一帧唤醒 UpdateOnChangePlugin 重新遍历
+ * Proactively reset and re-fetch failed tiles and imagery overlays, then wake UpdateOnChangePlugin on the next frame.
  */
 export function triggerTilesetRecovery(tileset: OptimizedTileset | undefined): void {
   if (!tileset) return;
@@ -88,7 +88,7 @@ export function triggerTilesetRecovery(tileset: OptimizedTileset | undefined): v
   tileset.dispatchEvent?.({ type: "needs-update" });
   tileset.dispatchEvent?.({ type: "needs-render" });
 
-  // resetFailedOverlays 内部在 requestAnimationFrame 中重锁纹理，完成后再次轻推渲染刷新
+  // resetFailedOverlays re-locks textures inside requestAnimationFrame; nudge a render refresh afterward
   if (typeof requestAnimationFrame === "function") {
     requestAnimationFrame(() => {
       tileset.dispatchEvent?.({ type: "needs-update" });
@@ -162,11 +162,11 @@ function attachFailureRecovery(tileset: OptimizedTileset): void {
 }
 
 /**
- * 配置 3D-Tiles 下载/解析队列调度与失败恢复机制：
- * 1. 修复负时间戳被反排导致的远景/背景瓦片队列饥饿
- * 2. 放宽 parseQueue 并发上限，防止 5 个纹理网络等待反卡住后续全部解析槽位
- * 3. 适度抬升视锥遍历与显存字节上限，兼顾斜视角地标背后延伸至地平线的海量瓦片
- * 4. 监听 load-error 与浏览器恢复联网事件，自动有界限流重抓失败贴图并唤醒渲染更新
+ * Configure 3D-Tiles download/parse queue scheduling and failure recovery:
+ * 1. Fix background/distant tile starvation caused by inverted negative-timestamp sorting
+ * 2. Raise parseQueue concurrency so 5 pending texture fetches don't block all remaining parse slots
+ * 3. Moderately raise frustum traversal and GPU memory budgets for dense horizon tiles behind oblique landmarks
+ * 4. Listen to load-error and browser online events to bounded-retry failed textures and trigger render updates
  */
 export function configureTilesetOptimization(viewer: InstanceType<typeof tellux.Viewer> | null | undefined): void {
   const tileset = getSurfaceTileset(viewer);
@@ -206,7 +206,7 @@ export function configureTilesetOptimization(viewer: InstanceType<typeof tellux.
 }
 
 /**
- * 飞行中动态调整瓦片精度，飞抵后立即唤醒队列与恢复检查
+ * Dynamically adjust tile detail during flight, then wake queues and run recovery checks on arrival.
  */
 export function setTilesetFlightMode(viewer: InstanceType<typeof tellux.Viewer> | null | undefined, isFlying: boolean): void {
   const tileset = getSurfaceTileset(viewer);
@@ -219,8 +219,8 @@ export function setTilesetFlightMode(viewer: InstanceType<typeof tellux.Viewer> 
 }
 
 /**
- * 航拍环绕瓦片调度优化：
- * 保持足够的网络并发 (10) 与遍历节点预算 (180)，既稳住旋转帧率，又不让地标背后远景瓦片停顿饥饿
+ * Aerial orbit tile scheduling optimization:
+ * Keep sufficient network concurrency (10) and traversal budget (180) for steady frame rates without starving distant background tiles.
  */
 export function setTilesetOrbitMode(viewer: InstanceType<typeof tellux.Viewer> | null | undefined, isOrbiting: boolean): void {
   const tileset = getSurfaceTileset(viewer);
@@ -259,8 +259,8 @@ export function setTilesetOrbitMode(viewer: InstanceType<typeof tellux.Viewer> |
 }
 
 /**
- * 等待当前景点的地图瓦片下载并渲染完成。
- * 监控 3D-Tiles downloadQueue 与 parseQueue，排空且稳定 quietMs 毫秒后放行。
+ * Wait for the current landmark's map tiles to finish downloading and rendering.
+ * Monitors 3D-Tiles downloadQueue and parseQueue, resolving once drained and quiet for quietMs.
  */
 export function waitForMapTiles(
   viewer: InstanceType<typeof tellux.Viewer> | null | undefined,
@@ -283,13 +283,13 @@ export function waitForMapTiles(
     const timer = globalThis.setInterval(() => {
       const elapsed = performance.now() - startedAt;
 
-      // 允许最初 350ms 宽限期，以便镜头刚停稳时 3D-Tiles 发起视口遍历并将当前景点的瓦片推入队列
+      // Allow an initial 350ms grace period so 3D-Tiles can traverse the settled viewport and enqueue the landmark's tiles
       if (!initialGraceDone) {
         if (elapsed < 350) return;
         initialGraceDone = true;
       }
 
-      // 若外部已打断（例如巡礼停止），立即结束等待
+      // Exit immediately if interrupted externally (e.g. tour stopped)
       if (!shouldContinue()) {
         globalThis.clearInterval(timer);
         resolve();
@@ -301,7 +301,7 @@ export function waitForMapTiles(
       const parseItems = parseQueue?.items?.length ?? 0;
       const parseJobs = parseQueue?.currJobs ?? 0;
 
-      // 当下载与解析队列中既无等待任务也无正在进行的工作时，确认处于完全就绪状态
+      // Ready once both download and parse queues have no pending or active work
       if (dlItems === 0 && dlJobs === 0 && parseItems === 0 && parseJobs === 0) {
         if (quietSince === null) {
           quietSince = performance.now();
@@ -315,7 +315,7 @@ export function waitForMapTiles(
         quietSince = null;
       }
 
-      // 达到最长超时保底，放行
+      // Fallback release upon reaching the maximum timeout
       if (elapsed >= maxWaitMs) {
         globalThis.clearInterval(timer);
         resolve();

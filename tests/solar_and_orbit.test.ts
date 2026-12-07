@@ -192,20 +192,20 @@ describe("DroneOrbitController Unit Tests", () => {
     const viewer = createMockViewer();
     const orbit = new DroneOrbitController(viewer);
     const wonder = WONDERS[0];
-    const pivot = new THREE.Vector3(0, 6378137, 0); // 地球北极附近地表
+    const pivot = new THREE.Vector3(0, 6378137, 0); // Surface near Earth's North Pole
 
     orbit.start(wonder, pivot);
 
     const initialPos = viewer.camera.raw.position.clone();
     const initialQuat = viewer.camera.raw.quaternion.clone();
 
-    // 模拟 1.0 秒更新
+    // Simulate a 1.0s update
     orbit.update(1.0);
 
     const nextPos = viewer.camera.raw.position;
     const nextQuat = viewer.camera.raw.quaternion;
 
-    // 验证位置和旋转发生了有效且有限的旋转位移，未出现 NaN 或 Infinity
+    // Verify valid, finite positional and rotational displacement with no NaN or Infinity
     expect(Number.isFinite(nextPos.x)).toBe(true);
     expect(Number.isFinite(nextPos.y)).toBe(true);
     expect(Number.isFinite(nextPos.z)).toBe(true);
@@ -224,12 +224,12 @@ describe("DroneOrbitController Unit Tests", () => {
     orbit.start(wonder, pivot);
     expect(orbit.isOrbiting).toBe(true);
 
-    // 模拟用户在画布上按下指针
+    // Simulate pointer down on the canvas
     viewer.domElement.emit("pointerdown");
     expect(orbit.isOrbiting).toBe(false);
     expect(stateChange).toHaveBeenCalledWith(false);
 
-    // 再次开启并测试滚轮打断
+    // Re-enable and test wheel interruption
     orbit.start(wonder, pivot);
     expect(orbit.isOrbiting).toBe(true);
     viewer.domElement.emit("wheel");
@@ -247,14 +247,14 @@ describe("DroneOrbitController Unit Tests", () => {
     expect(tileset.maxTilesProcessed).toBe(250);
     expect(tileset.downloadQueue.maxJobs).toBe(25);
 
-    // 开启航拍：适度放宽 errorTarget 同时保留足够遍历深度与下载并发，防止背后远景瓦片饿死
+    // Enable orbit: relax errorTarget moderately while preserving traversal depth and download concurrency so distant tiles don't starve
     orbit.start(wonder, pivot);
     expect(tileset.errorTarget).toBe(5.5);
     expect(tileset.maxTilesProcessed).toBe(240);
     expect(tileset.downloadQueue.maxJobs).toBe(12);
     expect(tileset.lruCache.maxSize).toBe(6000);
 
-    // 退出航拍：恢复极清与初始并发
+    // Exit orbit: restore full crispness and initial concurrency
     orbit.stop();
     expect(tileset.errorTarget).toBe(1.0);
     expect(tileset.maxTilesProcessed).toBe(250);
@@ -267,14 +267,14 @@ describe("SolarController Deep Regression Tests", () => {
     const viewer = createMockViewer();
     const sc = new SolarController(viewer);
 
-    // 东经：悉尼歌剧院 (lon ~ 151.2153)
+    // East longitude: Sydney Opera House (lon ~ 151.2153)
     const sydney = WONDERS.find((w) => w.id === "sydney")!;
     sc.setWonder(sydney);
     sc.setPreset("dawn"); // 06:45
     expect(sc.getLocalSolarHour()).toBeCloseTo(6.75, 1);
     expect(formatSolarHour(sc.getLocalSolarHour())).toBe("06:45");
 
-    // 西经：金门大桥 (lon ~ -122.4783)
+    // West longitude: Golden Gate Bridge (lon ~ -122.4783)
     const gg = WONDERS.find((w) => w.id === "goldengate")!;
     sc.setWonder(gg);
     sc.setPreset("golden"); // 17:45
@@ -323,12 +323,12 @@ describe("SolarController Deep Regression Tests", () => {
     const timeChanged = vi.fn();
     const sc = new SolarController(viewer, timeChanged, (s) => states.push(s));
 
-    // 默认处于 realtime 模式，tick 应触发时间更新
+    // In default realtime mode, tick should trigger a time update
     timeChanged.mockClear();
     viewer.clock.emit("tick");
     expect(timeChanged).toHaveBeenCalledTimes(1);
 
-    // 切换到静止预设模式后，tick 不再触发
+    // After switching to a static preset mode, tick should no longer trigger updates
     sc.setPreset("noon");
     timeChanged.mockClear();
     viewer.clock.emit("tick");

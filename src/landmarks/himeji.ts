@@ -3,34 +3,34 @@ import { type SurfaceKit } from "../surfaces";
 import { box } from "./_shared";
 
 /**
- * 姬路城 · 白鹭城 (Himeji Castle - Authentic Architectural Fidelity)
- * 严格按照日本城郭古建筑学文献及实景照片（西之丸与备前丸双重视点）进行毫米级重构：
- * 
- * 破风体系（尖顶与波浪山墙）在各层各面的数量与排布真实律动：
- * 
- * 【南面 (正面 / 正南向视角)】从上至下：
- * - 五重（最上层望楼）：中央设 1 座精致【轩唐破风】(弧形起拱)，两侧设 5 扇连子长方窗
- * - 四重：屋面上左右对称配置 2 座独立的【千鸟破风】(两个三角形尖顶并列)
- * - 三重：中央配置 1 组罕见而雄伟的【比翼千鸟破风】(左右紧密连为一体的双峰连体尖顶)
- * - 二重：中央配置 1 座宏阔的【轩唐破风】，下方出挑纯白竖棂【出格子窗】与转角【石落】
- * 
- * 【西面 (侧面 / 西之丸视角)】从上至下：
- * - 五重：大入母屋造歇山屋顶三角形大山花，顶脊南北两端耸立展鳍金光【鯱瓦】
- * - 四重：中央设 1 座挺拔锐利的【千鸟破风】
- * - 三重：中央设 1 座跨两层的大型【千鸟破风】，白漆喰山花配深木梁枋、双联方窗与白雕悬鱼
- * - 二重：东西两侧横贯体量巨大的【大入母屋破风】，斜向穿透三重屋面
- * 
- * 【左翼小天守与防御连廊】：
- * - 西小天守：二重南立面设 1 座正面朝向镜头的挺拔【千鸟破风】；三重顶脊一对金鯱
- * - 渡橹长廊：屋面中央设 1 座小千鸟破风与连续狭间防御射孔
- * 
- * 【白鹭城美学特征】：
- * - 白目地隅棟：每重飞檐 4 道斜脊（隅棟）与大棟全部覆盖纯白灰泥勾缝垄瓦，檐底纯白漆喰
- * - 扇之勾配高石垣：近 15 米花岗岩石垣，底部平缓、近顶垂直倒拔如刃的抛物线扇形弧度
+ * Himeji Castle - White Heron Castle (Authentic Architectural Fidelity)
+ * Reconstructed from Japanese castle architecture references and photography (Nishinomaru & Bizenmaru views):
+ *
+ * Authentic gable (hafu) rhythm across tiers and elevations:
+ *
+ * [South Facade (Front / Due-South View)] top to bottom:
+ * - 5th tier (top watchtower): 1 refined central Nokikarahafu (curved bargeboard), flanked by 5 renji lattice windows
+ * - 4th tier: 2 symmetric independent Chidori-hafu (paired triangular dormer gables)
+ * - 3rd tier: 1 rare monumental central Hiyoku Chidori-hafu (conjoined twin-peak triangular gables)
+ * - 2nd tier: 1 broad central Nokikarahafu above projecting pure-white vertical-slat degoshi windows and corner ishi-otoshi
+ *
+ * [West Facade (Side / Nishinomaru View)] top to bottom:
+ * - 5th tier: Grand irimoya hip-and-gable triangular pediment crowned with twin golden Shachihoko at north/south ridge ends
+ * - 4th tier: 1 sharp central Chidori-hafu
+ * - 3rd tier: 1 large two-story-spanning central Chidori-hafu with white plaster pediment, dark timber beams, twin square windows, and carved white gegyo
+ * - 2nd tier: Massive east/west O-irimoya-hafu slicing diagonally through the 3rd-tier roof
+ *
+ * [Left-Wing Small Keeps & Connecting Turrets]:
+ * - Nishi-kotenshu (West Small Keep): 1 prominent south-facing Chidori-hafu on the 2nd tier; twin golden Shachihoko atop the 3rd tier
+ * - Wataru-yagura galleries: central small Chidori-hafu and continuous defensive sama embrasures
+ *
+ * [White Heron Aesthetic Hallmarks]:
+ * - Shira-meji sumimune: all 4 hip ridges and main ridges per tier coated in pure-white plaster mortar joints, with pure-white plastered eaves soffits
+ * - Ogi-no-kobai high stone ramparts: ~15m granite walls curving from a gentle base to a near-vertical razor-sharp parabolic fan slope
  */
 
 // ─────────────────────────────────────────────────────────────
-// 1. 程序化材质与纹理
+// 1. Procedural materials and textures
 // ─────────────────────────────────────────────────────────────
 
 function makeWarmStoneTexture(): THREE.CanvasTexture {
@@ -64,12 +64,12 @@ function makeWarmStoneTexture(): THREE.CanvasTexture {
       ctx.roundRect(x + 2, y + 2, stoneW - 4, rowH - 4, 3);
       ctx.fill();
 
-      // 深色石缝
+      // Dark stone mortar joints
       ctx.strokeStyle = "#322c24";
       ctx.lineWidth = 2.2;
       ctx.stroke();
 
-      // 上缘自然受光高光
+      // Natural sunlit highlight along upper stone edges
       ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
@@ -94,7 +94,7 @@ function makePlasterTexture(): THREE.CanvasTexture {
   canvas.height = size;
   const ctx = canvas.getContext("2d")!;
 
-  // 极细腻纯白消石灰底色
+  // Ultra-fine pure-white slaked-lime plaster base
   ctx.fillStyle = "#fcfdfe";
   ctx.fillRect(0, 0, size, size);
 
@@ -103,7 +103,7 @@ function makePlasterTexture(): THREE.CanvasTexture {
     ctx.fillRect(Math.random() * size, Math.random() * size, 2, 2);
   }
 
-  // 几何射孔（狭间）
+  // Geometric defensive embrasures (sama)
   const samas = [
     { x: 90, y: 150, type: "circle" },
     { x: 250, y: 150, type: "triangle" },
@@ -166,7 +166,7 @@ function makeKawaraTexture(): THREE.CanvasTexture {
     ctx.fillStyle = grad;
     ctx.fillRect(x + 1, 0, step - 2, size);
 
-    // 姬路城标志性的白灰泥勾缝（白目地漆喰）
+    // Himeji Castle signature white plaster tile-joint mortar (shira-meji shikkui)
     ctx.fillStyle = "rgba(248, 250, 252, 0.42)";
     ctx.fillRect(x + step * 0.4, 0, 1.8, size);
   }
@@ -188,7 +188,7 @@ function makeDegoshiTexture(): THREE.CanvasTexture {
   ctx.fillStyle = "#0d1117";
   ctx.fillRect(0, 0, w, h);
 
-  // 纯白消石灰竖向出格子窗棂条
+  // Pure-white slaked-lime vertical degoshi window mullions
   const bars = 16;
   const bw = w / bars;
   ctx.fillStyle = "#f8fafc";
@@ -206,11 +206,11 @@ function makeDegoshiTexture(): THREE.CanvasTexture {
 }
 
 // ─────────────────────────────────────────────────────────────
-// 2. 参数化构件生成器 (带白目地隅棟与起翘飞檐)
+// 2. Parametric component builders (with white-mortared hip ridges and upturned eaves)
 // ─────────────────────────────────────────────────────────────
 
 /**
- * 创建带有四道纯白斜脊（隅棟）与平缓反宇起翘的四坡飞檐屋顶
+ * Builds a four-sided hipped eaves roof with 4 pure-white hip ridges (sumimune) and gentle upward sori curvature
  */
 function createEavesRoof(
   width: number,
@@ -255,7 +255,7 @@ function createEavesRoof(
       const px = signX * (factorX * curHalfW);
       const pz = signZ * (factorZ * curHalfD);
 
-      // 自然下垂凹曲并四角起翘 (Sori Curve)
+      // Natural concave sag curving upward at the four corners (Sori Curve)
       let py = height * (1 - Math.pow(t, 0.88));
       const cornerWeight = Math.pow(factorX * factorZ, 2.2);
       py += 0.55 * cornerWeight;
@@ -287,7 +287,7 @@ function createEavesRoof(
   roofMesh.userData.keepUv = true;
   g.add(roofMesh);
 
-  // 四周纯白漆喰封檐板 (白漆喰総塗籠)
+  // Perimeter pure-white shikkui plaster fascia boards (shira-shikkui so-nurigome)
   const trimBoxS = new THREE.Mesh(new THREE.BoxGeometry(totalW + 0.25, 0.32, 0.38), whiteTrimMat);
   trimBoxS.position.set(0, 0.08, hd);
   g.add(trimBoxS);
@@ -304,13 +304,13 @@ function createEavesRoof(
   trimBoxW.position.set(-hw, 0.08, 0);
   g.add(trimBoxW);
 
-  // 檐底纯白漆喰衬板 (从下方仰视呈现纯白羽翼效果)
+  // Pure-white shikkui eaves soffit panel (pure-white heron-wing effect from below)
   const soffit = new THREE.Mesh(new THREE.PlaneGeometry(totalW * 0.96, totalD * 0.96), whiteTrimMat);
   soffit.rotation.x = Math.PI / 2;
   soffit.position.y = -0.05;
   g.add(soffit);
 
-  // 顶脊纯白大棟 (Main Ridge)
+  // Pure-white main ridge (Omune)
   if (ridgeW > 0.4) {
     const ridgeCrest = new THREE.Mesh(new THREE.BoxGeometry(ridgeW + 0.4, 0.5, 0.55), whiteTrimMat);
     ridgeCrest.position.set(0, height + 0.18, 0);
@@ -321,7 +321,7 @@ function createEavesRoof(
     g.add(ridgeCrest);
   }
 
-  // 姬路城标志性美学：四道纯白斜脊（隅棟 Sumimune）
+  // Himeji Castle signature aesthetic: four pure-white hip ridges (Sumimune)
   const topCorners = [
     new THREE.Vector3(-hrw, height + 0.12, -hrd),
     new THREE.Vector3(hrw, height + 0.12, -hrd),
@@ -352,7 +352,7 @@ function createEavesRoof(
 }
 
 /**
- * 创建标准三角形千鸟破风 (Chidori-hafu)
+ * Builds a standard triangular Chidori-hafu gable
  */
 function createChidoriGable(
   width: number,
@@ -380,12 +380,12 @@ function createChidoriGable(
   sR.position.set(hw / 2, height / 2, depth / 2);
   g.add(sR);
 
-  // 顶脊白线
+  // White ridge line
   const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, depth + 0.1), whiteTrimMat);
   ridge.position.set(0, height + 0.1, depth / 2);
   g.add(ridge);
 
-  // 人字破风板纯白外缘
+  // Pure-white outer bargeboard edges
   const trimL = new THREE.Mesh(new THREE.BoxGeometry(slopeL, 0.26, 0.24), whiteTrimMat);
   trimL.rotation.set(0, 0, angle);
   trimL.position.set(-hw / 2, height / 2, depth + 0.06);
@@ -396,7 +396,7 @@ function createChidoriGable(
   trimR.position.set(hw / 2, height / 2, depth + 0.06);
   g.add(trimR);
 
-  // 三角形山花白漆喰底板
+  // Triangular white-plaster pediment backing
   const shape = new THREE.Shape();
   shape.moveTo(-hw + 0.1, 0);
   shape.lineTo(hw - 0.1, 0);
@@ -406,12 +406,12 @@ function createChidoriGable(
   tympanum.position.z = depth - 0.05;
   g.add(tympanum);
 
-  // 山花内深色木穿枋柱
+  // Dark timber tie-beams and king post inside the pediment
   const post = new THREE.Mesh(new THREE.BoxGeometry(0.25, height * 0.85, 0.1), woodMat);
   post.position.set(0, height * 0.45, depth);
   g.add(post);
 
-  // 悬鱼雕花 (Gegyo)
+  // Carved pendant ornament (Gegyo)
   const gegyo = new THREE.Mesh(new THREE.BoxGeometry(0.42, height * 0.58, 0.14), whiteTrimMat);
   gegyo.position.set(0, height * 0.52, depth + 0.12);
   g.add(gegyo);
@@ -420,8 +420,8 @@ function createChidoriGable(
 }
 
 /**
- * 创建比翼千鸟破风 (Hiyoku Chidori-hafu - 双峰相连比翼尖顶)
- * 姬路城南面第 3 重最具辨识度的双联破风结构
+ * Builds a Hiyoku Chidori-hafu (conjoined twin-peak triangular gables)
+ * Himeji Castle's most recognizable twin-gable composition on the 3rd tier south facade
  */
 function createHiyokuChidoriGable(
   totalWidth: number,
@@ -445,7 +445,7 @@ function createHiyokuChidoriGable(
   rightGable.position.set(rightX, 0, 0);
   g.add(rightGable);
 
-  // 双峰中央相接山谷处的纯白漆喰过渡板
+  // Pure-white shikkui transition plate in the valley joining the twin peaks
   const valley = new THREE.Mesh(new THREE.BoxGeometry(0.5, height * 0.6, depth), whiteTrimMat);
   valley.position.set(0, height * 0.3, depth / 2);
   g.add(valley);
@@ -454,7 +454,7 @@ function createHiyokuChidoriGable(
 }
 
 /**
- * 创建波浪起拱唐破风 (Kara-hafu)
+ * Builds an undulating curved Kara-hafu gable
  */
 function createKaraGable(
   width: number,
@@ -486,17 +486,17 @@ function createKaraGable(
   roof.userData.isTile = true;
   g.add(roof);
 
-  // 正面纯白漆喰饰线
+  // Front pure-white shikkui trim molding
   const frontTrim = new THREE.Mesh(new THREE.ShapeGeometry(shape), whiteTrimMat);
   frontTrim.position.z = depth + 0.14;
   g.add(frontTrim);
 
-  // 纯白山花底板
+  // Pure-white pediment backing
   const backFill = new THREE.Mesh(new THREE.ShapeGeometry(shape), whiteTrimMat);
   backFill.position.z = depth - 0.02;
   g.add(backFill);
 
-  // 垂舌悬鱼
+  // Pendant gegyo ornament
   const pendant = new THREE.Mesh(new THREE.BoxGeometry(0.36, rise * 0.65, 0.16), woodMat);
   pendant.position.set(0, rise * 0.4, depth + 0.16);
   g.add(pendant);
@@ -505,7 +505,7 @@ function createKaraGable(
 }
 
 /**
- * 创建一对金光【鯱瓦】(Golden Shachihoko)
+ * Builds a pair of golden Shachihoko roof ornaments
  */
 function createShachihoko(scale = 1.0, mat: THREE.Material): THREE.Group {
   const g = new THREE.Group();
@@ -527,7 +527,7 @@ function createShachihoko(scale = 1.0, mat: THREE.Material): THREE.Group {
   head.position.set(0, 0.25 * scale, -0.22 * scale);
   g.add(head);
 
-  // 向上翘立的波浪鱼背鳍
+  // Upturned scalloped dorsal fin
   const fin = new THREE.Mesh(new THREE.BoxGeometry(0.09 * scale, 0.75 * scale, 0.5 * scale), mat);
   fin.rotation.x = 0.4;
   fin.position.set(0, 2.1 * scale, -0.3 * scale);
@@ -537,14 +537,14 @@ function createShachihoko(scale = 1.0, mat: THREE.Material): THREE.Group {
 }
 
 /**
- * 创建日本黑松 (Japanese Black Pine)
+ * Builds a Japanese Black Pine
  */
 function createJapanesePine(height: number): THREE.Group {
   const g = new THREE.Group();
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3d3126, roughness: 0.95 });
   const needleMat = new THREE.MeshStandardMaterial({ color: 0x1d331f, roughness: 0.88 });
 
-  // 苍劲弯曲主干
+  // Gnarled curved trunk
   const trunkCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 0, 0),
     new THREE.Vector3(0.4, height * 0.35, 0.2),
@@ -554,7 +554,7 @@ function createJapanesePine(height: number): THREE.Group {
   const trunk = new THREE.Mesh(new THREE.TubeGeometry(trunkCurve, 12, 0.42, 7, false), trunkMat);
   g.add(trunk);
 
-  // 伞状层叠松针云团 (Cloud-pruned needle pads)
+  // Tiered cloud-pruned needle pads
   const clouds = [
     { x: 0.8, y: height * 0.55, z: 0.5, r: 2.2 },
     { x: -0.9, y: height * 0.72, z: -0.4, r: 2.0 },
@@ -572,14 +572,14 @@ function createJapanesePine(height: number): THREE.Group {
 }
 
 // ─────────────────────────────────────────────────────────────
-// 3. 姬路城核心建筑群装配
+// 3. Himeji Castle core complex assembly
 // ─────────────────────────────────────────────────────────────
 
 export function createHimeji(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
   root.name = "himeji";
 
-  // 材质库
+  // Material library
   const stoneTex = makeWarmStoneTexture();
   const stoneMatDay = new THREE.MeshStandardMaterial({
     color: 0xbfb6a6,
@@ -673,19 +673,19 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   }
 
   // ═════════════════════════════════════════════════════════════
-  // A. 扇之勾配高石垣与前沿台地 (Soaring Curved Ishigaki Ramparts)
-  // 严格对照实景连立式天守群平面图（modelHeading = 180°：+X=东, -X=西, +Z=南, -Z=北）：
-  // - 东南角 (+X, +Z)：大天守 (Daitenshu)
-  // - 西南角 (-X, +Z)：西小天守 (Nishi-kotenshu)
-  // - 西北角 (-X, -Z)：乾小天守 (Inui-kotenshu，三座小天守中规模最大)
-  // - 东北角 (+X, -Z)：东小天守 (Higashi-kotenshu，位于大天守正北)
-  // - 四座渡橹（イ・ロ・ハ・ニの渡櫓）围合成封闭「ロ」字形中庭与台所橹
+  // A. Soaring curved Ogi-no-kobai Ishigaki ramparts and forecourt terraces
+  // Matches authentic linked-keep compound plan (modelHeading = 180 deg: +X=East, -X=West, +Z=South, -Z=North):
+  // - SE corner (+X, +Z): Daitenshu (Great Keep)
+  // - SW corner (-X, +Z): Nishi-kotenshu (West Small Keep)
+  // - NW corner (-X, -Z): Inui-kotenshu (Northwest Small Keep, largest of the three small keeps)
+  // - NE corner (+X, -Z): Higashi-kotenshu (East Small Keep, directly north of the Great Keep)
+  // - Four connecting galleries (I, Ro, Ha, Ni-no-Wataruyagura) enclosing a square courtyard plus the Daidokoro-yagura kitchen turret
   // ═════════════════════════════════════════════════════════════
   const ishigakiGroup = new THREE.Group();
   const tiers = 8;
   const tierH = 15.0 / tiers;
 
-  // 辅助：构造扇之勾配抛物线反曲石垣台基
+  // Helper: builds a parabolically curved ogi-no-kobai stone rampart plinth
   let bastionIdx = 0;
   const addCurvedBastion = (cx: number, cz: number, topW: number, topD: number, flareMax: number) => {
     const yEps = (bastionIdx++) * 0.02;
@@ -697,22 +697,22 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
     }
   };
 
-  // 1. 大天守主台基（东南角 x = +10, z = +10）
+  // 1. Great Keep main rampart plinth (SE corner x = +10, z = +10)
   addCurvedBastion(10, 10, 27.5, 22.5, 5.4);
-  // 2. 西小天守与ニの渡櫓南翼石垣（西南角 x = -19, z = +11 及南连廊）
+  // 2. West Small Keep & Ni-no-Wataruyagura south-wing rampart (SW corner x = -19, z = +11 & south gallery)
   addCurvedBastion(-19, 11, 14.5, 13.5, 4.2);
   addCurvedBastion(-7.5, 10.5, 14.0, 9.0, 3.6);
-  // 3. 乾小天守与ハの渡櫓西翼石垣（西北角 x = -21, z = -12 及西连廊）
+  // 3. Northwest Small Keep & Ha-no-Wataruyagura west-wing rampart (NW corner x = -21, z = -12 & west gallery)
   addCurvedBastion(-21, -12, 16.5, 15.0, 4.6);
   addCurvedBastion(-19.5, -0.5, 10.0, 15.0, 3.8);
-  // 4. 东小天守与イ・ロの渡櫓北/东翼石垣（东北角 x = +15.5, z = -15.5 及北/东连廊）
+  // 4. East Small Keep & I/Ro-no-Wataruyagura north/east rampart (NE corner x = +15.5, z = -15.5 & north/east galleries)
   addCurvedBastion(15.5, -15.5, 14.5, 13.0, 4.2);
   addCurvedBastion(-2.5, -15.5, 28.0, 10.5, 3.8);
   addCurvedBastion(16.0, -4.5, 10.0, 15.0, 3.8);
-  // 5. 四合中庭实心基座台地（填实「ロ」字形内院地面至 y = 15.0m，铺装石面）
+  // 5. Enclosed inner courtyard solid podium (fills courtyard ground to y = 15.0m with stone paving)
   regS(box(ishigakiGroup, stoneMatDay, 28, 14.94, 24, -1, 0, -2));
 
-  // 6. 前沿备前丸与水之门梯级石垣台地（南/西南侧错落石墙与防御矮墙）
+  // 6. Front Bizenmaru & Mizunomon stepped stone rampart terraces (staggered south/SW retaining walls & parapets)
   regS(box(ishigakiGroup, stoneMatDay, 42, 7.2, 13, 2, 0, 25));
   regS(box(ishigakiGroup, stoneMatDay, 24, 10.2, 11, -12, 0, 20));
   regP(box(ishigakiGroup, plasterMatDay, 16, 2.5, 0.9, -12, 10.2, 24.5));
@@ -721,7 +721,7 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   gateRoof.userData.isTile = true;
   ishigakiGroup.add(gateRoof);
 
-  // 台基周遭苍翠日本黑松林
+  // Lush Japanese black pine groves surrounding the ramparts
   const pineCoords = [
     [-28, 0, 24], [-18, 0, 31], [-2, 0, 33], [16, 0, 31], [28, 0, 22], [-30, 0, -4],
   ];
@@ -734,12 +734,12 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   root.add(ishigakiGroup);
 
   // ═════════════════════════════════════════════════════════════
-  // B. 大天守 (Daitenshu - Great Keep，位于东南角 x = +10, z = +10)
+  // B. Daitenshu (Great Keep, SE corner x = +10, z = +10)
   // ═════════════════════════════════════════════════════════════
   const daitenshu = new THREE.Group();
   daitenshu.position.set(10, 15.0, 10);
 
-  // ── 第 1 层 (一阶, y = 0 ~ 6.0m): 基底白壁与转角【石落】 ──
+  // -- Tier 1 (y = 0 ~ 6.0m): white plaster base walls and corner ishi-otoshi stone-drop chutes --
   const t1W = 22.0;
   const t1D = 18.0;
   const t1H = 6.0;
@@ -756,7 +756,7 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   roof1.position.y = t1H;
   daitenshu.add(roof1);
 
-  // ── 第 2 层 (二阶, y = 6.0 ~ 11.5m): 南面轩唐破风与出格子窗；西面大入母屋破风 ──
+  // -- Tier 2 (y = 6.0 ~ 11.5m): south Nokikarahafu & degoshi windows; west O-irimoya-hafu --
   const t2W = 18.4;
   const t2D = 15.2;
   const t2H = 5.5;
@@ -778,7 +778,7 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   roof2.position.y = t2Y + t2H;
   daitenshu.add(roof2);
 
-  // ── 第 3 层 (三阶, y = 11.5 ~ 17.0m): 南面【比翼千鸟破风】；西面【大千鸟破风】 ──
+  // -- Tier 3 (y = 11.5 ~ 17.0m): south Hiyoku Chidori-hafu; west large Chidori-hafu --
   const t3W = 15.2;
   const t3D = 12.8;
   const t3H = 5.5;
@@ -802,7 +802,7 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   roof3.position.y = t3Y + t3H;
   daitenshu.add(roof3);
 
-  // ── 第 4 层 (四阶, y = 17.0 ~ 22.2m): 南面【2座并列千鸟破风】；西面【1座千鸟破风】 ──
+  // -- Tier 4 (y = 17.0 ~ 22.2m): south paired Chidori-hafu; west single Chidori-hafu --
   const t4W = 12.6;
   const t4D = 10.4;
   const t4H = 5.2;
@@ -830,7 +830,7 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   roof4.position.y = t4Y + t4H;
   daitenshu.add(roof4);
 
-  // ── 第 5 层 (顶层望楼, y = 22.2 ~ 30.0m): 南面【轩唐破风】；东西【入母屋山花】与【金鯱】 ──
+  // -- Tier 5 (top watchtower, y = 22.2 ~ 30.0m): south Nokikarahafu; east/west irimoya pediments & golden Shachihoko --
   const t5W = 9.6;
   const t5D = 7.8;
   const t5H = 4.6;
@@ -877,12 +877,12 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   root.add(daitenshu);
 
   // ═════════════════════════════════════════════════════════════
-  // C. 三座小天守（西・乾・东）与四座连廊渡橹（イ・ロ・ハ・ニ）+ 台所橹
-  // 完整还原姬路城世界独一无二的「四合连立式天守群」闭环结构
+  // C. Three Small Keeps (Nishi, Inui, Higashi) + Four Connecting Galleries (I, Ro, Ha, Ni) + Daidokoro-yagura
+  // Reconstructs Himeji Castle's unique closed-loop linked-keep complex (Renritsu-shiki Tenshugun)
   // ═════════════════════════════════════════════════════════════
   const linkedComplex = new THREE.Group();
 
-  // 辅助：构造三重小天守（支持东西脊或南北脊、指定朝向破风与金鯱）
+  // Helper: builds a 3-tier small keep (supports E-W or N-S ridge, directional gables, and golden Shachihoko)
   const createSmallKeep = (opts: {
     x: number;
     z: number;
@@ -901,13 +901,13 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
     const keep = new THREE.Group();
     keep.position.set(opts.x, 15.0, opts.z);
 
-    // 1 层
+    // Tier 1
     regP(box(keep, plasterMatDay, opts.w1, opts.h1, opts.d1, 0, 0, 0));
     const r1 = createEavesRoof(opts.w1, opts.d1, 1.85, 1.45, opts.w1 * 0.38, opts.d1 * 0.1, tileMatDay, whiteTrimMat);
     r1.position.y = opts.h1;
     keep.add(r1);
 
-    // 2 层
+    // Tier 2
     const w2 = opts.w1 * 0.79;
     const d2 = opts.d1 * 0.79;
     regP(box(keep, plasterMatDay, w2, opts.h2, d2, 0, opts.h1, 0));
@@ -944,12 +944,12 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
     r2.position.y = opts.h1 + opts.h2;
     keep.add(r2);
 
-    // 3 层顶楼与顶脊金鯱
+    // Tier 3 top watchtower and ridge golden Shachihoko
     const w3 = opts.w1 * 0.60;
     const d3 = opts.d1 * 0.60;
     const y3 = opts.h1 + opts.h2;
     regP(box(keep, plasterMatDay, w3, opts.h3, d3, 0, y3, 0));
-    // 顶层花头窗/连子窗
+    // Top-tier cusped kato-mado / renji lattice windows
     for (const sx of [-w3 * 0.26, 0, w3 * 0.26]) {
       regW(box(keep, windowMatDay, 0.9, 1.3, 0.18, sx, y3 + opts.h3 * 0.38, d3 / 2 + 0.06));
       regW(box(keep, windowMatDay, 0.9, 1.3, 0.18, sx, y3 + opts.h3 * 0.38, -d3 / 2 - 0.06));
@@ -991,7 +991,7 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
     linkedComplex.add(keep);
   };
 
-  // 辅助：构造二重全封闭防御渡橹连廊（支持东西走向或南北走向）
+  // Helper: builds a 2-tier enclosed defensive Wataru-yagura gallery (E-W or N-S orientation)
   const addWatariCorridor = (opts: {
     x: number;
     z: number;
@@ -1003,7 +1003,7 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   }) => {
     regP(box(linkedComplex, plasterMatDay, opts.w, opts.h, opts.d, opts.x, 15.0, opts.z));
 
-    // 防御连子窗
+    // Defensive renji lattice windows
     if (opts.alongZ) {
       const count = Math.max(2, Math.floor(opts.d / 3.2));
       for (let i = 0; i < count; i++) {
@@ -1044,7 +1044,7 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
     }
   };
 
-  // 1. 西小天守 (Nishi-kotenshu · 西南角 x = -19, z = +11，紧邻大天守西侧)
+  // 1. Nishi-kotenshu (West Small Keep, SW corner x = -19, z = +11, directly west of Great Keep)
   createSmallKeep({
     x: -19,
     z: 11,
@@ -1058,7 +1058,7 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
     karaWest: true,
   });
 
-  // 2. 乾小天守 (Inui-kotenshu · 西北角 x = -21, z = -12，三座小天守中最高大雄伟)
+  // 2. Inui-kotenshu (Northwest Small Keep, NW corner x = -21, z = -12, tallest of the three small keeps)
   createSmallKeep({
     x: -21,
     z: -12,
@@ -1073,7 +1073,7 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
     gableNorth: true,
   });
 
-  // 3. 东小天守 (Higashi-kotenshu · 东北角 x = +15.5, z = -15.5，位于大天守正北侧)
+  // 3. Higashi-kotenshu (East Small Keep, NE corner x = +15.5, z = -15.5, directly north of Great Keep)
   createSmallKeep({
     x: 15.5,
     z: -15.5,
@@ -1087,23 +1087,23 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
     gableEast: true,
   });
 
-  // 4. ニの渡櫓（南侧连廊：连接西小天守 ↔ 大天守）
+  // 4. Ni-no-Wataruyagura (south gallery: links Nishi-kotenshu <-> Daitenshu)
   addWatariCorridor({ x: -7.5, z: 10.5, w: 13.0, d: 5.6, h: 5.4, alongZ: false, gableDir: "S" });
-  // 5. ハの渡櫓（西侧连廊：连接西小天守 ↔ 乾小天守）
+  // 5. Ha-no-Wataruyagura (west gallery: links Nishi-kotenshu <-> Inui-kotenshu)
   addWatariCorridor({ x: -19.5, z: -0.5, w: 5.8, d: 14.0, h: 5.8, alongZ: true, gableDir: "W" });
-  // 6. ロの渡櫓（北侧大长廊：连接乾小天守 ↔ 东小天守）
+  // 6. Ro-no-Wataruyagura (north grand gallery: links Inui-kotenshu <-> Higashi-kotenshu)
   addWatariCorridor({ x: -2.5, z: -15.5, w: 27.5, d: 6.2, h: 6.0, alongZ: false, gableDir: "N" });
-  // 7. イの渡櫓（东侧连廊：连接大天守 ↔ 东小天守）
+  // 7. I-no-Wataruyagura (east gallery: links Daitenshu <-> Higashi-kotenshu)
   addWatariCorridor({ x: 16.0, z: -4.5, w: 5.8, d: 14.5, h: 5.6, alongZ: true, gableDir: "E" });
-  // 8. 台所橹（内院西侧附属厨房橹，贴合ロの渡櫓与ハの渡櫓内角，还原实景平面图）
+  // 8. Daidokoro-yagura (kitchen turret tucked into the inner NW corner of Ro and Ha galleries)
   addWatariCorridor({ x: -10.5, z: -7.0, w: 7.4, d: 10.5, h: 4.8, alongZ: true });
 
   root.add(linkedComplex);
 
   // ═════════════════════════════════════════════════════════════
-  // D. 白鹭光照增强与夜间投光照明系统
+  // D. White Heron ambient brightness boost and nighttime floodlighting system
   // ═════════════════════════════════════════════════════════════
-  // 日间漫反射环境补光
+  // Daytime diffuse ambient fill light
   const sunBounceLight = new THREE.HemisphereLight(0xfffdfa, 0x8d8476, 0.65);
   root.add(sunBounceLight);
 
@@ -1119,7 +1119,7 @@ export function createHimeji(_kit: SurfaceKit): THREE.Group {
   spotTop.position.set(6, 52, 1);
   root.add(spotTop);
 
-  // 检视模式与夜间窗光响应接口
+  // Inspection mode and nighttime window-glow handler
   root.userData.hasInspection = true;
   root.userData.setNightMode = (night: boolean) => {
     for (const m of swappablePlaster) m.material = night ? plasterMatNight : plasterMatDay;

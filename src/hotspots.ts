@@ -4,13 +4,13 @@ export interface Hotspot {
   nameZh: string;
   nameEn: string;
   category: "建筑奇观" | "考古之谜" | "历史传奇" | "工程智慧" | "隐秘空间" | "军事奇迹";
-  /** 位于对应景点 3D Group 局部空间内的坐标 (米) */
+  /** Coordinates in the landmark 3D Group's local space (meters) */
   position: [number, number, number];
-  /** 镜头特写观察时的目标相机偏移距离 (米) */
+  /** Target camera offset distance for close-up inspection (meters) */
   focusDistance: number;
-  /** 特写相机的建议航向角度偏移 (度) */
+  /** Suggested heading offset for the close-up camera (degrees) */
   focusHeading?: number;
-  /** 特写相机的建议俯仰角度偏移 (度) */
+  /** Suggested pitch offset for the close-up camera (degrees) */
   focusPitch?: number;
   summary: string;
   description: string;

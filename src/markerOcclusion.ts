@@ -46,7 +46,7 @@ export function initLandmarkMarkers(
         normal,
       });
     } catch {
-      // 容错后备：按标准 WGS84 椭球计算坐标
+      // Fallback: compute coordinates on the standard WGS84 ellipsoid
       const phi = (w.latitude * Math.PI) / 180;
       const theta = (w.longitude * Math.PI) / 180;
       const r = 6378137 + (w.labelHeight ?? 0);
@@ -79,14 +79,14 @@ export interface MarkerOcclusionUpdateOptions {
   selectedId: string | null;
   activeCategory: string;
   setEntityVisibility: (id: string, visible: boolean) => void;
-  /** 可选：动态调整地标标签屏幕像素偏移 [dx, dy]（+dx 向右，+dy 向上，默认 [0, 8]） */
+  /** Optional: dynamically adjust landmark label screen pixel offset [dx, dy] (+dx right, +dy up; default [0, 8]) */
   setEntityPixelOffset?: (id: string, dx: number, dy: number) => void;
   rightOcclusionWidth?: number;
-  /** 当前帧时间戳（毫秒），用于太空/中空视角下同城聚合标签的自动轮播切换 */
+  /** Current frame timestamp (ms) used for auto-cycling clustered same-city labels in space/high-altitude view */
   nowMs?: number;
-  /** 当指针悬停在地标标签上时暂停聚合轮播，避免点击瞬间标签跳走 */
+  /** Pause cluster cycling while pointer hovers a landmark label so it doesn't jump away mid-click */
   pauseClusterCycle?: boolean;
-  /** 聚合标签轮播间隔（毫秒），默认 3200ms */
+  /** Cluster label cycling interval (ms), default 3200ms */
   clusterCycleIntervalMs?: number;
 }
 
@@ -120,7 +120,7 @@ const DEFAULT_OFFSET_X = 0;
 const DEFAULT_OFFSET_Y = 8;
 const DEFAULT_CLUSTER_CYCLE_MS = 3200;
 
-/** 近景同城重叠加标签错位避让候选偏移 [dx, dy]（+dy 为屏幕向上） */
+/** Candidate stagger offsets [dx, dy] (+dy screen up) to avoid overlapping same-city labels up close */
 const LOCAL_STAGGER_OFFSETS: ReadonlyArray<readonly [number, number]> = [
   [0, 8],
   [0, 48],
@@ -143,20 +143,20 @@ const _visibleBoxes: VisibleMarkerScreenBox[] = [];
 const _sortedMarkers: LandmarkMarkerInfo[] = [];
 const _candidates: ProjectedCandidate[] = [];
 
-// 悬停暂停时的轮播步进冻结状态
+// Frozen cycling step state while paused on hover
 let _frozenCycleStep = 0;
 let _lastActiveStep = 0;
 
 /**
- * 返回最近一帧通过遮挡与剔除测试的可见地标标签屏幕包围盒列表
+ * Return screen-space bounding boxes of visible landmark labels that passed occlusion and culling in the latest frame.
  */
 export function getVisibleMarkerBoxes(): readonly VisibleMarkerScreenBox[] {
   return _visibleBoxes;
 }
 
 /**
- * 基于当前帧可见地标标签做 2D 屏幕点击/悬停命中检测（仅检测可见标签，绝不误点背面或隐藏标签）
- * 若有多个可见标签覆盖同一点击点，优先返回非当前地标且距离点击点最近的标签
+ * Perform 2D screen click/hover hit testing against currently visible landmark labels only (never hits back-facing or hidden labels).
+ * When multiple visible labels cover the click point, prefer a non-active landmark closest to the click.
  */
 export function hitTestVisibleMarker(
   screenX: number,
@@ -213,7 +213,7 @@ function pushVisibleBox(
   offsetX: number,
   offsetY: number,
 ): void {
-  // anchor: "bottom", pixelOffset: [offsetX, offsetY]（+offsetY 为屏幕向上，DOM Y 向下）
+  // anchor: "bottom", pixelOffset: [offsetX, offsetY] (+offsetY is screen up, DOM Y is down)
   const hitW = estimateMarkerLabelWidth(marker, 52);
   const hitH = 38;
   const anchorX = screenX + offsetX;
@@ -230,7 +230,7 @@ function pushVisibleBox(
 }
 
 /**
- * 计算地表背面地平线剔除、太空视角同城聚合轮播与近景防重叠错位排布
+ * Compute back-face horizon culling, space-view same-city cluster cycling, and close-up anti-overlap staggering.
  */
 export function updateMarkerOcclusion(options: MarkerOcclusionUpdateOptions): void {
   const {
@@ -258,11 +258,11 @@ export function updateMarkerOcclusion(options: MarkerOcclusionUpdateOptions): vo
   } else {
     _camDir.set(0, 0, 1);
   }
-  // 当相机距离地心大于 9500km 时认定为太空概览；距离地心大于 6450km（离地 > ~70km，含飞行中）即启用聚合防碰撞
+  // Distance from Earth center > 9500 km = space overview; > 6450 km (> ~70 km altitude, incl. in-flight) enables cluster collision avoidance
   const isSpaceOrGlobalView = camDistToEarth > 9500000;
   const shouldCheckCollision = camDistToEarth > 6450000;
 
-  // 维护太空/中空视角下同城聚合标签的轮播步进（悬停时冻结，避免点击前跳走）
+  // Advance same-city cluster label cycling step in space/high-altitude view (frozen on hover so labels don't jump before click)
   const interval = Math.max(500, clusterCycleIntervalMs);
   if (pauseClusterCycle) {
     _frozenCycleStep = _lastActiveStep;
@@ -276,7 +276,7 @@ export function updateMarkerOcclusion(options: MarkerOcclusionUpdateOptions): vo
   _visibleBoxes.length = 0;
   _candidates.length = 0;
 
-  // 优先级排序：选中的地标排最前，其次为当前分类，最后按索引顺序
+  // Priority order: active landmark first, then active category, then list index
   _sortedMarkers.length = 0;
   for (let i = 0; i < markers.length; i++) {
     _sortedMarkers.push(markers[i]);
@@ -291,7 +291,7 @@ export function updateMarkerOcclusion(options: MarkerOcclusionUpdateOptions): vo
     return a.index - b.index;
   });
 
-  // 阶段 1：分类过滤、背面地平线剔除、视锥裁剪与右侧面板遮挡过滤
+  // Phase 1: category filter, back-face horizon culling, frustum clipping, and right-panel occlusion filter
   for (const marker of _sortedMarkers) {
     if (activeCategory !== "all" && marker.category !== activeCategory && marker.id !== selectedId) {
       setEntityVisibility(marker.id, false);
@@ -304,7 +304,7 @@ export function updateMarkerOcclusion(options: MarkerOcclusionUpdateOptions): vo
       _tempDir.divideScalar(distToCam);
     }
 
-    // 近地同城/都市圈视角下（~160 km 局部地平圈内），豁免背面地平线剔除，防止仰望超高层地标被误杀
+    // Exempt back-face horizon culling within ~160 km local metro range so looking up at supertall landmarks isn't falsely culled
     const isNearLocalHorizon = !isSpaceOrGlobalView && marker.normal.dot(_camDir) >= 0.99968;
 
     const horizonThreshold = isSpaceOrGlobalView ? 0.18 : -0.04;
@@ -340,14 +340,14 @@ export function updateMarkerOcclusion(options: MarkerOcclusionUpdateOptions): vo
     _candidates.push({ marker, screenX, screenY, boxW, boxH });
   }
 
-  // 阶段 2A：太空/高空视角（离地 > 70km）—— 对重叠的邻近地标簇执行自动轮播切换，避免永久隐藏同城地标
+  // Phase 2A: Space/high-altitude view (> 70 km altitude) -- auto-cycle overlapping neighbor clusters so same-city landmarks aren't permanently hidden
   if (shouldCheckCollision) {
     const n = _candidates.length;
     const visited = new Uint8Array(n);
 
     for (let i = 0; i < n; i++) {
       if (visited[i]) continue;
-      // BFS 找出互相碰撞的邻近地标簇（例如迪拜 3 地标、巴黎 3 地标、伦敦 2 地标、纽约 2 地标）
+      // Use BFS to group colliding nearby landmarks into clusters (e.g. Dubai 3, Paris 3, London 2, New York 2)
       const clusterIndices: number[] = [i];
       visited[i] = 1;
       for (let q = 0; q < clusterIndices.length; q++) {
@@ -362,10 +362,10 @@ export function updateMarkerOcclusion(options: MarkerOcclusionUpdateOptions): vo
         }
       }
 
-      // 簇内按稳定序号排序，确保轮播顺序始终一致
+      // Sort cluster members by stable index for consistent cycling order
       clusterIndices.sort((ia, ib) => _candidates[ia].marker.index - _candidates[ib].marker.index);
 
-      // 若当前选中的地标在簇内则优先固定展示它；否则按时间步进轮播展示簇内每个地标
+      // Pin the active landmark if it belongs to the cluster; otherwise cycle through members on the timer
       let winnerIdx = clusterIndices[0];
       const selectedPos = clusterIndices.findIndex((idx) => _candidates[idx].marker.id === selectedId);
       if (selectedPos >= 0) {
@@ -388,7 +388,7 @@ export function updateMarkerOcclusion(options: MarkerOcclusionUpdateOptions): vo
     return;
   }
 
-  // 阶段 2B：近景/同城视角（离地 <= 70km）—— 全部邻近地标保持可见，若屏幕标签重叠则自动错位避让
+  // Phase 2B: Close-up/metro view (<= 70 km altitude) -- keep all nearby landmarks visible and stagger overlapping screen labels
   for (let i = 0; i < _candidates.length; i++) {
     const cand = _candidates[i];
     let chosenDx = DEFAULT_OFFSET_X;

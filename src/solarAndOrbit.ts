@@ -18,24 +18,24 @@ export interface SolarState {
 }
 
 export const SOLAR_PRESET_HOURS: Record<Exclude<SolarPreset, "realtime">, number> = {
-  dawn: 6.75,     // 晨曦：日出后约半小时，低角度暖金晨光横扫地平线（春分太阳高度角约 +7.5°）
-  noon: 12.0,     // 正午：阳光当空，建筑明暗分明
-  golden: 17.75,  // 黄金时刻：斜阳夕照，暖橙与长影
-  night: 22.5,    // 静谧夜景：深邃星空与宁静轮廓
+  dawn: 6.75,     // Dawn: ~30 min after sunrise, low warm golden rays across the horizon (equinox solar elevation ~ +7.5 deg)
+  noon: 12.0,     // Noon: high sun with crisp architectural light and shadow
+  golden: 17.75,  // Golden hour: low afternoon sun with warm orange glow and long shadows
+  night: 22.5,    // Tranquil night: deep starry sky and calm silhouettes
 };
 
-/** 固定春分日作为非实时模式的太阳赤纬基准，保障南北高纬极地地标也能正常呈现昼夜光影 */
+/** Fixed spring equinox date as solar declination reference in non-realtime mode so polar landmarks still show normal day/night lighting */
 const EQUINOX_UTC_MS = Date.UTC(2026, 2, 21, 0, 0, 0, 0);
 
 /**
- * 计算指定 UTC 日期与经纬度下的真实太阳高度角（度）。
- * 综合考虑全年太阳赤纬（冬夏昼夜长短差异，如东京 12 月 16:28 日落、北极冬季极夜），
- * 使建筑夜景灯光、极光特效与 Tellux 真实天文天空保持严格一致。
+ * Compute true solar elevation angle (degrees) for a given UTC date and lat/lon.
+ * Accounts for seasonal solar declination (e.g. Tokyo Dec 16:28 sunset, Arctic polar night),
+ * keeping architectural night lighting, aurora effects, and Tellux's astronomical sky strictly in sync.
  */
 export function computeSolarElevationDeg(date: Date, latitude: number, longitude: number): number {
   const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 1, 0, 0, 0, 0);
   const dayOfYear = (date.getTime() - startOfYear) / 86_400_000 + 1;
-  // 太阳赤纬角（弧度）与均时差（Equation of Time，分钟，消除冬夏 ±16 分钟真太阳时偏差）
+  // Solar declination (radians) and Equation of Time (minutes, correcting +/-16 min seasonal solar-time offset)
   const decRad = THREE.MathUtils.degToRad(-23.44 * Math.cos(((2 * Math.PI) / 365) * (dayOfYear + 10)));
   const bRad = ((2 * Math.PI) / 365) * (dayOfYear - 81);
   const eotMinutes = 9.87 * Math.sin(2 * bRad) - 7.53 * Math.cos(bRad) - 1.5 * Math.sin(bRad);
@@ -52,9 +52,9 @@ export function computeSolarElevationDeg(date: Date, latitude: number, longitude
 }
 
 /**
- * 计算晨昏/黄金时刻暮光补光权重（0 ~ 1）：
- * 当太阳高度角位于 -7° ~ +11° 区间时（日出晨曦、日落黄金时刻与民用暮光），
- * Tellux 在关闭后处理大气后直射光衰减较陡，需补充暖橙暮光避免黄昏发黑。
+ * Compute dawn/golden-hour twilight fill weight (0..1):
+ * Between -7 deg and +11 deg solar elevation (sunrise, golden hour, civil twilight),
+ * Tellux's direct light drops steeply without post-processing atmosphere, so warm orange fill prevents overly dark dusk.
  */
 export function computeTwilightFactor(elevDeg: number): number {
   if (!Number.isFinite(elevDeg) || elevDeg <= -7 || elevDeg >= 11) return 0;
@@ -66,10 +66,10 @@ export function computeTwilightFactor(elevDeg: number): number {
   return t * t * (3 - 2 * t);
 }
 
-/** 根据真实太阳高度角与当地太阳时划分白昼 / 晨曦 / 黄昏暮光 / 深夜 */
+/** Classify lighting phase into day / dawn / dusk twilight / deep night from true solar elevation and local solar time */
 /**
- * 计算深夜冷银蓝星月光权重（0 ~ 1）：
- * 太阳高度角低于 +1° 时开始渐入，低于 -8° 达到全额月光，为无人工泛光的暗夜遗址与高原提供立体剪影。
+ * Compute deep-night cool silver-blue moonlight/starlight weight (0..1):
+ * Fades in below +1 deg solar elevation and reaches full strength below -8 deg, giving unlit ruins and highlands crisp nocturnal relief.
  */
 export function computeNightFactor(elevDeg: number): number {
   if (!Number.isFinite(elevDeg) || elevDeg >= 1) return 0;
@@ -89,9 +89,9 @@ export function computeSolarPhase(elevDeg: number, localHour: number): SolarPhas
 }
 
 /**
- * 判定当地是否进入夜间照明状态：
- * - 若传入经纬度与日期，按真实天文太阳高度角（< 2.0° 即进入黄昏暮光/日落后）精确判定；
- * - 否则回退至春分经验阈值 (19:30 ~ 次日 05:30)。
+ * Determine whether local night lighting should be active:
+ * - When lat/lon and date are provided, use true astronomical solar elevation (< 2.0 deg = dusk/post-sunset);
+ * - Otherwise fall back to the equinox heuristic (19:30 to 05:30).
  */
 export function isNightHour(hour: number, date?: Date, latitude?: number, longitude?: number): boolean {
   if (date && Number.isFinite(latitude) && Number.isFinite(longitude)) {
@@ -102,7 +102,7 @@ export function isNightHour(hour: number, date?: Date, latitude?: number, longit
   return wrapped >= 19.5 || wrapped < 5.5;
 }
 
-/** 将太阳小时安全格式化为 HH:MM（自动规整越界、负数与 NaN，按分钟四舍五入避免 05:59 回跳） */
+/** Safely format solar hours as HH:MM (normalizes out-of-range, negative, and NaN values; rounds to nearest minute to avoid 05:59 jitter) */
 export function formatSolarHour(hour: number): string {
   if (!Number.isFinite(hour)) return "12:00";
   const wrapped = ((hour % 24) + 24) % 24;
@@ -137,7 +137,7 @@ export class SolarController {
     this.onTimeChanged = onTimeChanged;
     this.onStateChange = onStateChange;
 
-    // 挂载晨昏暖冷平衡补光 + 深夜冷银蓝月光/星光系统（避免黄昏全屏染橙，并为暗夜遗址提供月光立体剪影）
+    // Attach balanced twilight fill + deep-night cool silver-blue moonlight/starlight rig (avoids orange-tinted dusk and gives dark ruins moonlight relief)
     const rawScene = (viewer.scene as unknown as { raw?: THREE.Scene } | undefined)?.raw;
     if (rawScene && typeof rawScene.add === "function") {
       this.twilightFillLight = new THREE.HemisphereLight(0xffcfa3, 0x2f4668, 0);
@@ -163,10 +163,10 @@ export class SolarController {
       }
     }
 
-    // 默认开启现实实时光影，真实映射全球各地当前昼夜晨昏
+    // Default to real-time solar lighting reflecting live day/night conditions worldwide
     this.setRealtime();
 
-    // 监听时钟 tick，若处于延时摄影或实时追踪状态，同步更新滑块、预设、夜景状态与时间显示
+    // Listen to clock ticks to sync slider, preset, night state, and time readout during timelapse or realtime tracking
     this.handleClockTick = () => {
       if (this.isTimelapseRunning || this.isRealtime) {
         this.emitUpdate(this.getLocalSolarHour());
@@ -199,8 +199,8 @@ export class SolarController {
   }
 
   /**
-   * 计算目标地标在 ECEF 世界坐标系中的精确天顶法向量 up（优先调用 Tellux cartographicToMatrix4，
-   * 绝不依赖切地标瞬间尚未飞抵的旧相机位置 camPos，彻底修复跨半球/预设夜景月光错位问题）
+   * Compute the target landmark's exact zenith normal `up` in ECEF world space (preferring Tellux cartographicToMatrix4,
+   * never relying on the stale pre-flight camPos, fixing cross-hemisphere/preset moonlight misalignment).
    */
   private computeWonderZenithUp(): THREE.Vector3 | null {
     if (this.currentWonder) {
@@ -215,7 +215,7 @@ export class SolarController {
           const pos = new THREE.Vector3().setFromMatrixPosition(surfaceMat);
           if (pos.lengthSq() > 1) return pos.normalize();
         } catch {
-          // 回退至标准球面法向量
+          // Fall back to standard spherical normal
         }
       }
       const lat = THREE.MathUtils.degToRad(this.currentWonder.latitude);
@@ -242,7 +242,7 @@ export class SolarController {
     }
     if (this.nightSkyLight) {
       this.nightSkyLight.intensity = nightF * 0.34;
-      // 将夜空半球光天顶方向严格对齐当前地标法向量（彻底修复南半球地标天空/地面光倒置）
+      // Align night hemisphere light zenith strictly to the landmark's surface normal (fixes inverted sky/ground lighting in Southern Hemisphere)
       if (up) this.nightSkyLight.position.copy(up);
     }
     if (up) {
@@ -250,7 +250,7 @@ export class SolarController {
       const east = new THREE.Vector3().crossVectors(ref, up).normalize();
       const north = new THREE.Vector3().crossVectors(up, east).normalize();
       if (this.lunarKeyLight) {
-        // 冷银蓝月光主光：以目标地标东北偏上约 43° 侧高角照射，塑造清晰月光银边与立体阴影
+        // Cool silver-blue moonlight key light: ~43 deg high-side NE angle for crisp silver rims and dimensional shadows
         this.lunarKeyLight.intensity = nightF * 0.88;
         this.lunarKeyLight.position
           .copy(up)
@@ -261,7 +261,7 @@ export class SolarController {
           .multiplyScalar(1e7);
       }
       if (this.lunarRimLight) {
-        // 对侧低角度冷蓝星光轮廓补光：柔和勾勒暗面剪影，避免无人工泛光的古迹死黑
+        // Opposite low-angle cool blue starlight rim fill: softly outlines shadow sides so unlit monuments aren't pitch black
         this.lunarRimLight.intensity = nightF * 0.28;
         this.lunarRimLight.position
           .copy(up)
@@ -282,7 +282,7 @@ export class SolarController {
       } | undefined
     )?.atmosphere?.fallbackAmbientLight;
     if (fallback && typeof fallback.intensity === "number") {
-      // 深夜保持克制的 0.08 兜底光，由冷月光主光与星光补光主导古迹明暗层次
+      // Keep a restrained 0.08 ambient floor at deep night so key moonlight and starlight rim drive tonal depth
       fallback.intensity = Math.max(0.08, 0.35 - nightF * 0.27 + twilight * 0.14);
     }
   }
@@ -341,7 +341,7 @@ export class SolarController {
       this.setPreset(overridePreset);
       return;
     }
-    // 保持用户已选时间状态（实时 / 预设 / 自定义滑块小时），切地标不再强行重置回正午
+    // Preserve the user's selected time mode (realtime / preset / custom slider hour) instead of resetting to noon on landmark switch
     if (this.isRealtime) {
       this.setRealtime();
     } else if (this.activePreset && this.activePreset !== "realtime") {
@@ -384,7 +384,7 @@ export class SolarController {
 
     const date = new Date(EQUINOX_UTC_MS);
     const lon = this.currentWonder?.longitude ?? 0;
-    // 经度与时差：经度每 15° 为 1 小时
+    // Longitude time offset: 15 deg per hour
     const offsetHours = lon / 15.0;
     const utcHour = (clampedLocal - offsetHours + 48) % 24;
 
@@ -413,7 +413,7 @@ export class SolarController {
     if (this.isTimelapseRunning) {
       this.isRealtime = false;
       this.activePreset = undefined;
-      this.viewer.clock.multiplier = 1800; // 1秒 = 30分钟，48秒完成一日
+      this.viewer.clock.multiplier = 1800; // 1s = 30 min, full 24h cycle in 48s
       this.viewer.clock.shouldAnimate = true;
     } else {
       this.viewer.clock.shouldAnimate = false;
@@ -470,7 +470,7 @@ export class DroneOrbitController {
   private isOrbitingState = false;
   private currentWonder: Wonder | null = null;
   private pivotPos: THREE.Vector3 = new THREE.Vector3();
-  private speedDegPerSec = 8.0; // 黄金电影级航拍速率（一圈约 45 秒，流畅舒适）
+  private speedDegPerSec = 8.0; // Cinematic aerial orbit speed (~45s per full revolution, smooth and comfortable)
   private onStateChange?: (isOrbiting: boolean) => void;
   private _smoothedDt = 0.016;
 
@@ -488,7 +488,7 @@ export class DroneOrbitController {
     this.viewer = viewer;
     this.onStateChange = onStateChange;
 
-    // 当用户在画布上手动交互（指针按下、滚轮滑动、移动端触控）时，即刻平滑交出控制权并退出航拍
+    // Immediately yield control and exit aerial orbit upon manual canvas interaction (pointer down, wheel, or touch)
     const dom = (viewer as any).domElement ?? viewer.renderer?.raw?.domElement;
     if (dom && typeof dom.addEventListener === "function") {
       const handleUserGesture = () => {
@@ -511,7 +511,7 @@ export class DroneOrbitController {
     this.syncPivot();
     this.ensureSafeAerialElevation(wonder);
     this.onStateChange?.(true);
-    // 接管相机矩阵更新，避免 Tellux 原生控制器惯性把机位拉低贴近水面
+    // Take over camera matrix updates so native Tellux inertia doesn't drag the camera down toward the water
     if (this.viewer.controls) {
       this.viewer.controls.enabled = false;
     }
@@ -603,7 +603,7 @@ export class DroneOrbitController {
         ctrl.pivotMesh?.position.copy(this.pivotPos);
       }
     } catch {
-      // 忽略非致命同步异常
+      // Ignore non-fatal sync exceptions
     }
   }
 
@@ -611,7 +611,7 @@ export class DroneOrbitController {
     if (!this.isOrbitingState || !this.currentWonder) return;
 
     const camera = this.viewer.camera.raw;
-    // 动态滤波平滑（EMA filter）：过滤偶发 GC 或单帧纹理上传卡顿，限制最大步长杜绝镜头突兀“瞬移”
+    // Dynamic EMA smoothing: filters occasional GC or texture-upload hitches and caps max step to prevent sudden camera jumps
     const clampedDelta = Math.min(deltaTime, 0.04);
     this._smoothedDt = this._smoothedDt * 0.82 + clampedDelta * 0.18;
     const deltaAngleRad = THREE.MathUtils.degToRad(this.speedDegPerSec * this._smoothedDt);
@@ -636,7 +636,7 @@ export class DroneOrbitController {
     });
     const ctrl = rawControls.raw ?? rawControls;
 
-    // 始终通过严格空间四元数沿当地椭球表面法线旋转相机，彻底避免原生控制器压低机位贴水面
+    // Rotate the camera strictly via a spatial quaternion around the local ellipsoid normal so native controls never dip toward the surface
     if (typeof ctrl?.getUpDirection === "function") {
       ctrl.getUpDirection(this.pivotPos, this._up);
     } else {
@@ -655,7 +655,7 @@ export class DroneOrbitController {
     camera.matrixWorld.decompose(camera.position, camera.quaternion, this._scale);
     camera.updateMatrixWorld(true);
 
-    // 同步刷新控制器锚点并清空冲突惯性，确保用户随时接管时画面丝滑无跳跃
+    // Sync controller pivot and clear conflicting inertia for a seamless handoff whenever the user takes over
     if (ctrl) {
       if (ctrl.pivotPoint) {
         ctrl.pivotPoint.copy(this.pivotPos);

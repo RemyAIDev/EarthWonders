@@ -54,7 +54,7 @@ function makeSvalbardConcreteTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-/** 程序化生成「永久回响」镜面不锈钢与极光折射棱镜艺术立面贴图（日景银蓝晶面 + 夜景青碧极光） */
+/** Procedurally generates the 'Perpetual Repercussion' mirrored stainless-steel and aurora prism facade texture (silver-blue facets by day, cyan-teal aurora glow by night). */
 function makePerpetualRepercussionTexture(isNight: boolean): THREE.CanvasTexture {
   const w = 512;
   const h = 512;
@@ -76,7 +76,7 @@ function makePerpetualRepercussionTexture(isNight: boolean): THREE.CanvasTexture
   const nightPalette = ["#22d3ee", "#34d399", "#38bdf8", "#a5f3fc", "#0ea5e9", "#6ee7b7", "#e0f2fe", "#06b6d4"];
   const pal = isNight ? nightPalette : dayPalette;
 
-  // 绘制高密度错落三角棱镜晶面（还原 Dyveke Sanne 标志性不锈钢反射艺术装置）
+  // Draw dense staggered triangular prism facets (Dyveke Sanne's reflective stainless-steel artwork)
   const cols = 10;
   const rows = 10;
   const cw = w / cols;
@@ -116,7 +116,7 @@ function makePerpetualRepercussionTexture(isNight: boolean): THREE.CanvasTexture
   return tex;
 }
 
-/** 程序化生成入口中段横向波纹金属百叶格栅贴图（对应实景门上方横向金属通风百叶） */
+/** Procedurally generates horizontal corrugated metal louver grille texture above the entrance doors. */
 function makeCorrugatedLouverTexture(): THREE.CanvasTexture {
   const w = 256;
   const h = 256;
@@ -140,7 +140,7 @@ function makeCorrugatedLouverTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-/** 构造带方向与外径的金属斜撑杆（用于入口钢桁架人行栈桥） */
+/** Builds an oriented cylindrical steel strut for the entrance truss footbridge. */
 function addTrussBar(
   parent: THREE.Object3D,
   mat: THREE.Material,
@@ -159,7 +159,7 @@ function addTrussBar(
   parent.add(mesh);
 }
 
-// --- 17. 斯瓦尔巴全球种子库 (Svalbard Global Seed Vault) 标志性斜面楔形入口精修版 ---
+// --- 17. Svalbard Global Seed Vault (refined sloped wedge entrance edition) ---
 export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
   const group = new THREE.Group();
   group.name = "SvalbardSeedVault";
@@ -169,7 +169,7 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
   const artNightTex = makePerpetualRepercussionTexture(true);
   const louverTex = makeCorrugatedLouverTexture();
 
-  // 洁白极地积雪山坡材质（日间明亮洁白，夜间归零保持自然暗雪质感）
+  // Bright Arctic snow slope material (crisp white by day, zero emissive at night for natural dark snow)
   const snowMat = new THREE.MeshStandardMaterial({
     color: 0xf4f8fc,
     roughness: 0.86,
@@ -191,7 +191,7 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
     emissiveIntensity: 0.10,
   });
 
-  // 「永久回响」多面镜面不锈钢与极光棱镜艺术立面材质（日景银蓝闪烁、夜景青碧极光发光）
+  // 'Perpetual Repercussion' faceted stainless-steel & prism art facade (silver-blue shimmer by day, teal aurora glow at night)
   const prismMatDay = new THREE.MeshStandardMaterial({
     map: artDayTex,
     color: 0xffffff,
@@ -217,7 +217,7 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
     metalness: 0.55,
   });
 
-  // 1. 标志性破雪而出斜面混凝土楔形入口棱柱（高耸醒目：宽 6.2 m，前高 14.5 m -> 后高 4.2 m，纵深 38 m）
+  // 1. Iconic sloped concrete wedge portal emerging from the snow (width 6.2 m, front height 14.5 m -> rear 4.2 m, depth 38 m)
   const portalW = 6.2;
   const halfW = portalW / 2;
   const frontZ = 16.0;
@@ -257,12 +257,12 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
   const rightFlank = new THREE.Mesh(rightFlankGeo, concreteMat);
   group.add(rightFlank);
 
-  // 内部混凝土实心封箱（防止侧视角透空）
+  // Solid inner concrete core preventing see-through gaps from side angles
   const coreBox = new THREE.Mesh(new THREE.BoxGeometry(portalW - wallThick * 1.8, rearH + 2.5, lengthZ - 4), concreteMat);
   coreBox.position.set(0, (rearH + 2.5) / 2, midZ - 1.5);
   group.add(coreBox);
 
-  // 顶部倾斜混凝土结构顶板 + 两侧收边
+  // Sloped concrete roof slab and side fascia
   const roofSlabGeo = new THREE.BoxGeometry(portalW, 0.55, slopeLen);
   roofSlabGeo.rotateX(-slopeAngle);
   const roofSlab = new THREE.Mesh(roofSlabGeo, concreteMat);
@@ -278,7 +278,7 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
   rightTrim.position.set(halfW - wallThick / 2, midY + 0.32, midZ);
   group.add(leftTrim, rightTrim);
 
-  // 2. 「永久回响」极光棱镜艺术立面（覆盖前立面上半部 8.4~14.3 m + 整个倾斜屋面 + 立体三角晶簇）
+  // 2. 'Perpetual Repercussion' prism artwork covering upper front facade (8.4–14.3 m), full sloped roof, and 3D triangular crystal clusters
   const artRoofGeo = new THREE.BoxGeometry(portalW - 0.55, 0.38, slopeLen - 0.6);
   artRoofGeo.rotateX(-slopeAngle);
   const artRoof = new THREE.Mesh(artRoofGeo, prismMatDay);
@@ -292,7 +292,7 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
   const frontTiltAngle = Math.atan2(frontZ - frontTopZ, frontH);
   const frontZAtY = (y: number) => frontZ - (y / frontH) * (frontZ - frontTopZ);
 
-  // 2a. 前立面上半部「永久回响」发光艺术晶面面板（y = 8.4 ~ 14.3 m）
+  // 2a. Upper front facade luminous prism panel (y = 8.4–14.3 m)
   const facadeArtH = frontH - louverTopY - 0.15;
   const facadeArtGeo = new THREE.BoxGeometry(portalW - wallThick * 1.6, facadeArtH, 0.42);
   facadeArtGeo.rotateX(-frontTiltAngle);
@@ -303,7 +303,7 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
   facadeArt.userData.keepUv = true;
   group.add(facadeArt);
 
-  // 前立面与屋面立体凸起三角镜面棱镜晶簇（还原实景闪烁的立体不锈钢三角片）
+  // Raised 3D triangular stainless-steel mirror prism clusters on front facade and roof
   const shardMatDay = new THREE.MeshStandardMaterial({
     color: 0xe0f2fe,
     roughness: 0.14,
@@ -337,7 +337,7 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
     group.add(shard);
   }
 
-  // 2b. 前立面中段横向波纹金属百叶格栅（y = 4.2 ~ 8.4 m，严格对应实景照）
+  // 2b. Mid-front horizontal corrugated metal louver grille (y = 4.2–8.4 m)
   const louverH = louverTopY - doorH;
   const louverGeo = new THREE.BoxGeometry(portalW - wallThick * 1.7, louverH, 0.35);
   louverGeo.rotateX(-frontTiltAngle);
@@ -347,7 +347,7 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
   louverPanel.userData.keepUv = true;
   group.add(louverPanel);
 
-  // 3. 深入式拉丝不锈钢双开气密防爆大门（y = 0 ~ 4.2 m，还原实景银白拉丝不锈钢质感）
+  // 3. Recessed brushed stainless-steel double blast doors (y = 0–4.2 m)
   const alcoveW = portalW - wallThick * 2;
   const doorMat = new THREE.MeshStandardMaterial({
     color: 0xcbd5e1,
@@ -358,7 +358,7 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
   door.position.set(0, doorH / 2, frontZ - 0.85);
   group.add(door);
 
-  // 中缝垂直门线与暖白入口安全照明灯
+  // Center door seam and warm-white entrance safety light
   const seamMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
   const seam = new THREE.Mesh(new THREE.BoxGeometry(0.10, doorH - 0.15, 0.42), seamMat);
   seam.position.set(0, doorH / 2, frontZ - 0.85);
@@ -377,7 +377,7 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
     group.add(lamp);
   }
 
-  // 4. 标志性短小精悍的钢格栅三角桁架入口人行栈桥（长 9.5 m，彻底替代原先冗长碍眼的 42 m 黑平板）
+  // 4. Compact steel-grate triangular-truss entrance footbridge (length 9.5 m)
   const bridgeLen = 9.5;
   const bridgeW = 3.6;
   const bridgeZ0 = frontZ - 0.4;
@@ -390,15 +390,15 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
   bridgeDeck.userData.skipLines = true;
   group.add(bridgeDeck);
 
-  // 两侧标志性三角锯齿银白钢桁架护栏（严格对应实景照片前景中的三角桁架小桥！）
+  // Signature sawtooth silver-steel triangular truss guardrails on both sides
   const trussPanels = 3;
   const trussH = 1.55;
   for (const side of [-1, 1]) {
     const sx = side * (bridgeW / 2 - 0.12);
-    // 底部与顶部纵梁
+    // Bottom and top chord rails
     addTrussBar(group, trussSteelMat, new THREE.Vector3(sx, 0.32, bridgeZ0), new THREE.Vector3(sx, 0.32, bridgeZ1), 0.12);
     addTrussBar(group, trussSteelMat, new THREE.Vector3(sx, 0.32 + trussH, bridgeZ0 + 1.4), new THREE.Vector3(sx, 0.32 + trussH, bridgeZ1 - 1.4), 0.12);
-    // 锯齿状三角斜腹杆
+    // Sawtooth diagonal web struts
     for (let k = 0; k < trussPanels; k++) {
       const zA = bridgeZ0 + (k / trussPanels) * bridgeLen;
       const zB = bridgeZ0 + ((k + 1) / trussPanels) * bridgeLen;
@@ -408,7 +408,7 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // 5. 柏拉图山（Platåberget）洁白北极雪坡地貌（紧贴契形建筑后半段与两侧，破雪而出感强烈）
+  // 5. Platåberget Arctic snow-slope terrain hugging the rear and flanks of the wedge portal
   const mountainWidth = 116;
   const mountainDepth = 128;
   const segsX = 44;
@@ -422,7 +422,7 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
   for (let i = 0; i < pos.count; i++) {
     v.fromBufferAttribute(pos, i);
     const x = v.x;
-    const worldZ = v.z - 22.0; // 覆盖 +42 到 -86
+    const worldZ = v.z - 22.0; // Spans z = +42 to -86
 
     const isBoundary =
       Math.abs(x) > mountainWidth / 2 - 0.3 ||
@@ -468,7 +468,7 @@ export function createSvalbardSeedVault(_kit: SurfaceKit): THREE.Group {
   mountainSnowMesh.userData.skipLines = true;
   group.add(mountainSnowMesh);
 
-  // 少量自然出露的北极深色玄武岩碎石
+  // Sparse exposed dark Arctic basalt scree
   for (const side of [-1, 1]) {
     for (let r = 0; r < 4; r++) {
       const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(1.1 + (r % 2) * 0.45, 1), rockMat);

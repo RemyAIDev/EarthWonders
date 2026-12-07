@@ -44,7 +44,7 @@
     <div id="app">
       <div id="viewer"></div>
 
-      <!-- 地球冷启动载入平滑过渡提示 -->
+      <!-- Smooth cold-start globe loading overlay -->
       <div id="earth-loader" class="earth-loader" aria-live="polite">
         <div class="earth-spinner"></div>
         <div class="earth-loader-text" data-i18n="loader.text">Loading 3D Earth satellite tiles and landmark materials…</div>
@@ -85,7 +85,7 @@
 
       <button id="btn-mobile-list" class="mobile-floating-pill" type="button" data-i18n="panel.mobileList" data-i18n-title="panel.mobileListTitle">📜 Landmarks</button>
 
-      <!-- 独立视口 3D 罗盘仪 (Compass Gizmo) -->
+      <!-- Standalone viewport 3D compass gizmo -->
       <aside id="viewport-controls" class="viewport-controls visible">
         <button id="compass-gizmo" class="compass-gizmo" type="button" data-i18n-title="compass.title">
           <div class="compass-dial" id="compass-dial">
@@ -136,10 +136,10 @@
         </section>
       </article>
 
-      <!-- 3D 构件交互热点图层 -->
+      <!-- 3D interactive landmark hotspot layer -->
       <div id="hotspot-layer" class="hotspot-layer" data-i18n-aria-label="hotspot.layerAria"></div>
 
-      <!-- 建筑解构与文化知识卡片 -->
+      <!-- Architectural breakdown and cultural knowledge card -->
       <aside id="hotspot-card" class="hotspot-card hidden" role="dialog" aria-labelledby="hotspot-card-title">
         <button class="hotspot-card-close" type="button" data-i18n-aria-label="hotspot.close">✕</button>
         <div class="hotspot-card-header">
@@ -158,7 +158,7 @@
         </div>
       </aside>
 
-      <!-- 浮动光影与航拍控制台 (Solar & Orbit Dock) -->
+      <!-- Floating solar & aerial orbit dock -->
       <nav id="solar-dock" class="solar-dock" data-i18n-aria-label="dock.aria">
         <div class="solar-presets">
           <button id="btn-solar-realtime" class="solar-preset-btn active" type="button" data-preset="realtime" data-i18n-title="dock.realtimeTitle">
@@ -194,7 +194,7 @@
           <span class="orbit-text" data-i18n="dock.orbitStart">Orbit</span>
         </button>
         <div class="solar-dock-divider camera-dock-divider hidden" id="dock-camera-divider"></div>
-        <!-- 视口机位构图预设 (Landmark Camera Presets) -->
+        <!-- Viewport camera composition presets -->
         <div class="dock-camera-presets hidden" id="dock-camera-presets" data-i18n-aria-label="dock.cameraAria">
           <button id="dock-preset-golden" class="solar-preset-btn active" type="button" data-i18n-title="dock.camGoldenTitle">
             <span class="icon">📐</span>

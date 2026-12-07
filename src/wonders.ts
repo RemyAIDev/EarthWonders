@@ -11,17 +11,17 @@ export type Wonder = {
   color: string
   longitude: number
   latitude: number
-  /** 相机到目标的距离（米）。Camera-to-target distance in meters. */
+  /** Camera-to-target distance in meters. */
   flyDistance: number
   flyHeading: number
   flyPitch: number
   flyDuration: number
   labelHeight: number
-  /** 飞向目标时看向的海拔高度（米）。 */
+  /** Target look-at altitude in meters during flight. */
   lookHeight?: number
-  /** 模型底座相对海平面的高度（米），用于山顶等高海拔遗址。 */
+  /** Model base elevation above sea level in meters (for mountaintop and high-altitude sites). */
   modelHeight?: number
-  /** 模型朝向（度）。缺省 0 表示当地北。 */
+  /** Model heading in degrees (defaults to 0 = local north). */
   modelHeading?: number
   blurb: string
   specs?: Record<string, string>
@@ -38,8 +38,8 @@ export const CATEGORIES = [
 ] as const;
 
 /**
- * 新世界七大奇迹（2007）+ 吉萨大金字塔（荣誉成员）+ 现代工程巨构与摩天都市地标。
- * 坐标为各遗址核心点的公开近似值，示意用。
+ * New7Wonders of the World (2007) + Great Pyramid of Giza (honorary) + modern megastructures and urban icons.
+ * Coordinates are public approximate center points for each site.
  */
 export const WONDERS: Wonder[] = [
   {

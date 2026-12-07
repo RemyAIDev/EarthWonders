@@ -59,7 +59,7 @@ describe("LandmarkManager Proximity Visibility & Night Sync", () => {
     manager.landmarkGroups.set("eiffel", eiffel);
     manager.landmarkGroups.set("triomphe", triomphe);
 
-    // 全局开启夜景 -> 相邻地标同步点亮，重复调用去抖不重复遍历
+    // Enable global night mode -> adjacent landmarks light up in sync; duplicate calls are debounced without re-traversing
     manager.setAllNightMode(true);
     manager.setAllNightMode(true);
     expect(eiffelSpy).toHaveBeenCalledTimes(1);
@@ -67,13 +67,13 @@ describe("LandmarkManager Proximity Visibility & Night Sync", () => {
     expect(triompheSpy).toHaveBeenCalledTimes(1);
     expect(triompheSpy).toHaveBeenCalledWith(true);
 
-    // 若新地标尚未加载时处于夜景状态，异步加载完毕后自动同步夜景照明
+    // If a new landmark loads asynchronously while night mode is active, auto-sync night lighting upon load
     const fastWonder = WONDERS.find((w) => w.id === "fast")!;
     const loadedFast = await manager.loadLandmark(fastWonder);
     expect(loadedFast).toBeDefined();
     expect(loadedFast?.userData.__nightModeState).toBe(true);
 
-    // 全局切回白昼 -> 所有已加载地标（含同城相邻地标）恢复日间材质
+    // Switch back to daytime -> all loaded landmarks (including same-city neighbors) restore daytime materials
     manager.setAllNightMode(false);
     expect(eiffelSpy).toHaveBeenLastCalledWith(false);
     expect(triompheSpy).toHaveBeenLastCalledWith(false);

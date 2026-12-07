@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { type SurfaceKit } from "../surfaces";
 import { box, cyl } from "./_shared";
 
-/** 合批矩形结构几何累加器（用于内壁 3D 深凹窗格肋网与顶棚井字梁，减少 Draw Call 并保留锐利轮廓） */
+/** Batched rectangular geometry accumulator (for recessed inner 3D window grid ribs and coffered ceiling beams, reducing draw calls while preserving crisp edges) */
 class BoxBatchAccumulator {
   private positions: number[] = [];
   private normals: number[] = [];
@@ -91,14 +91,14 @@ function makeGrandeArcheWindowTexture(
   c.height = h;
   const g = c.getContext("2d")!;
 
-  // 日间内壁与侧立面玻璃采用明亮银蓝浅灰，贴合实景日照漫反射质感
+  // Bright silver-blue light grey for daytime inner and side facade glass, matching sunlit diffuse reflections
   g.fillStyle = isNight ? "#121a29" : dayTint;
   g.fillRect(0, 0, w, h);
 
   const floorH = h / floors;
   const colW = w / cols;
 
-  // 深夜巴黎商务区办公套间伪随机组团亮灯（约 24% 亮灯率，彻底告别 75% 惨白灯箱感）
+  // Pseudo-random clusters of lit late-night Paris business-district office suites (~24% occupancy, avoiding a harsh 75% lightbox look)
   const litSuite: number[][] = Array.from({ length: floors }, () => Array(cols).fill(0));
   if (isNight) {
     let seed = floors * 911 + cols * 353 + 17;
@@ -111,7 +111,7 @@ function makeGrandeArcheWindowTexture(
       for (let gp = 0; gp < groups; gp++) {
         const start = Math.floor(rand() * cols);
         const span = 2 + Math.floor(rand() * 3);
-        const tone = rand() < 0.58 ? 1 : rand() < 0.85 ? 2 : 3; // 1:暖白 2:柔金 3:冷白办公
+        const tone = rand() < 0.58 ? 1 : rand() < 0.85 ? 2 : 3; // 1: warm white, 2: soft gold, 3: cool white office
         for (let k = 0; k < span; k++) {
           litSuite[f][(start + k) % cols] = tone;
         }
@@ -178,7 +178,7 @@ function makeCarraraMarbleTexture(): THREE.CanvasTexture {
   g.bezierCurveTo(420, 520, 710, 890, 1024, 750);
   g.stroke();
 
-  // 标志性卡拉拉白大理石方格预制板缝
+  // Iconic Carrara white marble precast square panel joints
   const panels = 16;
   const step = w / panels;
   g.strokeStyle = "rgba(148, 163, 184, 0.42)";
@@ -202,7 +202,7 @@ function makeCarraraMarbleTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-// 45° 倒角巨门几何体（门框两侧斜坡直抵前庭地面 y = baseY，不再悬空支架）
+// 45-degree chamfered grand arch geometry (side slopes meet the forecourt ground y = baseY directly, no floating supports)
 function createChamferPortalGeometry(
   voidW: number = 70.0,
   innerTopY: number = 88.0,
@@ -274,7 +274,7 @@ function makeCloudCanopyTexture(): THREE.CanvasTexture {
   c.height = h;
   const g = c.getContext("2d")!;
 
-  // 特氟龙涂层玻璃纤维白膜底色
+  // Teflon-coated fiberglass white membrane base color
   g.fillStyle = "#f9fafb";
   g.fillRect(0, 0, w, h);
 
@@ -283,7 +283,7 @@ function makeCloudCanopyTexture(): THREE.CanvasTexture {
   const cw = w / cols;
   const ch = h / rows;
 
-  // 实景标志性菱形交叉接缝与索网筋线
+  // Signature diamond cross-seams and cable-net rib lines
   g.strokeStyle = "rgba(100, 116, 139, 0.42)";
   g.lineWidth = 2.0;
   for (let i = 0; i <= cols; i++) {
@@ -311,7 +311,7 @@ function makeCloudCanopyTexture(): THREE.CanvasTexture {
       g.lineTo(x0, y0 + ch);
       g.stroke();
 
-      // 帆面圆孔透光环纹（对应内部俯视照片上的阵列圆环孔位）
+      // Circular translucent aperture rings on the canopy (matching interior top-down view)
       const cx = x0 + cw * 0.5;
       const cy = y0 + ch * 0.5;
       const r = Math.min(cw, ch) * 0.16;
@@ -335,9 +335,10 @@ function makeCloudCanopyTexture(): THREE.CanvasTexture {
 }
 
 /**
- * 构建实景双翼式「云朵」张拉膜单翼几何体 (Two-Sheet Sculpted Canopy Wing for Les Nuages)
- * 仅由前后（东西向）两大块双曲对称白膜组成：中央留出标志性叶形开缝俯瞰入口大厅，
- * 内沿高昂提拉至中央与侧翼索点，外沿以四连弧扇形向广场舒展垂落。
+ * Builds one wing of the two-sheet sculpted "Les Nuages" tensile membrane canopy.
+ * Consists of two symmetric hyperbolic white sheets (front/back, east-west) leaving a central
+ * leaf-shaped opening overlooking the entrance hall, pulled high along inner cable points and
+ * draping outward in four scalloped arcs toward the plaza.
  */
 function createWingCanopyGeometry(
   zSign: 1 | -1,
@@ -350,23 +351,23 @@ function createWingCanopyGeometry(
   const indices: number[] = [];
 
   function evalWing(u: number, v: number): THREE.Vector3 {
-    // u in [-1, 1] 沿南北宽度分布，v in [0, 1] 由中央开缝(v=0)向外缘(v=1)展开
+    // u in [-1, 1] along north-south width; v in [0, 1] from central opening (v=0) to outer edge (v=1)
     const absU = Math.abs(u);
     const x = u * halfSpanX * (0.94 + 0.06 * v);
 
-    // 内侧边缘 zInner(u)：中心 u=0 处对称张开 ±9.5m 叶形天井，u≈±0.26 处收尖成双主峰，外翼微掠
+    // Inner edge zInner(u): symmetric +-9.5m leaf-shaped oculus at u=0, tapering to twin peaks near u~=+-0.26 with swept outer wings
     const diamondEye = 8.2 * Math.exp(-Math.pow(u / 0.24, 2));
     const flankSweep = 5.2 * Math.pow(absU, 2.0);
     const zInner = 1.4 + diamondEye + flankSweep;
 
-    // 外侧边缘 zOuter(u)：沿横跨方向呈 4 连张拉扇贝凹弧
+    // Outer edge zOuter(u): 4 scalloped tensile concave arcs across the span
     const scallop = Math.abs(Math.sin(u * Math.PI * 2.0));
     const zOuter = 27.5 - 3.6 * scallop - 2.4 * absU * absU;
 
     const absZ = zInner + v * (zOuter - zInner);
     const z = zSign * absZ;
 
-    // 紧绷斜拉折翼轮廓：由两侧外墙 (y≈18.5m) 以 ~25°–32° 利落倾角斜拉攀升至中央尖峰 (y≈31m)
+    // Taut cable-stayed wing profile: rising sharply at ~25-32 deg from side walls (y~=18.5m) to central peak (y~=31m)
     const centralPeakFocus = Math.exp(-Math.pow((absU - 0.18) / 0.36, 2));
     const linearSlope = (1 - 0.72 * absU) * 11.2 + centralPeakFocus * 2.4;
     const radialTaut = Math.pow(1 - v, 0.85);
@@ -434,7 +435,7 @@ export function createGrandeArche(_kit: SurfaceKit) {
     roughness: 0.30,
     metalness: 0.05,
   });
-  // 内壁深凹格子构件与顶棚井字梁采用明亮浅灰白混凝土，不再暗沉发黑
+  // Light-grey concrete for recessed inner-wall grid members and coffered ceiling beams, avoiding dark shading
   const cofferConcrete = new THREE.MeshStandardMaterial({
     color: 0xe2e7ee,
     roughness: 0.55,
@@ -530,16 +531,16 @@ export function createGrandeArche(_kit: SurfaceKit) {
 
   const stepsMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.44 });
 
-  // 1. 核心超立方体巨构 (Arche Cube Superstructure，移除外围人造广场底座，主体与大台阶直接贴合卫星地表 y = 0)
+  // 1. Core hypercube superstructure (no artificial perimeter plaza base; main body and grand stairs sit directly on satellite ground y = 0)
   const archCore = new THREE.Group();
   archCore.name = "ArcheCubeSuperstructure";
   archCore.position.y = -2.0;
   root.add(archCore);
 
-  // A. 南北两侧实体塔楼核心与四维超立方体实墙边翼 (y = 2.0 ~ 110.9m)
-  // 侧面全跨采用极窄 2.8m 白石外框，内部留出 106.4m × 103.5m 全玻璃 5×5 巨构格网外立面
+  // A. North/south solid tower cores and hypercube outer-wall wings (y = 2.0 ~ 110.9m)
+  // Narrow 2.8m white marble perimeter frame on sides, framing the 106.4m x 103.5m full-glass 5x5 megagrid facade
   for (const wallSide of [-1, 1]) {
-    // 两侧外墙极窄白石边框（前缘/后缘竖柱 Z=±53.2..±56m + 顶部横梁 Y=108.1..110.9m + 底部台槛 Y=2.0..4.6m）
+    // Narrow white stone outer frame on side walls (front/back columns Z=+-53.2..+-56m + top beam Y=108.1..110.9m + bottom sill Y=2.0..4.6m)
     for (const zSign of [-1, 1]) {
       const edgePier = box(archCore, marbleWhite, 1.5, 107.28, 2.8, wallSide * 53.25, 2.0, zSign * 54.6);
       edgePier.userData.keepUv = true;
@@ -549,17 +550,17 @@ export function createGrandeArche(_kit: SurfaceKit) {
     const botFrame = box(archCore, marbleWhite, 1.5, 2.6, 106.4, wallSide * 53.25, 2.0, 0);
     botFrame.userData.keepUv = true;
 
-    // 紧贴玻璃幕墙后方的白石垫衬板 (X = ±52.5..±53.35m，严格位于 45° 斜切门框外侧，绝不穿透斜面)
+    // White stone backing plate behind the glass curtain wall (X = +-52.5..+-53.35m, strictly outside the 45-deg chamfered frame)
     const sideBacking = box(archCore, marbleWhite, 0.85, 103.5, 106.4, wallSide * 52.925, 4.6, 0);
     sideBacking.userData.keepUv = true;
   }
-  // 塔楼主办公内芯 (X = ±35..±52.5m, Z = -41..+41m)
+  // Main office tower inner core (X = +-35..+-52.5m, Z = -41..+41m)
   const southInner = box(archCore, marbleWhite, 17.5, 86.0, 82.0, -43.75, 2.0, 0);
   southInner.userData.keepUv = true;
   const northInner = box(archCore, marbleWhite, 17.5, 86.0, 82.0, +43.75, 2.0, 0);
   northInner.userData.keepUv = true;
 
-  // B. 顶层天桥跨梁实体箱体 (y = 88m ~ 110.9m)
+  // B. Top skybridge span box (y = 88m ~ 110.9m)
   const roofUpper = box(archCore, marbleWhite, 108.0, 1.6, 112.0, 0, 109.3, 0);
   roofUpper.userData.keepUv = true;
   const roofLower = box(archCore, marbleWhite, 70.0, 21.3, 82.0, 0, 88.0, 0);
@@ -569,7 +570,7 @@ export function createGrandeArche(_kit: SurfaceKit) {
   const roofFlankR = box(archCore, marbleWhite, 17.5, 21.3, 82.0, +43.75, 88.0, 0);
   roofFlankR.userData.keepUv = true;
 
-  // C. 45° 标志性直切巨门倒角 (两侧斜壁直抵地面 y = 2.0m，纯净纯白棱线，无黑色外边条)
+  // C. Iconic 45-degree chamfered grand portal (sloped walls reach ground y = 2.0m, clean pure-white ridges with no black edge strips)
   const frontChamfer = new THREE.Mesh(
     createChamferPortalGeometry(70.0, 88.0, 105.0, 109.4, 2.0, 15.0, false),
     marbleBevel,
@@ -584,7 +585,7 @@ export function createGrandeArche(_kit: SurfaceKit) {
   rearChamfer.userData.keepUv = true;
   archCore.add(rearChamfer);
 
-  // D. 门洞内壁 3D 深凹方格孔洞幕墙（实景浅灰白预制格构肋 + 浅银蓝退台玻璃，全面提亮告别死黑！）
+  // D. Inner portal 3D recessed coffered curtain wall (light-grey precast grid ribs + recessed silver-blue glass, brightened to avoid dark shadows)
   const leftGlass = new THREE.Mesh(new THREE.BoxGeometry(0.6, 74.0, 82.0), glassDay);
   leftGlass.position.set(-34.85, 51.0, 0);
   leftGlass.userData.isOfficeGlass = true;
@@ -597,7 +598,7 @@ export function createGrandeArche(_kit: SurfaceKit) {
   rightGlass.userData.keepUv = true;
   archCore.add(rightGlass);
 
-  // 构建真实进深 1.25m 的立体预制方格孔洞网格 (17 层 × 19 跨深凹方块格构)
+  // 3D precast recessed coffer grid with 1.25m real depth (17 floors x 19 bays)
   const cofferAcc = new BoxBatchAccumulator();
   const rowsY = 17;
   const colsZ = 20;
@@ -608,19 +609,19 @@ export function createGrandeArche(_kit: SurfaceKit) {
 
   for (const wallSide of [-1, 1]) {
     const cx = wallSide * (35.0 - cofferDepth / 2);
-    // 水平通长窗台梁（突入中庭形成深凹孔洞光影）
+    // Continuous horizontal spandrel beams (projecting into atrium for deep coffer shadows)
     for (let r = 0; r <= rowsY; r++) {
       const fy = wallMinY + (r / rowsY) * wallH;
       cofferAcc.addBox(cx, fy, 0, cofferDepth, 0.72, wallD);
     }
-    // 竖向网格立柱（每隔 4.3m 分隔一个方形退台孔洞单元）
+    // Vertical grid mullions (separating recessed square coffer bays every 4.3m)
     for (let c = 0; c <= colsZ; c++) {
       const fz = -wallD / 2 + (c / colsZ) * wallD;
       cofferAcc.addBox(cx, wallMinY + wallH / 2, fz, cofferDepth, wallH, 0.72);
     }
   }
 
-  // E. 拱洞顶棚明快浅灰白立体井字方格天花 (Light-Grey Coffered Ceiling at y = 87.2 ~ 88.0m)
+  // E. Light-grey 3D coffered arch ceiling (y = 87.2 ~ 88.0m)
   const ceilingPlate = box(archCore, cofferConcrete, 70.0, 0.45, 82.0, 0, 87.55, 0);
   ceilingPlate.userData.skipLines = true;
   for (let rx = -4; rx <= 4; rx++) {
@@ -633,8 +634,8 @@ export function createGrandeArche(_kit: SurfaceKit) {
   const cofferGridMesh = cofferAcc.toMesh(cofferConcrete);
   archCore.add(cofferGridMesh);
 
-  // F. 左右两侧全跨 5×5 白石巨构框格玻璃幕墙 (Full-Span 5×5 Lateral Curtain Wall matching real aerial view)
-  // 实景南北侧立面几乎整面覆盖天空反光玻璃（106.4m × 103.5m），被粗壮白石 5×5 巨构方格均分，仅外周保留 ~2.8m 白石边框
+  // F. Full-span 5x5 white-stone megagrid lateral curtain wall (matching aerial view)
+  // North/south facades are almost entirely sky-reflective glass (106.4m x 103.5m), divided by a bold 5x5 white stone megagrid with a ~2.8m perimeter frame
   const extWinDayTex = makeGrandeArcheWindowTexture(false, 15, 15, "#879eb5", "#a8bdd1");
   const extWinNightTex = makeGrandeArcheWindowTexture(true, 15, 15);
   const exteriorWinDay = new THREE.MeshStandardMaterial({
@@ -669,7 +670,7 @@ export function createGrandeArche(_kit: SurfaceKit) {
     archCore.add(sideGlass);
     exteriorWindows.push(sideGlass);
 
-    // 5×5 粗壮纯白卡拉拉大理石主网格框 (内分隔 4 道竖肋 + 4 道横肋)
+    // 5x5 bold pure-white Carrara marble primary megagrid frame (4 vertical + 4 horizontal inner ribs)
     for (let i = 1; i < megaCount; i++) {
       const fy = extMinY + (i / megaCount) * extH;
       const fz = -extSpanZ / 2 + (i / megaCount) * extSpanZ;
@@ -677,7 +678,7 @@ export function createGrandeArche(_kit: SurfaceKit) {
       megaGridAcc.addBox(wallSide * 53.88, extMinY + extH / 2, fz, 0.55, extH, 1.35);
     }
 
-    // 每个巨构方格内部细分 3×3 纤细铝框窗格 (skipLines 避免远景黑线糊成一团)
+    // Fine 3x3 aluminum window mullions inside each megagrid bay (skipLines avoids dark clutter at distance)
     const totalSub = megaCount * subPerMega;
     for (let j = 1; j < totalSub; j++) {
       if (j % subPerMega === 0) continue;
@@ -692,7 +693,7 @@ export function createGrandeArche(_kit: SurfaceKit) {
   fineMullionMesh.userData.skipLines = true;
   archCore.add(fineMullionMesh);
 
-  // 纯白大理石外角嵌线饰条
+  // Pure-white marble exterior corner trim strips
   for (const ex of [-54.0, +54.0]) {
     for (const ez of [-56.0, +56.0]) {
       box(archCore, marbleBevel, 0.45, 108.9, 0.45, ex, 2.0, ez);
@@ -701,8 +702,8 @@ export function createGrandeArche(_kit: SurfaceKit) {
   box(archCore, marbleBevel, 108.0, 0.5, 0.5, 0, 110.65, 56.0);
   box(archCore, marbleBevel, 108.0, 0.5, 0.5, 0, 110.65, -56.0);
 
-  // 3. 悬挂式特氟龙「云朵」双翼对称张拉膜 (Les Nuages - Just Two Sculpted Wing Canopies)
-  // 对照内部实景照片：仅两张大幅飞翼白膜，中央留出叶形采光缝隙，配合少量干净利落的主承力钢索
+  // 3. Suspended Teflon "Les Nuages" twin-wing tensile membrane canopy
+  // Two large sculpted white wing membranes leaving a central leaf-shaped skylight slot, with minimal clean primary tension cables
   const cloudGroup = new THREE.Group();
   cloudGroup.name = "LesNuagesCanopy";
 
@@ -715,7 +716,7 @@ export function createGrandeArche(_kit: SurfaceKit) {
     sailMesh.userData.skipLines = true;
     cloudGroup.add(sailMesh);
 
-    // 仅保留简洁干净的高空斜拉主钢索（每张白膜 4 根主悬索 + 中央对拉索，彻底告别乱线）
+    // Clean high-altitude primary tension cables only (4 main suspension cables per sheet + central tie cables)
     cableAcc.addStrut(wing.peakLeft, new THREE.Vector3(-34.2, 56.0, zSign * 14.0), 0.11);
     cableAcc.addStrut(wing.peakRight, new THREE.Vector3(+34.2, 56.0, zSign * 14.0), 0.11);
     cableAcc.addStrut(wing.outerLeft, new THREE.Vector3(-34.2, 34.0, zSign * 30.0), 0.11);
@@ -726,7 +727,7 @@ export function createGrandeArche(_kit: SurfaceKit) {
   cloudGroup.add(cableMesh);
   archCore.add(cloudGroup);
 
-  // 4. 偏置独立全景玻璃电梯井（位于 x = -17.0m, z = 0m，穿行于两张帆膜中央采光缝隙旁并锚固左侧内壁）
+  // 4. Offset freestanding panoramic glass elevator shaft (at x = -17.0m, z = 0m, rising beside the central skylight slot and anchored to the left inner wall)
   const elevX = -17.0;
   const elevZ = 0.0;
   const elevatorGroup = new THREE.Group();
@@ -751,7 +752,7 @@ export function createGrandeArche(_kit: SurfaceKit) {
     elevAcc.addStrut(new THREE.Vector3(1.45, ey, -1.45), new THREE.Vector3(-1.45, ey2, -1.45), 0.08);
   }
 
-  // 水平稳固三角钢臂：锚固左侧内壁 (x = -34.2m)
+  // Horizontal triangular steel stabilizing arms anchored to the left inner wall (x = -34.2m)
   const wallDeltaX = -34.2 - elevX; // -17.2m
   for (const braceY of [30.0, 48.0, 66.0]) {
     elevAcc.addStrut(new THREE.Vector3(-1.45, braceY, 1.2), new THREE.Vector3(wallDeltaX, braceY, 3.2), 0.12);
@@ -761,7 +762,7 @@ export function createGrandeArche(_kit: SurfaceKit) {
   elevMesh.userData.skipLines = true;
   elevatorGroup.add(elevMesh);
 
-  // 双透明全景圆柱观光轿厢
+  // Twin transparent panoramic cylindrical elevator cars
   const podMeshes: THREE.Mesh[] = [];
   const elevatorLights: THREE.PointLight[] = [];
   for (const py of [38.0, 68.0]) {
@@ -780,15 +781,15 @@ export function createGrandeArche(_kit: SurfaceKit) {
     elevatorLights.push(pLight);
   }
 
-  // 底层候梯透明圆形玻璃门厅（贴合实景大台阶顶部玻璃圆亭，顶盖改为明亮玻璃天窗）
+  // Ground-level circular glass elevator lobby (matching the circular pavilion at the top of the grand stairs, with a bright glass skylight roof)
   const lobbyPavilion = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.2, 4.0, 20), roofGlassMat);
   lobbyPavilion.position.set(0, 16.0, 0);
   elevatorGroup.add(lobbyPavilion);
   cyl(elevatorGroup, marbleBevel, 5.4, 5.4, 0.35, 0, 18.0, 0, 20);
   archCore.add(elevatorGroup);
 
-  // 5. 百米大理石迎宾大台阶 (Grand Escalier：在进深 ±41..±56m 处随 45° 斜角门框自然外扩放宽，无任何侧缝)
-  // 中央拱底大平台 (y = 2 ~ 14m, Z = -20..+20m)
+  // 5. 100m marble Grand Escalier (flaring outward along the 45-deg chamfered frame at Z = +-41..+-56m with no side gaps)
+  // Central under-arch landing platform (y = 2 ~ 14m, Z = -20..+20m)
   box(archCore, stepsMat, 70.0, 12.0, 40.0, 0, 2.0, 0);
 
   const stairSteps = 24;
@@ -797,14 +798,14 @@ export function createGrandeArche(_kit: SurfaceKit) {
   const stairEndZ = 56.0;
   const stairRun = stairEndZ - stairStartZ;
 
-  // 前后双侧宽阔对称大台阶 (z: 20..56 与 -20..-56)
+  // Symmetric broad front and rear grand staircases (z: 20..56 and -20..-56)
   for (const dirSign of [1, -1]) {
     for (let s = 0; s < stairSteps; s++) {
-      const frac = s / stairSteps; // 0 = 底部 (z=56), 1 = 顶部 (z=20)
+      const frac = s / stairSteps; // 0 = bottom (z=56), 1 = top (z=20)
       const absZ = stairEndZ - frac * stairRun;
       const sz = dirSign * absZ;
       const stepH = (frac + 1 / stairSteps) * stairRise;
-      // 当 absZ > 41m 时随 45° 倒角外张，确保台阶严丝合缝贴合斜向大理石内壁
+      // Flare outward along the 45-deg chamfer when absZ > 41m so steps meet the sloped marble inner wall flush
       const extraFlare = absZ > 41.0 ? ((absZ - 41.0) / 15.0) * 17.5 : 0;
       const stepW = 70.0 + 2 * extraFlare;
       const stepDepth = stairRun / stairSteps + 0.35;
@@ -812,9 +813,9 @@ export function createGrandeArche(_kit: SurfaceKit) {
     }
   }
 
-  // 6. 顶层屋面与凌空长廊重塑 (Le Toit de la Grande Arche - Valode & Pistre 实景屋顶：竹木中轴长桥 + 阶梯观景看台 + 采光下沉天井 + 偏置电梯顶亭)
+  // 6. Rooftop terrace and skywalk (Le Toit de la Grande Arche - Valode & Pistre renovation: central bamboo skybridge + stepped grandstands + sunken patios + offset elevator pavilion)
   const roofY = 110.9;
-  // A) 外圈白色大理石挑檐女儿墙与通透防风玻璃护栏
+  // A) Perimeter white marble cornice parapet and clear glass windbreak railings
   box(archCore, marbleWhite, 108.0, 1.3, 1.4, 0, roofY, 55.3);
   box(archCore, marbleWhite, 108.0, 1.3, 1.4, 0, roofY, -55.3);
   box(archCore, marbleWhite, 1.4, 1.3, 112.0, 53.3, roofY, 0);
@@ -825,39 +826,39 @@ export function createGrandeArche(_kit: SurfaceKit) {
   box(archCore, roofGlassMat, 0.2, 1.1, 105.0, 50.5, roofY + 1.3, 0);
   box(archCore, roofGlassMat, 0.2, 1.1, 105.0, -50.5, roofY + 1.3, 0);
 
-  // B) 屋顶大面积浅灰石材铺装广场与南北两侧竹木栈道平台
+  // B) Light-grey stone-paved rooftop plaza with north/south bamboo boardwalk decks
   box(archCore, roofStoneMat, 105.2, 0.25, 109.2, 0, roofY, 0);
   box(archCore, bambooDeckMat, 26.0, 0.28, 76.0, -34.0, roofY + 0.05, 0);
   box(archCore, bambooDeckMat, 26.0, 0.28, 76.0, +34.0, roofY + 0.05, 0);
 
-  // C) 标志性百米中央天桥长廊 (La Passerelle：横贯屋顶正中沿巴黎历史轴线贯穿南北至两端边缘)
+  // C) Iconic 100m central skywalk (La Passerelle: spanning north-south along the Paris Historical Axis to both roof edges)
   box(archCore, bambooDeckMat, 13.5, 0.55, 108.0, 0, roofY + 0.25, 0);
   box(archCore, marbleBevel, 14.5, 0.35, 108.0, 0, roofY, 0);
-  // 长廊两侧高透玻璃挡风墙与不锈钢扶手
+  // High-clarity glass windscreens and stainless-steel handrails along both sides of the skywalk
   box(archCore, roofGlassMat, 0.22, 1.8, 106.0, -6.6, roofY + 0.8, 0);
   box(archCore, roofGlassMat, 0.22, 1.8, 106.0, +6.6, roofY + 0.8, 0);
   box(archCore, chromeMat, 0.3, 0.18, 106.0, -6.6, roofY + 2.6, 0);
   box(archCore, chromeMat, 0.3, 0.18, 106.0, +6.6, roofY + 2.6, 0);
 
-  // 东侧俯瞰历史轴线的屋顶双翼阶梯观景大看台（位于中央天桥两侧，严密避开中轴玻璃走廊！）
+  // East-side twin stepped viewing grandstands overlooking the Historical Axis (flanking the central glass walkway)
   for (const sideX of [-17.5, +17.5]) {
     for (let i = 0; i < 6; i++) {
       box(archCore, marbleBevel, 18.0, 0.55, 2.2, sideX, roofY + 0.3 + i * 0.55, 42.0 - i * 2.2);
     }
   }
 
-  // D) 屋顶偏置观光电梯顶层抵达玻璃厅 (x = -15.5, z = +6.0，白色石材顶盖+玻璃筒体)
+  // D) Offset rooftop panoramic elevator arrival glass pavilion (x = -15.5, z = +6.0, white stone cap + glass cylinder)
   const roofElevPav = new THREE.Mesh(new THREE.CylinderGeometry(4.8, 4.8, 3.6, 18), roofGlassMat);
   roofElevPav.position.set(elevX, roofY + 1.8, elevZ);
   archCore.add(roofElevPav);
   cyl(archCore, marbleBevel, 5.1, 5.1, 0.45, elevX, roofY + 3.6, elevZ, 18);
-  // 衔接电梯厅与中央长桥的竹木连廊
+  // Bamboo walkway linking the elevator pavilion to the central skybridge
   box(archCore, bambooDeckMat, 14.0, 0.35, 7.5, elevX / 2, roofY + 0.25, elevZ);
 
-  // E) 屋顶下沉式方形采光天井与展厅平顶采光带 (Sunken Square Patios & Flat Linear Skylights — 取代不实金字塔与单一巨块)
+  // E) Sunken square patios and flat linear gallery skylights
   for (const sx of [-28.0, +28.0]) {
     for (const sz of [-24.0, +16.0]) {
-      // 低剖面下沉天井外框与水平格构玻璃采光顶
+      // Low-profile sunken patio frames with horizontal gridded glass skylights
       box(archCore, marbleBevel, 15.0, 0.65, 15.0, sx, roofY + 0.25, sz);
       box(archCore, roofGlassMat, 12.8, 0.55, 12.8, sx, roofY + 0.45, sz);
       box(archCore, chromeMat, 13.0, 0.18, 0.28, sx, roofY + 1.0, sz - 3.2);
@@ -866,12 +867,12 @@ export function createGrandeArche(_kit: SurfaceKit) {
       box(archCore, chromeMat, 0.28, 0.18, 13.0, sx + 3.2, roofY + 1.0, sz);
     }
   }
-  // 东侧玻璃屋顶展厅长馆（贴合现代改造后屋面体量）
+  // East-side glass-roofed exhibition gallery hall (matching renovated rooftop massing)
   const skyGallery = box(archCore, roofGlassMat, 18.0, 3.2, 30.0, 26.0, roofY + 0.25, -4.0);
   skyGallery.userData.keepUv = true;
   box(archCore, marbleBevel, 18.6, 0.5, 30.6, 26.0, roofY + 3.45, -4.0);
 
-  // 7. 倒角门洞与「云朵」夜间建筑泛光照明
+  // 7. Nighttime architectural floodlighting for the chamfered portal and "Les Nuages" canopy
   const frontChamferSpot = new THREE.SpotLight(0xffeedd, 0, 120, 0.75, 0.45, 1.2);
   frontChamferSpot.position.set(0, 16.0, 48.0);
   frontChamferSpot.target.position.set(0, 65.0, 52.0);
@@ -888,7 +889,7 @@ export function createGrandeArche(_kit: SurfaceKit) {
   voidSpot.position.set(0, 22.0, 0);
   archCore.add(voidSpot);
 
-  // 8. 昼夜模式切换 (Night Mode Switcher)
+  // 8. Day/Night mode switcher
   root.userData.setNightMode = (night: boolean) => {
     leftGlass.material = night ? glassNight : glassDay;
     rightGlass.material = night ? glassNight : glassDay;
@@ -904,7 +905,7 @@ export function createGrandeArche(_kit: SurfaceKit) {
         mesh.material = night ? cloudMatNight : cloudMatDay;
       }
     });
-    // 外框适度暗夜留黑，突出中性暖白“云朵”天幕与双塔内透
+    // Keep outer frame subtly dark at night to highlight the neutral warm-white "Les Nuages" canopy and tower interior glow
     frontChamferSpot.intensity = night ? 520 : 0;
     cloudSpot.intensity = night ? 680 : 0;
     voidSpot.intensity = night ? 360 : 0;
@@ -917,5 +918,5 @@ export function createGrandeArche(_kit: SurfaceKit) {
 }
 
 // ─────────────────────────────────────────────────────────
-// 巴黎埃菲尔铁塔 (Eiffel Tower)
+// Eiffel Tower (Paris)
 // ─────────────────────────────────────────────────────────

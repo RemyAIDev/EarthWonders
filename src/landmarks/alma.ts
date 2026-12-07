@@ -3,7 +3,7 @@ import { type SurfaceKit } from "../surfaces";
 import { box, cyl, stone } from "./_shared";
 
 /**
- * 程序化生成 ALMA 12m 高精度抛物面铝板分瓣贴图（径向接缝 + 同心环缝）
+ * Procedurally generate ALMA 12 m precision aluminum dish panel texture (radial seams + concentric ring seams)
  */
 function makeDishPanelTexture(): THREE.CanvasTexture {
   const sz = 256;
@@ -17,14 +17,14 @@ function makeDishPanelTexture(): THREE.CanvasTexture {
 
   g.strokeStyle = "rgba(100, 116, 139, 0.35)";
   g.lineWidth = 1.5;
-  // 同心反射板环缝（V 方向）
+  // Concentric reflector panel ring seams (V direction)
   for (let y = 32; y < sz; y += 44) {
     g.beginPath();
     g.moveTo(0, y);
     g.lineTo(sz, y);
     g.stroke();
   }
-  // 径向分瓣接缝（U 方向）
+  // Radial petal panel seams (U direction)
   for (let x = 0; x < sz; x += 16) {
     g.beginPath();
     g.moveTo(x, 0);
@@ -40,10 +40,10 @@ function makeDishPanelTexture(): THREE.CanvasTexture {
 }
 
 /**
- * ALMA 射电望远镜阵（Atacama Large Millimeter/submillimeter Array）
- * 智利海拔 5,000 米查南托高原上的 66 面白色高精度抛物面天线阵（InstancedMesh 极省性能）：
- * - 每面天线配备混凝土基座、俯仰叉臂（Yoke Arms）、分瓣抛物面反射锅、副反射面四脚支架（Quadrupod）与顶部副面罩
- * - AOS 相关器技术大楼（带立面窗带、屋顶制冷散热设备与入口雨棚）
+ * ALMA Radio Telescope Array (Atacama Large Millimeter/submillimeter Array)
+ * 66 white high-precision parabolic dish antennas on Chile's 5,000 m Chajnantor Plateau (InstancedMesh for performance):
+ * - Each antenna includes a concrete pedestal, elevation yoke arms, segmented parabolic dish, quadrupod subreflector struts, and apex subreflector housing
+ * - AOS Correlator Technical Building (with window bands, rooftop cooling units, and entrance canopy)
  */
 export function createAlmaObservatory(_kit: SurfaceKit): THREE.Group {
   const root = new THREE.Group();
@@ -67,9 +67,9 @@ export function createAlmaObservatory(_kit: SurfaceKit): THREE.Group {
   });
   const steelDark = stone(0x475569, 0.5, 0.55);
 
-  // 1. 天线与技术大楼直接坐落于查南托高原卫星地表（y = 0），去除多余大圆形底座
+  // 1. Antennas and technical building sit directly on the Chajnantor Plateau terrain (y = 0), omitting any oversized circular pad
 
-  // 2. AOS 技术大楼（世界海拔最高的超级相关器机房，带窗带、设备间与屋顶制冷散热机组）
+  // 2. AOS Technical Building (world's highest supercomputer correlator facility, with window bands, equipment bays, and rooftop HVAC)
   const techWinMat = new THREE.MeshStandardMaterial({
     color: 0x1e293b,
     emissive: 0xffd27d,
@@ -81,15 +81,15 @@ export function createAlmaObservatory(_kit: SurfaceKit): THREE.Group {
   box(root, steelDark, 31.2, 0.9, 20.2, -78, 11.3, -52);
   box(root, techWinMat, 25, 2.4, 0.35, -78, 6.7, -42.4);
   box(root, techWinMat, 25, 2.4, 0.35, -78, 2.7, -42.4);
-  // 屋顶 HVAC 制冷散热机组与通讯锅
+  // Rooftop HVAC cooling units and communications dish
   for (let h = 0; h < 3; h++) {
     box(root, steelDark, 4.2, 2.2, 3.2, -86 + h * 7.5, 12.2, -54);
   }
   cyl(root, whiteMat, 1.2, 1.2, 3.6, -66, 12.2, -48, 10);
 
-  // 3. 66 面高精度射电望远镜天线：真实射电干涉阵采用非规则伪随机基线分布（避免规则排列产生旁瓣伪影）
-  // - 中央偏密集的 ACA 紧凑阵（12 面 7m + 4 面 12m，自然错落而非同心圆）
-  // - 外围 50 面 12m 主阵按最小安全间距（泊松盘式非规则散点）散布于查南托高原，并自动避开 AOS 技术大楼
+  // 3. 66 precision radio telescope antennas: real interferometric arrays use irregular pseudo-random baselines to avoid grating-lobe artifacts
+  // - Dense central ACA compact array (12 x 7 m + 4 x 12 m, organically scattered rather than concentric circles)
+  // - Outer 50 x 12 m main array distributed with Poisson-disk minimum spacing across the plateau, clearing the AOS Technical Building
   const antennas: Array<{ x: number; z: number; scale: number; yaw: number }> = [];
   let seed = 314159;
   const rand = () => {
@@ -97,7 +97,7 @@ export function createAlmaObservatory(_kit: SurfaceKit): THREE.Group {
     return (seed - 1) / 2147483646;
   };
   const canPlace = (x: number, z: number, minGap: number) => {
-    // 避开西北侧 AOS 相关器技术大楼（x: -78, z: -52）
+    // Keep clear of the northwest AOS Technical Building (x: -78, z: -52)
     if (x > -104 && x < -52 && z > -72 && z < -30) return false;
     for (const a of antennas) {
       if (Math.hypot(a.x - x, a.z - z) < minGap) return false;
@@ -105,7 +105,7 @@ export function createAlmaObservatory(_kit: SurfaceKit): THREE.Group {
     return true;
   };
 
-  // (a) ACA 紧凑核心区（16 面：12 面 7m + 4 面 12m，非规则散落于半径 32m 内）
+  // (a) ACA compact core (16 dishes: 12 x 7 m + 4 x 12 m, irregularly scattered within 32 m radius)
   for (let attempt = 0; attempt < 2000 && antennas.length < 16; attempt++) {
     const r = Math.sqrt(rand()) * 32;
     const ang = rand() * Math.PI * 2;
@@ -117,9 +117,9 @@ export function createAlmaObservatory(_kit: SurfaceKit): THREE.Group {
     }
   }
 
-  // (b) 12m 主阵（50 面：按非规则高原基线散布于半径 28m ~ 124m，彻底告别人工螺旋/风车感）
+  // (b) 12 m main array (50 dishes: irregular plateau baselines across 28 m to 124 m radius, avoiding artificial spiral/pinwheel patterns)
   for (let attempt = 0; attempt < 6000 && antennas.length < 66; attempt++) {
-    // 偏向中近区略密、外缘渐疏的自然干涉阵密度分布
+    // Natural interferometer density: slightly denser toward the center and sparser toward the outer edge
     const r = 28 + Math.pow(rand(), 0.78) * 96;
     const ang = rand() * Math.PI * 2;
     const x = Math.cos(ang) * r;
@@ -130,11 +130,11 @@ export function createAlmaObservatory(_kit: SurfaceKit): THREE.Group {
   }
 
   const count = antennas.length;
-  // (a) 混凝土圆柱基座
+  // (a) Cylindrical concrete pedestal
   const baseGeo = new THREE.CylinderGeometry(1.75, 2.35, 5.0, 12);
-  // (b) 标志性左右双叉臂俯仰支架（Yoke Arms）
+  // (b) Signature twin elevation yoke arms
   const yokeGeo = new THREE.BoxGeometry(5.2, 3.4, 1.3);
-  // (c) 12m 高精度分瓣抛物面反射锅
+  // (c) 12 m precision segmented parabolic reflector dish
   const dishPts = [
     new THREE.Vector2(0.15, 0),
     new THREE.Vector2(2.1, 0.32),
@@ -142,7 +142,7 @@ export function createAlmaObservatory(_kit: SurfaceKit): THREE.Group {
     new THREE.Vector2(6.0, 2.75),
   ];
   const dishGeo = new THREE.LatheGeometry(dishPts, 20);
-  // (d) 副反射面四脚支架（Quadrupod：4 根斜向细支杆合入顶部副面罩）
+  // (d) Subreflector quadrupod (4 angled slender struts converging at the apex housing)
   const strutGeo = new THREE.CylinderGeometry(0.12, 0.16, 4.6, 5);
   const subRefGeo = new THREE.CylinderGeometry(0.68, 0.42, 0.55, 10);
   const beaconGeo = new THREE.SphereGeometry(0.42, 6, 5);
@@ -168,28 +168,28 @@ export function createAlmaObservatory(_kit: SurfaceKit): THREE.Group {
 
   antennas.forEach((ant, i) => {
     const s = ant.scale;
-    // 基座
+    // Pedestal
     dummy.position.set(ant.x, 2.5 * s, ant.z);
     dummy.rotation.set(0, ant.yaw, 0);
     dummy.scale.set(s, s, s);
     dummy.updateMatrix();
     baseInst.setMatrixAt(i, dummy.matrix);
 
-    // 俯仰叉臂（Yoke）
+    // Elevation yoke arms
     dummy.position.set(ant.x, 5.8 * s, ant.z);
     dummy.rotation.set(0, ant.yaw, 0);
     dummy.scale.set(s, s, s);
     dummy.updateMatrix();
     yokeInst.setMatrixAt(i, dummy.matrix);
 
-    // 抛物面反射锅共同局部坐标系
+    // Shared local coordinate frame for the parabolic dish
     dishParent.position.set(ant.x, 6.9 * s, ant.z);
     dishParent.rotation.set(tilt, ant.yaw, 0);
     dishParent.scale.set(s, s, s);
     dishParent.updateMatrix();
     dishInst.setMatrixAt(i, dishParent.matrix);
 
-    // 4 根四脚支架（Quadrupod Struts）
+    // 4 quadrupod struts
     for (let k = 0; k < 4; k++) {
       const ka = (k / 4) * Math.PI * 2 + Math.PI / 4;
       childDummy.position.set(Math.cos(ka) * 2.15, 2.85, Math.sin(ka) * 2.15);
@@ -200,7 +200,7 @@ export function createAlmaObservatory(_kit: SurfaceKit): THREE.Group {
       strutInst.setMatrixAt(i * 4 + k, dummy.matrix);
     }
 
-    // 副反射面罩
+    // Subreflector apex housing
     childDummy.position.set(0, 4.9, 0);
     childDummy.rotation.set(0, 0, 0);
     childDummy.scale.set(1, 1, 1);
@@ -208,7 +208,7 @@ export function createAlmaObservatory(_kit: SurfaceKit): THREE.Group {
     dummy.matrix.multiplyMatrices(dishParent.matrix, childDummy.matrix);
     subRefInst.setMatrixAt(i, dummy.matrix);
 
-    // 顶部夜间安全灯
+    // Top nighttime aviation/safety beacon
     childDummy.position.set(0, 5.4, 0);
     childDummy.updateMatrix();
     dummy.matrix.multiplyMatrices(dishParent.matrix, childDummy.matrix);
@@ -224,7 +224,7 @@ export function createAlmaObservatory(_kit: SurfaceKit): THREE.Group {
 
   root.add(baseInst, yokeInst, dishInst, strutInst, subRefInst, beaconInst);
 
-  // 阿塔卡马高原暗夜星空模式：66 面天线承接全局冷银蓝月光，仅 AOS 技术中心少量暖窗与红灯微亮
+  // Atacama dark-sky night mode: 66 dishes catch cool silver-blue moonlight, with only subtle warm windows and red beacons on the AOS building
   root.userData.setNightMode = (isNight: boolean) => {
     techWinMat.emissiveIntensity = isNight ? 1.55 : 0.0;
     beaconMat.emissiveIntensity = isNight ? 2.6 : 0.25;
