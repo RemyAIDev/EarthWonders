@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { WONDERS } from "../src/wonders";
 import { WONDERS_EN } from "../src/i18n/locales/en/wonders";
 import { WONDERS_JA } from "../src/i18n/locales/ja/wonders";
+import { LANDMARK_HOTSPOTS } from "../src/hotspots";
+import { HOTSPOTS_EN } from "../src/i18n/locales/en/hotspots";
+import { HOTSPOTS_JA } from "../src/i18n/locales/ja/hotspots";
 import {
   DEFAULT_LOCALE,
   formatPhotoCredit,
@@ -112,5 +115,24 @@ describe("I18n Architecture & Multi-Script Layout Budgets", () => {
     expect(formatPhotoCredit(raw, "zh-CN")).toBe(raw);
     expect(formatPhotoCredit(raw, "en")).toBe("Photo: Wikimedia Commons contributors · CC BY 3.0");
     expect(formatPhotoCredit(raw, "ja")).toBe("写真：Wikimedia Commons 投稿者 · CC BY 3.0");
+  });
+
+  it("provides 100% complete English and Japanese translations for all 167 hotspots", () => {
+    const allHotspots = Object.values(LANDMARK_HOTSPOTS).flat();
+    expect(allHotspots.length).toBe(167);
+    for (const hs of allHotspots) {
+      const en = HOTSPOTS_EN[hs.id];
+      expect(en, `Missing en hotspot translation for ${hs.id}`).toBeDefined();
+      expect(en.summary.trim().length, `Empty en summary for ${hs.id}`).toBeGreaterThan(10);
+      expect(en.description.trim().length, `Empty en description for ${hs.id}`).toBeGreaterThan(20);
+      expect(en.funFact.trim().length, `Empty en funFact for ${hs.id}`).toBeGreaterThan(10);
+
+      const ja = HOTSPOTS_JA[hs.id];
+      expect(ja, `Missing ja hotspot translation for ${hs.id}`).toBeDefined();
+      expect(ja.name?.trim().length, `Empty ja name for ${hs.id}`).toBeGreaterThan(0);
+      expect(ja.summary.trim().length, `Empty ja summary for ${hs.id}`).toBeGreaterThan(8);
+      expect(ja.description.trim().length, `Empty ja description for ${hs.id}`).toBeGreaterThan(15);
+      expect(ja.funFact.trim().length, `Empty ja funFact for ${hs.id}`).toBeGreaterThan(8);
+    }
   });
 });

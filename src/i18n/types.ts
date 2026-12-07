@@ -205,3 +205,10 @@ export interface WonderLocaleData {
   blurb: string;
   specs: Record<string, string>;
 }
+
+export interface HotspotLocaleData {
+  name?: string;
+  summary: string;
+  description: string;
+  funFact: string;
+}

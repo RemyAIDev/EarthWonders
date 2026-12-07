@@ -2,10 +2,10 @@ import { DEFAULT_LOCALE, LOCALE_MAP, LOCALE_REGISTRY, resolveLocaleCode } from "
 import { UI_EN } from "./locales/en/ui";
 import { UI_ZH_CN } from "./locales/zh-CN/ui";
 import { UI_JA } from "./locales/ja/ui";
-import type { LocaleCode, LocaleMeta, UiMessageKey, UiMessages, WonderLocaleData } from "./types";
+import type { LocaleCode, LocaleMeta, UiMessageKey, UiMessages, HotspotLocaleData, WonderLocaleData } from "./types";
 
 export { DEFAULT_LOCALE, LOCALE_MAP, LOCALE_REGISTRY, resolveLocaleCode };
-export type { LocaleCode, LocaleMeta, UiMessageKey, UiMessages, WonderLocaleData };
+export type { HotspotLocaleData, LocaleCode, LocaleMeta, UiMessageKey, UiMessages, WonderLocaleData };
 
 const STORAGE_KEY = "ew_locale";
 
@@ -22,22 +22,31 @@ let currentLocale: LocaleCode = DEFAULT_LOCALE;
 let initialized = false;
 
 const wonderBundles: Partial<Record<LocaleCode, Record<string, WonderLocaleData>>> = {};
-const wonderBundlePromises: Partial<Record<LocaleCode, Promise<void>>> = {};
+const hotspotBundles: Partial<Record<LocaleCode, Record<string, HotspotLocaleData>>> = {};
+const contentBundlePromises: Partial<Record<LocaleCode, Promise<void>>> = {};
 
 export async function loadLocaleContent(locale: LocaleCode = getLocale()): Promise<void> {
-  if (locale === "zh-CN" || wonderBundles[locale]) return;
-  if (!wonderBundlePromises[locale]) {
-    wonderBundlePromises[locale] = (async () => {
+  if (locale === "zh-CN" || (wonderBundles[locale] && hotspotBundles[locale])) return;
+  if (!contentBundlePromises[locale]) {
+    contentBundlePromises[locale] = (async () => {
       if (locale === "en") {
-        const mod = await import("./locales/en/wonders");
-        wonderBundles.en = mod.WONDERS_EN;
+        const [wMod, hMod] = await Promise.all([
+          import("./locales/en/wonders"),
+          import("./locales/en/hotspots"),
+        ]);
+        wonderBundles.en = wMod.WONDERS_EN;
+        hotspotBundles.en = hMod.HOTSPOTS_EN;
       } else if (locale === "ja") {
-        const mod = await import("./locales/ja/wonders");
-        wonderBundles.ja = mod.WONDERS_JA;
+        const [wMod, hMod] = await Promise.all([
+          import("./locales/ja/wonders"),
+          import("./locales/ja/hotspots"),
+        ]);
+        wonderBundles.ja = wMod.WONDERS_JA;
+        hotspotBundles.ja = hMod.HOTSPOTS_JA;
       }
     })();
   }
-  await wonderBundlePromises[locale];
+  await contentBundlePromises[locale];
   if (getLocale() === locale) {
     const meta = getLocaleMeta(locale);
     for (const fn of listeners) fn(locale, meta);
@@ -294,11 +303,37 @@ export function formatPhotoCredit(credit: string, locale: LocaleCode = getLocale
 }
 
 export function getHotspotDisplayName(
-  hotspot: { nameZh: string; nameEn: string },
+  hotspot: { id?: string; nameZh: string; nameEn: string },
   locale: LocaleCode = getLocale(),
 ): string {
   if (locale === "zh-CN") return hotspot.nameZh;
+  if (hotspot.id) {
+    const locName = hotspotBundles[locale]?.[hotspot.id]?.name;
+    if (locName) return locName;
+  }
   return hotspot.nameEn;
+}
+
+export function getLocalizedHotspot<
+  T extends {
+    id: string;
+    nameZh: string;
+    nameEn: string;
+    category: string;
+    summary: string;
+    description: string;
+    funFact: string;
+  },
+>(hotspot: T, locale: LocaleCode = getLocale()) {
+  const override = locale === "zh-CN" ? undefined : hotspotBundles[locale]?.[hotspot.id];
+  return {
+    name: getHotspotDisplayName(hotspot, locale),
+    secondaryName: locale === "zh-CN" ? hotspot.nameEn : locale === "ja" ? hotspot.nameEn : hotspot.nameZh,
+    category: getHotspotCategoryLabel(hotspot.category, locale),
+    summary: override?.summary ?? hotspot.summary,
+    description: override?.description ?? hotspot.description,
+    funFact: override?.funFact ?? hotspot.funFact,
+  };
 }
 
 export function getHotspotCategoryLabel(rawCategory: string, locale: LocaleCode = getLocale()): string {

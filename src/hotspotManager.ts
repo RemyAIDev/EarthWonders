@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type tellux from "tellux";
 import { LANDMARK_HOTSPOTS, type Hotspot } from "./hotspots";
-import { getHotspotCategoryLabel, getHotspotDisplayName, getLocale } from "./i18n";
+import { getHotspotCategoryLabel, getHotspotDisplayName, getLocalizedHotspot, onLocaleChange } from "./i18n";
 import type { Wonder } from "./wonders";
 
 export class HotspotManager {
@@ -41,6 +41,7 @@ export class HotspotManager {
     this.onCloseHotspot = onCloseHotspot;
 
     this.bindCardEvents();
+    onLocaleChange(() => this.refreshLocalizedLabels());
   }
 
   private bindCardEvents() {
@@ -190,6 +191,26 @@ export class HotspotManager {
     }
   }
 
+
+  private refreshLocalizedLabels(): void {
+    if (this.currentWonder) {
+      const hotspots = LANDMARK_HOTSPOTS[this.currentWonder.id] ?? [];
+      for (const hs of hotspots) {
+        const el = this.pinElements.get(hs.id);
+        if (!el) continue;
+        const badge = el.querySelector(".hotspot-pin-badge");
+        const title = el.querySelector(".hotspot-pin-title");
+        const name = getHotspotDisplayName(hs);
+        el.setAttribute("title", name);
+        if (badge) badge.textContent = getHotspotCategoryLabel(hs.category);
+        if (title) title.textContent = name;
+      }
+    }
+    if (this.activeHotspot && this.cardEl && !this.cardEl.classList.contains("hidden")) {
+      this.showCard(this.activeHotspot);
+    }
+  }
+
   private showCard(hotspot: Hotspot) {
     if (!this.cardEl) return;
     const badgeEl = this.cardEl.querySelector(".hotspot-card-badge");
@@ -199,12 +220,13 @@ export class HotspotManager {
     const descEl = this.cardEl.querySelector(".hotspot-card-desc");
     const factEl = this.cardEl.querySelector(".hotspot-card-fact-text");
 
-    if (badgeEl) badgeEl.textContent = getHotspotCategoryLabel(hotspot.category);
-    if (titleZhEl) titleZhEl.textContent = getHotspotDisplayName(hotspot);
-    if (titleEnEl) titleEnEl.textContent = getLocale() === "zh-CN" ? hotspot.nameEn : hotspot.nameZh;
-    if (summaryEl) summaryEl.textContent = hotspot.summary;
-    if (descEl) descEl.textContent = hotspot.description;
-    if (factEl) factEl.textContent = hotspot.funFact;
+    const loc = getLocalizedHotspot(hotspot);
+    if (badgeEl) badgeEl.textContent = loc.category;
+    if (titleZhEl) titleZhEl.textContent = loc.name;
+    if (titleEnEl) titleEnEl.textContent = loc.secondaryName;
+    if (summaryEl) summaryEl.textContent = loc.summary;
+    if (descEl) descEl.textContent = loc.description;
+    if (factEl) factEl.textContent = loc.funFact;
 
     this.cardEl.classList.remove("hidden");
     this.cardEl.classList.add("visible");
