@@ -6,7 +6,7 @@ export default defineLandmarkPack({
   category: "skyline",
   color: "#d4a017",
   // Elizabeth Tower, Westminster, London
-  longitude: -0.12435,
+  longitude: -0.1242,
   latitude: 51.5008,
   flyDistance: 540,
   flyHeading: 55,
