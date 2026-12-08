@@ -100,3 +100,9 @@ root.userData.updateAnimation = (dt: number, isNight: boolean) => {
    ```
 4. **Pull Request 提出**：
    昼・夜のプレビュー画像を添付し、PR チェックリストを記入して提出してください。
+
+## 6. 公式サンプルパックと安定性ポリシー
+
+- **公式リファレンス実装**：[`src/landmarks/packs/pixel-coin/`](../src/landmarks/packs/pixel-coin/)（秋葉原ジャンピングコイン）は、`updateAnimation`、`setNightMode`、3 言語対応、3D ホットスポットを備えた本番稼働済みのサンプルパックです。
+- **安定 ID 規約（`id` と連番）**：ディープリンクやホットスポット参照には常に `id` を使用してください。パックのサイドバー連番はコンフリクト回避のため `id` の辞書順で動的採番されます。
+- **ランタイム保護と SDK 互換性**：不正なパックや組み込みランドマークと ID が衝突するパックは起動時に `console.error` を出して安全にスキップされます。`manifest.ts` には `sdkVersion: 1` を指定でき、`SurfaceKit` は後方互換性を維持して拡張されます。

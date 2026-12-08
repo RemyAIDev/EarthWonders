@@ -103,3 +103,9 @@ root.userData.updateAnimation = (dt: number, isNight: boolean) => {
    Automated tests validate your manifest schema, ID uniqueness, English locale completeness, dynamic model loading, finite 3D bounding box, night-mode toggle safety, and triangle budget.
 4. **Open a Pull Request**:
    Attach daytime and nighttime preview screenshots and complete the PR checklist.
+
+## 6. Reference Example & Stability Notes
+
+- **Live Reference Pack**: See [`src/landmarks/packs/pixel-coin/`](../src/landmarks/packs/pixel-coin/) (`manifest.ts` + `model.ts`) for a real, animated, trilingual pack verified in production.
+- **Stable Identity (`id` vs `index`)**: Always use `id` for deep links, hotspots, and external references. Sidebar numbering (`index`) is dynamically assigned in alphabetical `id` order for packs to avoid merge conflicts.
+- **Runtime Isolation & SDK Compatibility**: Invalid or colliding packs are skipped with a `console.error` at startup rather than crashing the site. Built-in landmarks always take precedence on ID collision. Set `sdkVersion: 1` in `manifest.ts`; `SurfaceKit` fields are evolved in a backward-compatible manner.

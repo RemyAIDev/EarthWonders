@@ -103,3 +103,9 @@ root.userData.updateAnimation = (dt: number, isNight: boolean) => {
    测试套件会自动校验 manifest Schema、ID 唯一性、英文文案完整性、动态加载、包围盒有效性、夜间模式切换稳定性以及三角面数预算。
 4. **提交 Pull Request**：
    按 PR 模板附上白天/夜间预览截图即可提交评审。
+
+## 6. 官方活样本与稳定性约定
+
+- **官方范例插件包**：请直接参考 [`src/landmarks/packs/pixel-coin/`](../src/landmarks/packs/pixel-coin/)（秋叶原跃动金币），包含完整的 `updateAnimation` 逐帧动画、`setNightMode` 夜景灯光、三语文案与 3 个 3D 热点，并在生产构建中实时运行。
+- **稳定标识约定（`id` 与列表序号）**：深链、热点绑定与外部引用一律以 `id` 为唯一稳定身份；插件包的侧边栏序号按 `id` 字母序动态分配，不作为稳定标识（以换取零冲突并行 PR）。
+- **运行时隔离与 SDK 兼容性**：坏包或与内置地标重名的包会在启动阶段被自动过滤并输出 `console.error`，不会导致整站白屏，且内置地标始终优先。建议在 `manifest.ts` 中显式声明 `sdkVersion: 1`，`SurfaceKit` 公共字段将保持向后兼容演进。

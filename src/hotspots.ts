@@ -2638,6 +2638,6 @@ export const BUILTIN_LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
 };
 
 export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
-  ...BUILTIN_LANDMARK_HOTSPOTS,
   ...PACK_HOTSPOTS,
+  ...BUILTIN_LANDMARK_HOTSPOTS,
 };

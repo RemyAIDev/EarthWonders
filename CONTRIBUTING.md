@@ -54,3 +54,5 @@ npm run build
 2. Keep each new landmark PR scoped to `src/landmarks/packs/<id>/` (and optionally `public/photos/<id>.jpg`).
 3. Include **daytime and nighttime screenshots** from `preview.html` in your PR description.
 4. Ensure GitHub Actions CI (`npm test` + `npm run build`) passes cleanly.
+
+> **Live Reference Example**: Inspect [`src/landmarks/packs/pixel-coin/`](src/landmarks/packs/pixel-coin/) (Akihabara Golden Pixel Coin) for a complete, production-verified pack with `updateAnimation`, `setNightMode`, trilingual copy, and 3D hotspots.

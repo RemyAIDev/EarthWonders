@@ -65,6 +65,8 @@ export interface LandmarkPackPhoto {
 }
 
 export interface LandmarkPackManifest {
+  /** Optional Landmark Pack SDK schema version (currently 1). */
+  sdkVersion?: 1;
   /** Unique lowercase slug matching the folder name under `src/landmarks/packs/<id>/`. */
   id: string;
   category: LandmarkPackCategory;

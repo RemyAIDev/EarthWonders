@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { BUILTIN_WONDERS } from "../src/wonders";
+import { BUILTIN_WONDERS, WONDERS } from "../src/wonders";
+import { loadLandmarkBuilder } from "../src/landmarks";
 import {
   DISCOVERED_PACKS,
+  INVALID_PACKS,
   defineLandmarkPack,
+  filterValidPacks,
   packToHotspots,
   packToLocaleOverrides,
   packToWonder,
@@ -131,6 +134,55 @@ describe("Landmark Pack SDK & Auto-Discovery", () => {
       });
       expect(errors, `Invalid pack "${entry.folderName}": ${errors.join("; ")}`).toEqual([]);
       seenPackIds.add(entry.manifest.id);
+    }
+  });
+
+  it("isolates malformed or colliding packs at runtime via filterValidPacks without throwing", () => {
+    const broken = { id: "broken-pack" } as unknown as LandmarkPackManifest;
+    const colliding: LandmarkPackManifest = { ...SAMPLE_EN_ONLY_PACK, id: "giza" };
+    const result = filterValidPacks(
+      [
+        { folderName: "broken-pack", manifest: broken, modelLoader: async () => ({}) },
+        { folderName: "giza", manifest: colliding, modelLoader: async () => ({}) },
+        { folderName: "sample-lighthouse", manifest: SAMPLE_EN_ONLY_PACK, modelLoader: async () => ({}) },
+      ],
+      new Set(["giza"]),
+    );
+    expect(result.valid.map((p) => p.manifest.id)).toEqual(["sample-lighthouse"]);
+    expect(result.invalid.map((p) => p.folderName).sort()).toEqual(["broken-pack", "giza"]);
+  });
+
+  it("includes the live official example pack (pixel-coin) with zero invalid packs and working animation", async () => {
+    expect(INVALID_PACKS).toEqual([]);
+    const coinPack = DISCOVERED_PACKS.find((p) => p.manifest.id === "pixel-coin");
+    expect(coinPack).toBeDefined();
+
+    const coinWonder = WONDERS.find((w) => w.id === "pixel-coin");
+    expect(coinWonder).toBeDefined();
+    expect(coinWonder?.index).toBeGreaterThan(BUILTIN_WONDERS.length);
+
+    const prevDoc = globalThis.document;
+    try {
+      globalThis.document = {
+        createElement: () => ({
+          width: 4,
+          height: 4,
+          getContext: () => ({ fillStyle: "", fillRect: () => {} }),
+        }),
+      } as any;
+      const builder = await loadLandmarkBuilder("pixel-coin");
+      expect(typeof builder).toBe("function");
+      const group = builder!({} as any);
+      expect(typeof group.userData.setNightMode).toBe("function");
+      expect(typeof group.userData.updateAnimation).toBe("function");
+      expect(() => {
+        group.userData.setNightMode(true);
+        group.userData.updateAnimation(0.05, true);
+        group.userData.setNightMode(false);
+        group.userData.updateAnimation(0.05, false);
+      }).not.toThrow();
+    } finally {
+      globalThis.document = prevDoc;
     }
   });
 });

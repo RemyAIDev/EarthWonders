@@ -405,8 +405,8 @@ export const BUILTIN_REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
 };
 
 export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
-  ...BUILTIN_REFERENCE_PHOTOS,
   ...PACK_REFERENCE_PHOTOS,
+  ...BUILTIN_REFERENCE_PHOTOS,
 };
 
 export function getReferencePhoto(id: string): ReferencePhoto | undefined {

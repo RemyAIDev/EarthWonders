@@ -1501,9 +1501,18 @@ export const BUILTIN_WONDERS: Wonder[] = [
   },
 ];
 
+const BUILTIN_WONDER_IDS = new Set(BUILTIN_WONDERS.map((w) => w.id));
+const NON_COLLIDING_PACKS = PACK_MANIFESTS.filter((manifest) => {
+  if (BUILTIN_WONDER_IDS.has(manifest.id)) {
+    console.error(`[LandmarkPack] Ignored pack "${manifest.id}": collides with a built-in landmark ID.`);
+    return false;
+  }
+  return true;
+});
+
 export const WONDERS: Wonder[] = [
   ...BUILTIN_WONDERS,
-  ...PACK_MANIFESTS.map((manifest, offset) => packToWonder(manifest, BUILTIN_WONDERS.length + offset + 1)),
+  ...NON_COLLIDING_PACKS.map((manifest, offset) => packToWonder(manifest, BUILTIN_WONDERS.length + offset + 1)),
 ];
 
 export const SPACE_VIEW = {

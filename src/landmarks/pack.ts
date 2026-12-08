@@ -261,17 +261,53 @@ for (const [path, loader] of Object.entries(discoveredModelModules)) {
   if (folder) modelLoaderByFolder.set(folder, loader);
 }
 
-export const DISCOVERED_PACKS: DiscoveredPackEntry[] = Object.entries(discoveredManifestModules)
-  .map(([path, mod]) => {
-    const folderName = extractFolderName(path);
-    return {
-      folderName,
-      manifest: mod.default,
-      modelLoader: modelLoaderByFolder.get(folderName),
-    };
-  })
-  .filter((entry) => Boolean(entry.manifest))
-  .sort((a, b) => a.manifest.id.localeCompare(b.manifest.id));
+export interface InvalidPackRecord {
+  folderName: string;
+  errors: string[];
+}
+
+export function filterValidPacks(
+  rawEntries: DiscoveredPackEntry[],
+  reservedIds?: ReadonlySet<string>,
+): { valid: DiscoveredPackEntry[]; invalid: InvalidPackRecord[] } {
+  const valid: DiscoveredPackEntry[] = [];
+  const invalid: InvalidPackRecord[] = [];
+  const seenIds = new Set<string>(reservedIds ?? []);
+
+  const sorted = [...rawEntries].sort((a, b) =>
+    (a.manifest?.id ?? a.folderName).localeCompare(b.manifest?.id ?? b.folderName),
+  );
+
+  for (const entry of sorted) {
+    const errors = validateLandmarkPack(entry.manifest, {
+      folderName: entry.folderName,
+      hasModelModule: Boolean(entry.modelLoader),
+      existingIds: seenIds,
+    });
+    if (errors.length > 0) {
+      invalid.push({ folderName: entry.folderName, errors });
+      console.error(`[LandmarkPack] Skipped invalid pack "${entry.folderName}": ${errors.join(" | ")}`);
+      continue;
+    }
+    seenIds.add(entry.manifest.id);
+    valid.push(entry);
+  }
+
+  return { valid, invalid };
+}
+
+const _rawDiscovered: DiscoveredPackEntry[] = Object.entries(discoveredManifestModules).map(([path, mod]) => {
+  const folderName = extractFolderName(path);
+  return {
+    folderName,
+    manifest: mod?.default,
+    modelLoader: modelLoaderByFolder.get(folderName),
+  };
+});
+
+const _filtered = filterValidPacks(_rawDiscovered);
+export const DISCOVERED_PACKS: DiscoveredPackEntry[] = _filtered.valid;
+export const INVALID_PACKS: InvalidPackRecord[] = _filtered.invalid;
 
 export const PACK_MANIFESTS: LandmarkPackManifest[] = DISCOVERED_PACKS.map((p) => p.manifest);
 
