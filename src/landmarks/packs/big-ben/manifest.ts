@@ -14,7 +14,7 @@ export default defineLandmarkPack({
   flyDuration: 2.4,
   labelHeight: 112,
   lookHeight: 42,
-  modelHeading: 202, // palace axis runs NNE-SSW: Victoria Tower is SSW of Elizabeth Tower
+  modelHeading: 202, // axis parallel to the Thames bank // palace axis runs NNE-SSW: Victoria Tower is SSW of Elizabeth Tower
   hasInspection: true,
   previewFrame: {
     pos: [260, 150, -90],
