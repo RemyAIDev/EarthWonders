@@ -82,6 +82,7 @@ export interface LandmarkPackManifest {
   labelHeight: number;
   lookHeight?: number;
   modelHeight?: number;
+  /** True bearing (degrees) of local +Z: 0° = North (+Z=N, -Z=S, +X=W, -X=E), 90° = East, 180° = South (+X=E, +Z=S), 270° = West. */
   modelHeading?: number;
   /** Whether the model exposes `group.userData.setNightMode`. Defaults to `true`. */
   hasInspection?: boolean;

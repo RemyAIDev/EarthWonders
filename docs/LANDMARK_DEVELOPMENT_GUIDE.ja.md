@@ -46,7 +46,7 @@ npm run new-landmark -- my-landmark-id
 | `longitude` / `latitude` | 必須 | WGS84 中心座標（`[-180, 180]`、`[-90, 90]`） |
 | `flyDistance` / `flyHeading` / `flyPitch` / `flyDuration` | 必須 | 地球儀フライト時の初期カメラパラメータ（m / 度 / 秒） |
 | `labelHeight` | 必須 | 3D 地球儀ラベルの浮遊高度（m） |
-| `lookHeight` / `modelHeight` / `modelHeading` | 任意 | 注視高度、地形標高オフセット、北基準の回転角（度） |
+| `lookHeight` / `modelHeight` / `modelHeading` | 任意 | 注視高度、地形標高オフセット、ローカル `+Z` 軸の真方位角（度：`0°` 北、`90°` 東、`180°` 南） |
 | `hasInspection` | 任意 | デフォルト `true`（ワイヤーフレームおよび夜間モード切替を有効化） |
 | `previewFrame` | 任意 | `preview.html` 用のカスタムカメラ位置 `{ pos, look }` |
 | `author` | 任意 | コントリビューター表記 `{ name, url }` |
@@ -61,7 +61,10 @@ npm run new-landmark -- my-landmark-id
 
 ### 座標系・スケール規約
 - **1:1 実寸スケール**：`1 Three.js 単位 = 1 メートル`。
-- **座標軸**：右手系 Y-up、基準地面は **`y = 0`**。
+- **座標軸と地理方位**：右手系 Y-up、基準地面は **`y = 0`**。Tellux の `cartographicToMatrix4` 座標系では、`modelHeading = H` のとき：
+  - `+Z` は真方位角 `H`（`0°` 北、`90°` 東、`180°` 南、`270°` 西）、`-Z` は `(H + 180°) % 360°`、`+X` は `(H - 90° + 360°) % 360°`、`-X` は `(H + 90°) % 360°` を向きます。
+  - デフォルトの `modelHeading: 0` では **`+Z` = 北**、**`-Z` = 南**、**`+X` = 西**、**`-X` = 東** です。`+X` = 東、`+Z` = 南 でモデリングする場合は `modelHeading: 180` を設定してください。
+  - 詳細は [設計・検収基準](DESIGN_AND_ACCEPTANCE_STANDARDS.ja.md) を参照してください。
 - **共通ヘルパー**：`../../_shared` の `box`、`cyl`、`stone`、`gold`、`column`、`archSlab`、`extrudeY` と `kit: SurfaceKit` の PBR テクスチャを活用できます。
 - **カスタム UV 保護**：正規化 `[0, 1]` UV を使うプロシージャル `CanvasTexture` メッシュには `mesh.userData.keepUv = true` を設定してください。
 

@@ -46,7 +46,7 @@ npm run new-landmark -- my-landmark-id
 | `longitude` / `latitude` | 是 | WGS84 中心经纬度（`[-180, 180]`、`[-90, 90]`） |
 | `flyDistance` / `flyHeading` / `flyPitch` / `flyDuration` | 是 | 地球仪初始飞抵相机参数（单位：米 / 度 / 秒） |
 | `labelHeight` | 是 | 3D 悬浮地标标签高度（米） |
-| `lookHeight` / `modelHeight` / `modelHeading` | 否 | 相机注视高度、高海拔地形基座偏置与朝向角（度） |
+| `lookHeight` / `modelHeight` / `modelHeading` | 否 | 相机注视高度、高海拔地形基座偏置与局部 `+Z` 轴真方位角（度：`0°` 正北、`90°` 正东、`180°` 正南） |
 | `hasInspection` | 否 | 默认 `true`（启用工程剖析线框与夜间照明切换） |
 | `previewFrame` | 否 | 可选自定义 `preview.html` 预览相机机位 `{ pos, look }` |
 | `author` | 否 | 可选贡献者署名 `{ name, url }` |
@@ -61,7 +61,10 @@ npm run new-landmark -- my-landmark-id
 
 ### 坐标系与比例规范
 - **1:1 真实尺度**：`1 Three.js 单位 = 1 米`。
-- **坐标轴约定**：右手系 Y 轴朝上，地面基准面在 **`y = 0`**。
+- **坐标轴与地理朝向约定**：右手系 Y 轴朝上，地面基准面在 **`y = 0`**。在 Tellux 的 `cartographicToMatrix4` 坐标系中，当 `modelHeading = H` 时：
+  - `+Z` 指向真方位角 `H`（`0°` 正北、`90°` 正东、`180°` 正南、`270°` 正西），`-Z` 指向 `(H + 180°) % 360°`，`+X` 指向 `(H - 90° + 360°) % 360°`，`-X` 指向 `(H + 90°) % 360°`。
+  - 默认 `modelHeading: 0` 时：**`+Z` = 正北**、**`-Z` = 正南**、**`+X` = 正西**、**`-X` = 正东**。若习惯按上北下南左西右东（`+X` = 东、`+Z` = 南）建模，请将 `modelHeading` 设为 `180`。
+  - 完整卫星底图对齐与验收规范请参考 [设计与验收标准](DESIGN_AND_ACCEPTANCE_STANDARDS.zh-CN.md)。
 - **共享工具库**：可直接复用 `../../_shared` 提供的 `box`、`cyl`、`stone`、`gold`、`column`、`archSlab`、`extrudeY` 以及 `kit: SurfaceKit` 内置 PBR 贴图。
 - **自定义 UV 保护**：如果为特定网格绘制了归一化 `[0, 1]` UV 的程序化 `CanvasTexture`，请设置 `mesh.userData.keepUv = true`，避免被自动米制平铺 UV 覆盖。
 

@@ -46,7 +46,7 @@ Use `defineLandmarkPack(...)` from `../../packTypes` for full TypeScript autocom
 | `longitude` / `latitude` | Yes | WGS84 center coordinates (`[-180, 180]`, `[-90, 90]`) |
 | `flyDistance` / `flyHeading` / `flyPitch` / `flyDuration` | Yes | Initial globe flight camera parameters (meters & degrees) |
 | `labelHeight` | Yes | Altitude (meters) of the floating 3D globe label |
-| `lookHeight` / `modelHeight` / `modelHeading` | No | Optional camera target altitude, terrain elevation offset, and north-axis rotation (degrees) |
+| `lookHeight` / `modelHeight` / `modelHeading` | No | Optional camera target altitude, terrain elevation offset, and true bearing (degrees) of local `+Z` (`0°` = North, `90°` = East, `180°` = South) |
 | `hasInspection` | No | Defaults to `true` (enables wireframe & night-mode inspector controls) |
 | `previewFrame` | No | Optional `{ pos, look }` camera framing for `preview.html` |
 | `author` | No | Optional `{ name, url }` contributor credit |
@@ -61,7 +61,10 @@ Export a default function `createLandmark(kit: SurfaceKit): THREE.Group` (or nam
 
 ### Coordinate & Scale Conventions
 - **Scale**: `1 Three.js unit = 1 meter` (1:1 real-world architectural proportions).
-- **Axes**: Right-handed Y-up; ground plane rests at **`y = 0`**.
+- **Axes & Cardinal Orientation**: Right-handed Y-up; ground plane rests at **`y = 0`**. In Tellux's `cartographicToMatrix4` frame when `modelHeading = H`:
+  - `+Z` points to true bearing `H` (`0°` North, `90°` East, `180°` South, `270°` West), `-Z` to `(H + 180°) % 360°`, `+X` to `(H - 90° + 360°) % 360°`, and `-X` to `(H + 90°) % 360°`.
+  - At default `modelHeading: 0`: **`+Z` = North**, **`-Z` = South**, **`+X` = West**, **`-X` = East**. If you author in standard screen-space (`+X` = East, `+Z` = South), set `modelHeading: 180`.
+  - See [Design & Acceptance Standards](DESIGN_AND_ACCEPTANCE_STANDARDS.md) for full satellite-alignment and modeling rules.
 - **Shared Helpers**: Reuse `box`, `cyl`, `stone`, `gold`, `column`, `archSlab`, `extrudeY` from `../../_shared` and shared PBR textures from `kit: SurfaceKit`.
 - **Custom UV Protection**: If you generate a procedural `CanvasTexture` mapped to normalized `[0, 1]` UVs, set `mesh.userData.keepUv = true` so `finishSurfaces` does not overwrite your UV mapping with meter-scale tiling.
 

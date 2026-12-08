@@ -43,6 +43,7 @@ export default defineLandmarkPack({
   flyDuration: 2.2,
   labelHeight: 65,
   lookHeight: 25,
+  // True bearing (degrees) of local +Z: 0 = North (+Z=N, -Z=S, +X=W, -X=E); set 180 for +X=E, +Z=S
   modelHeading: 0,
   hasInspection: true,
   author: {
@@ -115,7 +116,7 @@ import type { SurfaceKit } from "../../../surfaces";
  * Procedural 3D model for ${titleCase}.
  * Coordinate conventions:
  * - Scale: 1 unit = 1 meter (1:1 real-world scale)
- * - Axes: Y-up, ground plane at y = 0, local +Z = South / -Z = North
+ * - Axes: Right-handed Y-up, ground plane at y = 0. When modelHeading = 0: +Z = North, -Z = South, +X = West, -X = East (for modelHeading = H, +Z points to bearing H and +X to H - 90°)
  * - Materials: Use SurfaceKit textures or procedural CanvasTextures; keep mobile triangle budget <= 250k.
  */
 export default function createLandmark(_kit: SurfaceKit): THREE.Group {
