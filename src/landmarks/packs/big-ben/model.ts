@@ -294,10 +294,10 @@ export default function createLandmark(_kit: SurfaceKit): THREE.Group {
   for (let i = 0; i <= bays; i++) {
     const z = 10 + (i * wingLen) / bays;
     box(palace, limestoneDark, 1.2, 24, 1.7, 11.25, 2.2, z);
-    box(palace, limestoneDark, 1.0, 21, 1.5, -64.2, 2.2, z);
+    if (z >= 28) box(palace, limestoneDark, 1.0, 21, 1.5, -64.2, 2.2, z);
   }
   pinnacleRow(11.25, 10, 11.25, 10 + wingLen, bays, 27.4);
-  pinnacleRow(-64.2, 14, -64.2, 10 + wingLen - 4, bays, 24.4);
+  pinnacleRow(-64.2, 32, -64.2, 10 + wingLen - 4, bays - 2, 24.4);
   // Westminster Hall: great hammerbeam roof west of the north courtyard
   box(palace, limestoneDark, 22, 2, 72, -58, 0, 58);
   box(palace, palaceMat, 20, 15, 70, -58, 2, 58);
