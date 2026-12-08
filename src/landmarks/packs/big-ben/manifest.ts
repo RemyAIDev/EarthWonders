@@ -161,7 +161,7 @@ export default defineLandmarkPack({
     {
       id: "big-ben-palace-front",
       category: "wonder",
-      position: [11.6, 16, 129],
+      position: [32.6, 16, 129],
       focusDistance: 320,
       focusHeading: 70,
       focusPitch: -16,
