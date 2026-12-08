@@ -284,86 +284,87 @@ export default function createLandmark(_kit: SurfaceKit): THREE.Group {
 
   // river range (tallest, facing the Thames) + west range + cross ranges
   range(0, wingZ, 22, wingLen, 24, true);
-  range(-36, wingZ + 6, 18, wingLen - 20, 21, true);
-  range(-18, 34, 16, 38, 20, false);
-  range(-18, wingZ, 18, 40, 23, false);
-  range(-18, 178, 15, 38, 20, false);
-  range(-18, 226, 16, 38, 20, false);
+  range(-54, wingZ + 6, 20, wingLen - 20, 21, true);
+  range(-27, 34, 16, 56, 20, false);
+  range(-27, wingZ, 18, 58, 23, false);
+  range(-27, 178, 15, 56, 20, false);
+  range(-27, 226, 16, 56, 20, false);
   // bay buttresses + pinnacles on the river front
   const bays = 26;
   for (let i = 0; i <= bays; i++) {
     const z = 10 + (i * wingLen) / bays;
     box(palace, limestoneDark, 1.2, 24, 1.7, 11.25, 2.2, z);
-    box(palace, limestoneDark, 1.0, 21, 1.5, -45.2, 2.2, z);
+    box(palace, limestoneDark, 1.0, 21, 1.5, -64.2, 2.2, z);
   }
   pinnacleRow(11.25, 10, 11.25, 10 + wingLen, bays, 27.4);
-  pinnacleRow(-45.2, 14, -45.2, 10 + wingLen - 4, bays, 24.4);
+  pinnacleRow(-64.2, 14, -64.2, 10 + wingLen - 4, bays, 24.4);
   // Westminster Hall: great hammerbeam roof west of the north courtyard
-  box(palace, limestoneDark, 22, 2, 72, -38, 0, 58);
-  box(palace, palaceMat, 20, 15, 70, -38, 2, 58);
+  box(palace, limestoneDark, 22, 2, 72, -58, 0, 58);
+  box(palace, palaceMat, 20, 15, 70, -58, 2, 58);
   for (const sd of [-1, 1]) {
-    const slope = box(palace, slate, 13.5, 0.5, 71, -38 + sd * 5.2, 20.6, 58);
+    const slope = box(palace, slate, 13.5, 0.5, 71, -58 + sd * 5.2, 20.6, 58);
     slope.rotation.z = -sd * 0.62;
   }
-  box(palace, limestoneDark, 1.2, 0.8, 71, -38, 24.6, 58);
+  box(palace, limestoneDark, 1.2, 0.8, 71, -58, 24.6, 58);
   for (let i = 0; i <= 10; i++) {
-    box(palace, limestoneDark, 1.0, 15, 1.5, -48.2, 2, 26 + i * 6.7);
+    box(palace, limestoneDark, 1.0, 15, 1.5, -68.2, 2, 26 + i * 6.7);
   }
   // central block and spire over the middle cross range
-  const octagon = cyl(palace, limestone, 11.5, 12.5, 9, -18, 24.2, wingZ, 8);
+  const octagon = cyl(palace, limestone, 11.5, 12.5, 9, -27, 24.2, wingZ, 8);
   octagon.rotation.y = Math.PI / 8;
   const octRoof = new THREE.Mesh(new THREE.ConeGeometry(11.8, 4.5, 8), slate);
   octRoof.rotation.y = Math.PI / 8;
-  octRoof.position.set(-18, 35.4, wingZ);
+  octRoof.position.set(-27, 35.4, wingZ);
   palace.add(octRoof);
-  cyl(palace, limestone, 2.7, 3.6, 7.5, -18, 33.2, wingZ, 8);
+  cyl(palace, limestone, 2.7, 3.6, 16, -27, 33.2, wingZ, 8);
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-    cyl(palace, limestone, 0.3, 0.5, 3.4, -18 + Math.cos(a) * 3.6, 33.6, wingZ + Math.sin(a) * 3.6, 6);
+    cyl(palace, limestone, 0.3, 0.5, 3.4, -27 + Math.cos(a) * 3.6, 33.6, wingZ + Math.sin(a) * 3.6, 6);
     const tip = new THREE.Mesh(new THREE.ConeGeometry(0.55, 2.4, 6), slate);
-    tip.position.set(-18 + Math.cos(a) * 3.6, 38.2, wingZ + Math.sin(a) * 3.6);
+    tip.position.set(-27 + Math.cos(a) * 3.6, 38.2, wingZ + Math.sin(a) * 3.6);
     palace.add(tip);
   }
-  const centralSpire = new THREE.Mesh(new THREE.ConeGeometry(3.0, 14, 8), slate);
-  centralSpire.position.set(-18, 47.7, wingZ);
+  const centralSpire = new THREE.Mesh(new THREE.ConeGeometry(3.4, 40, 8), slate);
+  centralSpire.position.set(-27, 69, wingZ);
   palace.add(centralSpire);
-  cyl(palace, goldTrim, 0.1, 0.1, 2.6, -18, 54.4, wingZ, 6);
+  cyl(palace, goldTrim, 0.1, 0.1, 3.2, -27, 88.5, wingZ, 6);
 
   // Victoria Tower at the south end: tall, turreted, flag flying
   const vicZ = 10 + wingLen + 11;
-  box(palace, limestoneDark, 21, 3, 21, 0, 0, vicZ);
-  box(palace, limestone, 16, 66, 16, 0, 3, vicZ);
-  for (const y of [24, 45]) box(palace, limestoneDark, 16.9, 0.9, 16.9, 0, y, vicZ);
+  const vicX = -16; // southwest corner, west of the river front
+  box(palace, limestoneDark, 21, 3, 21, vicX, 0, vicZ);
+  box(palace, limestone, 16, 66, 16, vicX, 3, vicZ);
+  for (const y of [24, 45]) box(palace, limestoneDark, 16.9, 0.9, 16.9, vicX, y, vicZ);
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      box(palace, limestoneDark, 2.8, 50, 2.8, sx * 8.2, 3, vicZ + sz * 8.2);
-      box(palace, limestoneDark, 2.1, 16, 2.1, sx * 8.0, 53, vicZ + sz * 8.0);
-      cyl(palace, limestone, 0.66, 1.05, 7.5, sx * 8.0, 69, vicZ + sz * 8.0, 8);
+      box(palace, limestoneDark, 2.8, 50, 2.8, vicX + sx * 8.2, 3, vicZ + sz * 8.2);
+      box(palace, limestoneDark, 2.1, 16, 2.1, vicX + sx * 8.0, 53, vicZ + sz * 8.0);
+      cyl(palace, limestone, 0.66, 1.05, 7.5, vicX + sx * 8.0, 69, vicZ + sz * 8.0, 8);
       const pin = new THREE.Mesh(new THREE.ConeGeometry(1.18, 5.6, 8), slate);
-      pin.position.set(sx * 8.0, 79.3, vicZ + sz * 8.0);
+      pin.position.set(vicX + sx * 8.0, 79.3, vicZ + sz * 8.0);
       palace.add(pin);
       const finial = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), goldTrim);
-      finial.position.set(sx * 8.0, 82.4, vicZ + sz * 8.0);
+      finial.position.set(vicX + sx * 8.0, 82.4, vicZ + sz * 8.0);
       palace.add(finial);
     }
   }
   // great traceried window tiers on river (+X) and south (+Z) faces
   for (const y of [13, 33, 52]) {
-    box(palace, darkInset, 0.3, 15, 6.2, 8.1, y, vicZ);
-    box(palace, limestone, 0.4, 15, 0.7, 8.1, y, vicZ);
+    box(palace, darkInset, 0.3, 15, 6.2, vicX + 8.1, y, vicZ);
+    box(palace, limestone, 0.4, 15, 0.7, vicX + 8.1, y, vicZ);
     box(palace, limestone, 0.4, 0.7, 6.2, 8.1, y + 7.5, vicZ);
-    box(palace, darkInset, 6.2, 15, 0.3, 0, y, vicZ + 8.1);
-    box(palace, limestone, 0.7, 15, 0.4, 0, y, vicZ + 8.1);
-    box(palace, limestone, 6.2, 0.7, 0.4, 0, y + 7.5, vicZ + 8.1);
+    box(palace, darkInset, 6.2, 15, 0.3, vicX, y, vicZ + 8.1);
+    box(palace, limestone, 0.7, 15, 0.4, vicX, y, vicZ + 8.1);
+    box(palace, limestone, 6.2, 0.7, 0.4, vicX, y + 7.5, vicZ + 8.1);
   }
-  box(palace, limestone, 17.6, 2.8, 17.6, 0, 69, vicZ);
-  box(palace, limestoneDark, 16.4, 1.1, 16.4, 0, 71.8, vicZ);
+  box(palace, limestone, 17.6, 2.8, 17.6, vicX, 69, vicZ);
+  box(palace, limestoneDark, 16.4, 1.1, 16.4, vicX, 71.8, vicZ);
   // small central turret cluster under the flagpole
-  cyl(palace, limestone, 2.2, 3.0, 5, 0, 72.9, vicZ, 8);
+  cyl(palace, limestone, 2.2, 3.0, 5, vicX, 72.9, vicZ, 8);
   const vicCap = new THREE.Mesh(new THREE.ConeGeometry(2.6, 5.5, 8), slate);
-  vicCap.position.set(0, 80.6, vicZ);
+  vicCap.position.set(vicX, 80.6, vicZ);
   palace.add(vicCap);
-  cyl(palace, goldTrim, 0.15, 0.15, 19, 0, 72.9, vicZ, 8);
+  cyl(palace, goldTrim, 0.15, 0.15, 19, vicX, 72.9, vicZ, 8);
   // Union flag flying from the Victoria Tower
   const flagCv = document.createElement("canvas");
   flagCv.width = 128; flagCv.height = 64;
@@ -385,7 +386,7 @@ export default function createLandmark(_kit: SurfaceKit): THREE.Group {
     new THREE.PlaneGeometry(8.5, 4.25, 12, 1),
     new THREE.MeshStandardMaterial({ map: flagTex, side: THREE.DoubleSide, roughness: 0.9 }),
   );
-  flag.position.set(4.35, 89.2, vicZ);
+  flag.position.set(vicX + 4.35, 89.2, vicZ);
   palace.add(flag);
   const flagBase = flag.geometry.attributes.position.array.slice();
 
