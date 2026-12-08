@@ -48,11 +48,20 @@ npm test
 npm run build
 ```
 
+## Content & Compliance Policy
+
+EarthWonders is an educational and architectural visualization project. All submissions must follow these guidelines:
+
+- **Acceptable Subjects**: Real-world architectural wonders, engineering landmarks, historical/natural monuments, or benign public cultural creations.
+- **Strictly Prohibited**: Illegal content, hate speech, harassment, sexually explicit or violent imagery, politically sensitive propaganda, unsolicited commercial advertising/spam, and unlicensed copyrighted or trademarked assets.
+- **Originality & MIT Licensing**: All submitted TypeScript code must be your own original work contributed under the repository's [MIT License](LICENSE), and any reference images must carry a verified open license (CC0 / CC BY / CC BY-SA / Public Domain).
+- **Maintainer Moderation**: All PRs require maintainer review before merging. Maintainers reserve the right to close PRs or remove submissions that violate these rules, applicable laws, or architectural quality standards.
+
 ## Pull Request Workflow
 
 1. Fork the repository and create a descriptive branch (e.g. `feat/landmark-big-ben` or `fix/burj-uv`).
 2. Keep each new landmark PR scoped to `src/landmarks/packs/<id>/` (and optionally `public/photos/<id>.jpg`).
-3. Include **daytime and nighttime screenshots** from `preview.html` in your PR description.
+3. Include **daytime and nighttime screenshots** from `preview.html` **plus a main-globe satellite-overlay screenshot** from `/` (verifying `modelHeading` / `+Z = North` alignment) in your PR description.
 4. Ensure GitHub Actions CI (`npm test` + `npm run build`) passes cleanly.
 
 > **Live Reference Example**: Inspect [`src/landmarks/packs/pixel-coin/`](src/landmarks/packs/pixel-coin/) (Akihabara Golden Pixel Coin) for a complete, production-verified pack with `updateAnimation`, `setNightMode`, trilingual copy, and 3D hotspots.
