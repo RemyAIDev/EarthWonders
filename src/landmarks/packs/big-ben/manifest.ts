@@ -14,7 +14,7 @@ export default defineLandmarkPack({
   flyDuration: 2.4,
   labelHeight: 112,
   lookHeight: 42,
-  modelHeading: 202, // axis parallel to the Thames bank // palace axis runs NNE-SSW: Victoria Tower is SSW of Elizabeth Tower
+  modelHeading: 197, // axis parallel to the Thames bank // palace axis runs NNE-SSW: Victoria Tower is SSW of Elizabeth Tower
   hasInspection: true,
   previewFrame: {
     pos: [260, 150, -90],
@@ -74,7 +74,7 @@ export default defineLandmarkPack({
     {
       id: "big-ben-clock-dial",
       category: "engineering",
-      position: [13, 55, 13],
+      position: [21, 50, 21],
       focusDistance: 70,
       focusHeading: 55,
       focusPitch: -14,
@@ -105,7 +105,7 @@ export default defineLandmarkPack({
     {
       id: "big-ben-great-bell",
       category: "history",
-      position: [-13, 66, 13],
+      position: [-21, 62, 21],
       focusDistance: 75,
       focusHeading: 55,
       focusPitch: -16,
@@ -136,7 +136,7 @@ export default defineLandmarkPack({
     {
       id: "big-ben-ayrton-light",
       category: "secret",
-      position: [11, 94, -11],
+      position: [19, 90, -19],
       focusDistance: 60,
       focusHeading: 55,
       focusPitch: -12,
