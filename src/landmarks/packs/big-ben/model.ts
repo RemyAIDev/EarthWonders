@@ -236,6 +236,9 @@ export default function createLandmark(_kit: SurfaceKit): THREE.Group {
   // River range along +X, a parallel west range, and cross ranges between
   // them forming two courtyards (as seen from above), Victoria Tower south.
   const palace = new THREE.Group();
+  // Elizabeth Tower stands at the complex's northwest corner; the palace
+  // ranges extend south and east of it toward the river front.
+  palace.position.x = 21;
   root.add(palace);
   const wingLen = 238;
   const wingZ = 10 + wingLen / 2;
