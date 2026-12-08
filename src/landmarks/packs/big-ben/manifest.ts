@@ -74,7 +74,7 @@ export default defineLandmarkPack({
     {
       id: "big-ben-clock-dial",
       category: "engineering",
-      position: [21, 50, 21],
+      position: [29, 45, 29],
       focusDistance: 70,
       focusHeading: 55,
       focusPitch: -14,
@@ -105,7 +105,7 @@ export default defineLandmarkPack({
     {
       id: "big-ben-great-bell",
       category: "history",
-      position: [-21, 62, 21],
+      position: [-30, 57, 29],
       focusDistance: 75,
       focusHeading: 55,
       focusPitch: -16,
