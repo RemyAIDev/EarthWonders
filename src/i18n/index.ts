@@ -3,6 +3,7 @@ import { UI_EN } from "./locales/en/ui";
 import { UI_ZH_CN } from "./locales/zh-CN/ui";
 import { UI_JA } from "./locales/ja/ui";
 import type { LocaleCode, LocaleMeta, UiMessageKey, UiMessages, HotspotLocaleData, WonderLocaleData } from "./types";
+import { PACK_HOTSPOT_LOCALES, PACK_WONDER_LOCALES } from "../landmarks/pack";
 
 export { DEFAULT_LOCALE, LOCALE_MAP, LOCALE_REGISTRY, resolveLocaleCode };
 export type { HotspotLocaleData, LocaleCode, LocaleMeta, UiMessageKey, UiMessages, WonderLocaleData };
@@ -255,7 +256,7 @@ export function getWonderDisplayName(
   locale: LocaleCode = getLocale(),
 ): string {
   if (locale === "zh-CN") return wonder.nameZh;
-  const localized = wonderBundles[locale]?.[wonder.id];
+  const localized = wonderBundles[locale]?.[wonder.id] ?? PACK_WONDER_LOCALES[locale]?.[wonder.id];
   if (localized?.name) return localized.name;
   return wonder.nameEn;
 }
@@ -279,7 +280,7 @@ export function getLocalizedWonder<
     specs?: Record<string, string>;
   },
 >(wonder: T, locale: LocaleCode = getLocale()) {
-  const override = locale === "zh-CN" ? undefined : wonderBundles[locale]?.[wonder.id];
+  const override = locale === "zh-CN" ? PACK_WONDER_LOCALES["zh-CN"]?.[wonder.id] : (wonderBundles[locale]?.[wonder.id] ?? PACK_WONDER_LOCALES[locale]?.[wonder.id]);
   return {
     name: getWonderDisplayName(wonder, locale),
     secondaryName: getWonderSecondaryName(wonder, locale),
@@ -310,7 +311,7 @@ export function getHotspotDisplayName(
 ): string {
   if (locale === "zh-CN") return hotspot.nameZh;
   if (hotspot.id) {
-    const locName = hotspotBundles[locale]?.[hotspot.id]?.name;
+    const locName = hotspotBundles[locale]?.[hotspot.id]?.name ?? PACK_HOTSPOT_LOCALES[locale]?.[hotspot.id]?.name;
     if (locName) return locName;
   }
   return hotspot.nameEn;
@@ -327,7 +328,7 @@ export function getLocalizedHotspot<
     funFact: string;
   },
 >(hotspot: T, locale: LocaleCode = getLocale()) {
-  const override = locale === "zh-CN" ? undefined : hotspotBundles[locale]?.[hotspot.id];
+  const override = locale === "zh-CN" ? PACK_HOTSPOT_LOCALES["zh-CN"]?.[hotspot.id] : (hotspotBundles[locale]?.[hotspot.id] ?? PACK_HOTSPOT_LOCALES[locale]?.[hotspot.id]);
   return {
     name: getHotspotDisplayName(hotspot, locale),
     secondaryName: locale === "zh-CN" || locale === "ja" ? hotspot.nameEn : "",

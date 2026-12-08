@@ -1,3 +1,5 @@
+import { PACK_HOTSPOTS } from "./landmarks/pack";
+
 export interface Hotspot {
   id: string;
   wonderId: string;
@@ -17,7 +19,7 @@ export interface Hotspot {
   funFact: string;
 }
 
-export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
+export const BUILTIN_LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
   giza: [
     {
       id: "giza-benben",
@@ -2633,4 +2635,9 @@ export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
       funFact: "在《美国队长 2》与《复仇者联盟 2》之后，该大厦曾作为复仇者总部服役多年，直至团队迁往纽约上州新基地。",
     },
   ],
+};
+
+export const LANDMARK_HOTSPOTS: Record<string, Hotspot[]> = {
+  ...BUILTIN_LANDMARK_HOTSPOTS,
+  ...PACK_HOTSPOTS,
 };

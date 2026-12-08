@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { SkyEnvironmentManager, type SkyEnvPhase } from "./envReflection";
-import { loadLandmarkBuilder } from "./landmarks";
+import { loadLandmarkBuilder, PACK_PREVIEW_FRAMES } from "./landmarks";
 import { loadSurfaceKit } from "./surfaces";
 import { WONDERS } from "./wonders";
 
@@ -106,7 +106,7 @@ void (async () => {
     setNightMode(true);
   }
   scene.add(group);
-  const frame = FRAMES[wonder.id];
+  const frame = PACK_PREVIEW_FRAMES[wonder.id] ?? FRAMES[wonder.id];
   if (frame) {
     camera.position.set(...frame.pos);
     camera.lookAt(...frame.look);

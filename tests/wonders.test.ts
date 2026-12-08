@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, WONDERS } from "../src/wonders";
+import { BUILTIN_WONDERS, CATEGORIES, WONDERS } from "../src/wonders";
 
 describe("Wonders Metadata Verification", () => {
-  it("should have exactly 51 global landmarks", () => {
-    expect(WONDERS).toHaveLength(51);
+  it("should have all 51 built-in landmarks plus any auto-discovered packs", () => {
+    expect(BUILTIN_WONDERS).toHaveLength(51);
+    expect(WONDERS.length).toBeGreaterThanOrEqual(BUILTIN_WONDERS.length);
   });
 
   it("should have unique IDs and consecutive 1-based indices", () => {
@@ -18,8 +19,8 @@ describe("Wonders Metadata Verification", () => {
       indices.add(w.index);
     });
 
-    expect(ids.size).toBe(51);
-    expect(indices.size).toBe(51);
+    expect(ids.size).toBe(WONDERS.length);
+    expect(indices.size).toBe(WONDERS.length);
   });
 
   it("should have valid latitude [-90, 90] and longitude [-180, 180]", () => {

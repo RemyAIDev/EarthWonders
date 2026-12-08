@@ -106,3 +106,13 @@ node scripts/verify_e2e.mjs --dist  # ヘッドレス Chromium E2E 回帰テス�
 ## 設計・検収基準
 
 詳細は [`docs/DESIGN_AND_ACCEPTANCE_STANDARDS.ja.md`](docs/DESIGN_AND_ACCEPTANCE_STANDARDS.ja.md) を参照してください。
+
+## 新規ランドマークのコントリビュート（1 フォルダ・パック方式）
+
+EarthWonders は Vite の自動検出・遅延チャンク分割・英語ベースフォールバックに対応した **Landmark Pack SDK**（`src/landmarks/packs/<id>/`）を備えており、共通レジストリを編集せずに新しいランドマークを追加できます：
+
+```bash
+npm run new-landmark -- my-landmark-id
+```
+
+マニフェスト仕様や 1:1 実寸モデリング規約、PR 手順の詳細は [`CONTRIBUTING.md`](CONTRIBUTING.md) および [`docs/LANDMARK_DEVELOPMENT_GUIDE.ja.md`](docs/LANDMARK_DEVELOPMENT_GUIDE.ja.md) を参照してください。

@@ -1,3 +1,5 @@
+import { PACK_REFERENCE_PHOTOS } from "../landmarks/pack";
+
 export interface ReferencePhoto {
   image: string;
   fallbackImage?: string;
@@ -15,7 +17,7 @@ export function resolvePhotoUrl(path: string): string {
   return `${cleanBase}${cleanPath}`;
 }
 
-export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
+export const BUILTIN_REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
   giza: {
     image: "/photos/giza.jpg",
     fallbackImage: "https://upload.wikimedia.org/wikipedia/commons/a/a0/Great_Pyramid_of_Giza.jpg",
@@ -400,6 +402,11 @@ export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
     credit: "影视原型图：Avengers Tower · Marvel Studios (MCU)",
     alt: "漫威电影宇宙中矗立于纽约曼哈顿天际线的复仇者大厦（Avengers Tower）影视原型图",
   },
+};
+
+export const REFERENCE_PHOTOS: Record<string, ReferencePhoto> = {
+  ...BUILTIN_REFERENCE_PHOTOS,
+  ...PACK_REFERENCE_PHOTOS,
 };
 
 export function getReferencePhoto(id: string): ReferencePhoto | undefined {

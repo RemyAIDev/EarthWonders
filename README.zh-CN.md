@@ -152,3 +152,13 @@ EarthWonders/
 ## 设计与验收标准
 
 详见 [`docs/DESIGN_AND_ACCEPTANCE_STANDARDS.zh-CN.md`](docs/DESIGN_AND_ACCEPTANCE_STANDARDS.zh-CN.md)。
+
+## 贡献新地标（单目录插件包）
+
+EarthWonders 内置零冲突的**单目录地标插件包 SDK**（`src/landmarks/packs/<id>/`），支持 Vite 自动发现注册、按需动态分包以及英文优先的多语言回退，新增地标无需修改中心注册文件：
+
+```bash
+npm run new-landmark -- my-landmark-id
+```
+
+完整接入规范与 PR 指南请见 [`CONTRIBUTING.md`](CONTRIBUTING.md) 与 [`docs/LANDMARK_DEVELOPMENT_GUIDE.zh-CN.md`](docs/LANDMARK_DEVELOPMENT_GUIDE.zh-CN.md)。

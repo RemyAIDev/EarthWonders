@@ -3,7 +3,9 @@ import { finishSurfaces, type SurfaceKit } from "../surfaces";
 import { attachLandmarkLines } from "./_lines";
 
 export { attachLandmarkLines } from "./_lines";
+import { PACK_MODEL_LOADERS } from "./pack";
 export * from "./_shared";
+export * from "./pack";
 
 export type LandmarkBuilder = (kit: SurfaceKit) => THREE.Group;
 
@@ -72,6 +74,12 @@ export const LANDMARK_LOADERS: Record<string, () => Promise<LandmarkBuilder>> = 
   goryokaku: () => import("./goryokaku").then((m) => m.createGoryokaku),
   bourtange: () => import("./bourtange").then((m) => m.createBourtange),
   avengerstower: () => import("./avengerstower").then((m) => m.createAvengersTower),
+  ...Object.fromEntries(
+    Object.entries(PACK_MODEL_LOADERS).map(([id, loadBuilder]) => [
+      id,
+      async () => withMeterUvs(id, await loadBuilder()),
+    ]),
+  ),
 };
 
 const _builderCache = new Map<string, LandmarkBuilder>();

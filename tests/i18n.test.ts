@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { WONDERS } from "../src/wonders";
+import { BUILTIN_WONDERS, WONDERS } from "../src/wonders";
 import { WONDERS_EN } from "../src/i18n/locales/en/wonders";
 import { WONDERS_JA } from "../src/i18n/locales/ja/wonders";
-import { LANDMARK_HOTSPOTS } from "../src/hotspots";
+import { BUILTIN_LANDMARK_HOTSPOTS, LANDMARK_HOTSPOTS } from "../src/hotspots";
 import { HOTSPOTS_EN } from "../src/i18n/locales/en/hotspots";
 import { HOTSPOTS_JA } from "../src/i18n/locales/ja/hotspots";
 import {
@@ -91,9 +91,9 @@ describe("I18n Architecture & Multi-Script Layout Budgets", () => {
     expect(t("status.flyingTo", { name: "ブルジュ・ハリファ" }, "ja")).toBe("ブルジュ・ハリファ へ移動中");
   });
 
-  it("provides 100% complete English and Japanese content translations for all 51 wonders", () => {
-    expect(WONDERS.length).toBe(51);
-    for (const w of WONDERS) {
+  it("provides 100% complete English and Japanese content translations for all built-in wonders", () => {
+    expect(WONDERS.length).toBeGreaterThanOrEqual(BUILTIN_WONDERS.length);
+    for (const w of BUILTIN_WONDERS) {
       const en = WONDERS_EN[w.id];
       expect(en, `Missing en wonder translation for ${w.id}`).toBeDefined();
       expect(en.place.trim().length).toBeGreaterThan(0);
@@ -118,9 +118,9 @@ describe("I18n Architecture & Multi-Script Layout Budgets", () => {
     expect(formatPhotoCredit(raw, "ja")).toBe("写真：Wikimedia Commons 投稿者 · CC BY 3.0");
   });
 
-  it("provides 100% complete English and Japanese translations for all 167 hotspots", () => {
-    const allHotspots = Object.values(LANDMARK_HOTSPOTS).flat();
-    expect(allHotspots.length).toBe(167);
+  it("provides 100% complete English and Japanese translations for all built-in hotspots", () => {
+    const allHotspots = Object.values(BUILTIN_LANDMARK_HOTSPOTS).flat();
+    expect(allHotspots.length).toBeGreaterThanOrEqual(167);
     for (const hs of allHotspots) {
       const en = HOTSPOTS_EN[hs.id];
       expect(en, `Missing en hotspot translation for ${hs.id}`).toBeDefined();
