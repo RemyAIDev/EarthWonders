@@ -3,22 +3,31 @@
 [English](./README.md) | **简体中文** | [日本語](./README.ja.md)
 
 [![在线体验](https://img.shields.io/badge/在线体验-GitHub_Pages-38bdf8?style=flat-square)](https://smartcoder-cli.github.io/EarthWonders/)
-[![单元测试](https://img.shields.io/badge/Vitest-126_通过-22c55e?style=flat-square)](#本地开发与运行)
+[![开源协议: MIT](https://img.shields.io/badge/License-MIT-fbbf24?style=flat-square)](./LICENSE)
+[![单元测试](https://img.shields.io/badge/Vitest-132_通过-22c55e?style=flat-square)](#本地开发与运行)
 [![多语言](https://img.shields.io/badge/i18n-EN_%7C_%E4%B8%AD_%7C_%E6%97%A5-a855f7?style=flat-square)](#核心系统与特性)
 
-基于开源三维地球引擎 [Tellux](https://github.com/cyanfish-x/tellux) 与 Three.js 程序化建模，将 **古代文明奇迹**、**现代科技巨构**、**先锋摩天地标**、**跨海桥梁工程** 与 **科幻幻境建筑** 共 **51 座全球地标**（含 167 个 3D 空间热点）放置在真实经纬度与高精卫星地貌上。内置 **英文 / 简体中文 / 日文** 三语无缝热切换、**1:1 真实尺度地标对比沙盒**、双层夜景光照与动态光效、工程剖析模式及维基共享资源实景照片 1:1 对照系统。
+基于开源三维地球引擎 [Tellux](https://github.com/cyanfish-x/tellux) 与 **100% 纯 TypeScript + Three.js 程序化建模（零 `.glb` 文件）**，将 **52 座全球地标** 与 **167 个 3D 空间热点** 放置在真实经纬度与高精卫星地貌上。内置 **英文 / 简体中文 / 日文** 三语无缝热切换、**1:1 真实尺度地标对比沙盒**、双层夜景光照与动态光效、工程剖析模式及实景参考图 1:1 对照系统。
 
 各遗址与巨构按标志性结构做特征精细化建模（如参照 SOM 官方平面图重构的多瓣弧形哈利法塔与 27 级螺旋退台、五角大楼五环印第安纳石灰岩建筑与 10 条正交垂直连廊、罗马斗兽场镂空拱券残垣、500 米抛物面索网、蚝贝流线人工岛、三折面外倾波浪飞檐、五角星形棱堡要塞等）。底图默认采用 **ArcGIS World Imagery** 卫星影像（零密钥开箱运行）。
 
 - **三维地球主页**：[`https://smartcoder-cli.github.io/EarthWonders/`](https://smartcoder-cli.github.io/EarthWonders/)
 - **1:1 地标对比沙盒**：[`compare.html`](https://smartcoder-cli.github.io/EarthWonders/compare.html)
-- **开发期单模型预览**：`/preview.html?id=burj`（支持全部 51 座地标 ID）
+- **开发期单模型预览**：`/preview.html?id=burj`（支持全部 52 座地标 ID）
+
+### 单目录插件包快速参与（`1 Folder = 1 Landmark`）
+
+```bash
+npm run new-landmark -- your-landmark-id
+```
+
+每座社区贡献地标只需一个独立文件夹（`src/landmarks/packs/<id>/`，包含 `manifest.ts` 与 `model.ts`），由 Vite 自动发现并按需懒加载分包，受 132 项自动化测试门禁保护。详见 [`CONTRIBUTING.md`](CONTRIBUTING.md) 与 [`docs/LANDMARK_DEVELOPMENT_GUIDE.zh-CN.md`](docs/LANDMARK_DEVELOPMENT_GUIDE.zh-CN.md)。
 
 ---
 
-## 五十一处全球地标（5 大分类）
+## 52 座全球地标（5 大分类）
 
-- 🏛️ **古迹遗址**（19 座）｜🏙️ **先锋地标**（14 座）｜🚀 **现代巨构**（12 座）｜🌉 **桥梁工程**（5 座）｜✨ **幻境建筑**（1 座）
+- 🏛️ **古迹遗址**（19 座）｜🏙️ **先锋地标**（14 座）｜🚀 **现代巨构**（12 座）｜🌉 **桥梁工程**（5 座）｜✨ **幻境建筑与社区插件包**（2 座）
 
 | # | 主题分类 | 名称 | 快捷键 | 位置 | 建造/落成 | 核心工程特征 |
 |---|---|---|---|---|---|---|
@@ -73,6 +82,7 @@
 | 49 | 🏛️ 古迹遗址 | 函馆五棱郭 | — | 日本 · 北海道函馆 | 1866 年（江户末期） | 410 米五角星形沃邦棱堡护城河、箱馆奉行所与 107 米五棱郭塔 |
 | 50 | 🏛️ 古迹遗址 | 布尔唐厄要塞 | — | 荷兰 · 格罗宁根省 | 1593 年（1742 年复原） | 多层嵌套五角星形护城河与棱堡、皇冠外堡、红瓦村落与高杆木风车 |
 | 51 | ✨ 幻境建筑 | 复仇者大厦 | — | 美国 · 纽约曼哈顿（MCU） | 2012 年（漫威宇宙） | 345 米弧形反重力玻璃摩天塔、228 米悬挑昆式战机停机坪与发光「A」标 |
+| 52 | ✨ 幻境建筑 | 秋叶原黄金像素金币 *(插件包)* | — | 日本东京 | 2026 年 | 官方插件包范例：红砖基座与自转体素金币（`src/landmarks/packs/pixel-coin/`） |
 
 ---
 
@@ -122,7 +132,7 @@ npm run dev        # 打开 http://localhost:5173
 
 ```bash
 npm run build
-npm test                            # 运行全部 23 组 Vitest 单元测试（126 条用例）
+npm test                            # 运行全部 24 组 Vitest 单元测试（132 条用例）
 node scripts/verify_e2e.mjs --dist  # 基于 dist 运行无头 Chromium 端到端回归测试
 ```
 
@@ -138,7 +148,7 @@ EarthWonders/
 ├── public/                      # 51 组实景参考图、程序化贴图与 Tellux 物理数据
 ├── src/
 │   ├── i18n/                    # 零依赖可扩展多语引擎与 en / zh-CN / ja 语言包
-│   ├── landmarks/               # 51 座地标独立程序化 3D 建模器（动态懒加载）
+│   ├── landmarks/               # 51 座内置地标 + packs/<id>/ 社区插件包（动态懒加载）
 │   ├── ui/                      # 详情面板、快捷键与移动端抽屉
 │   ├── main.ts / compare.ts     # 主球页与 1:1 对比页核心逻辑
 │   ├── solarAndOrbit.ts         # 昼夜太阳/月光系统与 360° 航拍控制器
@@ -146,7 +156,7 @@ EarthWonders/
 │   ├── markerOcclusion.ts       # 地球背面剔除、集群轮播与点击命中检测
 │   └── postcard.ts              # 高清明信片 Canvas 合成引擎
 ├── docs/DESIGN_AND_ACCEPTANCE_STANDARDS.zh-CN.md
-└── tests/                       # 23 组 Vitest 单元测试（126 条用例）
+└── tests/                       # 24 组 Vitest 单元测试（132 条用例）
 ```
 
 ## 设计与验收标准
@@ -162,3 +172,7 @@ npm run new-landmark -- my-landmark-id
 ```
 
 完整接入规范与 PR 指南请见 [`CONTRIBUTING.md`](CONTRIBUTING.md) 与 [`docs/LANDMARK_DEVELOPMENT_GUIDE.zh-CN.md`](docs/LANDMARK_DEVELOPMENT_GUIDE.zh-CN.md)。
+
+## 开源协议
+
+[MIT](./LICENSE)

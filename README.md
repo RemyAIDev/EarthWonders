@@ -3,22 +3,31 @@
 **English** | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md)
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-38bdf8?style=flat-square)](https://smartcoder-cli.github.io/EarthWonders/)
-[![Tests](https://img.shields.io/badge/Vitest-126_Passed-22c55e?style=flat-square)](#local-development--testing)
+[![License: MIT](https://img.shields.io/badge/License-MIT-fbbf24?style=flat-square)](./LICENSE)
+[![Tests](https://img.shields.io/badge/Vitest-132_Passed-22c55e?style=flat-square)](#local-development--testing)
 [![Languages](https://img.shields.io/badge/i18n-EN_%7C_%E4%B8%AD_%7C_%E6%97%A5-a855f7?style=flat-square)](#core-systems--features)
 
-An interactive 3D digital Earth built with [Tellux](https://github.com/cyanfish-x/tellux) and procedural Three.js modeling, placing **51 global architectural wonders and modern megastructures**—along with **167 interactive 3D spatial hotspots**—at their true geographic coordinates and orientations over **ArcGIS World Imagery** (zero API keys required).
+An interactive 3D digital Earth built with [Tellux](https://github.com/cyanfish-x/tellux) and **100% pure TypeScript procedural Three.js modeling (zero `.glb` files)**—placing **52 global landmarks** and **167 interactive 3D spatial hotspots** at their true WGS84 coordinates and bearings over **ArcGIS World Imagery** (zero API keys required).
 
 Every landmark is procedurally modeled with architectural fidelity: SOM's scalloped multi-lobe Burj Khalifa with 27 spiraling setbacks, The Pentagon's 5 concentric limestone rings and 10 perpendicular corridors, the Colosseum's cutaway travertine arcades, FAST's 500 m karst reflector dish, Himeji Castle's interlocking gables, and more.
 
 - **Live Globe**: [`https://smartcoder-cli.github.io/EarthWonders/`](https://smartcoder-cli.github.io/EarthWonders/)
 - **1:1 True-Scale Landmark Compare**: [`compare.html`](https://smartcoder-cli.github.io/EarthWonders/compare.html)
-- **Single-Model Dev Preview**: `/preview.html?id=burj` (supports all 51 landmark IDs)
+- **Single-Model Dev Preview**: `/preview.html?id=burj` (supports all 52 landmark IDs)
+
+### Add Your Own Landmark in 1 Folder (`Zero .glb Files`)
+
+```bash
+npm run new-landmark -- your-landmark-id
+```
+
+Each community pack lives in a single self-contained folder (`src/landmarks/packs/<id>/` with `manifest.ts` + `model.ts`), auto-discovered by Vite, lazily code-split, and guarded by 132 automated tests. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/LANDMARK_DEVELOPMENT_GUIDE.md`](docs/LANDMARK_DEVELOPMENT_GUIDE.md).
 
 ---
 
-## 51 Global Landmarks (5 Themes)
+## 52 Global Landmarks (5 Themes)
 
-- 🏛️ **Ancient Wonders** (19) · 🏙️ **Iconic Skylines** (14) · 🚀 **Modern Megastructures** (12) · 🌉 **Great Bridges** (5) · ✨ **Sci-Fi Worlds** (1)
+- 🏛️ **Ancient Wonders** (19) · 🏙️ **Iconic Skylines** (14) · 🚀 **Modern Megastructures** (12) · 🌉 **Great Bridges** (5) · ✨ **Sci-Fi & Community Packs** (2)
 
 | # | Theme | Landmark | Key | Location | Completed | Architectural Highlights |
 |---|---|---|---|---|---|---|
@@ -73,6 +82,7 @@ Every landmark is procedurally modeled with architectural fidelity: SOM's scallo
 | 49 | 🏛️ Ancient | Goryōkaku | — | Hakodate, Japan | 1866 | 410 m 5-point Vauban star fortress, Hakodate Magistrate's Office & 107 m tower |
 | 50 | 🏛️ Ancient | Fort Bourtange | — | Groningen, Netherlands | 1593 | Concentric Dutch star fort with ravelins, double zigzag moats & post windmill |
 | 51 | ✨ Sci-Fi | Avengers Tower | — | New York, USA (MCU) | 2012 (MCU) | 345 m curved sci-fi skyscraper, 228 m cantilevered Quinjet pad & glowing "A" emblem |
+| 52 | ✨ Sci-Fi | Akihabara Golden Pixel Coin *(Pack)* | — | Tokyo, Japan | 2026 | Official Landmark Pack reference: rotating voxel coin on brick pedestal (`src/landmarks/packs/pixel-coin/`) |
 
 ---
 
@@ -136,7 +146,7 @@ npm run preview
 Automated tests & headless Chromium E2E verification:
 
 ```bash
-npm test                            # Run all 23 Vitest suites (126 unit tests)
+npm test                            # Run all 24 Vitest suites (132 unit tests)
 node scripts/verify_e2e.mjs --dist  # Headless Chromium E2E regression on dist/
 ```
 
@@ -158,9 +168,9 @@ EarthWonders/
 │   │   ├── registry.ts          # Locale metadata & font stacks (en / zh-CN / ja)
 │   │   ├── index.ts             # Browser detection, t(), DOM binding & lazy loader
 │   │   └── locales/{en,zh-CN,ja}/ # UI dictionaries + lazy-loaded wonders & hotspots
-│   ├── landmarks/               # 51 modular procedural 3D landmark builders
+│   ├── landmarks/               # 51 built-in builders + packs/<id>/ community SDK
 │   ├── ui/                      # Detail panel, keyboard shortcuts & mobile sheet
-│   ├── data/referencePhotos.ts  # 51 Wikimedia Commons photo references
+│   ├── data/referencePhotos.ts  # 52 reference photos (Wikimedia Commons & packs)
 │   ├── main.ts                  # Main 3D globe orchestration & camera lifecycle
 │   ├── compare.ts               # 1:1 comparison stage, PMREM lighting & ruler
 │   ├── solarAndOrbit.ts         # Solar/lunar lighting & 360° drone orbit controller
@@ -170,7 +180,7 @@ EarthWonders/
 │   └── styles.css               # Responsive & multi-script adaptive HUD styles
 ├── docs/
 │   └── DESIGN_AND_ACCEPTANCE_STANDARDS.md
-└── tests/                       # 23 Vitest test files (126 unit tests)
+└── tests/                       # 24 Vitest test files (132 unit tests)
 ```
 
 ---
@@ -192,3 +202,7 @@ npm run new-landmark -- my-landmark-id
 ```
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) and the full [`docs/LANDMARK_DEVELOPMENT_GUIDE.md`](docs/LANDMARK_DEVELOPMENT_GUIDE.md) for manifest fields, 1:1 meter-scale modeling conventions, night-mode hooks, and PR guidelines.
+
+## License
+
+[MIT](./LICENSE)

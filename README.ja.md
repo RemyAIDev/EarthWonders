@@ -3,22 +3,31 @@
 [English](./README.md) | [简体中文](./README.zh-CN.md) | **日本語**
 
 [![ライブデモ](https://img.shields.io/badge/Live_Demo-GitHub_Pages-38bdf8?style=flat-square)](https://smartcoder-cli.github.io/EarthWonders/)
-[![テスト](https://img.shields.io/badge/Vitest-126_Passed-22c55e?style=flat-square)](#ローカル開発テスト)
+[![License: MIT](https://img.shields.io/badge/License-MIT-fbbf24?style=flat-square)](./LICENSE)
+[![テスト](https://img.shields.io/badge/Vitest-132_Passed-22c55e?style=flat-square)](#ローカル開発テスト)
 [![多言語対応](https://img.shields.io/badge/i18n-EN_%7C_%E4%B8%AD_%7C_%E6%97%A5-a855f7?style=flat-square)](#主な機能システム)
 
-オープンソースの 3D 地球エンジン [Tellux](https://github.com/cyanfish-x/tellux) と Three.js のプロシージャルモデリングにより、**古代文明の遺産**・**現代の巨大構造物**・**超高層ランドマーク**・**世界の長大橋梁**・**SF 建築**の全 **51 基のランドマーク**（および **167 か所の 3D ホットスポット**）を実際の緯度・経度・方位に配置したインタラクティブ 3D 地球儀です。衛星地図には **ArcGIS World Imagery** を採用し、API キー不要ですぐに起動できます。
+オープンソースの 3D 地球エンジン [Tellux](https://github.com/cyanfish-x/tellux) と **100% TypeScript + Three.js プロシージャルモデリング（`.glb` ファイルゼロ）** により、全 **52 基のランドマーク**（および **167 か所の 3D ホットスポット**）を実際の緯度・経度・方位に配置したインタラクティブ 3D 地球儀です。衛星地図には **ArcGIS World Imagery** を採用し、API キー不要ですぐに起動できます。
 
 **英語・簡体字中国語・日本語**の 3 言語リアルタイム切り替え、**1:1 メートル実寸ランドマーク比較サンドボックス**、リアルタイム太陽光・月光ライティング、建築構造インスペクション、Wikimedia Commons 実景写真との 1:1 比較機能を備えています。
 
 - **3D 地球儀メインページ**：[`https://smartcoder-cli.github.io/EarthWonders/`](https://smartcoder-cli.github.io/EarthWonders/)
 - **1:1 ランドマーク比較**：[`compare.html`](https://smartcoder-cli.github.io/EarthWonders/compare.html)
-- **開発用単体モデルプレビュー**：`/preview.html?id=himeji`（全 51 基の ID に対応）
+- **開発用単体モデルプレビュー**：`/preview.html?id=himeji`（全 52 基の ID に対応）
+
+### 1 フォルダで新規ランドマークを追加（`1 Folder = 1 Landmark`）
+
+```bash
+npm run new-landmark -- your-landmark-id
+```
+
+各コミュニティパックは独立した 1 フォルダ（`src/landmarks/packs/<id>/` 内の `manifest.ts` と `model.ts`）だけで完結し、Vite が自動検出・遅延チャンク分割します。詳細は [`CONTRIBUTING.md`](CONTRIBUTING.md) と [`docs/LANDMARK_DEVELOPMENT_GUIDE.ja.md`](docs/LANDMARK_DEVELOPMENT_GUIDE.ja.md) をご覧ください。
 
 ---
 
-## 全 51 基のランドマーク（5 カテゴリー）
+## 全 52 基のランドマーク（5 カテゴリー）
 
-- 🏛️ **古代遺跡**（19 基）｜🏙️ **超高層ランドマーク**（14 基）｜🚀 **巨大構造物**（12 基）｜🌉 **橋梁**（5 基）｜✨ **SF 建築**（1 基）
+- 🏛️ **古代遺跡**（19 基）｜🏙️ **超高層ランドマーク**（14 基）｜🚀 **巨大構造物**（12 基）｜🌉 **橋梁**（5 基）｜✨ **SF・コミュニティパック**（2 基）
 
 | # | カテゴリー | 名称 | キー | 所在地 | 竣工・時代 | 主な建築的特徴 |
 |---|---|---|---|---|---|---|
@@ -73,6 +82,7 @@
 | 49 | 🏛️ 遺跡 | 函館・五稜郭 | — | 日本・北海道函館市 | 1866 年 | 直径 410 m の五芒星稜堡石垣・水堀、箱館奉行所と 107 m 五稜郭タワー |
 | 50 | 🏛️ 遺跡 | ブールタンゲ要塞 | — | オランダ・フローニンゲン州 | 1593 年 | 多重星形水堀・稜堡・半月堡・赤瓦集落と木造高床風車 |
 | 51 | ✨ SF | アベンジャーズ・タワー | — | アメリカ・NY（MCU） | 2012 年（MCU） | 全高 345 m の曲面 SF タワー、228 m クインジェット離着陸場と発光「A」 |
+| 52 | ✨ SF | 秋葉原ゴールデンピクセルコイン *(Pack)* | — | 日本・東京 | 2026 年 | 公式 Landmark Pack リファレンス：回転するボクセルコインとレンガ台座（`src/landmarks/packs/pixel-coin/`） |
 
 ---
 
@@ -99,7 +109,7 @@ npm run dev        # http://localhost:5173
 
 ```bash
 npm run build
-npm test                            # 全 23 ファイル / 126 件の Vitest ユニットテスト
+npm test                            # 全 24 ファイル / 132 件の Vitest ユニットテスト
 node scripts/verify_e2e.mjs --dist  # ヘッドレス Chromium E2E 回帰テスト
 ```
 
@@ -116,3 +126,7 @@ npm run new-landmark -- my-landmark-id
 ```
 
 マニフェスト仕様や 1:1 実寸モデリング規約、PR 手順の詳細は [`CONTRIBUTING.md`](CONTRIBUTING.md) および [`docs/LANDMARK_DEVELOPMENT_GUIDE.ja.md`](docs/LANDMARK_DEVELOPMENT_GUIDE.ja.md) を参照してください。
+
+## ライセンス
+
+[MIT](./LICENSE)
