@@ -254,7 +254,7 @@ export default function createLandmark(_kit: SurfaceKit): THREE.Group {
     }
     box(g, limestoneDark, alongZ ? w + 1.6 : len + 1.2, 1.2, alongZ ? len + 1.2 : w + 1.6, cx, 2.2 + h, cz);
     // pitched slate roof
-    const rise = Math.min(5.2, w * 0.24);
+    const rise = Math.min(8.5, w * 0.38);
     const half = w / 2 + 0.4;
     const slopeLen = Math.hypot(half, rise) + 0.6;
     const ang = Math.atan2(rise, half);
