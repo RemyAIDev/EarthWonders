@@ -116,6 +116,9 @@ describe("I18n Architecture & Multi-Script Layout Budgets", () => {
     expect(formatPhotoCredit(raw, "zh-CN")).toBe(raw);
     expect(formatPhotoCredit(raw, "en")).toBe("Photo: Wikimedia Commons contributors · CC BY 3.0");
     expect(formatPhotoCredit(raw, "ja")).toBe("写真：Wikimedia Commons 投稿者 · CC BY 3.0");
+    const concept = "概念图：EarthWonders Original Artwork · CC0";
+    expect(formatPhotoCredit(concept, "en")).toBe("Concept Art: EarthWonders Original Artwork · CC0");
+    expect(formatPhotoCredit(concept, "ja")).toBe("コンセプトアート：EarthWonders Original Artwork · CC0");
   });
 
   it("provides 100% complete English and Japanese translations for all built-in hotspots", () => {
