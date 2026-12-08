@@ -12,8 +12,8 @@ export default defineLandmarkPack({
   category: "scifi",
   color: "#fbbf24",
   // Akihabara, Tokyo — iconic global arcade & retro-gaming pilgrimage district
-  longitude: 139.7731,
-  latitude: 35.6984,
+  longitude: 139.7715,
+  latitude: 35.6997,
   flyDistance: 135,
   flyHeading: 32,
   flyPitch: -22,
@@ -39,7 +39,7 @@ export default defineLandmarkPack({
         "A monumental 36-meter bouncing and spinning golden arcade coin hovering above a stepped pixel-brick pedestal in Akihabara, celebrating classic video game culture and serving as the live reference Landmark Pack.",
       specs: {
         "Total Height": "~36 m (pedestal 9.5 m + bouncing 18.4 m coin)",
-        Location: "Akihabara, Chiyoda, Tokyo",
+        Location: "Chuo-dori Pedestrian Avenue, Akihabara, Tokyo",
         Motion: "Continuous Y-axis spin + 3.2 m arcade hop + orbiting sparkles",
         "SDK Example": "src/landmarks/packs/pixel-coin/",
       },
@@ -52,7 +52,7 @@ export default defineLandmarkPack({
         "矗立于全球游戏朝圣地东京秋叶原的 36 米巨型像素风致敬雕塑：一枚悬浮在阶梯像素砖基座上空、持续旋转跃动并伴随像素星尘的黄金街机金币，同时作为单目录地标插件包 SDK 的官方活样本。",
       specs: {
         "雕塑总高": "约 36 米（9.5 m 像素砖基座 + 18.4 m 跃动金币）",
-        "致敬坐标": "日本东京千代田区 · 秋叶原游戏圣地",
+        "致敬坐标": "日本东京 · 秋叶原中央通步行街核心路口",
         "动态特效": "恒速自转 + 3.2 m 街机弹跳 + 12 枚环绕像素星光",
         "SDK 范例": "src/landmarks/packs/pixel-coin/",
       },
@@ -65,11 +65,17 @@ export default defineLandmarkPack({
         "世界のゲーム文化の聖地・東京秋葉原に浮かぶ高さ約 36 m の巨大ピクセルアート記念碑。レンガ調ペデスタルの上で回転・ジャンプし続ける黄金のアーケードコインで、Landmark Pack SDK の公式リファレンス実装でもあります。",
       specs: {
         "全高": "約 36 m（基壇 9.5 m＋直径 18.4 m 回転コイン）",
-        "所在地": "東京都千代田区・秋葉原",
+        "所在地": "東京都千代田区・秋葉原 中央通り",
         "アニメーション": "連続回転＋3.2 m ジャンプ＋12 個のピクセル星屑",
         "SDK サンプル": "src/landmarks/packs/pixel-coin/",
       },
     },
+  },
+  photo: {
+    image: "/photos/pixel-coin.jpg",
+    page: "https://github.com/smartcoder-cli/EarthWonders/tree/main/src/landmarks/packs/pixel-coin",
+    credit: "概念图：EarthWonders Original Artwork · CC0",
+    alt: "Akihabara Golden Pixel Coin concept artwork on Chuo-dori pedestrian avenue, Tokyo",
   },
   hotspots: [
     {

@@ -297,11 +297,13 @@ export function formatPhotoCredit(credit: string, locale: LocaleCode = getLocale
     return credit
       .replace(/^照片：/, "写真：")
       .replace(/^影视原型图：/, "映画コンセプト：")
+      .replace(/^概念图：/, "コンセプトアート：")
       .replace("Wikimedia Commons 贡献者", "Wikimedia Commons 投稿者");
   }
   return credit
     .replace(/^照片：/, "Photo: ")
     .replace(/^影视原型图：/, "Film Concept: ")
+    .replace(/^概念图：/, "Concept Art: ")
     .replace("Wikimedia Commons 贡献者", "Wikimedia Commons contributors");
 }
 
