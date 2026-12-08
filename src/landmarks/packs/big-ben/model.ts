@@ -240,7 +240,7 @@ export default function createLandmark(_kit: SurfaceKit): THREE.Group {
   // ranges extend south and east of it toward the river front.
   palace.position.x = 21;
   root.add(palace);
-  const wingLen = 238;
+  const wingLen = 218;
   const wingZ = 10 + wingLen / 2;
 
   function range(cx: number, cz: number, w: number, len: number, h: number, alongZ: boolean) {
