@@ -6,8 +6,8 @@ export default defineLandmarkPack({
   category: "skyline",
   color: "#d4a017",
   // Elizabeth Tower, Westminster, London
-  longitude: -0.1241,
-  latitude: 51.5009,
+  longitude: -0.12435,
+  latitude: 51.5008,
   flyDistance: 540,
   flyHeading: 55,
   flyPitch: -20,
@@ -15,7 +15,7 @@ export default defineLandmarkPack({
   labelHeight: 112,
   lookHeight: 42,
   modelHeading: 196, // palace axis runs NNE-SSW: Victoria Tower is SSW of Elizabeth Tower
-  modelHeight: -28, // ground the model on the riverbank terrace
+  modelHeight: -4, // ground the model on the riverbank terrace
   hasInspection: true,
   previewFrame: {
     pos: [260, 150, -90],
