@@ -15,7 +15,6 @@ export default defineLandmarkPack({
   labelHeight: 112,
   lookHeight: 42,
   modelHeading: 202, // palace axis runs NNE-SSW: Victoria Tower is SSW of Elizabeth Tower
-  modelHeight: -4, // ground the model on the riverbank terrace
   hasInspection: true,
   previewFrame: {
     pos: [260, 150, -90],
