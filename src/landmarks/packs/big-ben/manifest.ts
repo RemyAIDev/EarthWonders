@@ -66,10 +66,10 @@ export default defineLandmarkPack({
     },
   },
   photo: {
-    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Clock_Tower_-_Palace_of_Westminster%2C_London_-_May_2007.jpg/960px-Clock_Tower_-_Palace_of_Westminster%2C_London_-_May_2007.jpg",
-    page: "https://commons.wikimedia.org/wiki/File:Clock_Tower_-_Palace_of_Westminster,_London_-_May_2007.jpg",
-    credit: "Photo: Diliff / Wikimedia Commons · CC BY 2.5",
-    alt: "Elizabeth Tower and the Palace of Westminster from across the Thames",
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Palace_of_Westminster_and_Elizabeth_Tower_20250522.jpg/960px-Palace_of_Westminster_and_Elizabeth_Tower_20250522.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Palace_of_Westminster_and_Elizabeth_Tower_20250522.jpg",
+    credit: "Photo: Domob / Wikimedia Commons · CC BY-SA 4.0",
+    alt: "Panorama of the Palace of Westminster and Elizabeth Tower from across the Thames",
   },
   hotspots: [
     {
