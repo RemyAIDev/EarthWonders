@@ -65,6 +65,12 @@ export default defineLandmarkPack({
       },
     },
   },
+  photo: {
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Clock_Tower_-_Palace_of_Westminster%2C_London_-_May_2007.jpg/960px-Clock_Tower_-_Palace_of_Westminster%2C_London_-_May_2007.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Clock_Tower_-_Palace_of_Westminster,_London_-_May_2007.jpg",
+    credit: "Photo: Diliff / Wikimedia Commons · CC BY 2.5",
+    alt: "Elizabeth Tower and the Palace of Westminster from across the Thames",
+  },
   hotspots: [
     {
       id: "big-ben-clock-dial",
