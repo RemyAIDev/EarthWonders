@@ -262,7 +262,7 @@ export default function createLandmark(_kit: SurfaceKit): THREE.Group {
       const slope = alongZ
         ? box(g, slate, slopeLen, 0.45, len, cx + sd * half / 2, 3.4 + h + rise / 2 - 0.2, cz)
         : box(g, slate, len, 0.45, slopeLen, cx, 3.4 + h + rise / 2 - 0.2, cz + sd * half / 2);
-      if (alongZ) slope.rotation.z = sd * ang; else slope.rotation.x = -sd * ang;
+      if (alongZ) slope.rotation.z = -sd * ang; else slope.rotation.x = sd * ang;
     }
     box(g, limestoneDark, alongZ ? 1.4 : len, 0.9, alongZ ? len : 1.4, cx, 3.4 + h + rise, cz);
     return g;
@@ -303,7 +303,7 @@ export default function createLandmark(_kit: SurfaceKit): THREE.Group {
   box(palace, palaceMat, 20, 15, 70, -38, 2, 58);
   for (const sd of [-1, 1]) {
     const slope = box(palace, slate, 13.5, 0.5, 71, -38 + sd * 5.2, 20.6, 58);
-    slope.rotation.z = sd * 0.62;
+    slope.rotation.z = -sd * 0.62;
   }
   box(palace, limestoneDark, 1.2, 0.8, 71, -38, 24.6, 58);
   for (let i = 0; i <= 10; i++) {
