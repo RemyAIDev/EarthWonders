@@ -73,7 +73,7 @@ export default defineLandmarkPack({
   },
   photo: {
     image: "/photos/pixel-coin.jpg",
-    page: "https://github.com/smartcoder-cli/EarthWonders/tree/main/src/landmarks/packs/pixel-coin",
+    page: "https://github.com/smartcoder-cli/EarthWonders/blob/main/public/photos/pixel-coin.jpg",
     credit: "概念图：EarthWonders Original Artwork · CC0",
     alt: "Akihabara Golden Pixel Coin concept artwork on Chuo-dori pedestrian avenue, Tokyo",
   },
