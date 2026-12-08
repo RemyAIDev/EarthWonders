@@ -64,13 +64,13 @@ function createMockCanvasEnv() {
 }
 
 describe("Dynamic Landmark Loaders", () => {
-  it("should have a loader entry for all 51 wonders", () => {
+  it("should have a loader entry for every registered wonder", () => {
     for (const w of WONDERS) {
       expect(LANDMARK_LOADERS[w.id], `Missing loader for wonder: ${w.id}`).toBeDefined();
     }
   });
 
-  it("should dynamically import, build, and smoke-test all 51 landmarks without errors", async () => {
+  it("should dynamically import, build, and validate geometry bounds for all landmarks without errors", async () => {
     const env = createMockCanvasEnv();
     try {
       for (const w of WONDERS) {
@@ -79,6 +79,26 @@ describe("Dynamic Landmark Loaders", () => {
         const group = builder!(env.stubKit);
         expect(group).toBeInstanceOf(THREE.Group);
         expect(group.children.length, `${w.id} should generate 3D children`).toBeGreaterThan(0);
+
+        group.updateMatrixWorld(true);
+        const bbox = new THREE.Box3().setFromObject(group);
+        const size = bbox.getSize(new THREE.Vector3());
+        expect(Number.isFinite(size.x) && size.x > 0, `${w.id} must have finite positive width`).toBe(true);
+        expect(Number.isFinite(size.y) && size.y > 0, `${w.id} must have finite positive height`).toBe(true);
+        expect(Number.isFinite(size.z) && size.z > 0, `${w.id} must have finite positive depth`).toBe(true);
+
+        let triangles = 0;
+        group.traverse((obj) => {
+          const mesh = obj as THREE.Mesh;
+          if (!mesh.isMesh || !mesh.geometry) return;
+          const idx = mesh.geometry.getIndex();
+          const pos = mesh.geometry.getAttribute("position");
+          if (idx) triangles += idx.count / 3;
+          else if (pos) triangles += pos.count / 3;
+        });
+        expect(triangles, `${w.id} triangle count (${Math.round(triangles)}) exceeds 250k mobile budget`).toBeLessThanOrEqual(
+          250_000,
+        );
 
         if (w.hasInspection) {
           expect(

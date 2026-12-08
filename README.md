@@ -182,3 +182,13 @@ The production build outputs 100% static files (`dist/`). Push to `main` with Gi
 ## Design & Acceptance Standards
 
 See [`docs/DESIGN_AND_ACCEPTANCE_STANDARDS.md`](docs/DESIGN_AND_ACCEPTANCE_STANDARDS.md).
+
+## Contributing a New Landmark
+
+EarthWonders supports a zero-conflict **1-folder Landmark Pack SDK** (`src/landmarks/packs/<id>/`) with automatic Vite discovery, lazy code-splitting, and English-first i18n fallback:
+
+```bash
+npm run new-landmark -- my-landmark-id
+```
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) and the full [`docs/LANDMARK_DEVELOPMENT_GUIDE.md`](docs/LANDMARK_DEVELOPMENT_GUIDE.md) for manifest fields, 1:1 meter-scale modeling conventions, night-mode hooks, and PR guidelines.

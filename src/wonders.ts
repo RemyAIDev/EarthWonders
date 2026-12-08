@@ -1,3 +1,5 @@
+import { PACK_MANIFESTS, packToWonder } from "./landmarks/pack";
+
 export type WonderCategory = "ancient" | "megastructure" | "skyline" | "infrastructure" | "scifi";
 
 export type Wonder = {
@@ -41,7 +43,7 @@ export const CATEGORIES = [
  * New7Wonders of the World (2007) + Great Pyramid of Giza (honorary) + modern megastructures and urban icons.
  * Coordinates are public approximate center points for each site.
  */
-export const WONDERS: Wonder[] = [
+export const BUILTIN_WONDERS: Wonder[] = [
   {
     id: "giza",
     index: 1,
@@ -1497,6 +1499,20 @@ export const WONDERS: Wonder[] = [
     },
     hasInspection: true,
   },
+];
+
+const BUILTIN_WONDER_IDS = new Set(BUILTIN_WONDERS.map((w) => w.id));
+const NON_COLLIDING_PACKS = PACK_MANIFESTS.filter((manifest) => {
+  if (BUILTIN_WONDER_IDS.has(manifest.id)) {
+    console.error(`[LandmarkPack] Ignored pack "${manifest.id}": collides with a built-in landmark ID.`);
+    return false;
+  }
+  return true;
+});
+
+export const WONDERS: Wonder[] = [
+  ...BUILTIN_WONDERS,
+  ...NON_COLLIDING_PACKS.map((manifest, offset) => packToWonder(manifest, BUILTIN_WONDERS.length + offset + 1)),
 ];
 
 export const SPACE_VIEW = {

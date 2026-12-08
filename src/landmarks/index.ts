@@ -3,7 +3,9 @@ import { finishSurfaces, type SurfaceKit } from "../surfaces";
 import { attachLandmarkLines } from "./_lines";
 
 export { attachLandmarkLines } from "./_lines";
+import { PACK_MODEL_LOADERS } from "./pack";
 export * from "./_shared";
+export * from "./pack";
 
 export type LandmarkBuilder = (kit: SurfaceKit) => THREE.Group;
 
@@ -21,6 +23,12 @@ export function withMeterUvs(id: string, build: (kit: SurfaceKit) => THREE.Group
  * Each landmark is split into an independent code chunk downloaded and executed on demand.
  */
 export const LANDMARK_LOADERS: Record<string, () => Promise<LandmarkBuilder>> = {
+  ...Object.fromEntries(
+    Object.entries(PACK_MODEL_LOADERS).map(([id, loadBuilder]) => [
+      id,
+      async () => withMeterUvs(id, await loadBuilder()),
+    ]),
+  ),
   giza: async () => withMeterUvs("giza", (await import("./giza")).createGiza),
   wall: async () => withMeterUvs("wall", (await import("./wall")).createGreatWall),
   petra: async () => withMeterUvs("petra", (await import("./petra")).createPetra),

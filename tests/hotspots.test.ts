@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { LANDMARK_HOTSPOTS } from "../src/hotspots";
-import { WONDERS } from "../src/wonders";
+import { BUILTIN_WONDERS, WONDERS } from "../src/wonders";
 
 describe("Landmark Hotspots Integrity", () => {
-  it("every wonder should have at least 3 defined hotspots with valid 3D positions", () => {
+  it("every built-in wonder has >=3 hotspots and all defined hotspots have valid 3D positions", () => {
+    const builtinIds = new Set(BUILTIN_WONDERS.map((w) => w.id));
     for (const w of WONDERS) {
       const spots = LANDMARK_HOTSPOTS[w.id];
-      expect(spots, `Wonder ${w.id} must have hotspots defined`).toBeDefined();
-      expect(spots.length, `Wonder ${w.id} should have at least 3 hotspots`).toBeGreaterThanOrEqual(3);
+      if (builtinIds.has(w.id)) {
+        expect(spots, `Built-in wonder ${w.id} must have hotspots defined`).toBeDefined();
+        expect(spots.length, `Built-in wonder ${w.id} should have at least 3 hotspots`).toBeGreaterThanOrEqual(3);
+      }
+      if (!spots) continue;
 
       for (const spot of spots) {
         expect(spot.wonderId).toBe(w.id);

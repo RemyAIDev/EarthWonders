@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "preview": "vite preview --host 127.0.0.1 --port 4173"
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "new-landmark": "node scripts/new_landmark.mjs"
   },
   "dependencies": {
     "@takram/three-atmosphere": "0.19.1",
