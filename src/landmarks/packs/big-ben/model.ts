@@ -100,6 +100,7 @@ export default function createLandmark(_kit: SurfaceKit): THREE.Group {
 
   // ---------- Elizabeth Tower (96 m) ----------
   const tower = new THREE.Group();
+  tower.position.z = -112; // origin at complex centre, tower at NW end
   root.add(tower);
 
   // stepped base and shaft (12 m square)
@@ -239,6 +240,7 @@ export default function createLandmark(_kit: SurfaceKit): THREE.Group {
   // Elizabeth Tower stands at the complex's northwest corner; the palace
   // ranges extend south and east of it toward the river front.
   palace.position.x = 21;
+  palace.position.z = -112;
   root.add(palace);
   const wingLen = 218;
   const wingZ = 10 + wingLen / 2;
