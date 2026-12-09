@@ -17,8 +17,7 @@ export default defineLandmarkPack({
   modelHeading: 188, // axis parallel to the Thames bank, origin at complex centre, hotspots near features, bank-parallel, centre pivot, bank angle // palace axis runs NNE-SSW: Victoria Tower is SSW of Elizabeth Tower
   hasInspection: true,
   previewFrame: {
-    pos: [260, 150, -90],
-    look: [0, 36, 120],
+    pos: [320, 180, -160], look: [0, 36, -10],
   },
   author: {
     name: "Remy",
