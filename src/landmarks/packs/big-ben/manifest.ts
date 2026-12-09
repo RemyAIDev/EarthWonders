@@ -6,15 +6,15 @@ export default defineLandmarkPack({
   category: "skyline",
   color: "#d4a017",
   // Elizabeth Tower, Westminster, London
-  longitude: -0.1242,
-  latitude: 51.5008,
+  longitude: -0.1253,
+  latitude: 51.4995,
   flyDistance: 540,
   flyHeading: 55,
   flyPitch: -20,
   flyDuration: 2.4,
   labelHeight: 112,
   lookHeight: 42,
-  modelHeading: 197, // axis parallel to the Thames bank // palace axis runs NNE-SSW: Victoria Tower is SSW of Elizabeth Tower
+  modelHeading: 214, // axis parallel to the Thames bank // palace axis runs NNE-SSW: Victoria Tower is SSW of Elizabeth Tower
   hasInspection: true,
   previewFrame: {
     pos: [260, 150, -90],
@@ -74,7 +74,7 @@ export default defineLandmarkPack({
     {
       id: "big-ben-clock-dial",
       category: "engineering",
-      position: [29, 45, 29],
+      position: [10, 52, -100],
       focusDistance: 70,
       focusHeading: 55,
       focusPitch: -14,
@@ -105,7 +105,7 @@ export default defineLandmarkPack({
     {
       id: "big-ben-great-bell",
       category: "history",
-      position: [-30, 57, 29],
+      position: [-10, 64, -100],
       focusDistance: 75,
       focusHeading: 55,
       focusPitch: -16,
@@ -136,7 +136,7 @@ export default defineLandmarkPack({
     {
       id: "big-ben-ayrton-light",
       category: "secret",
-      position: [19, 90, -19],
+      position: [8, 92, -118],
       focusDistance: 60,
       focusHeading: 55,
       focusPitch: -12,
@@ -167,7 +167,7 @@ export default defineLandmarkPack({
     {
       id: "big-ben-palace-front",
       category: "wonder",
-      position: [32.6, 16, 129],
+      position: [34, 16, 17],
       focusDistance: 320,
       focusHeading: 70,
       focusPitch: -16,
