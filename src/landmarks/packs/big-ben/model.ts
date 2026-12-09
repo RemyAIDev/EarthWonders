@@ -354,7 +354,7 @@ export default function createLandmark(_kit: SurfaceKit): THREE.Group {
   for (const y of [13, 33, 52]) {
     box(palace, darkInset, 0.3, 15, 6.2, vicX + 8.1, y, vicZ);
     box(palace, limestone, 0.4, 15, 0.7, vicX + 8.1, y, vicZ);
-    box(palace, limestone, 0.4, 0.7, 6.2, 8.1, y + 7.5, vicZ);
+    box(palace, limestone, 0.4, 0.7, 6.2, vicX + 8.1, y + 7.5, vicZ);
     box(palace, darkInset, 6.2, 15, 0.3, vicX, y, vicZ + 8.1);
     box(palace, limestone, 0.7, 15, 0.4, vicX, y, vicZ + 8.1);
     box(palace, limestone, 6.2, 0.7, 0.4, vicX, y + 7.5, vicZ + 8.1);
