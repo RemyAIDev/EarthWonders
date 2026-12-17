@@ -30,6 +30,14 @@ import { ExplorationState } from "./state/explorationState";
 import { loadSurfaceKit } from "./surfaces";
 import { configureTilesetOptimization, getSurfaceTileset, triggerTilesetRecovery } from "./tileOptimization";
 import { installTileProvider } from "./tileProvider";
+import {
+  installTerrainDemoTileProvider,
+  isTerrainDemoEnabled,
+  TERRAIN_DEMO_LEVELS,
+  TERRAIN_DEMO_TILE_URL,
+  terrainNightFactor,
+  terrainTintForNightFactor,
+} from "./terrainShaderDemo";
 import { TourManager } from "./tour";
 import { DetailPanelController } from "./ui/detailPanel";
 import { setupKeyboardShortcuts } from "./ui/keyboard";
@@ -38,6 +46,12 @@ import { SPACE_VIEW, WONDERS, type Wonder } from "./wonders";
 
 // Install the smart tile provider interceptor at startup so all map tile requests have fallback and resampling protection
 installTileProvider();
+
+// DEMO (demo/terrain-shader): elevation-tinted globe skin, ?terrain=satellite to opt out.
+// Installed after the tile provider so demo tiles are rendered here first.
+const TERRAIN_DEMO = isTerrainDemoEnabled();
+if (TERRAIN_DEMO) installTerrainDemoTileProvider();
+let lastTerrainTint = "";
 
 const ARCGIS_WORLD_IMAGERY =
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
@@ -279,6 +293,15 @@ function syncSolarUI(state: SolarState) {
   }
 
   applyNightModeState(state.isNight, state.activePreset);
+
+  // DEMO (demo/terrain-shader): uniform night dimming of the terrain skin.
+  if (TERRAIN_DEMO && viewer) {
+    const tint = terrainTintForNightFactor(terrainNightFactor(state.hour));
+    if (tint !== lastTerrainTint) {
+      lastTerrainTint = tint;
+      viewer.overlays.get("terrain-demo")?.setStyle({ color: tint });
+    }
+  }
 }
 
 function updateDroneBtn() {
@@ -637,14 +660,24 @@ async function boot() {
 
   const current = new tellux.Viewer(container, {
     overlays: [
-      {
-        name: "ArcGIS World Imagery",
-        source: {
-          type: "xyz",
-          url: ARCGIS_WORLD_IMAGERY,
-          levels: 19,
-        },
-      },
+      TERRAIN_DEMO
+        ? {
+            id: "terrain-demo",
+            name: "Elevation tint (demo)",
+            source: {
+              type: "xyz" as const,
+              url: TERRAIN_DEMO_TILE_URL,
+              levels: TERRAIN_DEMO_LEVELS,
+            },
+          }
+        : {
+            name: "ArcGIS World Imagery",
+            source: {
+              type: "xyz" as const,
+              url: ARCGIS_WORLD_IMAGERY,
+              levels: 19,
+            },
+          },
     ],
     camera: {
       destination: {
